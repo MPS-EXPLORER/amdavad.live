@@ -1,0 +1,18 @@
+# For Apache hosting (cPanel, Hostinger, GoDaddy...). Other hosts ignore this file.
+DirectoryIndex index.html
+<IfModule mod_mime.c>
+  AddType model/gltf-binary .glb
+  AddType application/manifest+json .webmanifest
+  AddType application/json .json
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/manifest+json model/gltf-binary
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType model/gltf-binary "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType application/json "access plus 1 day"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
