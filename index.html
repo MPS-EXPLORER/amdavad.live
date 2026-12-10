@@ -430,6 +430,9 @@ body.ios:not(.standalone) #iosHint{display:block}
     <div class="pick" id="pickMode"><span>Start</span>
       <button class="chip on" data-v="walk">On foot</button><button class="chip" data-v="scooter">Scooter</button><button class="chip" data-v="cycle">Cycle</button><button class="chip" data-v="bike">Bike</button>
     </div>
+    <div class="pick" id="pickWho"><span>You</span>
+      <button class="chip on" data-v="gents">Gents</button><button class="chip" data-v="ladies">Ladies</button><button class="chip" data-v="boy">Boy</button><button class="chip" data-v="girl">Girl</button>
+    </div>
     <div class="pick" id="pickTime"><span>Light</span>
       <button class="chip on" data-v="7.4">Morning</button><button class="chip" data-v="12">Noon</button><button class="chip" data-v="17.78">Golden hour</button><button class="chip" data-v="20.6">Night</button>
     </div>
@@ -1790,6 +1793,19 @@ function rimInto(bd,bk,r,w,x,y,z,flip,col='#c6cbd1'){const o=flip?-1:1;
   for(let k=0;k<5;k++)bd.add(bk,new T.BoxGeometry(.02,r*1.14,r*.085),col,M4(x+o*w*.31,y,z,k/5*Math.PI,0,0));
   bd.add(bk,new T.CylinderGeometry(r*.17,r*.17,w*.74,14).rotateZ(Math.PI/2),'#9aa0a7',M4(x+o*.01,y,z));
   bd.add(bk,new T.CylinderGeometry(r*.10,r*.10,w*.82,10).rotateZ(Math.PI/2),'#60656b',M4(x+o*.01,y,z))}
+// A motorbike tyre is round in section, not flat like a car's - it has to be, because the bike
+// leans. The bike was wearing a TorusGeometry of 10 radial segments with a plain grey disc for a
+// rim, which is what made it read as a toy next to everything else.
+function motoTyreGeo(r,w){const h=w/2,q=[[r*.60,h*.86],[r*.78,h*.99],[r*.90,h*.94],[r*.965,h*.66],
+    [r*.995,h*.26],[r*1.0,0],[r*.995,-h*.26],[r*.965,-h*.66],[r*.90,-h*.94],[r*.78,-h*.99],[r*.60,-h*.86]]
+  .map(v=>new T.Vector2(v[0],v[1]));
+  return new T.LatheGeometry(q,30).rotateZ(Math.PI/2)}
+function motoRimInto(bd,bk,r,w){
+  bd.add(bk,new T.CylinderGeometry(r*.30,r*.30,w*.92,16).rotateZ(Math.PI/2),'#3a3d42',M4(0,0,0));            // hub
+  for(let k=0;k<5;k++)bd.add(bk,new T.BoxGeometry(.015,r*1.28,r*.09),'#c6cbd1',M4(0,0,0,k/5*Math.PI,0,0));   // spokes
+  for(const sd of [-1,1])bd.add(bk,new T.RingGeometry(r*.58,r*.70,26).rotateY(sd*Math.PI/2),'#c6cbd1',M4(sd*w*.30,0,0));
+  bd.add(bk,new T.CylinderGeometry(r*.50,r*.50,w*.10,20).rotateZ(Math.PI/2),'#55595f',M4(-w*.58,0,0));       // brake disc
+  bd.add(bk,new T.BoxGeometry(w*.34,r*.30,r*.16),'#2d3034',M4(-w*.74,r*.34,0))}                              // caliper
 function staticWheels(bd,bk,list,r,w){for(const [x,z] of list){bd.add(bk,tyreGeo(r,w),'#141414',M4(x,r,z));rimInto(bd,bk,r,w,x,r,z,x<0)}}
 function makeWheels(g,list,r,w){const out=[];for(const [x,z] of list){const piv=new T.Group();piv.position.set(x,r,z);const base=x<0?Math.PI:0;piv.rotation.y=base;const spin=new T.Group();piv.add(spin);
   const wb=new Builder();wb.add('t',tyreGeo(r,w),'#ffffff');rimInto(wb,'r',r,w,0,0,0,false);
@@ -2047,9 +2063,12 @@ function buildPlayer(){
    bd.add('metal',cyl(V(0,.45,-.65),V(0,.9,-.1),.04),'#3a3d40');bd.add('metal',cyl(V(0,.5,.05),V(0,.95,.45),.05),'#3a3d40');
    bd.add('glow',new T.SphereGeometry(.09,12,8),'#ffffff',M4(0,.96,.6));bd.add('tail',new T.BoxGeometry(.14,.06,.04),'#ff2a1a',M4(0,.8,-1.04));
    const add=(k,m)=>{const ms=bd.mesh(k,m);if(ms)g.add(ms)};add('paint',bp);add('dark',VC);add('metal',VCM);add('glow',glowMat());add('tail',glowMat());
-   wheels.bike=[];for(const z of [.72,-.65]){const piv=new T.Group();piv.position.set(0,.37,z);const spin=new T.Group();piv.add(spin);
-     const t=new T.Mesh(new T.TorusGeometry(.3,.075,10,28).rotateY(Math.PI/2),std('#111214',.9));t.castShadow=true;spin.add(t);
-     const d=new T.Mesh(wheelGeo(.22,.05),std('#9aa0a6',.3,.8));spin.add(d);g.add(piv);wheels.bike.push({piv,spin,front:z>0,r:.37})}
+   wheels.bike=[];for(const z of [.72,-.65]){const piv=new T.Group();piv.position.set(0,.375,z);const spin=new T.Group();piv.add(spin);
+     const R=.375,BW=.115;
+     const t=new T.Mesh(motoTyreGeo(R,BW),new T.MeshStandardMaterial({map:tyreTex(),roughness:.96,metalness:.02}));
+     t.castShadow=true;spin.add(t);
+     const rb=new Builder();motoRimInto(rb,'r',R,BW);const rm=rb.mesh('r',VCM);if(rm){rm.castShadow=true;spin.add(rm)}
+     g.add(piv);wheels.bike.push({piv,spin,front:z>0,r:R})}
    models.bike=g}
   // cycle
   {const g=new T.Group(),bd=new Builder();const R=V(0,.34,-.52),F=V(0,.34,.52),BB=V(0,.3,-.02),S=V(0,.86,-.2),H=V(0,.86,.38),Hb=V(0,.72,.42);
@@ -2517,8 +2536,41 @@ if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(e.pointerId===jid)end();else if(lt&&e.pointerId===lt.id)lt=null};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up)}
 // title pickers
 let startMode='walk';
+// ================= WHO YOU PLAY =================
+// Four characters. Only raju.glb carries animation clips, and man/woman share one skeleton
+// (RIGMAP.woman = RIGMAP.man), so Gents uses the hero rig with its clips while the other three
+// fall back to the procedural gait, which is rig-agnostic. Boy and Girl are the adult rigs with
+// shorter proportions and a slightly larger head - swap in real child models when they exist and
+// only the `rig` field here has to change.
+const PC_KINDS={
+  gents: {label:'Gents', rig:'raju',  g:'man',   scale:1,   head:1,    name:'Raju'},
+  ladies:{label:'Ladies',rig:'woman', g:'woman', scale:.97, head:1,    name:'Rajvi'},
+  boy:   {label:'Boy',   rig:'man',   g:'boy',   scale:.88, head:1.12, name:'Chintu'},
+  girl:  {label:'Girl',  rig:'woman', g:'girl',  scale:.86, head:1.12, name:'Mithi'}
+};
+const PCKEY='amdavadPC';
+let PC=Object.assign({key:'gents'},PC_KINDS.gents);
+function pcSet(key,quiet){
+  const k=PC_KINDS[key]?key:'gents';
+  PC=Object.assign({key:k},PC_KINDS[k]);
+  try{localStorage.setItem(PCKEY,k)}catch(e){}
+  document.querySelectorAll('#pickWho .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===k));
+  if(!quiet&&typeof toast==='function')toast('Playing as '+PC.label+' · '+PC.name);
+}
+try{const k=localStorage.getItem(PCKEY);if(k&&PC_KINDS[k])PC=Object.assign({key:k},PC_KINDS[k])}catch(e){}
+// shorter limbs and a bigger head read as a child; pure uniform scaling reads as a small adult
+function pcProportions(H){
+  if(!H||!H.root)return;
+  H.root.scale.setScalar(PC.scale);
+  if(PC.head!==1&&H.bones){
+    const R=RIGMAP[PC.rig]||RIGMAP.man,hb=R&&H.bones[R.head];
+    if(hb)hb.scale.setScalar(PC.head);
+  }
+}
 document.querySelectorAll('#pickMode .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pickMode .chip').forEach(c=>c.classList.toggle('on',c===b));startMode=b.dataset.v});
 document.querySelectorAll('#pickTime .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pickTime .chip').forEach(c=>c.classList.toggle('on',c===b));G.hourT=parseFloat(b.dataset.v)});
+document.querySelectorAll('#pickWho .chip').forEach(b=>b.onclick=()=>pcSet(b.dataset.v,true));
+pcSet(PC.key,true);   // reflect whatever was chosen last time
 let startCar=0;
 document.querySelectorAll('#pickCar .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pickCar .chip').forEach(c=>c.classList.toggle('on',c===b));startCar=+b.dataset.v;
   startMode='car';document.querySelectorAll('#pickMode .chip').forEach(c=>c.classList.toggle('on',c.dataset.v==='car'));selectCar(startCar,true)});
@@ -3785,12 +3837,28 @@ function rigDims(H,foot){const wp=b=>{const v=new T.Vector3();b.getWorldPosition
   return {hy:h.y,a:Math.hypot(h.y-k.y,k.z-h.z),b:Math.hypot(k.y-an.y,an.z-k.z),t0:Math.atan2(k.z-h.z,h.y-k.y),s0:Math.atan2(an.z-k.z,k.y-an.y),
     ha:an.y,zc:an.z-h.z,l,side:Math.sign(h.x)||-1,hx:Math.abs(h.x),ax:an.x-h.x,bz:.165*l,by:Math.max(.01,an.y-.03)}}
 // the player: an 18-year-old in a teal t-shirt, jeans and white sneakers
-function makeHuman(){if(PEOPLE.raju)return makeRig('raju',null);return makeRig('man',palMat('man',{skin:'#a8714d',hair:'#120d09',top:'#1f6f78',bottom:'#2b3d63',shoes:'#e9e6df',clean:true}))}
+function makeHuman(){
+  const look={skin:'#a8714d',hair:'#120d09',top:'#1f6f78',bottom:'#2b3d63',shoes:'#e9e6df',clean:true};
+  const want=PC.rig;
+  let H=null;
+  if(want==='raju'&&PEOPLE.raju)H=makeRig('raju',null);
+  // outfit() keys differ by rig: men take top/bottom, women take sari/blouse. Passing the wrong
+  // ones falls through to a random pick, which is why Ladies and Girl first came out identical.
+  else if(PEOPLE[want])H=makeRig(want,palMat(want==='woman'?'woman':'man',
+    PC.g==='girl'  ?{skin:look.skin,hair:look.hair,sari:'#1d7a4c',blouse:'#f2c12e'}:
+    PC.g==='woman' ?{skin:look.skin,hair:look.hair,sari:'#b3122e',blouse:'#d4a72c'}:
+    PC.g==='boy'   ?Object.assign({},look,{top:'#e0a33a',bottom:'#334155'}):look));
+  else if(PEOPLE.raju)H=makeRig('raju',null);
+  else H=makeRig('man',palMat('man',look));
+  pcProportions(H);
+  return H}
 // ---------- the hero's own animation clips: sitting, fighting, being knocked down, riding the hero's bicycle and motorbike ----------
 // raju.glb carries mocap clips baked onto the game's rest pose. While a clip plays the mixer owns every bone; when it stops,
 // every bone goes back to rest so the walking and riding code starts from a clean pose again.
 const ACT={H:null,mixer:null,clips:{},cur:null,action:null,end:null};
-function actInit(H){const an=PEOPLE_ANIM.raju;if(!H||!an||!an.length)return;ACT.H=H;ACT.mixer=new T.AnimationMixer(H.root);
+function actInit(H){ACT.clips={};ACT.mixer=null;ACT.cur=null;
+  if(PC.rig!=='raju')return;          // another skeleton: hasClip() stays false, gait() drives
+  const an=PEOPLE_ANIM.raju;if(!H||!an||!an.length)return;ACT.H=H;ACT.mixer=new T.AnimationMixer(H.root);
   for(const c of an)ACT.clips[c.name]=c;
   ACT.mixer.addEventListener('finished',e=>{if(e.action===ACT.action&&ACT.end){const f=ACT.end;ACT.end=null;f()}})}
 const hasClip=n=>!!ACT.clips[n],hasClipFile=n=>!!(PEOPLE_ANIM.raju||[]).find(c=>c.name===n);
