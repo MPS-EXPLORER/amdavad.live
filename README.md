@@ -1,39 +1,50 @@
-AHMEDABAD - HOW TO PUT THE GAME ON THE INTERNET
-=================================================
+# Ahmedabad · One Day
 
-This folder is the whole game. It is plain HTML, so any web host works.
+A 3D browser game: one day as an 18-year-old in Ahmedabad, from the Sabarmati
+Riverfront to the village of Singarva on the city's edge.
 
-Quickest: itch.io (free, made for browser games)
-  1. itch.io > Upload new project. Kind of project: HTML.
-  2. Upload singarva-website.zip and tick "This file will be played in the browser".
-  3. Embed options: Viewport 1280 x 720, tick "Mobile friendly" (orientation: landscape)
-     and "Fullscreen button". Save, then View page.
+**Live:** https://amdavad.life/
 
-Or Netlify: drag this whole folder onto app.netlify.com/drop and you get an address.
+## What this repository is
 
-Your own website:
+The whole game, as a plain static site. **The repository root is the web root** —
+upload everything here and the game opens at the address you upload it to.
 
-1. Upload EVERYTHING inside this folder (index.html and the folders assets,
-   cars, icons, map, plus manifest.webmanifest and .htaccess) to your website.
-   - At the top of your site:  the game opens at  https://yoursite.com/
-   - In a folder, e.g. "game": the game opens at  https://yoursite.com/game/
-   Keep the folders exactly as they are; the game finds its files by these names.
+```
+index.html             the entire game: markup, styles and code in one file
+assets/singarva/       Blender models (.glb) and textures
+cars/                  the drivable cars, as JSON meshes
+map/                   OpenStreetMap-derived data
+  city.json              67,707 Ahmedabad building footprints, roads, metro, stations
+  region.json            the wider region
+  riverfront.json        the Sabarmati Riverfront
+  singarva.json          the village
+icons/                 app icons
+manifest.webmanifest   installable-web-app metadata
+.htaccess              Apache MIME types and caching
+```
 
-2. Open the address in a browser. That's it.
+No build step and no server code. `index.html` loads three.js r147 and Google Fonts
+from public CDNs, so the game needs an internet connection but no backend.
 
-Zip upload: if your host's File Manager can extract zips (cPanel, Hostinger),
-upload singarva-website.zip and click Extract instead of uploading files one by one.
+## Deploying
 
-Free hosting that works: Netlify (drag this folder onto app.netlify.com/drop),
-GitHub Pages, Cloudflare Pages, Vercel.
+Upload the contents of this repository to the web root. Keep the folder names exactly
+as they are — the game finds its files by these paths.
 
-Notes
-- The game needs internet: it loads the 3D engine (three.js) and fonts from public CDNs.
-- It must be opened through a web address (https://...), not by double-clicking
-  index.html on your computer: browsers block loading the models from a file.
-- Phones: Android plays full screen and sideways when you tap Start. On iPhone,
-  tap Share > Add to Home Screen and open it from the home screen for full screen.
-- Size: about 41 MB (20.5 MB zipped). A first visit downloads about 42 MB (less on hosts
-  that compress files); after that the browser keeps it.
-- Credits that must stay visible when you publish (they are in the game's Menu > Credits):
-  map data (c) OpenStreetMap contributors (ODbL); buildings from Google Open Buildings (CC BY 4.0).
+- **Hostinger / cPanel:** upload and extract, or point Git auto-deploy at this
+  repository with the document root as the target directory.
+- **Netlify:** drag the folder onto app.netlify.com/drop.
+- **itch.io:** zip the folder, upload as an HTML project, viewport 1280×720, tick
+  "Mobile friendly" (landscape) and "Fullscreen button".
+
+Open the address in a browser. That is the whole deployment.
+
+## Notes for anyone editing index.html
+
+- It uses **CRLF** line endings throughout. Tools that rewrite it as LF turn the diff
+  into a full-file rewrite; convert back before committing.
+- The game runs inside one `(function(){ 'use strict'; … })()`, so nothing is exposed
+  on `window`. To inspect it from a console or a headless browser, add a hook just
+  before the closing `})();`.
+- Map data is © OpenStreetMap contributors, ODbL.
