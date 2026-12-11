@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Tokyo &middot; One Day</title>
+<meta name="description" content="Drive and walk through central Tokyo &mdash; 56,000 real OpenStreetMap buildings, day and night.">
+<style>
+:root{
+  --ink:#f3f1ec; --mute:#9aa3ad; --dim:#6c747e;
+  --panel:rgba(12,14,18,.82); --line:rgba(255,255,255,.13);
+  --red:#e8503a; --gold:#ffc24a; --cyan:#59d8ff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070b;color:var(--ink);
+  font-family:"Helvetica Neue",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+  "Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  -webkit-font-smoothing:antialiased;user-select:none}
+canvas#c{display:block;width:100%;height:100%;cursor:crosshair}
+#ui{position:fixed;inset:0;pointer-events:none;z-index:5}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:13px;
+  backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
+  box-shadow:0 14px 40px rgba(0,0,0,.5)}
+
+/* ---------- loading / title ---------- */
+#boot{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(130% 100% at 50% 0%,#141a26 0%,#070a10 55%,#04060a 100%);
+  transition:opacity .55s ease}
+#boot.gone{opacity:0;pointer-events:none}
+.bootwrap{width:min(680px,92vw);text-align:left;padding:4px}
+.kanji{font-size:12px;letter-spacing:7px;color:var(--red);font-weight:700;margin:0 0 10px}
+#boot h1{margin:0;font-size:clamp(34px,6.4vw,62px);font-weight:800;letter-spacing:-1.6px;line-height:1}
+#boot h1 em{font-style:normal;color:var(--red)}
+.tagline{margin:14px 0 0;color:var(--mute);font-size:13.5px;line-height:1.7;max-width:56ch}
+.tagline b{color:var(--ink);font-weight:600}
+#bar{margin:26px 0 6px;height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+#barf{height:100%;width:0%;background:linear-gradient(90deg,var(--red),var(--gold));
+  transition:width .25s ease}
+#bootmsg{font-size:11.5px;color:var(--dim);letter-spacing:.4px;min-height:16px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:7px 18px;margin:24px 0 0}
+.keys div{font-size:12px;color:var(--mute);display:flex;gap:9px;align-items:center}
+kbd{display:inline-block;min-width:21px;text-align:center;padding:3px 6px;border-radius:5px;
+  background:rgba(255,255,255,.09);border:1px solid var(--line);border-bottom-width:2px;
+  font:600 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink)}
+#play{pointer-events:auto;margin:26px 0 0;cursor:pointer;font:700 14px/1 inherit;letter-spacing:.6px;
+  color:#fff;background:var(--red);border:0;border-radius:11px;padding:15px 34px;
+  box-shadow:0 10px 28px rgba(232,80,58,.35);transition:transform .12s ease,box-shadow .12s ease}
+#play:hover{transform:translateY(-1px);box-shadow:0 14px 34px rgba(232,80,58,.45)}
+#play:disabled{background:#2a2f38;color:var(--dim);box-shadow:none;cursor:default;transform:none}
+
+/* ---------- hud ---------- */
+#hud{opacity:0;transition:opacity .6s ease}
+#hud.on{opacity:1}
+#topleft{position:absolute;top:14px;left:14px;padding:11px 14px;min-width:188px}
+#place{font-size:14px;font-weight:700;letter-spacing:.2px}
+#placesub{font-size:10.5px;color:var(--mute);margin-top:2px;letter-spacing:.3px}
+#clockrow{display:flex;align-items:baseline;gap:9px;margin-top:9px;
+  padding-top:9px;border-top:1px solid var(--line)}
+#clock{font:700 19px/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+#phase{font-size:10.5px;color:var(--gold);letter-spacing:1.2px;text-transform:uppercase}
+#cash{margin-left:auto;font:700 14px/1 ui-monospace,Menlo,monospace;color:var(--gold)}
+
+#obj{position:absolute;top:14px;left:50%;transform:translateX(-50%);
+  padding:10px 18px;text-align:center;max-width:min(440px,76vw)}
+#objk{font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:var(--red);font-weight:700}
+#objt{font-size:13.5px;font-weight:600;margin-top:3px}
+#objd{font-size:11px;color:var(--mute);margin-top:3px;font-variant-numeric:tabular-nums}
+#objd b{color:var(--ink)}
+#objbar{height:2px;margin-top:8px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;display:none}
+#objbarf{height:100%;width:100%;background:var(--gold)}
+
+#mmwrap{position:absolute;bottom:16px;right:16px;padding:7px;border-radius:15px}
+#mm{display:block;width:174px;height:174px;border-radius:9px;background:#0a0d13}
+#mmn{position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  font:700 9px/1 inherit;color:var(--red);letter-spacing:1px}
+
+#speedo{position:absolute;bottom:16px;left:16px;padding:10px 15px 11px;min-width:150px;display:none}
+#spd{font:700 30px/1 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#spd span{font-size:11px;font-weight:600;color:var(--mute);margin-left:4px;letter-spacing:.5px}
+#gear{font-size:10.5px;color:var(--mute);letter-spacing:1.4px;text-transform:uppercase;margin-top:3px}
+#spdbar{height:3px;margin-top:8px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
+#spdbarf{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--gold),var(--red))}
+
+#prompt{position:absolute;bottom:92px;left:50%;transform:translateX(-50%);
+  padding:8px 15px;font-size:12px;color:var(--ink);display:none;white-space:nowrap}
+#prompt kbd{margin-right:7px}
+
+#toasts{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;gap:9px;align-items:center}
+.toast{padding:11px 20px;font-size:13.5px;font-weight:600;letter-spacing:.2px;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  backdrop-filter:blur(14px);animation:tin .35s ease both;text-align:center}
+.toast.big{font-size:17px;padding:15px 28px}
+.toast.yen{color:var(--gold)}
+.toast.out{animation:tout .5s ease both}
+@keyframes tin{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(-10px) scale(.98)}}
+
+#stats{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
+  font:500 10px/1.6 ui-monospace,Menlo,monospace;color:var(--dim);text-align:center;
+  background:rgba(8,10,14,.5);padding:5px 11px;border-radius:8px;display:none}
+#crosshair{position:absolute;top:50%;left:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;
+  border-radius:50%;background:rgba(255,255,255,.5);display:none}
+
+#menu{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+  background:rgba(4,6,10,.72);backdrop-filter:blur(7px);pointer-events:auto}
+#menu.on{display:flex}
+.mcard{width:min(520px,90vw);padding:26px 28px}
+.mcard h2{margin:0 0 4px;font-size:21px;letter-spacing:-.4px}
+.mcard p{margin:0 0 18px;font-size:12.5px;color:var(--mute);line-height:1.7}
+.sld{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:12px;color:var(--mute)}
+.sld label{width:92px;flex:none;color:var(--ink);font-weight:600;font-size:11.5px}
+.sld input[type=range]{flex:1;accent-color:var(--red);height:3px}
+.sld output{width:58px;flex:none;text-align:right;font:600 11px/1 ui-monospace,Menlo,monospace;color:var(--gold)}
+.btnrow{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}
+.btnrow button{pointer-events:auto;cursor:pointer;font:600 12px/1 inherit;color:var(--ink);
+  background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:11px 15px}
+.btnrow button:hover{background:rgba(255,255,255,.16)}
+.btnrow button.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btnrow button.on{background:var(--gold);border-color:var(--gold);color:#17120a}
+#fade{position:fixed;inset:0;background:#05070b;z-index:25;pointer-events:none;opacity:0;
+  transition:opacity .4s ease}
+#err{position:fixed;left:14px;bottom:14px;z-index:40;max-width:60ch;padding:11px 14px;
+  font:500 11.5px/1.6 ui-monospace,Menlo,monospace;color:#ffb0a2;background:rgba(40,10,8,.9);
+  border:1px solid rgba(255,120,100,.4);border-radius:10px;display:none;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="ui">
+  <div id="hud">
+    <div id="topleft" class="pane">
+      <div id="place">Tokyo</div>
+      <div id="placesub">&mdash;</div>
+      <div id="clockrow">
+        <div id="clock">07:20</div>
+        <div id="phase">Morning</div>
+        <div id="cash">&yen;0</div>
+      </div>
+    </div>
+
+    <div id="obj" class="pane">
+      <div id="objk">Objective</div>
+      <div id="objt">&mdash;</div>
+      <div id="objd"></div>
+      <div id="objbar"><div id="objbarf"></div></div>
+    </div>
+
+    <div id="speedo" class="pane">
+      <div id="spd">0<span>KM/H</span></div>
+      <div id="gear">Parked</div>
+      <div id="spdbar"><div id="spdbarf"></div></div>
+    </div>
+
+    <div id="mmwrap" class="pane">
+      <canvas id="mm" width="348" height="348"></canvas>
+      <div id="mmn">N</div>
+    </div>
+
+    <div id="prompt" class="pane"><kbd>F</kbd><span id="promptt">Enter taxi</span></div>
+    <div id="toasts"></div>
+    <div id="stats"></div>
+    <div id="crosshair"></div>
+  </div>
+
+  <div id="menu">
+    <div class="mcard pane">
+      <h2>Paused</h2>
+      <p>Central Tokyo &mdash; Bunkyo, Chiyoda and Shinjuku &mdash; drawn from 56,115 real
+         OpenStreetMap footprints. Everything runs offline in this one file.</p>
+      <div class="sld"><label>Time</label>
+        <input id="sTime" type="range" min="0" max="24" step="0.05" value="7.33">
+        <output id="oTime">07:20</output></div>
+      <div class="sld"><label>Draw distance</label>
+        <input id="sDist" type="range" min="400" max="2600" step="50" value="1300">
+        <output id="oDist">1300 m</output></div>
+      <div class="sld"><label>Render scale</label>
+        <input id="sRes" type="range" min="0.6" max="1.4" step="0.05" value="1">
+        <output id="oRes">100%</output></div>
+      <div class="sld"><label>Traffic</label>
+        <input id="sTraf" type="range" min="0" max="110" step="5" value="55">
+        <output id="oTraf">55</output></div>
+      <div class="btnrow">
+        <button id="bResume" class="pri">Resume</button>
+        <button id="bShadow" class="on">Shadows</button>
+        <button id="bBloom" class="on">Bloom</button>
+        <button id="bFree">Free camera</button>
+        <button id="bStats">Stats</button>
+        <button id="bSnap">Teleport downtown</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="boot">
+    <div class="bootwrap">
+      <p class="kanji">&#19996;&#20140; &middot; TOKYO</p>
+      <h1>Tokyo <em>&middot;</em> One&nbsp;Day</h1>
+      <p class="tagline">Bunkyo, Chiyoda, Shinjuku. <b>56,115 real buildings</b> and
+        <b>7,721 streets</b> from OpenStreetMap, lit by a moving sun and a city that switches
+        its lights on after dark. Run fares across the ward before the clock beats you.</p>
+      <div class="keys">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move / drive</div>
+        <div><kbd>Mouse</kbd> Look around</div>
+        <div><kbd>Shift</kbd> Sprint / boost</div>
+        <div><kbd>Space</kbd> Jump / handbrake</div>
+        <div><kbd>F</kbd> Enter or leave the taxi</div>
+        <div><kbd>E</kbd> Take or hand over the fare</div>
+        <div><kbd>T</kbd> / <kbd>Y</kbd> Wind time back / forward</div>
+        <div><kbd>C</kbd> Free camera &middot; <kbd>Esc</kbd> Menu</div>
+      </div>
+      <div id="bar"><div id="barf"></div></div>
+      <div id="bootmsg">starting&hellip;</div>
+      <button id="play" disabled>Loading&hellip;</button>
+    </div>
+  </div>
+
+  <div id="fade"></div>
+</div>
+<div id="err"></div>
+
+<script>
