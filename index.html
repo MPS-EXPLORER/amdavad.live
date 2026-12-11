@@ -447,6 +447,9 @@ body.ios:not(.standalone) #iosHint{display:block}
       <ul style="margin:.5em 0 0;padding-left:1.2em">
         <li><b>Real building types across Ahmedabad:</b> hospitals, temples, schools, offices, hotels, markets and industry each look like what they are, with name boards on 187 real landmarks</li>
         <li>Every building styled by its real height: houses, 3-5 floor and 6-9 floor apartments, glass towers</li>
+        <li><b>Flower Show 2026 · Bharat Ek Gatha</b> at the riverfront flower park: floral PSLV rocket, Konark wheel, lotus, tricolour carpet, six themed zones</li>
+        <li>Shadows stay on in performance mode; soft shadows under people; calmer colours; real ripples on the Sabarmati</li>
+        <li>No autorickshaws on the riverfront roads; villagers step aside instead of walking through you</li>
         <li>Choose your character: Gents, Ladies, Boy or Girl</li>
         <li>NPCs speak their lines; the metro announces every station</li>
         <li>Metro trains carry passengers and no longer pass through buildings</li>
@@ -3149,13 +3152,67 @@ function buildLandmarks(){
   const fp=new T.Mesh(new T.PlaneGeometry(Z.x1-Z.x0,Z.z1-Z.z0).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:tex(grassCanvas(),[8,8]),roughness:1,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-16}));
   fp.position.set(cx,W.CITY_Y+.03,cz);fp.receiveShadow=true;scene.add(fp);
   const FL=['#e63946','#ff9f1c','#ffd23f','#d62aa1','#ffffff','#9b5de5','#f15bb5'];const beds=[];
-  for(let x=Z.x0+10;x<Z.x1-8;x+=5)for(let z=Z.z0+10;z<Z.z1-8;z+=9){if(BRIDGES.some(b=>Math.abs(z-b.z)<b.w/2+2))continue;if(Math.hypot((x-(Z.x0+Z.x1)/2)/38,(z-(Z.z0+Z.z1)/2)/27)<1)continue;beds.push([x,z,pick(FL)])}
+  // the flower-show sculptures need their ground clear: [x, z, radius]
+  const FS_CLEAR=[[Z.x1-3,Z.z0+22,9],[Z.x0+20,Z.z1-24,7],[Z.x1-20,Z.z1-25,7],[Z.x0+20,Z.z0+26,6],[Z.x1-24,Z.z0+48,9]];
+  for(let x=Z.x0+10;x<Z.x1-8;x+=5)for(let z=Z.z0+10;z<Z.z1-8;z+=9){if(BRIDGES.some(b=>Math.abs(z-b.z)<b.w/2+2))continue;if(Math.hypot((x-(Z.x0+Z.x1)/2)/38,(z-(Z.z0+Z.z1)/2)/27)<1)continue;if(FS_CLEAR.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]))continue;beds.push([x,z,pick(FL)])}
   const bm=inst(new T.BoxGeometry(3.2,.45,6.5).translate(0,.22,0),new T.MeshStandardMaterial({roughness:.8}),beds.length);
   beds.forEach((b,i)=>{setI(bm,i,b[0],W.CITY_Y,b[1],0,1,1,1);bm.setColorAt(i,C(b[2]))});
   {const dx=(Z.x0+Z.x1)/2,dz=(Z.z0+Z.z1)/2;const dm=new T.Mesh(new T.SphereGeometry(1,48,16,0,Math.PI*2,0,Math.PI/2),new T.MeshPhysicalMaterial({color:C('#b8a3e0'),roughness:.15,metalness:.1,clearcoat:1,transparent:true,opacity:.85}));
    dm.scale.set(32,13,21);dm.position.set(dx,W.CITY_Y,dz);dm.castShadow=true;scene.add(dm);
    B.add('conc',new T.CylinderGeometry(1,1,.7,48),'#e9e6df',M4(dx,W.CITY_Y+.35,dz,0,0,0,33.5,1,22.5));
    addCol({x0:dx-30,x1:dx+30,z0:dz-19,z1:dz+19,top:W.CITY_Y+13});SPECIAL.push({x0:dx-32,x1:dx+32,z0:dz-21,z1:dz+21})}
+  // ---- Flower Show 2026 - "Bharat Ek Gatha": India's journey from ancient times to modern development ----
+  // (the AMC's 14th International Flower Show, Flower Garden, Paldi, January 2026). Abstract floral sculptures only:
+  // a giant floral PSLV rocket, a Konark-style wheel, a lotus, a tricolour flower carpet, an entrance arch, and boards
+  // for the six themed zones. The flower beds are kept clear of each sculpture's footprint (FS_CLEAR, above).
+  {const fsG=new T.Group();scene.add(fsG);
+   const flowerTex=(()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#4b6b2a';g.fillRect(0,0,256,256);
+     for(let i=0;i<1400;i++){const x=Math.random()*256,y=Math.random()*256,r=2+Math.random()*4.5;g.fillStyle=Math.random()<.12?'#2f4a1c':'#ffffff';
+       g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();if(r>4){g.fillStyle='#e8c84a';g.beginPath();g.arc(x,y,r*.3,0,Math.PI*2);g.fill()}}
+     return tex(c,[2,2])})();
+   const FM={};const fmat=col=>FM[col]||(FM[col]=new T.MeshStandardMaterial({map:flowerTex,color:C(col),roughness:.9}));
+   const put=(geo,col,x,y,z,ry,sx,sy,sz)=>{const m=new T.Mesh(geo,fmat(col));m.position.set(x,W.CITY_Y+y,z);m.rotation.y=ry||0;
+     if(sx)m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;fsG.add(m);return m};
+   const board=(txt,sub,bg,fg,w,x,y,z,ry,two)=>{const c=mk(1024,224),g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,1024,224);
+     g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let fs=96;g.font='800 '+fs+'px system-ui,Segoe UI,Arial';
+     while(g.measureText(txt).width>960&&fs>40){fs-=4;g.font='800 '+fs+'px system-ui,Segoe UI,Arial'}g.fillText(txt,512,sub?84:112);
+     if(sub){g.font='600 52px system-ui,Segoe UI,Arial';g.fillText(sub,512,172)}
+     const t=tex(c,null);const m=new T.Mesh(new T.PlaneGeometry(w,w*224/1024),new T.MeshBasicMaterial({map:t,side:two?T.DoubleSide:T.FrontSide,toneMapped:false}));
+     m.position.set(x,W.CITY_Y+y,z);m.rotation.y=ry||0;fsG.add(m);return m};
+   const post=(x,z,h)=>{const m=new T.Mesh(new T.CylinderGeometry(.08,.08,h,6),new T.MeshStandardMaterial({color:C('#5a5a5a')}));m.position.set(x,W.CITY_Y+h/2,z);fsG.add(m)};
+   const cyl=(r0,r1,h,n)=>new T.CylinderGeometry(r0,r1,h,n||20);
+   // entrance arch on the riverfront side, the show's name on both faces
+   {const ax=Z.x1-3,az=Z.z0+22;for(const s of [-1,1]){put(cyl(1.1,1.3,9),'#ff8c1a',ax,4.5,az+s*6);put(new T.SphereGeometry(1.35,16,10),'#ffd23f',ax,9.4,az+s*6)}
+    put(new T.BoxGeometry(1.6,1.6,14),'#ffffff',ax,9.2,az);
+    board('FLOWER SHOW 2026','ભારત એક ગાથા · BHARAT EK GATHA','#7a1f5c','#ffffff',11,ax+.85,7.2,az,Math.PI/2,true);
+    addCol({x0:ax-1.4,x1:ax+1.4,z0:az-7.4,z1:az-4.6,top:W.CITY_Y+10});addCol({x0:ax-1.4,x1:ax+1.4,z0:az+4.6,z1:az+7.4,top:W.CITY_Y+10})}
+   // Science & space: the giant floral PSLV rocket
+   {const rx=Z.x0+20,rz=Z.z1-24;put(cyl(3.2,3.6,1.2,24),'#2d6a4f',rx,.6,rz);
+    put(cyl(1.5,1.5,7),'#ffffff',rx,4.7,rz);put(cyl(1.5,1.5,4),'#ff9933',rx,10.2,rz);put(cyl(1.25,1.5,3),'#ffffff',rx,13.7,rz);
+    put(new T.ConeGeometry(1.25,3.4,20),'#e63946',rx,16.9,rz);
+    for(let k=0;k<6;k++){const a=k/6*Math.PI*2,bx=rx+Math.cos(a)*2.05,bz=rz+Math.sin(a)*2.05;put(cyl(.55,.55,6,12),k%2?'#138808':'#ff9933',bx,4.2,bz);put(new T.ConeGeometry(.55,1.3,12),'#ffd23f',bx,7.85,bz)}
+    addCol({x0:rx-3.4,x1:rx+3.4,z0:rz-3.4,z1:rz+3.4,top:W.CITY_Y+18});post(rx+5,rz,2.4);board('Science & Space','PSLV in flowers','#1d4e89','#fff',3.2,rx+5,2.6,rz+.06,0)}
+   // Ancient India: a floral Konark-style wheel
+   {const wx=Z.x1-20,wz=Z.z1-25;const w=put(new T.TorusGeometry(4.2,.55,10,36),'#ff8c1a',wx,5,wz,Math.PI/2);
+    put(new T.CylinderGeometry(.9,.9,1.2,16),'#ffd23f',wx,5,wz,0).rotation.set(0,0,Math.PI/2);
+    for(let k=0;k<8;k++){const s=put(new T.BoxGeometry(.35,8,.35),'#ffffff',wx,5,wz);s.rotation.set(k/8*Math.PI,0,0)}   // in the rim's own plane (the torus faces the road, along x)
+    put(new T.BoxGeometry(2.2,.6,1.6),'#6b4a2c',wx,.3,wz);addCol({x0:wx-1.2,x1:wx+1.2,z0:wz-4.6,z1:wz+4.6,top:W.CITY_Y+9.5});
+    post(wx-3,wz+5.5,2.4);board('Ancient India','The Konark wheel','#8a5a2b','#fff',3.2,wx-3,2.6,wz+5.56,0)}
+   // the national flower: a floral lotus
+   {const lx=Z.x0+20,lz=Z.z0+26;put(cyl(3.6,3.9,.6,28),'#2d6a4f',lx,.3,lz);
+    for(let ring=0;ring<2;ring++)for(let k=0;k<10;k++){const a=k/10*Math.PI*2+ring*.31,r=ring?1.5:2.4;const p=put(new T.SphereGeometry(1,12,8),ring?'#ff7eb6':'#f15bb5',lx+Math.cos(a)*r,1.6+ring*.5,lz+Math.sin(a)*r);
+      p.scale.set(.55,1.4,1.1);p.rotation.y=-a;p.rotation.z=ring?.5:.85}
+    put(new T.SphereGeometry(.8,14,10),'#ffd23f',lx,2.1,lz);addCol({x0:lx-3,x1:lx+3,z0:lz-3,z1:lz+3,top:W.CITY_Y+3.2});
+    post(lx+4.6,lz,2.4);board('Festivals of India','Lotus, the national flower','#c1121f','#fff',3.2,lx+4.6,2.6,lz+.06,0)}
+   // Unity: a tricolour flower carpet with the chakra
+   {const cx2=Z.x1-24,cz2=Z.z0+48;const stripe=(col,dz)=>{const m=new T.Mesh(new T.BoxGeometry(14,.25,2.6),fmat(col));m.position.set(cx2,W.CITY_Y+.13,cz2+dz);m.receiveShadow=true;fsG.add(m)};
+    stripe('#ff9933',-2.6);stripe('#ffffff',0);stripe('#138808',2.6);
+    const ch=new T.Mesh(new T.TorusGeometry(1,.14,8,32),fmat('#1d3c8f'));ch.rotation.x=Math.PI/2;ch.position.set(cx2,W.CITY_Y+.3,cz2);fsG.add(ch);
+    post(cx2,cz2-4.8,2.4);board('Unity in Flowers','Three million blooms','#264653','#fff',3.2,cx2,2.6,cz2-4.74,0)}
+   // the other two of the six zones
+   post(Z.x0+12,(Z.z0+Z.z1)/2,2.6);board('Dances of India','','#6a4c93','#fff',3.2,Z.x0+12,2.8,(Z.z0+Z.z1)/2+.06,0);
+   post(Z.x1-10,(Z.z0+Z.z1)/2+30,2.6);board('Women Empowerment','','#d6336c','#fff',3.2,Z.x1-10,2.8,(Z.z0+Z.z1)/2+30.06,0)}
+
   if(MAPDATA){const O=ZONES.open;const sp=new T.Mesh(new T.PlaneGeometry(O.x1-O.x0,O.z1-O.z0).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:C('#c9b48e'),roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));
    sp.position.set((O.x0+O.x1)/2,W.CITY_Y+.012,(O.z0+O.z1)/2);sp.receiveShadow=true;scene.add(sp)}
   // Event centre
@@ -3247,7 +3304,7 @@ function locate(x,z,y){const ax=Math.abs(x),side=x<0?'West bank':'East bank',ar=
   for(const b of BRIDGES)if(Math.abs(z-b.z)<b.w/2+2&&ax<W.WALL_END&&y>W.DECK_Y-2)return [b.name,b.type==='atal'?'Footbridge · 300 m of kite colours':'Across the Sabarmati',b.guj,'b'+b.name];
   if(ax<W.RIVER)return ['Sabarmati River',y<.5?'Swimming, apparently':'Mid-river','સાબરમતી નદી','river'];
   if(inZ(x,z,ZONES.showroom))return ['Najikk Garage','West bank · supercar showroom','નજીક ગેરેજ','garage'];
-  if(inZ(x,z,ZONES.flower))return ['Flower Park','West bank · Paldi','ફ્લાવર પાર્ક','flower'];
+  if(inZ(x,z,ZONES.flower))return ['Flower Show 2026 · Bharat Ek Gatha','Flower Park, Paldi · West bank','ફ્લાવર શો','flower'];
   if(inZ(x,z,ZONES.event))return ['Riverfront Event Centre','East bank','ઇવેન્ટ સેન્ટર','event'];
   if(Math.abs(x-BRT_X)<7.5)return ['Janmarg BRTS Corridor','West bank · '+ar[2]+' city bus lane','જનમાર્ગ','brts'];
   if(inZ(x,z,ZONES.ashram))return ['Sabarmati Ashram','Hriday Kunj · Ashram Road','સાબરમતી આશ્રમ','ashram'];
