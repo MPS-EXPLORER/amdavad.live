@@ -1087,7 +1087,7 @@ function buildTraffic(){const hw=POLYS.filter(p=>p.k==='tru'&&p.L>60),inner=POLY
   buildJunctions(POLYS.filter(p=>p.k==='tru'||p.k==='ter'||p.k==='unc'));if(RPOLYS.length)buildJunctions(RPOLYS);
   const add=(kind,pl,n,v0,len)=>{for(let i=0;i<n;i++)TR.push({kind,pl,s:rr(0,pl.L),dir:rnd()<.5?1:-1,v0:rr(v0[0],v0[1]),v:5,len,col:C(pick(['#f2f2ef','#c7cbd0','#202326','#7b1e22','#1f3d6b','#8a8f93'])),shirt:C(pick(['#f1ece2','#3a86ff','#e63946','#ff9f1c','#2a3a66'])),i:0})};
   for(const pl of hw){const n=Math.max(1,Math.round(pl.L/90));add('truck',pl,Math.round(n*.35),[11,16],8);add('car',pl,Math.round(n*.4),[13,19],4);add('auto',pl,Math.round(n*.3),[9,12],2.7);add('scoot',pl,Math.round(n*.5),[10,14],1.9)}
-  if(RPOLYS.length){const rp=RPOLYS.filter(p=>p.L>300);for(let i=0;i<110;i++){const k=pick(['truck','truck','car','car','car','auto','scoot','scoot',...(ASSETS.karosa?['bus','bus']:[])]);add(k,pick(rp),1,k==='bus'?[10,15]:[12,18],{truck:8,car:4,auto:2.7,scoot:1.9,bus:14.2}[k]);TR[TR.length-1].reg=true;TR[TR.length-1].chk=rr(0,1)}}
+  if(RPOLYS.length){const rp=RPOLYS.filter(p=>p.L>300);for(let i=0;i<110;i++){let k=pick(['truck','truck','car','car','car','auto','scoot','scoot',...(ASSETS.karosa?['bus','bus']:[])]);const rpl=pick(rp);if(k==='auto'&&noAutoRoad(rpl))k='car';add(k,rpl,1,k==='bus'?[10,15]:[12,18],{truck:8,car:4,auto:2.7,scoot:1.9,bus:14.2}[k]);TR[TR.length-1].reg=true;TR[TR.length-1].chk=rr(0,1)}}
   for(const pl of inner){const n=Math.max(1,Math.round(pl.L/140));add('scoot',pl,n,[6,10],1.9);if(rnd()<.6)add('auto',pl,1,[6,9],2.7);if(rnd()<.3)add('car',pl,1,[7,10],4)}
   const counts={};for(const t of TR){t.i=counts[t.kind]=(counts[t.kind]||0);counts[t.kind]++}
   const mk2=(kind,build,paint)=>{const bd=new Builder();build(bd);const gg=new Builder();gg.p.g=[...(bd.p.glow||[]),...(bd.p.tail||[])];const n=counts[kind]||0;
@@ -1580,7 +1580,13 @@ function buildJunctions(list){const C=25,grid=new Map();
       for(const [q,{s}] of best)for(const dir of [1,-1]){const room=dir>0?q.L-s:s;if(room<12)continue;const ang=Math.abs(wrapA(along(q,s+dir*1.5,0)[2]+(dir>0?0:Math.PI)-hOut));if(ang<2.3)ends[e].push({pl:q,s,dir,ang,room})}}
     JN.set(pl,ends)}}
 // pick a way out: straight on is likeliest; trucks and buses keep off short lanes. null means a dead end, so U-turn
-function pickExit(tr){const e=JN.get(tr.pl);if(!e)return null;const big=tr.kind==='truck'||tr.kind==='bus',ex=e[tr.dir>0?1:0].filter(x=>!big||(x.pl.L>60&&x.pl.k!=='ter'&&x.pl.k!=='unc'));if(!ex.length)return null;
+// Autorickshaws are not allowed on the Sabarmati Riverfront roads. Those are the two 'Riverfront Road' lines the
+// riverfront adds to the traffic network (east and west bank), plus any road running inside that corridor.
+function noAutoRoad(pl){if(!pl)return false;if(pl.noAuto!==undefined)return pl.noAuto;
+  let v=pl.name==='Riverfront Road';
+  if(!v&&typeof RFX!=='undefined'&&pl.pts&&pl.pts.length){let inC=0;for(const q of pl.pts){const d=Math.abs(q[0]-RFX);if(d>95&&d<205)inC++}v=inC===pl.pts.length&&pl.L>80}
+  return pl.noAuto=v}
+function pickExit(tr){const e=JN.get(tr.pl);if(!e)return null;const big=tr.kind==='truck'||tr.kind==='bus',ex=e[tr.dir>0?1:0].filter(x=>(!big||(x.pl.L>60&&x.pl.k!=='ter'&&x.pl.k!=='unc'))&&!(tr.kind==='auto'&&noAutoRoad(x.pl)));if(!ex.length)return null;
   const w=ex.map(x=>x.ang<.35?3:x.ang<1.2?1.6:1);let r=rnd()*w.reduce((a,b)=>a+b,0),x=ex[ex.length-1];for(let i=0;i<ex.length;i++){r-=w[i];if(r<=0){x=ex[i];break}}
   const k=Math.min(1,x.ang/1.4);return {...x,d0:3+4*k,vt:Math.max((UTV[tr.kind]||3)+1,tr.v0*(1-.7*k))}}
 // the turn itself is a smooth curve (cubic Bezier) from your lane on this road to your lane a few metres into the next
@@ -1634,8 +1640,19 @@ function updateWorld(dt){const t=G.time;updateLandmarks(dt);updateCity(dt);updat
   for(const kd in trM){const n=kd==='scootR'?TK.scoot:TK[kd];for(const m of trM[kd]){m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
   // villagers
   PED.forEach((p,i)=>{if(p.stop>0)p.stop-=dt;else p.s+=p.dir*p.v*dt;if(p.s>p.pl.L||p.s<0){p.dir*=-1;p.s=clamp(p.s,0,p.pl.L)}if(rnd()<.0008)p.stop=rr(2,8);
-    const q=along(p.pl,p.s,p.off,_AL);let x=q[0],z=q[1],hd=q[2];const dx=P.x-x,dz=P.z-z;if(p.off0===undefined)p.off0=p.off;if(dx*dx+dz*dz<4){const lat=-dx*Math.cos(hd)+dz*Math.sin(hd);p.off=clamp(p.off-(lat>=0?1:-1)*1.2*dt,p.off0-1.3,p.off0+1.3)}else if(p.off!==p.off0)p.off+=clamp(p.off0-p.off,-.4*dt,.4*dt);if(p.stop<=0)p.ph+=dt*p.v*4.6;
-    p.x=x;p.z=z;p.hd=p.dir>0?hd:hd+Math.PI;pedBump(p,dx,dz)});drawPeds(dt);
+    const q=along(p.pl,p.s,p.off,_AL);let x=q[0],z=q[1],hd=q[2];const dx=P.x-x,dz=P.z-z;if(p.off0===undefined)p.off0=p.off;
+    // keep to the left, as in India: walkers going opposite ways on one path no longer meet head-on and pass through each other
+    const home=p.off0+(p.dir>0?-.45:.45);
+    if(dx*dx+dz*dz<6.8){const lat=-dx*Math.cos(hd)+dz*Math.sin(hd);p.off=clamp(p.off-(lat>=0?1:-1)*2.4*dt,home-1.6,home+1.6)}else if(Math.abs(p.off-home)>.01)p.off+=clamp(home-p.off,-.5*dt,.5*dt);if(p.stop<=0)p.ph+=dt*p.v*4.6;
+    // Raju is solid to them too: on foot he is eased back out of a villager instead of walking through them
+    {const d2=dx*dx+dz*dz;if(P.mode==='walk'&&d2<.36&&d2>1e-6&&!G.scene){const d=Math.sqrt(d2),k=(.6-d)*.6;P.x+=dx/d*k;P.z+=dz/d*k}}
+    p.x=x;p.z=z;p.hd=p.dir>0?hd:hd+Math.PI;pedBump(p,dx,dz)});
+  // villagers near Raju who end up shoulder to shoulder on the same path (one overtaking another) ease apart sideways
+  {const near=[];for(const p of PED){const ex=p.x-P.x,ez=p.z-P.z;if(ex*ex+ez*ez<3600)near.push(p)}
+   for(let i=0;i<near.length;i++){const a=near[i];for(let j=i+1;j<near.length;j++){const b=near[j];if(a.pl!==b.pl)continue;
+     const ex=b.x-a.x,ez=b.z-a.z,e2=ex*ex+ez*ez;if(e2>.72)continue;const push=(.85-Math.sqrt(e2))*1.6*dt,sg=a.off>=b.off?1:-1;
+     a.off=clamp(a.off+sg*push,a.off0-1.8,a.off0+1.8);b.off=clamp(b.off-sg*push,b.off0-1.8,b.off0+1.8)}}}
+  drawPeds(dt);
   // cattle graze and wander slowly, dogs trot about and stop to sniff
   G.catF=(G.catF||0)+1;
   CATTLE.forEach((c,ci)=>{const ax=c.x-P.x,az=c.z-P.z,a2=ax*ax+az*az;let dt=G.dt;if(a2>160*160){if((G.catF+ci)%6)return;dt*=6}
@@ -4443,7 +4460,7 @@ function regionLocate(x,z){if(!MAPR||(Math.abs(x)<VB+40&&Math.abs(z)<VB+40))retu
   return [area,'Ahmedabad',pl&&pl.g||'અમદાવાદ','a'+area]}
 // traffic on the region roads keeps re-appearing around you so the highways never feel empty
 function respawnNear(tr){const cx=P.x+rr(-600,600),cz=P.z+rr(-600,600);for(let n=0;n<12;n++){const L=RSEG.get(rgk(cx+rr(-500,500),cz+rr(-500,500)));if(!L||!L.length)continue;
-  const s=pick(L);if(s.pl.L<150)continue;const d=Math.hypot((s.a[0]+s.b[0])/2-P.x,(s.a[1]+s.b[1])/2-P.z);if(d<220)continue;
+  const s=pick(L);if(s.pl.L<150||(tr.kind==='auto'&&noAutoRoad(s.pl)))continue;const d=Math.hypot((s.a[0]+s.b[0])/2-P.x,(s.a[1]+s.b[1])/2-P.z);if(d<220)continue;
   let crowd=0;for(const o of TR)if(o!==tr&&o.pl===s.pl&&Math.abs(o.s-s.s)<120)crowd++;if(crowd>=2)continue;   // not onto a stretch that already has traffic
   tr.pl=s.pl;tr.s=s.s;tr.ut=null;tr.tx=null;tr.nx=undefined;tr.v0=(tr.kind==='truck'?rr(13,18):tr.kind==='car'?rr(17,24):tr.kind==='auto'?rr(10,13):rr(13,17))*(s.k==='mot'?1.3:1);return}}
 
