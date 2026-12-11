@@ -27,6 +27,45 @@ manifest.webmanifest   installable-web-app metadata
 No build step and no server code. `index.html` loads three.js r147 and Google Fonts
 from public CDNs, so the game needs an internet connection but no backend.
 
+## Run it on your computer
+
+**1. Get the right branch — not `main`.**
+
+```bash
+git clone -b Graphical-Improvement--Mehul https://github.com/MPS-EXPLORER/amdavad.live
+```
+
+Already have a clone? Bring it onto the branch:
+
+```bash
+git fetch origin
+git checkout Graphical-Improvement--Mehul
+git pull
+```
+
+`git clone` without `-b`, and GitHub's **Download ZIP** button, both give you `main`.
+
+**2. Serve it — don't double-click `index.html`.**
+
+- **Windows:** double-click **`START-GAME.bat`**. It serves the folder and opens the
+  browser at http://localhost:8080/. Keep its window open while you play.
+- **VS Code:** right-click `index.html` → **Open with Live Server**.
+- **Anywhere with Node:** `npx http-server -c-1 .` then open http://localhost:8080/
+
+Opened straight from disk (`file://`), the browser refuses to load the map data and the
+city never appears.
+
+**3. Check you're on the new build.** The title screen shows, in amber:
+
+> NEW BUILD · 11 Dec 2026 · Graphical-Improvement--Mehul
+
+If it doesn't, you're running an old copy — press **Ctrl+Shift+R** to reload without the
+browser cache, and check step 1.
+
+**4. To demo what's new:** start the day, press **Esc**, then **Showcase**. Each button
+demonstrates one improvement: voices, the metro, the Discover tour, the city police,
+and the character chooser.
+
 ## Deploying
 
 Upload the contents of this repository to the web root. Keep the folder names exactly

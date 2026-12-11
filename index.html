@@ -319,7 +319,7 @@ body.ios:not(.standalone) #iosHint{display:block}
   <div id="pause" class="panel" hidden role="dialog" aria-label="Paused">
     <div class="pHead">Paused <span class="guj">વિરામ</span></div>
     <button id="pResume" class="pri">Resume</button>
-    <div class="pGrid"><button id="pMap">Map</button><button id="pGarage">Garage</button><button id="pLook">Shirt</button><button id="pTime">Time</button><button id="pCam">Camera</button><button id="pSound">Sound</button><button id="pTour">Discover</button><button id="pPhoto">Photo mode</button><button id="pFs" hidden>Full screen</button><button id="pHelp">Controls</button><button id="pGfx">Graphics</button><button id="pCred">Credits</button><button id="pUnstuck">Unstuck</button><button id="pRestart">Restart the day</button><button id="pQuit">Quit to title</button></div>
+    <div class="pGrid"><button id="pMap">Map</button><button id="pGarage">Garage</button><button id="pLook">Shirt</button><button id="pTime">Time</button><button id="pCam">Camera</button><button id="pSound">Sound</button><button id="pShow" class="pri">Showcase</button><button id="pTour">Discover</button><button id="pPhoto">Photo mode</button><button id="pFs" hidden>Full screen</button><button id="pHelp">Controls</button><button id="pGfx">Graphics</button><button id="pCred">Credits</button><button id="pUnstuck">Unstuck</button><button id="pRestart">Restart the day</button><button id="pQuit">Quit to title</button></div>
     <div id="pHelpBox" hidden></div>
     <div id="pGfxBox" hidden class="gfx">
       <label>Quality<select id="gQ"><option value="auto">Auto</option><option value="low">Low</option><option value="high">High</option></select></label>
@@ -426,6 +426,20 @@ body.ios:not(.standalone) #iosHint{display:block}
     <div class="eyebrow">Ahmedabad · 23.0245° N, 72.6908° E</div>
     <h1>Ahmedabad</h1>
     <div class="guj">અમદાવાદ · એક દિવસ</div>
+    <div id="buildTag" style="font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:#ffb43a;margin:.5em 0 .1em">NEW BUILD · 11 Dec 2026 · Graphical-Improvement--Mehul</div>
+    <details id="whatsNew" style="margin:.2em 0 .9em;font-size:13px;line-height:1.45;max-width:36em;color:inherit">
+      <summary style="cursor:pointer;color:#ffb43a;font-weight:600">What's new in this build</summary>
+      <ul style="margin:.5em 0 0;padding-left:1.2em">
+        <li>Choose your character: Gents, Ladies, Boy or Girl</li>
+        <li>NPCs speak their lines; the metro announces every station</li>
+        <li>Metro trains carry passengers and no longer pass through buildings</li>
+        <li>Traffic police across the whole city, with a 60 km/h city limit</li>
+        <li>Discover Amdavad tour: on foot ×5, cycle ×4, car ×2.5, bike ×2</li>
+        <li>No more flickering at road junctions; street lights moved off the road</li>
+        <li>Realistic car and motorbike wheels</li>
+        <li>Pause → <b>Showcase</b> demonstrates each of these on demand</li>
+      </ul>
+    </details>
     <p class="lede">One day as an 18-year-old in Ahmedabad. Start the morning on the Sabarmati Riverfront, then head east to Singarva, Raju's village on the edge of the city: do darshan, drink cutting cha by the highway, walk the talav and get to cricket practice before dark.</p>
     <div class="pick" id="pickMode"><span>Start</span>
       <button class="chip on" data-v="walk">On foot</button><button class="chip" data-v="scooter">Scooter</button><button class="chip" data-v="cycle">Cycle</button><button class="chip" data-v="bike">Bike</button>
@@ -1308,6 +1322,26 @@ function roadsideCity(minD,maxD,ox,oz){
   const q=cand[Math.floor(rnd()*cand.length)];
   return {x:q[0],z:q[1],ry:q[2]};
 }
+// The riverfront keeps its own roads (map/riverfront.json, in riverfront-local coordinates), so
+// from the promenade where the day starts the nearest city road is ~900 m away and no constable
+// could ever spawn. Its drivable roads (9 m and wider) are a spawn source too.
+let RF_BB=null;
+function inRiverfront(x,z){if(typeof RFD==='undefined'||!RFD||!RFD.roads)return false;
+  if(!RF_BB){let a=1e9,b=-1e9,c=1e9,d=-1e9;
+    for(const r of RFD.roads)for(let i=1;i<r.length-1;i+=2){a=Math.min(a,r[i]);b=Math.max(b,r[i]);c=Math.min(c,r[i+1]);d=Math.max(d,r[i+1])}
+    RF_BB=[a+RFX,b+RFX,c+RFZ,d+RFZ]}
+  return x>RF_BB[0]&&x<RF_BB[1]&&z>RF_BB[2]&&z<RF_BB[3]}
+function roadsideRF(minD,maxD,ox,oz){
+  if(typeof RFD==='undefined'||!RFD||!RFD.roads)return null;
+  const lx=ox-RFX,lz=oz-RFZ,cand=[];
+  for(const r of RFD.roads){if(r[0]<9)continue;
+    for(let i=1;i<r.length-3;i+=2){
+      const ax=r[i],az=r[i+1],bx=r[i+2],bz=r[i+3],mx=(ax+bx)/2,mz=(az+bz)/2,d=Math.hypot(mx-lx,mz-lz);
+      if(d<minD||d>maxD)continue;
+      cand.push([mx+RFX,mz+RFZ,Math.atan2(bx-ax,bz-az)]);if(cand.length>400)break}
+    if(cand.length>400)break}
+  if(!cand.length)return null;
+  const q=cand[Math.floor(rnd()*cand.length)];return {x:q[0],z:q[1],ry:q[2]}}
 function paxRig(){const g=rnd()<.5?'man':'woman';if(!FARE.rigs[g])FARE.rigs[g]=makeNpc({g,look:{},x:0,z:0,name:'Passenger'});const H=FARE.rigs[g];if(!H)return null;
   for(const k in FARE.rigs)if(FARE.rigs[k])FARE.rigs[k].root.visible=false;H.mesh.material=pick(PMATS[g]);H.root.visible=true;return H}
 function farePossible(){return P.mode==='auto'&&G.phase==='play'&&!G.scene&&!(M&&M.phase==='run')}
@@ -1390,7 +1424,7 @@ const VILL_R=880;
 function addHeat(n,why){if(G.scene||BOAT.on)return;const before=CH.stars;CH.heat=Math.min(6,CH.heat+n);CH.stars=CH.heat>=4.5?3:CH.heat>=2.5?2:CH.heat>=1?1:0;
   if(CH.stars>before){toast(why||'The traffic police noticed that.');if(AU.ctx){const t=AU.ctx.currentTime;bell(988,t,.06);bell(740,t+.15,.06)}}showHeat()}
 function showHeat(){const e=$('#heat');if(!e)return;e.hidden=CH.stars===0&&!CH.on;e.querySelectorAll('i').forEach((b,i)=>b.className=i<CH.stars?'on':'')}
-function copStart(){const p=roadside(110,170,P.x,P.z)||roadside(60,250,P.x,P.z)||roadsideCity(90,220,P.x,P.z)||roadsideCity(40,340,P.x,P.z);if(!p)return;
+function copStart(){const p=roadside(110,170,P.x,P.z)||roadside(60,250,P.x,P.z)||roadsideCity(90,220,P.x,P.z)||roadsideCity(40,340,P.x,P.z)||roadsideRF(80,220,P.x,P.z)||roadsideRF(30,340,P.x,P.z);if(!p)return;
   if(!CH.cop){const g=models.bike.clone(true);g.visible=true;g.traverse(o=>{if(o.isMesh)o.castShadow=true});const lb=new T.Group();
     CH.lights=[new T.Mesh(new T.BoxGeometry(.16,.1,.1),new T.MeshBasicMaterial({color:0xff2020})),new T.Mesh(new T.BoxGeometry(.16,.1,.1),new T.MeshBasicMaterial({color:0x2060ff}))];
     CH.lights[0].position.set(-.12,1.25,-.75);CH.lights[1].position.set(.12,1.25,-.75);lb.add(...CH.lights);g.add(lb);scene.add(g);CH.cop=g;
@@ -1408,7 +1442,7 @@ function caught(){const fine=100*Math.max(1,CH.stars),paid=Math.min(fine,G.money
     if(paid)addMoney(-paid);reveal('Challan','− ₹'+paid,paid<fine?'You were short, so he took what you had':'ટ્રાફિક પોલીસ');CH.heat=0;CH.stars=0;copEnd()})}
 function updatePolice(dt){if(G.phase!=='play'||G.scene||BOAT.on)return;const sp=Math.hypot(P.vx,P.vz),drive=P.mode!=='walk';
   // speeding: 50 km/h in the village, 100 km/h on the highways
-  if(drive){const inCity=!!(typeof CITYD!=='undefined'&&CITYD&&CITY.tiles&&CITY.T&&CITY.tiles.has(Math.floor(P.x/CITY.T)+','+Math.floor(P.z/CITY.T)));const lim=Math.hypot(P.x,P.z)<VILL_R?13.9:inCity?16.7:27.8;if(sp>lim+2)CH.heat=Math.min(6,CH.heat+(sp-lim)*.012*dt),CH.spT=(CH.spT||0)+dt;else CH.spT=0;
+  if(drive){const inCity=!!(typeof CITYD!=='undefined'&&CITYD&&CITY.tiles&&CITY.T&&CITY.tiles.has(Math.floor(P.x/CITY.T)+','+Math.floor(P.z/CITY.T)))||inRiverfront(P.x,P.z);const lim=Math.hypot(P.x,P.z)<VILL_R?13.9:inCity?16.7:27.8;if(sp>lim+2)CH.heat=Math.min(6,CH.heat+(sp-lim)*.012*dt),CH.spT=(CH.spT||0)+dt;else CH.spT=0;
     if(CH.spT>2&&!CH.warned){CH.warned=true;toast(lim<15?'Slow down in the village. 50 km/h here.':lim<20?'60 km/h on city roads. Ease off.':'Over 100 km/h. The highway police are watching.')}}
   const st=CH.heat>=4.5?3:CH.heat>=2.5?2:CH.heat>=1?1:0;if(st!==CH.stars){if(st>CH.stars&&AU.ctx){const t=AU.ctx.currentTime;bell(988,t,.06);bell(740,t+.15,.06)}CH.stars=st;showHeat()}
   if(!CH.on){CH.heat=Math.max(0,CH.heat-dt*.04);if(CH.stars>=1)copStart();return}
@@ -2019,7 +2053,10 @@ function rideHands(H,mode,vehicle){const G2=GRIPS[mode],veh=vehicle||models[mode
     for(const [k,gi] of [['L',0],['R',1]]){const g=G2[gi],tgt=veh.localToWorld(_ik.t.set(g[0],g[1],g[2])).clone(),pole=veh.localToWorld(_ik.p.set(g[0]*2.6,g[1]-.55,g[2]-.55)).clone();
       if(armIK(H['arm'+k].bone,H['fore'+k].bone,H['hand'+k],tgt,pole))short=true}
     if(!short||H.spine.rotation.x>.85)break;H.spine.rotation.x+=.05;H.root.updateMatrixWorld(true)}}
-function poseRide(H,seatY,seatZ,lean,crank){H.hips.position.set(0,seatY,seatZ);H.spine.rotation.x=lean;H.head.rotation.x=0;H.legL.rotation.z=H.legR.rotation.z=0;
+function poseRide(H,seatY,seatZ,lean,crank){
+  // a scaled-down rider still sits ON the seat
+  if(H===models.human&&PC.scale!==1){seatY/=PC.scale;seatZ/=PC.scale}
+  H.hips.position.set(0,seatY,seatZ);H.spine.rotation.x=lean;H.head.rotation.x=0;H.legL.rotation.z=H.legR.rotation.z=0;
   if(H.footL){H.footL.rotation.z=H.footR.rotation.z=0;H.footL.rotation.x=H.footR.rotation.x=0}
   if(crank===undefined){H.legL.rotation.x=H.legR.rotation.x=-1.25;H.shinL.rotation.x=H.shinR.rotation.x=1.45}
   else{H.legL.rotation.x=-1.05+.42*Math.sin(crank);H.legR.rotation.x=-1.05-.42*Math.sin(crank);H.shinL.rotation.x=1.05+.4*Math.cos(crank);H.shinR.rotation.x=1.05-.4*Math.cos(crank)}
@@ -2131,7 +2168,7 @@ const MODES={car:{label:'Car',max:46,accel:12,brake:26,rev:9,grip:7.5,turn:1.75,
 const P={mode:'car',x:-141,y:W.CITY_Y,z:110,h:0,vx:0,vz:0,vy:0,fs:0,onGround:true,steer:0,lean:0,pitch:0,ph:0,state:'ok',stT:0,safe:{x:-141,y:W.CITY_Y,z:110,h:0},safeT:0,step:0};
 const CAM={yaw:0,pitch:.2,off:0,mode:0,zoom:1,shake:0,pos:new T.Vector3(),look:new T.Vector3(),lastMouse:-9,orbit:0,fov:60};
 const CAMNAMES=['Chase cam','Far chase','First person','Cinematic'];
-const G={phase:'title',time:0,hour:17.78,hourT:17.78,lapse:false,night:0,envHour:-99,fogHour:-99,envT:0,muted:(()=>{try{return localStorage.getItem('singarva_sound')!=='on'}catch(e){return true}})(),fpsN:0,fpsT:0,checkedFps:false,lastLoc:'',locT:0,revealKey:'',fwT:2,hornT:4};
+const G={phase:'title',time:0,hour:17.78,hourT:17.78,lapse:false,night:0,envHour:-99,fogHour:-99,envT:0,muted:(()=>{try{return localStorage.getItem('singarva_sound')==='off'}catch(e){return false}})(),fpsN:0,fpsT:0,checkedFps:false,lastLoc:'',locT:0,revealKey:'',fwT:2,hornT:4};
 const ST={walk:0,ride:0,top:0,bells:0,splash:0,bumps:0,t0:0};
 const keys={};let jumpPressed=false,hornPressed=false;
 const TOUCH={x:0,y:0,on:false,jump:false};
@@ -2275,7 +2312,10 @@ function updatePlayer(dt){
   if(P.act&&P.act.ax!==undefined&&Math.hypot(P.x-P.act.ax,P.z-P.act.az)>(P.act.k==='fall'?3:.6)){P.act=null;clipStop()}
   if(P.act&&P.mode==='walk'){const a=P.act;clipTick(dt);if(P.act===a){P.vx=P.vz=0;P.h=a.ah}}
   else if(heroRide()){if(P.mode==='cycle'){clipPlay('Bicycle_Ride',{loop:true});const rps=P.fs*2.1/(2*Math.PI);clipTick(dt,rps*2);if(models.cycleCrank&&ACT.action)models.cycleCrank.rotation.x=-ACT.action.time*Math.PI}
-    else{clipPlay('Motorbike_Ride',{loop:true});clipTick(dt)}}
+    else{clipPlay('Motorbike_Ride',{loop:true});clipTick(dt);
+      // the ride clip leaves Raju's left arm raised in the air (it is like that in the live build too);
+      // after the clip has posed him, put both hands back on the grips - the same IK the other riders use
+      rideHands(H,'bike')}}
   else if(clipStop(),P.mode==='walk'){if(!P.gait)P.gait={ph:0,w:0};gait(H,P.gait,sp1,dt,!P.onGround);
     const ps=Math.floor(P.gait.ph*2);if(ps!==P.step&&P.onGround&&sp1>.5&&AU.ctx){P.step=ps;noiseHit(AU.ctx.currentTime,.07,600,200,run2(sp1))}}
   else if(P.mode==='bike'){poseRide(H,.92,-.12,.2+clamp(P.fs/36,0,1)*.15);rideHands(H,'bike')}
@@ -2468,7 +2508,8 @@ function voxInit(){if(typeof speechSynthesis==='undefined')return;
 // g: man | woman | boy | girl.  o.native: the same line in Devanagari, for a hi/gu voice.
 // o.cut interrupts what is being said (announcements); o.force skips the crowd-control gap.
 function vox(text,g,o){o=o||{};
-  if(!VOX.ok||G.muted||!text)return;
+  if(typeof speechSynthesis==='undefined'||G.muted||!text)return;
+  if(!VOX.ok){try{VOX.list=speechSynthesis.getVoices()||[];voxPick()}catch(e){}}   // voices can arrive late
   const now=performance.now();
   if(!o.force&&now-VOX.t<900)return;
   VOX.t=now;
@@ -2477,8 +2518,10 @@ function vox(text,g,o){o=o||{};
   if(o.native&&VOX.nat){v=VOX.nat;line=o.native}
   else v=(g==='woman'||g==='girl')?(VOX.fem||VOX.en):(VOX.male||VOX.en);
   try{if(o.cut)speechSynthesis.cancel();
+    speechSynthesis.resume();                 // Chrome on Windows can leave the queue paused after idle
     const u=new SpeechSynthesisUtterance(line);
-    if(v){u.voice=v;u.lang=v.lang}
+    if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';
+    VOX.cur=u;                                // a collected utterance can be cut off mid-sentence
     u.pitch=Math.max(0,Math.min(2,gg.p));u.rate=Math.max(.1,Math.min(2,gg.r*(o.rate||1)));u.volume=o.vol==null?1:o.vol;
     speechSynthesis.speak(u)}catch(e){}}
 function voxStop(){try{speechSynthesis.cancel()}catch(e){}}
@@ -2513,7 +2556,55 @@ $('#bCar').onclick=()=>toggleGarage();$('#gClose').onclick=()=>toggleGarage(fals
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $('#phCam').onclick=cycleCam;$('#phTime').onclick=nextTime;$('#phSnap').onclick=()=>{G.snap=true};$('#phDone').onclick=()=>photoMode(false);
 // Unstuck (R on a keyboard): back to the last solid ground
+// ================= SHOWCASE =================
+// Everything this build adds, on demand, from the pause menu - so each improvement can be shown
+// in a minute instead of waiting for the right moment in play: hear the voices, get guided to a
+// metro station, start the tour, see how the city police work, change character.
+const BUILD='11 Dec 2026 · Graphical-Improvement--Mehul';
+try{console.info('Amdavad build: '+BUILD)}catch(e){}
+let SC_EL=null;
+function scStation(){let best=null,bd=1e18;
+  try{for(const st of METRO.stations){const d=(st.x-P.x)**2+(st.z-P.z)**2;if(d<bd){bd=d;best=st}}}catch(e){}
+  return best}
+function scSay(lines){if(G.muted)toggleSound();
+  let t=0;for(const [txt,g,o] of lines){setTimeout(()=>vox(txt,g,Object.assign({force:true},o||{})),t);t+=2300}}
+function scClose(){if(SC_EL)SC_EL.hidden=true;const pz=$('#pause');if(pz)pz.style.visibility=''}
+function scOpen(){
+  if(!SC_EL){
+    const d=document.createElement('div');d.id='showcase';d.className='panel';d.hidden=true;
+    d.setAttribute('role','dialog');d.setAttribute('aria-label','Showcase');
+    d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;'+
+      'width:min(380px,92vw);padding:16px 16px 12px;display:flex;flex-direction:column;gap:8px';
+    const row=(k,label,sub)=>'<button data-k="'+k+'" style="text-align:left;padding:10px 12px;line-height:1.3">'+
+      label+(sub?'<br><span style="opacity:.7;font-size:12px">'+sub+'</span>':'')+'</button>';
+    d.innerHTML='<div class="pHead">Showcase <span class="guj">નવું</span></div>'+
+      '<div style="font-size:12px;opacity:.75;margin:-2px 0 4px">Build '+BUILD+'</div>'+
+      row('voice','\u{1F50A} Hear the voices','NPCs speak their lines; the metro announces stations')+
+      row('metro','\u{1F687} Guide me to the metro','Trains now carry passengers and run clear of buildings')+
+      row('tour','\u{1F5FA} Discover Amdavad tour','5 places. On foot ×5, cycle ×4, car ×2.5, bike ×2')+
+      row('police','\u{1F46E} City police','Now patrol all of Ahmedabad, not just Singarva')+
+      row('who','\u{1F9CD} Change character','Gents, Ladies, Boy or Girl — reloads to the title')+
+      '<button data-k="close" class="pri" style="margin-top:4px">Close</button>';
+    d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+      if(k==='close'){scClose();return}
+      if(k==='voice'){const st=scStation();
+        scSay([['Arey, joine chal ne!','man',{native:VOX_NATIVE['Arey, joine chal ne!']}],
+               ['Dhyan thi, dikra!','woman',{native:VOX_NATIVE['Dhyan thi, dikra!']}],
+               ['Next station. '+(st?st.name:'Sabarmati'),'woman',{rate:.94}]]);
+        toast('Speaking… (sound is on)');return}
+      if(k==='metro'){const st=scStation();
+        if(!st){toast('The metro is still loading.');return}
+        setWaypoint(st.x,st.z);scClose();pausePanel(false);
+        toast('Follow the beam to '+st.name+' metro. Ride it to hear the announcements.');return}
+      if(k==='tour'){scClose();pausePanel(false);if(!DISC.on)discStart();else toast('The tour is already running.');return}
+      if(k==='police'){toast('City roads: 60 km/h · village 50 · highway 100. Go over and a constable comes after you.');return}
+      if(k==='who'){location.reload();return}
+    });
+    document.body.appendChild(d);SC_EL=d}
+  const pz=$('#pause');if(pz)pz.style.visibility='hidden';   // one panel at a time, so nothing shows through
+  SC_EL.hidden=false}
 {const tb=$('#pTour');if(tb)tb.addEventListener('click',()=>{pausePanel(false);DISC.on?discStop():discStart()})}
+{const sb=$('#pShow');if(sb)sb.addEventListener('click',()=>scOpen())}
 $('#pUnstuck').addEventListener('click',()=>{pausePanel(false);if(METRO.ride||BUSR.riding||BOAT.on){toast(METRO.ride?'Get off the train first':BOAT.on?'Go ashore first':'Get off the bus first');return}if(P.act){P.act=null;clipStop()}resetToSafe();toast('Back on solid ground')});
 // touch
 if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
@@ -3869,7 +3960,9 @@ function clipPlay(n,o={}){const c=ACT.clips[n];if(!c||!ACT.mixer)return false;if
 function clipStop(){if(!ACT.cur)return;ACT.mixer.stopAllAction();ACT.cur=null;ACT.action=null;ACT.end=null;restPose(ACT.H)}
 function clipTick(dt,speed=1){if(ACT.cur)ACT.mixer.update(dt*speed)}
 // riding the hero's own bicycle and motorbike: the rider's clip already has the hands on the grips and the feet on the pedals
-const heroRide=()=>(P.mode==='cycle'&&models.cycle&&models.cycle.userData.hero)||(P.mode==='bike'&&models.bike&&models.bike.userData.hero);
+// the hero cycle and bike are posed by Raju's own clips; any other rider has none to play, so it must fall
+// through to the procedural poseRide() below - otherwise Ladies, Boy and Girl stood straight through the bike
+const heroRide=()=>(P.mode==='cycle'&&models.cycle&&models.cycle.userData.hero&&hasClip('Bicycle_Ride'))||(P.mode==='bike'&&models.bike&&models.bike.userData.hero&&hasClip('Motorbike_Ride'));
 function heroVehicle(g,kind,wheelR){if(!HERO_PROPS||!HERO_PROPS[kind])return null;const p=HERO_PROPS[kind].clone(true);
   g.children.slice().forEach(c=>c.visible=false);g.add(p);g.userData.hero=true;const W2=[];
   p.traverse(o=>{if(/FrontWheel|RearWheel/.test(o.name))W2.push({spin:o,r:wheelR,front:false})});return {p,W2,crank:p.getObjectByName(kind+'_Crank')}}
