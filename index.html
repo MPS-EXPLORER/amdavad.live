@@ -430,6 +430,8 @@ body.ios:not(.standalone) #iosHint{display:block}
     <details id="whatsNew" style="margin:.2em 0 .9em;font-size:13px;line-height:1.45;max-width:36em;color:inherit">
       <summary style="cursor:pointer;color:#ffb43a;font-weight:600">What's new in this build</summary>
       <ul style="margin:.5em 0 0;padding-left:1.2em">
+        <li><b>Real building types across Ahmedabad:</b> hospitals, temples, schools, offices, hotels, markets and industry each look like what they are, with name boards on 187 real landmarks</li>
+        <li>Every building styled by its real height: houses, 3-5 floor and 6-9 floor apartments, glass towers</li>
         <li>Choose your character: Gents, Ladies, Boy or Girl</li>
         <li>NPCs speak their lines; the metro announces every station</li>
         <li>Metro trains carry passengers and no longer pass through buildings</li>
@@ -3443,7 +3445,78 @@ function landmarkCards(add){for(const l of LM){if(!l.name)continue;let x=l.x,z=l
 // tools/extract_city.py + tools/build_city.py). The city is cut into 400 m tiles; only tiles near the camera are built
 // (a few per frame, so nothing stalls) and drawn. Each tile is a handful of merged meshes: walls in four painted facade
 // styles, roofs with water tanks, and streets. Every building is solid.
-let CITYD=null;const RF_GROUND_X=1130,RF_GROUND_Z=3660,CSEG=new Map(),CITY={T:400,tiles:new Map(),queue:[],mats:null,t:0,built:0};
+let CITYD=null;
+// ================= BUILDING TYPES =================
+// map/btypes.json gives each of city.json's 67,707 footprints a type, matched from OpenStreetMap: hospitals, clinics,
+// temples, schools, colleges, offices, towers, hotels, markets, industry, civic buildings. Each type gets its own facade,
+// colour and rooftop: a red cross on a hospital, a shikhara and flag on a temple, a tricolour over a school, a mast on an
+// office tower, an awning over a shop - and the 186 named ones carry a name board. Everything else is styled by its real
+// height: houses, 3-5 floor apartments, 6-9 floor blocks, glass towers over 28 m. If the file is missing nothing changes.
+let BTYPE=null;
+const BT_STYLE={H:[0,['#f6f7f8','#eef3f5']],h:[0,['#f3f6f7','#e8f1ee']],L:[2,['#e9d6b6','#d9c3a0']],S:[3,['#eab54d','#e4a948']],
+  C:[3,['#d39a62','#c98d57']],W:[1,['#f4d79a','#f1cf8a','#f6e2b8']],U:[1,['#e7cfa3','#dcc08f']],V:[0,['#e6d0a6','#e0c592']],
+  M:[1,['#f0c9a0','#e9b88a','#f2d6b3']],O:[2,['#b8c7d1','#a9bac6']],T:[2,['#a9bdca','#9fb3c2']],N:[3,['#c4bfb5','#b9b4aa']],
+  F:[0,['#f7f7f5']],X:[0,['#e3cfa8']],P:[0,['#e9e4da']],R:[0,['#efe4d2','#e6dccb','#e9e0d6','#dfe6ea']],r:[0,['#f1e6d4','#ece2cf','#f0dcd2','#e4ebe0']]};
+const BT_BOARD={H:['#c1121f','#fff'],h:['#2a9d8f','#fff'],L:['#5b3a29','#f6d58e'],S:['#1d4e89','#fff'],C:['#1d4e89','#fff'],
+  W:['#e85d04','#fff'],U:['#6a4c93','#fff'],V:['#264653','#fff'],M:['#2b2d42','#ffd166'],O:['#1b263b','#fff'],T:['#1b263b','#fff'],
+  N:['#495057','#fff'],F:['#d00000','#fff'],X:['#14213d','#fca311'],P:['#2d6a4f','#fff']};
+function bstyle(b,rnd){
+  const st=BT_STYLE[b.ty];
+  if(st)return {s:st[0],c:st[1][Math.floor(rnd()*st[1].length)]};
+  if(b.h>28)return {s:2,c:['#b3c3ce','#a7b8c4','#bccad3'][Math.floor(rnd()*3)]};          // glass tower
+  if(b.h>16)return {s:0,c:['#efe4d2','#e6dccb','#f0dcd2','#dfe6ea','#ece6da'][Math.floor(rnd()*5)]};   // 6-9 floor block
+  const wc=CITY_WALL[b.s];return {s:b.s,c:wc[Math.floor(rnd()*wc.length)]};             // houses and 3-5 floors: as before
+}
+const BT_GEO={};
+function btGeo(k){if(BT_GEO[k])return BT_GEO[k];
+  const g=k==='box'?new T.BoxGeometry(1,1,1):k==='cone'?new T.ConeGeometry(1,1,8):k==='cyl'?new T.CylinderGeometry(1,1,1,8):null;
+  return BT_GEO[k]=g.toNonIndexed()}
+const _btm=new T.Matrix4(),_btq=new T.Quaternion(),_bte=new T.Euler(),_btv=new T.Vector3(),_bts=new T.Vector3(),_btc=new T.Color();
+function btAdd(prop,kind,x,y,z,sx,sy,sz,ry,col){
+  const g=btGeo(kind),P2=g.attributes.position.array,N=g.attributes.normal.array;
+  _bte.set(0,ry||0,0);_btq.setFromEuler(_bte);_btm.compose(_btv.set(x,y,z),_btq,_bts.set(sx,sy,sz));
+  const nm=new T.Matrix3().getNormalMatrix(_btm);_btc.set(col);
+  for(let i=0;i<P2.length;i+=3){_btv.set(P2[i],P2[i+1],P2[i+2]).applyMatrix4(_btm);prop.p.push(_btv.x,_btv.y,_btv.z);
+    _bts.set(N[i],N[i+1],N[i+2]).applyMatrix3(nm).normalize();prop.n.push(_bts.x,_bts.y,_bts.z);prop.c.push(_btc.r,_btc.g,_btc.b)}}
+// ox,oz: centre of the footprint's oriented box; W along the u axis (cos ry,-sin ry), D along v (sin ry,cos ry); h roof height
+function bprops(b,prop,signs,tanks,rnd,ox,oz,W,D,ry,h){
+  const t=b.ty,m=Math.min(W,D),vx=Math.sin(ry),vz=Math.cos(ry);
+  if(t==='H'||t==='h'){const s=Math.max(2.5,Math.min(m*.42,12)),red=t==='H'?'#d62828':'#2a9d8f';      // roof cross
+    btAdd(prop,'box',ox,h+.12,oz,s,.24,s*.32,ry,red);btAdd(prop,'box',ox,h+.12,oz,s*.32,.24,s,ry,red);
+    btAdd(prop,'box',ox,h+.05,oz,s*1.15,.1,s*1.15,ry,'#ffffff');
+    // from the street the roof cross is out of sight: a coloured band round the top floor marks it from every side
+    btAdd(prop,'box',ox,h-.75,oz,W+.35,1.1,D+.35,ry,red);btAdd(prop,'box',ox,Math.min(3.6,h*.3),oz,W+.3,.35,D+.3,ry,red)}
+  else if(t==='W'){const r=Math.max(1.3,Math.min(m*.24,5.5));                                          // shikhara + flag
+    btAdd(prop,'box',ox,h+r*.35,oz,r*1.5,r*.7,r*1.5,ry,'#f1d29a');
+    btAdd(prop,'cone',ox,h+r*.7+r*1.25,oz,r*.85,r*2.5,r*.85,0,'#f0c078');
+    btAdd(prop,'cyl',ox,h+r*3.2+1.4,oz,.06,2.8,.06,0,'#6b4a2c');
+    btAdd(prop,'box',ox+.55,h+r*3.2+2.3,oz,1.1,.7,.04,ry,'#ff7a00');btAdd(prop,'box',ox,h-.5,oz,W+.3,.8,D+.3,ry,'#e8862a')}
+  else if(t==='S'||t==='C'){const fx=ox+vx*(D/2-1),fz=oz+vz*(D/2-1);                                    // flagpole + tricolour
+    btAdd(prop,'cyl',fx,h+2.6,fz,.06,5.2,.06,0,'#d9d9d9');
+    btAdd(prop,'box',fx+.7,h+4.95,fz,1.3,.28,.03,ry,'#ff9933');btAdd(prop,'box',fx+.7,h+4.67,fz,1.3,.28,.03,ry,'#ffffff');
+    btAdd(prop,'box',fx+.7,h+4.39,fz,1.3,.28,.03,ry,'#138808')}
+  else if(t==='O'||t==='T'||t==='L'||(!BT_STYLE[t]&&h>28)){                                           // parapet + mast
+    btAdd(prop,'box',ox,h+.45,oz,W*.98,.9,D*.98,ry,t==='L'?'#c9a45c':'#7f8c96');
+    btAdd(prop,'box',ox,h+.95,oz,W*.9,.2,D*.9,ry,'#9aa5ae');
+    btAdd(prop,'box',ox+(rnd()-.5)*W*.4,h+2.2,oz+(rnd()-.5)*D*.4,Math.min(5,W*.3),2.6,Math.min(4,D*.3),ry,'#c2c9cf');
+    if(h>28)btAdd(prop,'cyl',ox,h+6,oz,.12,9,.12,0,'#d0d4d8')}
+  else if(t==='M'){const aw=['#c1121f','#1d4e89','#2d6a4f','#e85d04','#6a4c93'][Math.floor(rnd()*5)];      // awning on the front
+    btAdd(prop,'box',ox+vx*(D/2+.7),3.1,oz+vz*(D/2+.7),W*.94,.14,1.5,ry,aw)}
+  else if(t==='N'){btAdd(prop,'box',ox,h+.25,oz,W*.97,.5,D*.97,ry,'#5f7f9a')}                         // tin roof
+  else if(t==='F'){btAdd(prop,'box',ox+vx*(D/2+4),5.2,oz+vz*(D/2+4),W*1.1,.5,7,ry,'#ffffff');btAdd(prop,'box',ox+vx*(D/2+4),5.55,oz+vz*(D/2+4),W*1.1,.2,7.05,ry,'#d00000')}
+  else if(h>16){btAdd(prop,'box',ox,h+.4,oz,W*.98,.8,D*.98,ry,'#d8d0c2');                            // apartment parapet + tanks
+    tanks.push([ox+(rnd()-.5)*W*.5,h,oz+(rnd()-.5)*D*.5]);if(rnd()<.6)tanks.push([ox+(rnd()-.5)*W*.5,h,oz+(rnd()-.5)*D*.5])}
+  if(b.nm&&W>4)signs.push({nm:b.nm,ty:t,x:ox+vx*(D/2+.12),z:oz+vz*(D/2+.12),y:Math.min(h-1.2,Math.max(3.2,h*.62)),ry,w:Math.min(W*.85,16)})}
+function btSign(s){
+  const col=BT_BOARD[s.ty]||['#1b263b','#fff'],c=mk(512,96),g=c.getContext('2d');
+  g.fillStyle=col[0];g.fillRect(0,0,512,96);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,0,512,6);
+  let fs=54;g.font='700 '+fs+'px system-ui,Segoe UI,Arial';while(g.measureText(s.nm).width>480&&fs>22){fs-=2;g.font='700 '+fs+'px system-ui,Segoe UI,Arial'}
+  g.fillStyle=col[1];g.textAlign='center';g.textBaseline='middle';
+  if(s.ty==='H'){g.fillText('✚  '+s.nm,256,50)}else g.fillText(s.nm,256,50);
+  const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;tx.anisotropy=4;
+  const hgt=s.w*96/512,m=new T.Mesh(new T.PlaneGeometry(s.w,hgt),new T.MeshBasicMaterial({map:tx,toneMapped:false}));
+  m.position.set(s.x,s.y,s.z);m.rotation.y=s.ry;m.layers.set(1);return m}
+const RF_GROUND_X=1130,RF_GROUND_Z=3660,CSEG=new Map(),CITY={T:400,tiles:new Map(),queue:[],mats:null,t:0,built:0};
 function cityInBox(x,z,pad=0){const b=CITYD&&CITYD.bbox;return !!b&&x>b[0]-pad&&x<b[2]+pad&&z>b[1]-pad&&z<b[3]+pad}
 // facade textures: one repeat = 2 window bays x 2 floors (7 m x 6.4 m), drawn light so each building's wall colour tints it
 function cityFacade(style){const S=256,c=mk(S,S),g=c.getContext('2d');g.fillStyle='#f4f1ea';g.fillRect(0,0,S,S);
@@ -3499,9 +3572,9 @@ function metroBlocks(P){if(!METRO.lines.length)return false;const G2=50;
   return false}
 // decode the delta-packed footprints and streets once
 function cityPrep(){const tiles=CITY.tiles,T2=CITY.T,key=(x,z)=>Math.floor(x/T2)+','+Math.floor(z/T2),tile=k=>{let t=tiles.get(k);if(!t){t={k,b:[],r:[],built:false,g:null};tiles.set(k,t)}return t};
-  for(const b of CITYD.b){const pts=[];let x=b[2]/10,z=b[3]/10;pts.push([x,z]);for(let i=4;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10;pts.push([x,z])}
+  for(let bi=0;bi<CITYD.b.length;bi++){const b=CITYD.b[bi];const pts=[];let x=b[2]/10,z=b[3]/10;pts.push([x,z]);for(let i=4;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10;pts.push([x,z])}
     let cx=0,cz=0;for(const p of pts){cx+=p[0];cz+=p[1]}cx/=pts.length;cz/=pts.length;if(landmarkAt(cx,cz)||metroBlocks(pts))continue;
-    const t=tile(key(cx,cz));t.b.push({h:b[0]/10,s:b[1],pts,cx,cz});const [x0,z0]=t.k.split(',').map(Number);t.cx=(x0+.5)*T2;t.cz=(z0+.5)*T2}
+    const t=tile(key(cx,cz));t.b.push({h:b[0]/10,s:b[1],pts,cx,cz,ty:BTYPE?BTYPE.t[bi]:'.',nm:BTYPE&&BTYPE.n?BTYPE.n[bi]:null});const [x0,z0]=t.k.split(',').map(Number);t.cx=(x0+.5)*T2;t.cz=(z0+.5)*T2}
   for(const r of CITYD.r){const pts=[];let x=r[1]/10,z=r[2]/10;pts.push([x,z]);for(let i=3;i<r.length;i+=2){x+=r[i]/10;z+=r[i+1]/10;pts.push([x,z])}
     const m=pts[pts.length>>1];if(landmarkAt(m[0],m[1]))continue;const t=tile(key(m[0],m[1]));t.r.push({c:r[0],pts});
     // the minimap's near view and the overview map show the real streets too
@@ -3510,9 +3583,9 @@ function cityPrep(){const tiles=CITY.tiles,T2=CITY.T,key=(x,z)=>Math.floor(x/T2)
 // A tile is built a little at a time: the generator pauses whenever this frame's budget (CITY.dl) is spent, and after each
 // finished mesh (so its upload to the GPU gets a frame of its own). cityBuildTile runs one straight through.
 function* cityTileGen(t){const M=cityMats(),g=new T.Group(),rnd=mulberry(t.k.length*7919+Math.round(t.cx*13+t.cz*7)),
-    walls=[[],[],[],[]].map(()=>({p:[],n:[],u:[],c:[]})),roof={p:[],n:[],c:[]},tanks=[],col=new T.Color();let nb=0;
+    walls=[[],[],[],[]].map(()=>({p:[],n:[],u:[],c:[]})),roof={p:[],n:[],c:[]},prop={p:[],n:[],c:[]},signs=[],tanks=[],col=new T.Color();let nb=0;
   scene.add(g);t.g=g;
-  for(const b of t.b){if((++nb&15)===0&&performance.now()>CITY.dl)yield;const P=b.pts,n=P.length,h=b.h,wc=CITY_WALL[b.s],tint=col.set(wc[Math.floor(rnd()*wc.length)]),W=walls[b.s];
+  for(const b of t.b){if((++nb&15)===0&&performance.now()>CITY.dl)yield;const P=b.pts,n=P.length,h=b.h,bs=bstyle(b,rnd),tint=col.set(bs.c),W=walls[bs.s];
     let run=0;
     for(let i=0;i<n;i++){const a=P[i],q=P[(i+1)%n],dx=q[0]-a[0],dz=q[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)continue;
       let nx=dz/L,nz=-dx/L;const mx=(a[0]+q[0])/2-b.cx,mz=(a[1]+q[1])/2-b.cz;const out=nx*mx+nz*mz>=0;if(!out){nx=-nx;nz=-nz}
@@ -3531,11 +3604,14 @@ function* cityTileGen(t){const M=cityMats(),g=new T.Group(),rnd=mulberry(t.k.len
     let bi=0,bl=0;for(let i=0;i<n;i++){const q=P[(i+1)%n],l=Math.hypot(q[0]-P[i][0],q[1]-P[i][1]);if(l>bl){bl=l;bi=i}}
     const q=P[(bi+1)%n],ry=Math.atan2(-(q[1]-P[bi][1]),q[0]-P[bi][0]),cs=Math.cos(ry),sn=Math.sin(ry);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
     for(const p of P){const dx=p[0]-b.cx,dz=p[1]-b.cz,u=dx*cs-dz*sn,v=dx*sn+dz*cs;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
-    const uc=(u0+u1)/2,vc=(v0+v1)/2;orientedCol(b.cx+uc*cs+vc*sn,b.cz-uc*sn+vc*cs,(u1-u0)*.96,(v1-v0)*.96,ry,h)}
+    const uc=(u0+u1)/2,vc=(v0+v1)/2;orientedCol(b.cx+uc*cs+vc*sn,b.cz-uc*sn+vc*cs,(u1-u0)*.96,(v1-v0)*.96,ry,h);
+    bprops(b,prop,signs,tanks,rnd,b.cx+uc*cs+vc*sn,b.cz-uc*sn+vc*cs,u1-u0,v1-v0,ry,h)}
   const mesh=(d,mat,uv)=>{if(!d.p.length)return;const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(d.p,3));geo.setAttribute('normal',new T.Float32BufferAttribute(d.n,3));
     if(uv)geo.setAttribute('uv',new T.Float32BufferAttribute(d.u,2));geo.setAttribute('color',new T.Float32BufferAttribute(d.c,3));geo.computeBoundingSphere();const m=new T.Mesh(geo,mat);m.castShadow=!IS_PHONE;m.receiveShadow=true;m.layers.set(1);g.add(m)};
   for(let i=0;i<4;i++)if(walls[i].p.length){mesh(walls[i],M.wall[i],true);yield 'mesh'}
   mesh(roof,M.roof,false);yield 'mesh';
+  if(prop.p.length){mesh(prop,M.roof,false);yield 'mesh'}
+  for(const sg of signs)g.add(btSign(sg));
   if(tanks.length){const im=new T.InstancedMesh(M.tankGeo,M.tank,tanks.length),mt=new T.Matrix4();tanks.forEach((p,i)=>im.setMatrixAt(i,mt.makeTranslation(p[0],p[1],p[2])));im.computeBoundingSphere&&im.computeBoundingSphere();im.layers.set(1);g.add(im)}
   // streets: ribbons with mitred joints; main streets carry lane markings
   const RW=[14,10,6.5,4],road=[{p:[],n:[],u:[]},{p:[],n:[],u:[]}];let nr=0;
@@ -4538,6 +4614,6 @@ function init(){
   }catch(err){console.error(err);$('#status').textContent='Could not build Ahmedabad: '+err.message}
 }
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
-else fetch('map/singarva.json').then(r=>{if(!r.ok)throw new Error('map file missing');return r.json()}).then(d=>{MAPV=d;$('#status').textContent='Loading the highways around Ahmedabad…';return Promise.all([fetch('map/region.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/riverfront.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/city.json').then(r=>r.ok?r.json():null).catch(()=>null)])}).then(([rd,rfd,cd])=>{MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;$('#status').textContent='Loading the Blender models…';loadAssets(()=>loadPeople(()=>setTimeout(init,40)))}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
+else fetch('map/singarva.json').then(r=>{if(!r.ok)throw new Error('map file missing');return r.json()}).then(d=>{MAPV=d;$('#status').textContent='Loading the highways around Ahmedabad…';return Promise.all([fetch('map/region.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/riverfront.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/city.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/btypes.json').then(r=>r.ok?r.json():null).catch(()=>null)])}).then(([rd,rfd,cd,bt])=>{MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;$('#status').textContent='Loading the Blender models…';loadAssets(()=>loadPeople(()=>setTimeout(init,40)))}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
