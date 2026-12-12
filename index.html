@@ -12,9 +12,24 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Ahmedabad · One Day</title>
+<script>
+  // Replace G-XXXXXXXXXX with the real Measurement ID. The guard below means the placeholder
+  // version loads nothing and throws no console errors, so this is safe to ship as-is.
+  window.GA4_ID = 'G-XXXXXXXXXX';
+  if (window.GA4_ID && window.GA4_ID.indexOf('XXXX') === -1) {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + window.GA4_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', window.GA4_ID);
+  }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Anek+Gujarati:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=Anek+Gujarati:wght@500;700;800&display=swap">
 <style>
 /* Layout: full-bleed live 3D canvas, glass HUD pinned to the four corners, kite-saffron accent */
 :root{
@@ -109,9 +124,6 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 body.paused #touch,body.paused #prompt{display:none!important}
 body.bmOpen #touch,body.garageOpen #touch{display:none!important}   /* the stick and buttons sat on top of the map and the garage */
 /* place cards on the full map: pick one to travel there */
-#bmPlaces{display:flex;gap:8px;overflow-x:auto;flex:0 0 auto;padding:2px}
-#bmPlaces button{flex:0 0 auto;width:156px;text-align:left;border:1px solid var(--line);background:rgba(14,13,11,.85);border-radius:12px;padding:8px 11px;cursor:pointer}
-#bmPlaces button:hover{border-color:var(--saffron)}#bmPlaces button b{display:block;font-size:13.5px}#bmPlaces button i{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-top:2px}#bmPlaces button .guj{font-family:var(--guj);font-size:12px;color:var(--saffron)}
 /* travel fade and villagers' speech bubbles */
 #busInfo{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:9px 16px;font-size:14px;font-weight:600;white-space:nowrap;border-color:rgba(79,163,255,.65)}
 #pause .gfx{display:grid;gap:6px;font-size:13px;margin-top:6px}#pause .gfx[hidden]{display:none}#pause .gfx label{display:flex;justify-content:space-between;align-items:center;gap:10px}#pause .gfx select{background:#1c1f24;color:#f4efe6;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px 6px}#pause .gNote{opacity:.7;font-size:11.5px}#pCredBox{line-height:1.55;font-size:12px}
@@ -151,11 +163,80 @@ body.metro #joy,body.metro #tJump,body.metro #tSwap,body.metro #tPunch,body.metr
 #navDist{font-size:24px;font-weight:800;line-height:1.05}#navTxt{font-size:14px;font-weight:600;color:var(--paper)}#navLeft{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:2px}
 @media (max-width:720px){#navBox{top:auto;bottom:calc(200px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 30px)}}
 #wpInfo{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));top:calc(196px + env(safe-area-inset-top,0px));padding:6px 12px;font-family:var(--mono);font-size:12px;color:#7ff0e6;border-color:rgba(34,211,197,.5)}
-#bigmap{position:fixed;inset:0;z-index:16;pointer-events:auto;background:rgba(8,9,12,.72);backdrop-filter:blur(6px);display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 18px;gap:10px}
+/* ---------- full map: an indigo-dyed cloth, with the day's plan running down its edge like a kite string ---------- */
+#bigmap{--neel:#151d3f;--neel-deep:#0e1431;--neel-lift:#1c2651;--khadi:#efe6d2;--khadi-mute:rgba(239,230,210,.64);--khadi-line:rgba(239,230,210,.12);
+  position:fixed;inset:0;z-index:16;pointer-events:auto;display:grid;grid-template-columns:minmax(268px,324px) 1fr;background:var(--neel-deep);color:var(--khadi);font-size:14px}
 #bigmap[hidden]{display:none}
-#bm{flex:1;width:100%;min-height:0;border-radius:14px;border:1px solid rgba(255,244,228,.18);cursor:crosshair;touch-action:none}
-.bmBar{display:flex;align-items:center;gap:14px;padding:10px 14px;flex-wrap:wrap}.bmBar b{font-size:17px}.bmBar .guj{color:var(--saffron);font-family:'Anek Gujarati',sans-serif}
-#bmInfo{flex:1;color:var(--mute);font-size:13px}.bmBar button{pointer-events:auto}
+:where(#bigmap) .guj{font-family:var(--guj);font-size:inherit;font-weight:700;color:inherit;opacity:1;margin:0}
+#bmRail{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;padding:calc(20px + env(safe-area-inset-top,0px)) 10px 0 env(safe-area-inset-left,0px)}
+/* the selvedge: two offset rows of tie-dye dots where the rail meets the map */
+#bmRail::after{content:"";position:absolute;top:0;bottom:0;right:0;width:10px;pointer-events:none;opacity:.55;
+  background:radial-gradient(circle at 2.5px 2.5px,var(--khadi) 1px,transparent 1.6px) 0 0/10px 10px,radial-gradient(circle at 7.5px 7.5px,var(--saffron) 1px,transparent 1.6px) 0 0/10px 10px}
+.bmHead{padding:0 16px 16px 22px}
+.bmCity{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bmCity .guj{font-size:46px;font-weight:800;line-height:1.05}
+.bmCity span+span{font-size:14px;font-weight:600;color:var(--khadi-mute)}
+#bmHere{display:grid;grid-template-columns:16px 1fr;gap:1px 9px;align-items:center;margin:12px 0 0;line-height:1.3}
+#bmHere svg{width:16px;height:16px;grid-row:span 2;align-self:start;margin-top:2px}
+#bmHere b{font-weight:600;font-size:15px}
+#bmHere span{grid-column:2;font-size:12.5px;color:var(--khadi-mute)}
+.bmScroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:14px;scrollbar-width:thin;scrollbar-color:rgba(239,230,210,.28) transparent}
+.bmScroll h2{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;gap:9px;margin:0;padding:12px 16px 8px 22px;font-size:13px;font-weight:600;letter-spacing:0;color:var(--khadi-mute);background:linear-gradient(var(--neel-deep) 80%,rgba(14,20,49,0))}
+.bmScroll h2 .guj{font-size:22px;line-height:1;color:var(--saffron)}
+.bmScroll ol,.bmScroll ul{list-style:none;margin:0;padding:0}
+.bmRow{display:grid;gap:0 10px;align-items:start;width:100%;margin:0;padding:9px 16px 9px 22px;border:0;border-radius:0;background:none;text-align:left}
+.bmRow:hover,.bmRow:focus-visible{background:var(--neel-lift)}
+.bmRow .guj{display:block;font-size:16px;line-height:1.3}
+.bmRow em{display:block;font-style:normal;font-size:12.5px;line-height:1.35;color:var(--khadi-mute)}
+.bmRow em b{font-weight:600;color:var(--khadi);margin-right:7px}
+.bmRow .bmD{padding-top:3px;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--khadi-mute)}
+#bmPlaces .bmRow{grid-template-columns:1fr auto}
+#bmPlaces li+li .bmRow{box-shadow:inset 0 1px 0 var(--khadi-line)}
+/* today: the hour, a knot on the string, the stop */
+#bmToday .bmRow,#bmToday .bmNow{grid-template-columns:38px 13px 1fr auto}
+#bmToday time{padding-top:3px;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--khadi-mute)}
+.bmKnot{position:relative;align-self:stretch}
+.bmKnot::before{content:"";position:absolute;left:5.5px;top:-9px;bottom:-9px;width:1.5px;background:rgba(239,230,210,.24)}
+.bmKnot::after{content:"";position:absolute;left:0;top:5px;width:12.5px;height:12.5px;box-sizing:border-box;border-radius:50%;border:2px solid var(--khadi-mute);background:var(--neel-deep)}
+#bmToday .done .bmKnot::after{border-color:var(--saffron);background:var(--saffron)}
+#bmToday .done .guj,#bmToday .done em{opacity:.5}
+#bmToday .next .bmKnot::after{border-color:var(--saffron);box-shadow:0 0 0 4px rgba(255,159,28,.2)}
+#bmToday .next .guj{color:var(--saffron)}
+#bmToday .bmNow{display:grid;gap:0 10px;align-items:center;padding:2px 16px 2px 22px;font-size:12px;font-weight:600;color:var(--saffron)}
+#bmToday .bmNow time{padding:0;color:var(--saffron)}
+#bmToday .bmNow .bmKnot{height:18px}
+#bmToday .bmNow .bmKnot::before{top:-2px;bottom:-2px}
+#bmToday .bmNow .bmKnot::after{left:2px;top:5px;width:8.5px;height:8.5px;border:0;border-radius:1px;background:var(--saffron);transform:rotate(45deg)}
+.bmKey{display:flex;flex-wrap:wrap;gap:6px 14px;margin-right:6px;padding:11px 12px calc(12px + env(safe-area-inset-bottom,0px)) 22px;border-top:1px solid var(--khadi-line);font-size:12px;color:var(--khadi-mute)}
+.bmKey span{display:inline-flex;align-items:center;gap:6px}
+.bmKey i{width:9px;height:9px;border-radius:50%}
+.bmKey i.ln{width:13px;height:3px;border-radius:2px}
+#bmStage{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--neel)}
+#bm{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+#bmStage button{padding:9px 14px;border:1px solid rgba(239,230,210,.24);border-radius:10px;background:rgba(14,20,49,.88);color:var(--khadi);font-size:14px;font-weight:600;line-height:1.2}
+#bmStage button:hover{border-color:var(--saffron)}
+#bmClose{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px))}
+#bmClose kbd{margin:0 0 0 9px}
+.bmZoom{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}
+#bmStage .bmZoom button{display:grid;place-items:center;width:42px;height:42px;padding:0;font-size:21px;font-weight:400}
+.bmZoom svg{width:17px;height:17px}
+.bmBar{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:8px;max-width:calc(100% - 200px);padding:7px;border:1px solid rgba(239,230,210,.18);border-radius:14px;background:rgba(14,20,49,.88);font-size:13.5px}
+#bmInfo{padding:6px 10px}
+#bmStage #bmGo{border-color:var(--saffron);background:var(--saffron);color:#1b1205}
+.bmNorth{position:absolute;left:18px;top:calc(16px + env(safe-area-inset-top,0px));display:grid;justify-items:center;gap:1px;pointer-events:none}
+.bmNorth svg{width:40px;height:auto;filter:drop-shadow(0 2px 5px rgba(5,8,22,.55))}
+.bmNorth b{font-family:var(--guj);font-size:14px;font-weight:700;line-height:1.2;text-shadow:0 1px 4px rgba(5,8,22,.9)}
+.bmNorth span{font-size:11px;color:var(--khadi-mute);text-shadow:0 1px 4px rgba(5,8,22,.9)}
+@media (max-height:520px){.bmCity .guj{font-size:30px}.bmHead{padding-bottom:9px}#bmHere{margin-top:7px}.bmKey{display:none}#bigmap{grid-template-columns:minmax(228px,272px) 1fr}#bmRail{padding-top:calc(12px + env(safe-area-inset-top,0px))}}
+@media (max-width:700px) and (orientation:portrait){
+  #bigmap{grid-template-columns:1fr;grid-template-rows:1fr minmax(0,46vh)}#bmStage{grid-row:1}
+  #bmRail{grid-row:2;padding:20px 0 0}#bmRail::after{top:0;bottom:auto;left:0;right:0;width:auto;height:10px}
+  .bmCity .guj{font-size:28px}.bmHead{padding-bottom:8px}#bmHere{margin-top:6px}.bmKey{display:none}.bmBar{max-width:calc(100% - 130px)}}
+@media (prefers-reduced-motion:no-preference){
+  #bigmap:not([hidden]) #bmStage{animation:bmUnroll .55s cubic-bezier(.2,.75,.2,1) both}   /* the cloth unrolls from the rail */
+  #bigmap:not([hidden]) #bmRail{animation:bmRailIn .35s ease-out both}
+  @keyframes bmUnroll{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  @keyframes bmRailIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}}
 @media (max-width:720px){#wpInfo{top:calc(140px + env(safe-area-inset-top,0px))}#tasks{top:calc(70px + env(safe-area-inset-top,0px));width:220px}#taskList{display:none}}
 #patLine{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#ff8fb0;margin-top:8px;padding-top:7px;border-top:1px solid var(--line)}
 #daycard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 32px));padding:22px 22px 18px;pointer-events:auto;z-index:17;border-color:rgba(255,159,28,.5)}
@@ -280,7 +361,6 @@ body.ios:not(.standalone) #iosHint{display:block}
   body.touch #sub{bottom:calc(11vh + 8px)}body.touch #subLine{font-size:15px}body.touch #subWho{font-size:10px;margin-bottom:4px}body.touch #subHint{display:none}
   body.touch #daycard{max-height:calc(100% - 16px);overflow:auto;padding:14px}body.touch #daycard .dH{font-size:26px}
   body.touch #garage{max-height:calc(100% - 16px);overflow:auto;padding:12px}
-  body.touch #bigmap{padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px}
   body.touch #joy{left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:112px;height:112px}
   body.touch #knob{left:32px;top:32px;width:44px;height:44px}
   body.touch #tbtns{right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(100px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,54px);gap:8px}
@@ -319,7 +399,7 @@ body.ios:not(.standalone) #iosHint{display:block}
   <div id="pause" class="panel" hidden role="dialog" aria-label="Paused">
     <div class="pHead">Paused <span class="guj">વિરામ</span></div>
     <button id="pResume" class="pri">Resume</button>
-    <div class="pGrid"><button id="pMap">Map</button><button id="pGarage">Garage</button><button id="pLook">Shirt</button><button id="pTime">Time</button><button id="pCam">Camera</button><button id="pSound">Sound</button><button id="pTour">Discover</button><button id="pPhoto">Photo mode</button><button id="pFs" hidden>Full screen</button><button id="pHelp">Controls</button><button id="pGfx">Graphics</button><button id="pCred">Credits</button><button id="pUnstuck">Unstuck</button><button id="pRestart">Restart the day</button><button id="pQuit">Quit to title</button></div>
+    <div class="pGrid"><button id="pMap">Map</button><button id="pGarage">Garage</button><button id="pLook">Shirt</button><button id="pTime">Time</button><button id="pCam">Camera</button><button id="pSound">Sound</button><button id="pShow" class="pri">Showcase</button><button id="pTour">Discover</button><button id="pPhoto">Photo mode</button><button id="pFs" hidden>Full screen</button><button id="pHelp">Controls</button><button id="pGfx">Graphics</button><button id="pCred">Credits</button><button id="pUnstuck">Unstuck</button><button id="pRestart">Restart the day</button><button id="pQuit">Quit to title</button></div>
     <div id="pHelpBox" hidden></div>
     <div id="pGfxBox" hidden class="gfx">
       <label>Quality<select id="gQ"><option value="auto">Auto</option><option value="low">Low</option><option value="high">High</option></select></label>
@@ -355,9 +435,22 @@ body.ios:not(.standalone) #iosHint{display:block}
   <div id="mapWrap" title="Open the full map (Tab)"><canvas id="map" width="340" height="340" aria-label="Minimap"></canvas></div>
   <div id="wpInfo" class="panel" hidden></div>
   <div id="navBox" class="panel" hidden><svg id="navArrow" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L32 18 H24 V36 H16 V18 H8 Z" fill="#22d3c5"/></svg><div><div id="navDist"></div><div id="navTxt"></div><div id="navLeft"></div></div></div>
-  <div id="bigmap" hidden role="dialog" aria-label="Map of Ahmedabad"><canvas id="bm" aria-label="Full map of Ahmedabad"></canvas>
-    <div id="bmPlaces" aria-label="Places: pick one to travel there"></div>
-    <div class="bmBar panel"><div><b>Ahmedabad</b> <span class="guj">અમદાવાદ</span></div><span id="bmInfo"></span><button id="bmGo">Go to marker</button><button id="bmClear">Clear marker</button><button id="bmClose">Close · Esc</button></div></div>
+  <div id="bigmap" hidden role="dialog" aria-label="Map of Ahmedabad">
+    <aside id="bmRail" aria-label="Today's plan and places to go">
+      <header class="bmHead"><div class="bmCity"><span class="guj" lang="gu">અમદાવાદ</span><span>Ahmedabad</span></div><p id="bmHere"></p></header>
+      <div class="bmScroll">
+        <h2><span class="guj" lang="gu">આજ</span>Today's plan</h2><ol id="bmToday"></ol>
+        <h2><span class="guj" lang="gu">શહેર</span>Around the city</h2><ul id="bmPlaces" aria-label="Places: pick one to travel there"></ul>
+      </div>
+      <footer class="bmKey"><span><i style="background:var(--saffron)"></i>Next stop</span><span><i style="background:#22d3c5"></i>Your marker</span><span><i style="background:#6fb6ff"></i>Bus stop</span><span><i class="ln" style="background:#d33b36"></i><i class="ln" style="background:#2f6fd6"></i>Metro</span></footer>
+    </aside>
+    <div id="bmStage"><canvas id="bm" aria-label="Full map of Ahmedabad"></canvas>
+      <div class="bmNorth" aria-hidden="true"><svg viewBox="0 0 60 72"><path d="M30 2 56 30 30 58Z" fill="#ff9f1c"/><path d="M30 2 4 30 30 58Z" fill="#efe6d2"/><path d="M30 2V58M4 30Q30 15 56 30" fill="none" stroke="#0e1431" stroke-width="1.7"/><path d="M30 57l-6.5 12h13z" fill="#ff9f1c"/></svg><b lang="gu">ઉત્તર</b><span>north</span></div>
+      <button id="bmClose">Close map<kbd>Esc</kbd></button>
+      <div class="bmZoom"><button id="bmIn" aria-label="Zoom in" title="Zoom in">+</button><button id="bmOut" aria-label="Zoom out" title="Zoom out">&minus;</button><button id="bmMe" aria-label="Centre the map on me" title="Centre on me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z" fill="#ff9f1c"/></svg></button></div>
+      <div class="bmBar"><span id="bmInfo"></span><button id="bmGo" hidden>Jump to marker</button><button id="bmClear" hidden>Remove marker</button></div>
+    </div>
+  </div>
   <div id="speedo">
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,244,228,.14)" stroke-width="6" stroke-dasharray="245 400" stroke-linecap="round"/>
@@ -426,9 +519,31 @@ body.ios:not(.standalone) #iosHint{display:block}
     <div class="eyebrow">Ahmedabad · 23.0245° N, 72.6908° E</div>
     <h1>Ahmedabad</h1>
     <div class="guj">અમદાવાદ · એક દિવસ</div>
+    <div id="buildTag" style="font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:#ffb43a;margin:.5em 0 .1em">NEW BUILD · 11 Dec 2026 · Graphical-Improvement--Mehul</div>
+    <details id="whatsNew" style="margin:.2em 0 .9em;font-size:13px;line-height:1.45;max-width:36em;color:inherit">
+      <summary style="cursor:pointer;color:#ffb43a;font-weight:600">What's new in this build</summary>
+      <ul style="margin:.5em 0 0;padding-left:1.2em">
+        <li><b>Real building types across Ahmedabad:</b> hospitals, temples, schools, offices, hotels, markets and industry each look like what they are, with name boards on 187 real landmarks</li>
+        <li>Every building styled by its real height: houses, 3-5 floor and 6-9 floor apartments, glass towers</li>
+        <li><b>Flower Show 2026 · Bharat Ek Gatha</b> at the riverfront flower park: floral PSLV rocket, Konark wheel, lotus, tricolour carpet, six themed zones</li>
+        <li>Shadows stay on in performance mode; soft shadows under people; calmer colours; real ripples on the Sabarmati</li>
+        <li>No autorickshaws on the riverfront roads; villagers step aside instead of walking through you</li>
+        <li>Choose your character: Gents, Ladies, Boy or Girl</li>
+        <li>NPCs speak their lines; the metro announces every station</li>
+        <li>Metro trains carry passengers and no longer pass through buildings</li>
+        <li>Traffic police across the whole city, with a 60 km/h city limit</li>
+        <li>Discover Amdavad tour: on foot ×5, cycle ×4, car ×2.5, bike ×2</li>
+        <li>No more flickering at road junctions; street lights moved off the road</li>
+        <li>Realistic car and motorbike wheels</li>
+        <li>Pause → <b>Showcase</b> demonstrates each of these on demand</li>
+      </ul>
+    </details>
     <p class="lede">One day as an 18-year-old in Ahmedabad. Start the morning on the Sabarmati Riverfront, then head east to Singarva, Raju's village on the edge of the city: do darshan, drink cutting cha by the highway, walk the talav and get to cricket practice before dark.</p>
     <div class="pick" id="pickMode"><span>Start</span>
       <button class="chip on" data-v="walk">On foot</button><button class="chip" data-v="scooter">Scooter</button><button class="chip" data-v="cycle">Cycle</button><button class="chip" data-v="bike">Bike</button>
+    </div>
+    <div class="pick" id="pickWho"><span>You</span>
+      <button class="chip on" data-v="gents">Gents</button><button class="chip" data-v="ladies">Ladies</button><button class="chip" data-v="boy">Boy</button><button class="chip" data-v="girl">Girl</button>
     </div>
     <div class="pick" id="pickTime"><span>Light</span>
       <button class="chip on" data-v="7.4">Morning</button><button class="chip" data-v="12">Noon</button><button class="chip" data-v="17.78">Golden hour</button><button class="chip" data-v="20.6">Night</button>
@@ -502,21 +617,26 @@ scene.fog=new T.FogExp2(0x8a8f96,0.00105);
 const camera=new T.PerspectiveCamera(60,innerWidth/innerHeight,0.5,26000);
 camera.layers.enable(1);
 
-const rt=new T.WebGLRenderTarget(innerWidth*PRX,innerHeight*PRX,{type:T.HalfFloatType,samples:4});
+// stencilBuffer is asked for only for the depth it brings: without it three gives a render target a 16-bit depth buffer, which
+// over this camera's 0.5 m - 26 km range cannot tell surfaces a few centimetres apart beyond about 20 m (roads on the ground,
+// one road over another at a junction), so they flickered. With it the buffer is 24-bit depth + 8-bit stencil.
+const rt=new T.WebGLRenderTarget(innerWidth*PRX,innerHeight*PRX,{type:T.HalfFloatType,samples:4,stencilBuffer:true});
 const composer=new T.EffectComposer(renderer,rt);
 composer.setPixelRatio(PRX); composer.setSize(innerWidth,innerHeight);
 composer.addPass(new T.RenderPass(scene,camera));
 const bloom=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),0.5,0.55,0.95);
 composer.addPass(bloom);
-const Grade={uniforms:{tDiffuse:{value:null},uExposure:{value:0.62},uTime:{value:0},uVig:{value:1},uSat:{value:1.08},uAb:{value:0},uTint:{value:new T.Vector3(1,1,1)}},
+const Grade={uniforms:{tDiffuse:{value:null},uExposure:{value:0.62},uTime:{value:0},uVig:{value:1},uSat:{value:1.08},uAb:{value:0},uTint:{value:new T.Vector3(1,1,1)},uLift:{value:0.018},uGain:{value:1.0}},
 vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-fragmentShader:`uniform sampler2D tDiffuse;uniform float uExposure,uTime,uVig,uSat,uAb;uniform vec3 uTint;varying vec2 vUv;
+fragmentShader:`uniform sampler2D tDiffuse;uniform float uExposure,uTime,uVig,uSat,uAb,uLift,uGain;uniform vec3 uTint;varying vec2 vUv;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}
 vec3 toS(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(1.0/2.4))-0.055,step(0.0031308,c));}
 float h12(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 d=vUv-0.5;float r2=dot(d,d);vec2 o=d*uAb*r2;
 vec3 c=vec3(texture2D(tDiffuse,vUv-o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv+o).b);
-c*=uExposure*uTint;c=aces(c);float l=dot(c,vec3(0.2126,0.7152,0.0722));c=mix(vec3(l),c,uSat);
+c*=uExposure*uTint;
+c=max(c-uLift,0.0)*uGain;  // black point before the tone curve - without it every bright hour washed out to milk
+c=aces(c);float l=dot(c,vec3(0.2126,0.7152,0.0722));c=mix(vec3(l),c,uSat);
 c=toS(clamp(c,0.0,1.0));c*=1.0-uVig*r2*0.85;c+=(h12(vUv*1000.0+fract(uTime)*97.0)-0.5)*0.028;gl_FragColor=vec4(c,1.0);}`};
 const gradePass=new T.ShaderPass(Grade); composer.addPass(gradePass);
 const GU=gradePass.uniforms;
@@ -798,22 +918,23 @@ function buildGround(){
 
 // ---------- roads ----------
 function buildRoads(){
-  const groups={tru:[],asp:[],rcc:[]};
-  for(const r of MAPV.roads){const w=r[0],k=r[1],p=r.slice(2);const grp=(k==='tru'||k==='mot')?'tru':(k==='ter'||k==='pri'||k==='sec'||k==='con')?'asp':'rcc';groups[grp].push([w,p])}
-  const mats={tru:new T.MeshStandardMaterial({map:tex(roadTexCanvas(),[1,1]),roughness:.9,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-16}),
-    asp:new T.MeshStandardMaterial({map:tex(streetCanvas(),[1,1]),roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-12}),
-    rcc:new T.MeshStandardMaterial({map:tex(rccCanvas(),[1,1]),roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8})};
-  for(const k in groups){const pos=[],uv=[],idx=[];let n=0;const y0=k==='tru'?.04:k==='asp'?.03:.02;
-    // every road in a group shared one height in one merged mesh, so overlaps at junctions were
-    // coplanar and flickered. Widest first, then a few millimetres each, so a narrow road always
-    // resolves on top of the wide one it meets.
-    groups[k].sort((a,b)=>b[0]-a[0]);
-    let ri=0;
-    for(const [w,p] of groups[k]){const y=y0+(ri++%16)*0.004;let v=0;for(let i=0;i<p.length-2;i+=2){const x0=p[i],z0=p[i+1],x1=p[i+2],z1=p[i+3],dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);if(L<.1)continue;
+  roadLadder();const groups={tru:[],asp:[],rcc:[]};
+  for(const r of MAPV.roads)groups[['rcc','asp','tru'][roadRank(r[1])]].push([r[0],r.slice(2),.02+ROADLV.get(r)*ROADST]);
+  const cv={tru:roadTexCanvas(),asp:streetCanvas(),rcc:rccCanvas()};
+  const mats={tru:new T.MeshStandardMaterial({map:tex(cv.tru,[1,1]),roughness:.9,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-16}),
+    asp:new T.MeshStandardMaterial({map:tex(cv.asp,[1,1]),roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-12}),
+    rcc:new T.MeshStandardMaterial({map:tex(cv.rcc,[1,1]),roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8})};
+  for(const k in groups){const pos=[],uv=[],idx=[];let n=0;
+    // each road lies at its own level of the road ladder (roadLadder): no road it touches shares that height
+    for(const [w,p,y] of groups[k]){let v=0;for(let i=0;i<p.length-2;i+=2){const x0=p[i],z0=p[i+1],x1=p[i+2],z1=p[i+3],dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);if(L<.1)continue;
       const ex=dx/L*Math.min(w/2,2),ez=dz/L*Math.min(w/2,2),nx=-dz/L*w/2,nz=dx/L*w/2;
       pos.push(x0-ex+nx,y,z0-ez+nz,x0-ex-nx,y,z0-ez-nz,x1+ex+nx,y,z1+ez+nz,x1+ex-nx,y,z1+ez-nz);const v1=v+L/16;uv.push(0,v,1,v,0,v1,1,v1);v=v1;idx.push(n,n+2,n+1,n+1,n+2,n+3);n+=4}}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
     const m=new T.Mesh(g,mats[k]);m.receiveShadow=true;scene.add(m)}
+  // junction patches: bare surface over each crossing, so one road's footpath or edge strip no longer lies across the other
+  roadPatches(MAPV.roads).forEach((o,k)=>{if(!o.i.length)return;const nm=['rcc','asp','tru'][k],[cx,cy,cw,ch]=JT[k],pc=mk(cw,ch),mt=mats[nm];pc.getContext('2d').drawImage(cv[nm],cx,cy,cw,ch,0,0,cw,ch);
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(o.u,2));g.setIndex(o.i);g.computeVertexNormals();
+    const m=new T.Mesh(g,new T.MeshStandardMaterial({map:tex(pc,[1,1]),roughness:mt.roughness,polygonOffset:true,polygonOffsetFactor:mt.polygonOffsetFactor,polygonOffsetUnits:mt.polygonOffsetUnits}));m.receiveShadow=true;scene.add(m)});
   // highway median with planters
   for(const r of MAPV.roads){if((r[1]!=='tru'&&r[1]!=='mot')||r[0]<20)continue;const p=r.slice(2);
     for(let i=0;i<p.length-2;i+=2){const x0=p[i],z0=p[i+1],x1=p[i+2],z1=p[i+3],L=Math.hypot(x1-x0,z1-z0);if(L<2)continue;const ry=Math.atan2(x1-x0,z1-z0);
@@ -1047,11 +1168,28 @@ function busLoGeo(){if(busLoGeo.c)return busLoGeo.c;const op=[],tint=[],glass=[]
     const n=g.attributes.position.count,ca=new Float32Array(n*3);for(let i=0;i<n;i++){ca[i*3]=c.r*a[0];ca[i*3+1]=c.g*a[1];ca[i*3+2]=c.b*a[2]}g.setAttribute('color',new T.BufferAttribute(ca,3));op.push(g)}
   return busLoGeo.c={merged:op.length?T.BufferGeometryUtils.mergeBufferGeometries(op,false):null,tint,glass}}
 function texAvg(tex){const im=tex&&tex.image;if(!im)return [1,1,1];try{const c=mk(8,8),g=c.getContext('2d');g.drawImage(im,0,0,8,8);const d=g.getImageData(0,0,8,8).data;let r=0,gg=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];gg+=d[i+1];b+=d[i+2]}const n=d.length/4;return [r/n/255,gg/n/255,b/n/255]}catch(e){return [.7,.7,.7]}}
+// A seated rider, built once and instanced per vehicle: a shirt part and a skin part (each takes a colour per rider) and a
+// vertex-coloured part (hair, trousers, shoes). seat=[top of the seat, z of the hips], bar=[half spread, y, z] of the hand
+// grips, foot=[y, z] of the foot rest. The elbow drops just enough for a 31 cm upper arm and forearm to reach the grip.
+function riderParts(n,seat,bar,foot,hb){
+  const cap=(a,b,r)=>{const d=new T.Vector3().subVectors(b,a),len=d.length();return new T.CapsuleGeometry(r,len,2,7).applyMatrix4(new T.Matrix4().compose(a.clone().add(b).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(UP,d.normalize()),new T.Vector3(1,1,1)))};
+  const sy=seat[0],sz=seat[1],hip=V(0,sy+.1,sz),neck=V(0,sy+.56,sz+.13),head=V(0,sy+.75,sz+.17),shirt=[],skin=[],bd=new Builder(),L=.31;
+  shirt.push(cap(hip,neck,.15).applyMatrix4(M4(0,0,(sz+.065)*.25,0,0,0,1,1,.75)));   // the chest is flatter front to back
+  skin.push(new T.SphereGeometry(.115,10,8).applyMatrix4(M4(head.x,head.y,head.z,0,0,0,1,1.12,1)),cap(neck,head,.05));
+  bd.add('r',new T.SphereGeometry(.124,10,6,0,Math.PI*2,0,Math.PI*.52),'#17110c',M4(head.x,head.y+.025,head.z-.02,-.25,0,0,1,1.1,1.05));
+  for(const s of [-1,1]){const sh=V(s*.2,sy+.5,sz+.12),hand=V(s*bar[0],bar[1],bar[2]),d=sh.distanceTo(hand);
+    const el=sh.clone().add(hand).multiplyScalar(.5).add(V(s*.05,-1,-.1).normalize().multiplyScalar(Math.sqrt(Math.max(0,L*L-d*d/4))));
+    shirt.push(cap(sh,el,.055));skin.push(cap(el,hand,.042),new T.SphereGeometry(.052,8,6).translate(hand.x,hand.y,hand.z));
+    const th=V(s*.09,sy+.09,sz+.03),kn=V(s*.15,sy+.08,sz+.42),an=V(s*.13,foot[0]+.07,foot[1]);
+    bd.add('r',cap(th,kn,.075),'#2b2f3a');bd.add('r',cap(kn,an,.058),'#2b2f3a');bd.add('r',new T.BoxGeometry(.1,.07,.23),'#191919',M4(an.x,foot[0]+.035,foot[1]+.05))}
+  if(hb){bd.add("r",cap(V(-bar[0]-.07,bar[1]-.02,bar[2]),V(bar[0]+.07,bar[1]-.02,bar[2]),.022),"#1c1e22");bd.add("r",cap(V(0,bar[1]-.02,bar[2]),V(0,hb[0],hb[1]),.028),"#1c1e22")}   /* a handlebar and its column, for a vehicle whose model has none: hb=[y,z] where the column meets the cowl */
+  const mg=a=>T.BufferGeometryUtils.mergeBufferGeometries(a,false),o={cast:true,layer:1};
+  return [inst(mg(shirt),new T.MeshStandardMaterial({roughness:.85}),n,o),inst(mg(skin),new T.MeshStandardMaterial({roughness:.7}),n,o),inst(bd.geo('r'),VC,n,o)]}
 function buildTraffic(){const hw=POLYS.filter(p=>p.k==='tru'&&p.L>60),inner=POLYS.filter(p=>(p.k==='ter'||p.k==='unc')&&p.L>60);
   buildJunctions(POLYS.filter(p=>p.k==='tru'||p.k==='ter'||p.k==='unc'));if(RPOLYS.length)buildJunctions(RPOLYS);
   const add=(kind,pl,n,v0,len)=>{for(let i=0;i<n;i++)TR.push({kind,pl,s:rr(0,pl.L),dir:rnd()<.5?1:-1,v0:rr(v0[0],v0[1]),v:5,len,col:C(pick(['#f2f2ef','#c7cbd0','#202326','#7b1e22','#1f3d6b','#8a8f93'])),shirt:C(pick(['#f1ece2','#3a86ff','#e63946','#ff9f1c','#2a3a66'])),i:0})};
   for(const pl of hw){const n=Math.max(1,Math.round(pl.L/90));add('truck',pl,Math.round(n*.35),[11,16],8);add('car',pl,Math.round(n*.4),[13,19],4);add('auto',pl,Math.round(n*.3),[9,12],2.7);add('scoot',pl,Math.round(n*.5),[10,14],1.9)}
-  if(RPOLYS.length){const rp=RPOLYS.filter(p=>p.L>300);for(let i=0;i<110;i++){const k=pick(['truck','truck','car','car','car','auto','scoot','scoot',...(ASSETS.karosa?['bus','bus']:[])]);add(k,pick(rp),1,k==='bus'?[10,15]:[12,18],{truck:8,car:4,auto:2.7,scoot:1.9,bus:14.2}[k]);TR[TR.length-1].reg=true;TR[TR.length-1].chk=rr(0,1)}}
+  if(RPOLYS.length){const rp=RPOLYS.filter(p=>p.L>300);for(let i=0;i<110;i++){let k=pick(['truck','truck','car','car','car','auto','scoot','scoot',...(ASSETS.karosa?['bus','bus']:[])]);const rpl=pick(rp);if(k==='auto'&&noAutoRoad(rpl))k='car';add(k,rpl,1,k==='bus'?[10,15]:[12,18],{truck:8,car:4,auto:2.7,scoot:1.9,bus:14.2}[k]);TR[TR.length-1].reg=true;TR[TR.length-1].chk=rr(0,1)}}
   for(const pl of inner){const n=Math.max(1,Math.round(pl.L/140));add('scoot',pl,n,[6,10],1.9);if(rnd()<.6)add('auto',pl,1,[6,9],2.7);if(rnd()<.3)add('car',pl,1,[7,10],4)}
   const counts={};for(const t of TR){t.i=counts[t.kind]=(counts[t.kind]||0);counts[t.kind]++}
   const mk2=(kind,build,paint)=>{const bd=new Builder();build(bd);const gg=new Builder();gg.p.g=[...(bd.p.glow||[]),...(bd.p.tail||[])];const n=counts[kind]||0;
@@ -1060,16 +1198,22 @@ function buildTraffic(){const hw=POLYS.filter(p=>p.k==='tru'&&p.L>60),inner=POLY
     if(gg.p.g.length)list.push(inst(gg.geo('g'),glowMat(),n,{receive:false,layer:1}));return list};
   trM.truck=mk2('truck',truckGeometry);
   trM.car=mk2('car',bd=>{carGeometry('paint',bd);staticWheels(bd,'trim',[[.79,1.22],[-.79,1.22],[.79,-1.22],[-.79,-1.22]],.31,.21)},'paint');
-  trM.auto=mk2('auto',bd=>{autoGeometry(bd);staticWheels(bd,'b',[[0,.9],[.6,-.85],[-.6,-.85]],.22,.12);bd.add('b',new T.BoxGeometry(.36,.48,.22),'#b59a6a',M4(0,1.17,.02));bd.add('b',new T.SphereGeometry(.11,10,8),'#7a5038',M4(0,1.5,.05))});
-  trM.scoot=mk2('scoot',bd=>{scooterGeometry(bd,'paint');staticWheels(bd,'dk',[[0,.62],[0,-.62]],.26,.1);bd.add('dk',new T.BoxGeometry(.32,.22,.5),'#2b2f3a',M4(0,1.05,-.1));bd.add('dk',new T.BoxGeometry(.26,.5,.14),'#2b2f3a',M4(0,.72,.2))},'paint');
-  trM.scootR=[inst(new T.CapsuleGeometry(.19,.4,4,8).translate(0,1.42,-.24),new T.MeshStandardMaterial({roughness:.85}),counts.scoot||0,{cast:true,layer:1}),inst(new T.SphereGeometry(.125,10,8).translate(0,1.86,-.22),new T.MeshStandardMaterial({roughness:.6}),counts.scoot||0,{cast:true,layer:1})];
+  trM.auto=mk2('auto',bd=>{autoGeometry(bd);staticWheels(bd,'b',[[0,.9],[.6,-.85],[-.6,-.85]],.22,.12);});
+  trM.scoot=mk2('scoot',bd=>{scooterGeometry(bd,'paint');staticWheels(bd,'dk',[[0,.62],[0,-.62]],.26,.1)},'paint');
   if(ASSETS.karosa&&counts.bus){const BUSC=['#b3161b','#c0392b','#1d5fa8','#e07b00','#2f8f42','#b3161b'].map(C);trM.bus=ASSETS.karosa.parts.map(p=>{const m=inst(p.g,p.m,counts.bus,{cast:true,layer:1});if(p.tint)for(const t of TR)if(t.kind==='bus')m.setColorAt(t.i,BUSC[t.i%BUSC.length]);return m})}
   // far buses (beyond 45 m): every opaque part in one mesh coloured with its texture's average colour, plus the painted body and
   // the glass: 3 draws instead of 23. The full model is used close up.
   if(trM.bus){const BUSC=['#b3161b','#c0392b','#1d5fa8','#e07b00','#2f8f42','#b3161b'].map(C),LG=busLoGeo(),lo=[];
     for(const p of [...LG.tint,...LG.glass]){const m=inst(p.g,p.m,counts.bus,{cast:!p.m.transparent,layer:1});if(p.tint)for(const t of TR)if(t.kind==='bus')m.setColorAt(t.i,BUSC[t.i%BUSC.length]);lo.push(m)}
     if(LG.merged)lo.unshift(inst(LG.merged,VC,counts.bus,{cast:true,layer:1}));trM.busLo=lo}
-  for(const t of TR){if(t.kind==='car')trM.car[0].setColorAt(t.i,t.col);if(t.kind==='scoot'){trM.scoot[0].setColorAt(t.i,t.col);trM.scootR[0].setColorAt(t.i,t.shirt);trM.scootR[1].setColorAt(t.i,C('#8d5a3b'))}}
+  // Ahmedabad kit vehicles replace the built ones where they loaded; paint parts get each vehicle's colour
+  const kitK=new Set();for(const kd in TRKIT){const A=ASSETS[TRKIT[kd]];if(!A||!counts[kd])continue;kitK.add(kd);for(const m of trM[kd])scene.remove(m);
+    trM[kd]=A.parts.map(p=>{const m=inst(p.g,p.m,counts[kd],{cast:!p.m.transparent,layer:1});if(p.tint)for(const t of TR)if(t.kind===kd)m.setColorAt(t.i,t.col);return m})}
+  // riders: seated, hands on the grips, feet on the board; measured for the kit scooter and auto, and for the built ones they replace
+  trM.scootR=riderParts(counts.scoot||0,...(kitK.has('scoot')?[[.8,-.2],[.27,1.03,.48],[.33,.25]]:[[.985,-.22],[.3,1.07,.4],[.4,.12]]));
+  if(counts.auto){const dr=riderParts(counts.auto,...(kitK.has('auto')?[[.72,.05],[.2,1.08,.56],[.34,.5],[.94,.78]]:[[.84,-.02],[.2,1.12,.5],[.4,.45]]));
+    for(const t of TR)if(t.kind==='auto'){dr[0].setColorAt(t.i,C('#b59a6a'));dr[1].setColorAt(t.i,C(SKINS[t.i%SKINS.length]))}trM.auto.push(...dr)}   /* khaki, as auto drivers wear */
+  for(const t of TR){if(t.kind==='car'&&!kitK.has('car'))trM.car[0].setColorAt(t.i,t.col);if(t.kind==='scoot'){if(!kitK.has('scoot'))trM.scoot[0].setColorAt(t.i,t.col);trM.scootR[0].setColorAt(t.i,t.shirt);trM.scootR[1].setColorAt(t.i,C(SKINS[t.i%SKINS.length]))}}
   // each vehicle keeps its own colours: every frame only the vehicles in view are packed into the first slots of their batch
   for(const t of TR){t.colM=[];t.colC=[];for(const m of [...trM[t.kind],...(t.kind==='scoot'?trM.scootR:[])])if(m.instanceColor){const c=new T.Color();m.getColorAt(t.i,c);t.colM.push(m);t.colC.push(c)}}}
 
@@ -1085,6 +1229,12 @@ function buildTasks(){const mah=TEMPLES.find(t=>t.name.startsWith('Mahadev'))||T
   TASKS.push({t:'Back home to Rane Mansion before dinner',g:'ઘરે પાછા',x:HOUSE.x+Math.sin(HOUSE.ry)*10.8,z:HOUSE.z+Math.cos(HOUSE.ry)*10.8,r:5,done:false,hour:20.4});
   beacon=new T.Mesh(new T.CylinderGeometry(1.4,1.4,60,24,1,true),new T.MeshBasicMaterial({color:C('#ffb43a'),transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));beacon.position.y=30;scene.add(beacon);
   beaconRing=new T.Mesh(new T.RingGeometry(2.2,2.8,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:C('#ffb43a'),transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false}));beaconRing.position.y=.08;scene.add(beaconRing);buildMissions();buildBoat();renderTasks()}
+// Every beacon is a tall OPEN cylinder with an additive double-sided shell, so arriving at one
+// puts the camera inside it and washes the whole screen with colour (this is the translucent
+// orange slab seen at Mahadev Mandir). Fade it out as you get close - by then the ring on the
+// ground is telling you the same thing.
+function beaconFade(x,z,base){const d=Math.hypot(camera.position.x-x,camera.position.z-z);
+  return base*Math.min(1,Math.max(0,(d-2.4)/6))}
 function renderTasks(){const L=$('#taskList');if(!L)return;L.innerHTML='';TASKS.forEach((t,i)=>{const li=document.createElement('li');li.className=t.done?'done':i===taskIdx?'now':'';li.textContent=t.t;L.append(li)});
   const T0=TASKS[taskIdx];$('#taskNow').textContent=T0?missionLine():'Day complete. Free roam until you sleep.'}
 // ================= DISCOVER AMDAVAD =================
@@ -1152,10 +1302,10 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)retur
   if(e.code!=='KeyJ'||G.phase!=='play'||G.scene)return;
   DISC.on?discStop():discStart()});
 function updateTasks(){const dt=G.dt||.016;updateNpcs(dt);updateMission(dt);updateFares(dt);updatePolice(dt);updateDiscover(dt);
-  const ft=fareTarget();if(goalBeacon){goalBeacon.visible=!!ft;if(ft){goalBeacon.position.x=ft.x;goalBeacon.position.z=ft.z;goalBeacon.material.opacity=.16+.08*Math.sin(G.time*4)}}
+  const ft=fareTarget();if(goalBeacon){goalBeacon.visible=!!ft;if(ft){goalBeacon.position.x=ft.x;goalBeacon.position.z=ft.z;goalBeacon.material.opacity=beaconFade(ft.x,ft.z,.16+.08*Math.sin(G.time*4))}}
   G.tlT=(G.tlT||0)-dt;if(G.tlT<0){G.tlT=.25;const T0=TASKS[taskIdx];$('#taskNow').textContent=T0?missionLine():'Day complete. Free roam until you sleep.'}
   const t=TASKS[taskIdx],tg=missionTarget();if(!t||!tg){beacon.visible=beaconRing.visible=false;return}
-  beacon.visible=beaconRing.visible=true;beacon.position.x=beaconRing.position.x=tg.x;beacon.position.z=beaconRing.position.z=tg.z;beaconRing.rotation.y+=.01;beacon.material.opacity=.16+.08*Math.sin(G.time*3);
+  beacon.visible=beaconRing.visible=true;beacon.position.x=beaconRing.position.x=tg.x;beacon.position.z=beaconRing.position.z=tg.z;beaconRing.rotation.y+=.01;beacon.material.opacity=beaconFade(tg.x,tg.z,.16+.08*Math.sin(G.time*3));
   // a stop with no person (if a model failed to load) still completes by just arriving, as before
   if(!t.m&&Math.hypot(P.x-t.x,P.z-t.z)<t.r&&G.phase==='play'){t.done=true;taskIdx++;{const hn=((G.hourT%24)+24)%24;if(t.hour>hn)G.hourT+=t.hour-hn}if(taskIdx>=TASKS.length)dayDone();
     reveal('Done','✓ '+t.t,t.g);if(AU.ctx){const tt=AU.ctx.currentTime;bell(880,tt,.1);bell(1320,tt+.12,.08)}renderTasks()}}
@@ -1176,7 +1326,7 @@ function addMoney(n){G.money=Math.max(0,(G.money||0)+n);try{localStorage.setItem
 // ---- people: rigged villagers who stand, face you and gesture while talking ----
 const NPCS=[];
 function groundAt(x,z){try{const g=probe(x,z,4,8).ground;return g>-50?g:0}catch(e){return 0}}
-function makeNpc(o){if(!PEOPLE[o.g])return null;const H=makeRig(o.g,palMat(o.g,o.look||{}));H.root.position.set(o.x,groundAt(o.x,o.z),o.z);H.root.rotation.y=o.ry||0;
+function makeNpc(o){if(!PEOPLE[o.g])return null;const H=o.look?makeRig(o.g,palMat(o.g,o.look)):crowdRig(o.g);H.root.position.set(o.x,groundAt(o.x,o.z),o.z);H.root.rotation.y=o.ry||0;
   H.root.scale.setScalar(o.sc||1);scene.add(H.root);H.gaitS={ph:0,w:0};H.name=o.name;H.talk=0;H.wave=false;NPCS.push(H);return H}
 function updateNpcs(dt){for(const H of NPCS){if(!H.root.visible||H.riding)continue;const dx=P.x-H.root.position.x,dz=P.z-H.root.position.z,d=Math.hypot(dx,dz);
     if(H.mesh)H.mesh.visible=d<(IS_PHONE?300:700)||H.talk>0;   // rigs skip the view test (frustumCulled off), so far ones were drawn from anywhere
@@ -1305,8 +1455,28 @@ function roadsideCity(minD,maxD,ox,oz){
   const q=cand[Math.floor(rnd()*cand.length)];
   return {x:q[0],z:q[1],ry:q[2]};
 }
+// The riverfront keeps its own roads (map/riverfront.json, in riverfront-local coordinates), so
+// from the promenade where the day starts the nearest city road is ~900 m away and no constable
+// could ever spawn. Its drivable roads (9 m and wider) are a spawn source too.
+let RF_BB=null;
+function inRiverfront(x,z){if(typeof RFD==='undefined'||!RFD||!RFD.roads)return false;
+  if(!RF_BB){let a=1e9,b=-1e9,c=1e9,d=-1e9;
+    for(const r of RFD.roads)for(let i=1;i<r.length-1;i+=2){a=Math.min(a,r[i]);b=Math.max(b,r[i]);c=Math.min(c,r[i+1]);d=Math.max(d,r[i+1])}
+    RF_BB=[a+RFX,b+RFX,c+RFZ,d+RFZ]}
+  return x>RF_BB[0]&&x<RF_BB[1]&&z>RF_BB[2]&&z<RF_BB[3]}
+function roadsideRF(minD,maxD,ox,oz){
+  if(typeof RFD==='undefined'||!RFD||!RFD.roads)return null;
+  const lx=ox-RFX,lz=oz-RFZ,cand=[];
+  for(const r of RFD.roads){if(r[0]<9)continue;
+    for(let i=1;i<r.length-3;i+=2){
+      const ax=r[i],az=r[i+1],bx=r[i+2],bz=r[i+3],mx=(ax+bx)/2,mz=(az+bz)/2,d=Math.hypot(mx-lx,mz-lz);
+      if(d<minD||d>maxD)continue;
+      cand.push([mx+RFX,mz+RFZ,Math.atan2(bx-ax,bz-az)]);if(cand.length>400)break}
+    if(cand.length>400)break}
+  if(!cand.length)return null;
+  const q=cand[Math.floor(rnd()*cand.length)];return {x:q[0],z:q[1],ry:q[2]}}
 function paxRig(){const g=rnd()<.5?'man':'woman';if(!FARE.rigs[g])FARE.rigs[g]=makeNpc({g,look:{},x:0,z:0,name:'Passenger'});const H=FARE.rigs[g];if(!H)return null;
-  for(const k in FARE.rigs)if(FARE.rigs[k])FARE.rigs[k].root.visible=false;H.mesh.material=pick(PMATS[g]);H.root.visible=true;return H}
+  for(const k in FARE.rigs)if(FARE.rigs[k])FARE.rigs[k].root.visible=false;if(!H.kit)H.mesh.material=pick(PMATS[g]);H.root.visible=true;return H}
 function farePossible(){return P.mode==='auto'&&G.phase==='play'&&!G.scene&&!(M&&M.phase==='run')}
 function updateFares(dt){const F=FARE;F.t-=dt;
   if(F.state==='ride'&&P.mode!=='auto'){F.state='cool';F.t=3;toast('Your passenger got out. No fare.');$('#job').hidden=true;return}
@@ -1387,7 +1557,7 @@ const VILL_R=880;
 function addHeat(n,why){if(G.scene||BOAT.on)return;const before=CH.stars;CH.heat=Math.min(6,CH.heat+n);CH.stars=CH.heat>=4.5?3:CH.heat>=2.5?2:CH.heat>=1?1:0;
   if(CH.stars>before){toast(why||'The traffic police noticed that.');if(AU.ctx){const t=AU.ctx.currentTime;bell(988,t,.06);bell(740,t+.15,.06)}}showHeat()}
 function showHeat(){const e=$('#heat');if(!e)return;e.hidden=CH.stars===0&&!CH.on;e.querySelectorAll('i').forEach((b,i)=>b.className=i<CH.stars?'on':'')}
-function copStart(){const p=roadside(110,170,P.x,P.z)||roadside(60,250,P.x,P.z)||roadsideCity(90,220,P.x,P.z)||roadsideCity(40,340,P.x,P.z);if(!p)return;
+function copStart(){const p=roadside(110,170,P.x,P.z)||roadside(60,250,P.x,P.z)||roadsideCity(90,220,P.x,P.z)||roadsideCity(40,340,P.x,P.z)||roadsideRF(80,220,P.x,P.z)||roadsideRF(30,340,P.x,P.z);if(!p)return;
   if(!CH.cop){const g=models.bike.clone(true);g.visible=true;g.traverse(o=>{if(o.isMesh)o.castShadow=true});const lb=new T.Group();
     CH.lights=[new T.Mesh(new T.BoxGeometry(.16,.1,.1),new T.MeshBasicMaterial({color:0xff2020})),new T.Mesh(new T.BoxGeometry(.16,.1,.1),new T.MeshBasicMaterial({color:0x2060ff}))];
     CH.lights[0].position.set(-.12,1.25,-.75);CH.lights[1].position.set(.12,1.25,-.75);lb.add(...CH.lights);g.add(lb);scene.add(g);CH.cop=g;
@@ -1405,7 +1575,7 @@ function caught(){const fine=100*Math.max(1,CH.stars),paid=Math.min(fine,G.money
     if(paid)addMoney(-paid);reveal('Challan','− ₹'+paid,paid<fine?'You were short, so he took what you had':'ટ્રાફિક પોલીસ');CH.heat=0;CH.stars=0;copEnd()})}
 function updatePolice(dt){if(G.phase!=='play'||G.scene||BOAT.on)return;const sp=Math.hypot(P.vx,P.vz),drive=P.mode!=='walk';
   // speeding: 50 km/h in the village, 100 km/h on the highways
-  if(drive){const inCity=!!(typeof CITYD!=='undefined'&&CITYD&&CITY.tiles&&CITY.T&&CITY.tiles.has(Math.floor(P.x/CITY.T)+','+Math.floor(P.z/CITY.T)));const lim=Math.hypot(P.x,P.z)<VILL_R?13.9:inCity?16.7:27.8;if(sp>lim+2)CH.heat=Math.min(6,CH.heat+(sp-lim)*.012*dt),CH.spT=(CH.spT||0)+dt;else CH.spT=0;
+  if(drive){const inCity=!!(typeof CITYD!=='undefined'&&CITYD&&CITY.tiles&&CITY.T&&CITY.tiles.has(Math.floor(P.x/CITY.T)+','+Math.floor(P.z/CITY.T)))||inRiverfront(P.x,P.z);const lim=Math.hypot(P.x,P.z)<VILL_R?13.9:inCity?16.7:27.8;if(sp>lim+2)CH.heat=Math.min(6,CH.heat+(sp-lim)*.012*dt),CH.spT=(CH.spT||0)+dt;else CH.spT=0;
     if(CH.spT>2&&!CH.warned){CH.warned=true;toast(lim<15?'Slow down in the village. 50 km/h here.':lim<20?'60 km/h on city roads. Ease off.':'Over 100 km/h. The highway police are watching.')}}
   const st=CH.heat>=4.5?3:CH.heat>=2.5?2:CH.heat>=1?1:0;if(st!==CH.stars){if(st>CH.stars&&AU.ctx){const t=AU.ctx.currentTime;bell(988,t,.06);bell(740,t+.15,.06)}CH.stars=st;showHeat()}
   if(!CH.on){CH.heat=Math.max(0,CH.heat-dt*.04);if(CH.stars>=1)copStart();return}
@@ -1454,16 +1624,20 @@ function useNearby(){if(!nearUse)return;if(nearUse.k==='busstop'){busCall(nearUs
   else if(nearUse.k==='bell'){ST.bells++;if(AU.ctx){const t=AU.ctx.currentTime;for(let k=0;k<3;k++){bell(1180,t+k*.45,.18);bell(1770,t+k*.45,.08)}}}}
 
 // ---------- minimap ----------
+// Map colours, shared by the minimap and the full map: an indigo-dyed cloth. Land is the vat blue and buildings a shade lighter;
+// roads run from dim indigo lanes up to undyed-thread main roads and turmeric expressways; water is the pale wash.
+const MAPCOL={far:'#0f1531',land:'#151d3f',block:'#202b58',water:'#2f6db3',lane:'#3b4a88',minor:'#4f5e9c',main:'#8a97c9',trunk:'#dcd2b8',express:'#f0b54c',
+  field:['#17323f','#152e3a','#1d3442','#1a2a45','#1e3547','#18383d']};
 let mapC=mk(900,900);const MS=.5;
 function buildMap(){mapC=mk(Math.round(VB*2*MS),Math.round(VB*2*MS));const g=mapC.getContext('2d'),X=x=>(x+VB)*MS,Y=z=>(z+VB)*MS;
-  g.fillStyle='#3a342b';g.fillRect(0,0,mapC.width,mapC.height);g.lineCap='round';g.lineJoin='round';
-  for(const r of MAPV.roads){g.strokeStyle=r[1]==='tru'?'#8d877c':r[1]==='ter'?'#6e6960':'#5c5850';g.lineWidth=Math.max(2,r[0]*MS);g.beginPath();for(let i=2;i<r.length;i+=2){i===2?g.moveTo(X(r[i]),Y(r[i+1])):g.lineTo(X(r[i]),Y(r[i+1]))}g.stroke()}
-  g.fillStyle='#2d6c88';for(const p of PONDS){g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.fill()}
-  g.fillStyle='#24211c';for(const b of [...BLD,...SHEDS]){g.save();g.translate(X(b.cx),Y(b.cz));g.rotate(-b.ry);g.fillRect(-b.w/2*MS,-b.dp/2*MS,b.w*MS,b.dp*MS);g.restore()}
+  g.fillStyle=MAPCOL.land;g.fillRect(0,0,mapC.width,mapC.height);g.lineCap='round';g.lineJoin='round';
+  for(const r of MAPV.roads){g.strokeStyle=r[1]==='tru'?MAPCOL.trunk:r[1]==='ter'?MAPCOL.minor:MAPCOL.lane;g.lineWidth=Math.max(2,r[0]*MS);g.beginPath();for(let i=2;i<r.length;i+=2){i===2?g.moveTo(X(r[i]),Y(r[i+1])):g.lineTo(X(r[i]),Y(r[i+1]))}g.stroke()}
+  g.fillStyle=MAPCOL.water;for(const p of PONDS){g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.fill()}
+  g.fillStyle=MAPCOL.block;for(const b of [...BLD,...SHEDS]){g.save();g.translate(X(b.cx),Y(b.cz));g.rotate(-b.ry);g.fillRect(-b.w/2*MS,-b.dp/2*MS,b.w*MS,b.dp*MS);g.restore()}
   g.fillStyle='#ff9f1c';for(const t of TEMPLES){g.beginPath();g.arc(X(t.x),Y(t.z),4,0,7);g.fill()}
   g.fillStyle='#e9e6df';g.beginPath();g.arc(X(HOUSE.x),Y(HOUSE.z),4,0,7);g.fill()}
-function drawMap(){const c=$('#map'),g=c.getContext('2d'),W2=c.width,k=1.6;g.setTransform(1,0,0,1,0,0);g.fillStyle='#2a261f';g.fillRect(0,0,W2,W2);
-  g.save();g.translate(W2/2,W2/2);g.rotate(CAM.yaw-Math.PI);g.scale(k,k);if(regionC&&(Math.abs(P.x)>VB-260||Math.abs(P.z)>VB-260)){g.fillStyle='#3a342b';g.fillRect(-400,-400,800,800)}g.drawImage(mapC,-(P.x+VB)*MS,-(P.z+VB)*MS);if(MAPR&&(Math.abs(P.x)>VB-260||Math.abs(P.z)>VB-260))drawRegionNear(g,P.x,P.z,260,x=>(x-P.x)*MS,z=>(z-P.z)*MS,MS);drawRoute(g,x=>(x-P.x)*MS,z=>(z-P.z)*MS,4/k);
+function drawMap(){const c=$('#map'),g=c.getContext('2d'),W2=c.width,k=1.6;g.setTransform(1,0,0,1,0,0);g.fillStyle=MAPCOL.far;g.fillRect(0,0,W2,W2);
+  g.save();g.translate(W2/2,W2/2);g.rotate(CAM.yaw-Math.PI);g.scale(k,k);if(regionC&&(Math.abs(P.x)>VB-260||Math.abs(P.z)>VB-260)){g.fillStyle=MAPCOL.land;g.fillRect(-400,-400,800,800)}g.drawImage(mapC,-(P.x+VB)*MS,-(P.z+VB)*MS);if(MAPR&&(Math.abs(P.x)>VB-260||Math.abs(P.z)>VB-260))drawRegionNear(g,P.x,P.z,260,x=>(x-P.x)*MS,z=>(z-P.z)*MS,MS);drawRoute(g,x=>(x-P.x)*MS,z=>(z-P.z)*MS,4/k);
   const t=missionTarget();if(t){g.fillStyle='#ffb43a';g.beginPath();g.arc((t.x-P.x)*MS,(t.z-P.z)*MS,5/k*2,0,7);g.fill()}
   {const f=fareTarget();if(f){g.fillStyle='#22d3c5';g.beginPath();g.arc((f.x-P.x)*MS,(f.z-P.z)*MS,5/k*2,0,7);g.fill()}}
   {const c=copTarget();if(c){g.fillStyle=Math.floor(G.time*6)%2?'#ff3b3b':'#3b7bff';g.beginPath();g.arc((c.x-P.x)*MS,(c.z-P.z)*MS,5/k*2,0,7);g.fill()}}
@@ -1480,7 +1654,7 @@ function drawMap(){const c=$('#map'),g=c.getContext('2d'),W2=c.width,k=1.6;g.set
 function locate(){const x=P.x,z=P.z;
   if(HOUSE&&Math.hypot(x-HOUSE.x,z-HOUSE.z)<19)return ['Rane Mansion','Home · society lane','રાણે મેન્શન','home'];
   for(const t of TEMPLES)if(Math.hypot(x-t.x,z-t.z)<14*t.s)return [t.name,'Singarva','મંદિર','t'+t.name];
-  if(inPond(x,z)||PONDS.some(p=>p.some(q=>Math.hypot(q[0]-x,q[1]-z)<14)))return ['Singarva Talav','AUDA lake · walking track','સિંગરવા તળાવ','pond'];
+  if(PONDS.some(p=>pip(p,x,z)||p.some(q=>Math.hypot(q[0]-x,q[1]-z)<14)))return ['Singarva Talav','AUDA lake · walking track','સિંગરવા તળાવ','pond'];
   if(CHOWK&&Math.hypot(x-CHOWK.x,z-CHOWK.z)<14)return ['Singarva Gam Chowk','Chabutro · khau galli','ગામ ચોક','chowk'];
   if(TEA&&Math.hypot(x-TEA.x,z-TEA.z)<10)return ['Cha ni kitli','Highway tea stall','ચા ની કીટલી','tea'];
   const hp=MAPV.pois.find(p=>p.k==='hospital');if(hp&&Math.hypot(x-hp.x,z-hp.z)<32)return ['Sub District Hospital','Singarva','પેટા જિલ્લા હોસ્પિટલ','chc'];
@@ -1518,7 +1692,13 @@ function buildJunctions(list){const C=25,grid=new Map();
       for(const [q,{s}] of best)for(const dir of [1,-1]){const room=dir>0?q.L-s:s;if(room<12)continue;const ang=Math.abs(wrapA(along(q,s+dir*1.5,0)[2]+(dir>0?0:Math.PI)-hOut));if(ang<2.3)ends[e].push({pl:q,s,dir,ang,room})}}
     JN.set(pl,ends)}}
 // pick a way out: straight on is likeliest; trucks and buses keep off short lanes. null means a dead end, so U-turn
-function pickExit(tr){const e=JN.get(tr.pl);if(!e)return null;const big=tr.kind==='truck'||tr.kind==='bus',ex=e[tr.dir>0?1:0].filter(x=>!big||(x.pl.L>60&&x.pl.k!=='ter'&&x.pl.k!=='unc'));if(!ex.length)return null;
+// Autorickshaws are not allowed on the Sabarmati Riverfront roads. Those are the two 'Riverfront Road' lines the
+// riverfront adds to the traffic network (east and west bank), plus any road running inside that corridor.
+function noAutoRoad(pl){if(!pl)return false;if(pl.noAuto!==undefined)return pl.noAuto;
+  let v=pl.name==='Riverfront Road';
+  if(!v&&typeof RFX!=='undefined'&&pl.pts&&pl.pts.length){let inC=0;for(const q of pl.pts){const d=Math.abs(q[0]-RFX);if(d>95&&d<205)inC++}v=inC===pl.pts.length&&pl.L>80}
+  return pl.noAuto=v}
+function pickExit(tr){const e=JN.get(tr.pl);if(!e)return null;const big=tr.kind==='truck'||tr.kind==='bus',ex=e[tr.dir>0?1:0].filter(x=>(!big||(x.pl.L>60&&x.pl.k!=='ter'&&x.pl.k!=='unc'))&&!(tr.kind==='auto'&&noAutoRoad(x.pl)));if(!ex.length)return null;
   const w=ex.map(x=>x.ang<.35?3:x.ang<1.2?1.6:1);let r=rnd()*w.reduce((a,b)=>a+b,0),x=ex[ex.length-1];for(let i=0;i<ex.length;i++){r-=w[i];if(r<=0){x=ex[i];break}}
   const k=Math.min(1,x.ang/1.4);return {...x,d0:3+4*k,vt:Math.max((UTV[tr.kind]||3)+1,tr.v0*(1-.7*k))}}
 // the turn itself is a smooth curve (cubic Bezier) from your lane on this road to your lane a few metres into the next
@@ -1572,8 +1752,19 @@ function updateWorld(dt){const t=G.time;updateLandmarks(dt);updateCity(dt);updat
   for(const kd in trM){const n=kd==='scootR'?TK.scoot:TK[kd];for(const m of trM[kd]){m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
   // villagers
   PED.forEach((p,i)=>{if(p.stop>0)p.stop-=dt;else p.s+=p.dir*p.v*dt;if(p.s>p.pl.L||p.s<0){p.dir*=-1;p.s=clamp(p.s,0,p.pl.L)}if(rnd()<.0008)p.stop=rr(2,8);
-    const q=along(p.pl,p.s,p.off,_AL);let x=q[0],z=q[1],hd=q[2];const dx=P.x-x,dz=P.z-z;if(p.off0===undefined)p.off0=p.off;if(dx*dx+dz*dz<4){const lat=-dx*Math.cos(hd)+dz*Math.sin(hd);p.off=clamp(p.off-(lat>=0?1:-1)*1.2*dt,p.off0-1.3,p.off0+1.3)}else if(p.off!==p.off0)p.off+=clamp(p.off0-p.off,-.4*dt,.4*dt);if(p.stop<=0)p.ph+=dt*p.v*4.6;
-    p.x=x;p.z=z;p.hd=p.dir>0?hd:hd+Math.PI;pedBump(p,dx,dz)});drawPeds(dt);
+    const q=along(p.pl,p.s,p.off,_AL);let x=q[0],z=q[1],hd=q[2];const dx=P.x-x,dz=P.z-z;if(p.off0===undefined)p.off0=p.off;
+    // keep to the left, as in India: walkers going opposite ways on one path no longer meet head-on and pass through each other
+    const home=p.off0+(p.dir>0?-.45:.45);
+    if(dx*dx+dz*dz<6.8){const lat=-dx*Math.cos(hd)+dz*Math.sin(hd);p.off=clamp(p.off-(lat>=0?1:-1)*2.4*dt,home-1.6,home+1.6)}else if(Math.abs(p.off-home)>.01)p.off+=clamp(home-p.off,-.5*dt,.5*dt);if(p.stop<=0)p.ph+=dt*p.v*4.6;
+    // Raju is solid to them too: on foot he is eased back out of a villager instead of walking through them
+    {const d2=dx*dx+dz*dz;if(P.mode==='walk'&&d2<.36&&d2>1e-6&&!G.scene){const d=Math.sqrt(d2),k=(.6-d)*.6;P.x+=dx/d*k;P.z+=dz/d*k}}
+    p.x=x;p.z=z;p.hd=p.dir>0?hd:hd+Math.PI;pedBump(p,dx,dz)});
+  // villagers near Raju who end up shoulder to shoulder on the same path (one overtaking another) ease apart sideways
+  {const near=[];for(const p of PED){const ex=p.x-P.x,ez=p.z-P.z;if(ex*ex+ez*ez<3600)near.push(p)}
+   for(let i=0;i<near.length;i++){const a=near[i];for(let j=i+1;j<near.length;j++){const b=near[j];if(a.pl!==b.pl)continue;
+     const ex=b.x-a.x,ez=b.z-a.z,e2=ex*ex+ez*ez;if(e2>.72)continue;const push=(.85-Math.sqrt(e2))*1.6*dt,sg=a.off>=b.off?1:-1;
+     a.off=clamp(a.off+sg*push,a.off0-1.8,a.off0+1.8);b.off=clamp(b.off-sg*push,b.off0-1.8,b.off0+1.8)}}}
+  drawPeds(dt);
   // cattle graze and wander slowly, dogs trot about and stop to sniff
   G.catF=(G.catF||0)+1;
   CATTLE.forEach((c,ci)=>{const ax=c.x-P.x,az=c.z-P.z,a2=ax*ax+az*az;let dt=G.dt;if(a2>160*160){if((G.catF+ci)%6)return;dt*=6}
@@ -1608,8 +1799,17 @@ const ASSETS={},NIGHTMATS=[],LAMPMATS=[];const ANAMES=['rane_mansion','lane_arch
 let WINTEX=null,TGATE=null;const WHITE=new T.Color(1,1,1);
 function loadAssets(done){WINTEX=new T.TextureLoader().load('assets/singarva/tex/window.jpg');WINTEX.flipY=false;WINTEX.encoding=T.sRGBEncoding;
   let n=ANAMES.length;const L=new T.GLTFLoader();const fin=()=>{if(--n===0)done()};
+  n+=2;for(const k of ['tree_neem','tree_neem_lod2'])L.load('assets/city/props/'+k+'.glb',g=>{prepAsset(k,g.scene);fin()},undefined,e=>{console.warn('asset failed',k,e);fin()});
+  // kit vehicles face +X; the game's vehicles face +Z
+  n+=VEHKIT.length;for(const k of VEHKIT)L.load('assets/city/veh/'+k+'.glb',g=>{g.scene.rotation.y=-Math.PI/2;prepAsset(k,g.scene);fin()},undefined,e=>{console.warn('asset failed',k,e);fin()});
+  n+=CITYKIT.length;for(const k of CITYKIT)L.load('assets/city/'+k[0]+'.glb',g=>{prepAsset(k[0],g.scene);fin()},undefined,e=>{console.warn('asset failed',k[0],e);fin()});
   for(const a of ANAMES)L.load('assets/singarva/'+a+'.glb',g=>{prepAsset(a,g.scene);fin()},undefined,e=>{console.warn('asset failed',a,e);fin()})}
-const RECENTRE=new Set(['house_old','house_tile','house_sheet','shop_kirana','shop_mobile','bungalow','apartment','shed']);
+// Ahmedabad kit buildings (ahmedabad/game/Unreal/Buildings, converted to GLB): [name, floors]; the riverfront city picks one per building by height
+const CITYKIT=[['shophouse_a_chainashta',2],['shophouse_b_kariyana',2],['shophouse_c_farsan',2],['shophouse_d_panparlour',2],['building_g_oldarched_3f',3],['building_c_paleyellow_4f',4],
+  ['building_a_cream_5f',5],['building_h_commercial_glassfront_5f',5],['building_e_white_6f',6],['building_b_peach_7f',7],['building_d_bluegrey_9f',9],['building_f_terracotta_11f',11]];
+// traffic kind -> kit vehicle (assets/city/veh); paint parts take each vehicle's own colour
+const VEHKIT=['car_hatchback','autorickshaw','truck_decorated','scooter_modern_activastyle','bus_brt_generic','tempo_chhotahathi','chhakda','motorcycle','bicycle'],TRKIT={car:'car_hatchback',auto:'autorickshaw',truck:'truck_decorated',scoot:'scooter_modern_activastyle'};
+const RECENTRE=new Set(['house_old','house_tile','house_sheet','shop_kirana','shop_mobile','bungalow','apartment','shed',...CITYKIT.map(k=>k[0])]);
 function prepAsset(name,root){root.updateMatrixWorld(true);const parts=[];const bb=new T.Box3().setFromObject(root);
   // generic buildings get their footprint centred on the origin so a map footprint maps straight onto them
   const off=RECENTRE.has(name)?new T.Matrix4().makeTranslation(-(bb.min.x+bb.max.x)/2,0,-(bb.min.z+bb.max.z)/2):null;
@@ -1617,10 +1817,10 @@ function prepAsset(name,root){root.updateMatrixWorld(true);const parts=[];const 
     if(m.map)m.map.anisotropy=ANISO;
     if(nm==='window_lit'){m.emissive=new T.Color(1,.85,.6);m.emissiveMap=m.map;m.map=WINTEX;m.emissiveIntensity=0;NIGHTMATS.push(m)}
     if(nm==='lamp'){m.emissive=new T.Color(1,.82,.55);m.emissiveIntensity=.2;LAMPMATS.push(m)}
-    if(nm.startsWith('sign')||nm==='nameplate'){m.emissive=new T.Color(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=0;NIGHTMATS.push(m)}
+    if(nm.startsWith('sign')||nm.startsWith('M_Signboard')||nm==='nameplate'){m.emissive=new T.Color(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=0;NIGHTMATS.push(m)}
     if(nm==='poly'||nm==='water'){m.transparent=true;m.depthWrite=false;m.side=T.DoubleSide}
     if(nm==='roof_tile'||nm==='sheet')m.side=T.DoubleSide;
-    parts.push({g,m,tint:(nm==='plaster'||nm==='plaster_old'||nm==='coat'||nm==='bus_paint')?'wall':nm==='accent'?'acc':null})});
+    parts.push({g,m,tint:(nm.startsWith('M_CarPaint')||nm==='M_ScooterModern_Grey'||nm==='plaster'||nm==='plaster_old'||nm==='coat'||nm==='bus_paint')?'wall':nm==='accent'?'acc':null})});
   ASSETS[name]={parts,w:bb.max.x-bb.min.x,d:bb.max.z-bb.min.z,h:bb.max.y-bb.min.y}}
 // Level of detail: near buildings use the Blender models, far ones a single box each (with the window shader).
 // Every few frames the instance buffers are re-packed so only what is close to the camera is drawn in full.
@@ -1647,7 +1847,7 @@ function placeAsset(name,list,opt={}){const A=ASSETS[name];if(!A||!list.length)r
   // a one-off landmark (the temple, Rane Mansion, the hospital...) is only drawn within the far view distance; it used to be drawn
   // from anywhere, 70 draw calls a frame on the riverfront for buildings 12 km away
   else if(!opt.lod){addLod(ims,list,true,LOD_FAR);const L=LODS[LODS.length-1];L.rad=Math.max(A.w,A.d)*.6*Math.max(...list.map(b=>b.sx||1))+4}}
-function addLod(ims,list,near,r,rin){if(!near)for(const m of ims)m.castShadow=false;LODS.push({near,r2:(r||NEAR_R)**2,r2in:rin?rin*rin:-1,ims:ims.map(im=>({im,M:im.instanceMatrix.array.slice(),C:im.instanceColor?im.instanceColor.array.slice():null})),xs:list.map(b=>b.x),zs:list.map(b=>b.z)})}
+function addLod(ims,list,near,r,rin){for(const m of ims)m.userData.lod=true;if(!near)for(const m of ims)m.castShadow=false;LODS.push({near,r2:(r||NEAR_R)**2,r2in:rin?rin*rin:-1,ims:ims.map(im=>({im,M:im.instanceMatrix.array.slice(),C:im.instanceColor?im.instanceColor.array.slice():null})),xs:list.map(b=>b.x),zs:list.map(b=>b.z)})}
 function updateLOD(force){viewUpdate();const cx=camera.position.x,cz=camera.position.z,yaw=VIEW.cos<=-1?lodYaw:Math.atan2(VIEW.fx,VIEW.fz);
   let dy=Math.abs(yaw-lodYaw);if(dy>Math.PI)dy=2*Math.PI-dy;
   // re-pack after moving 18 m or turning the view 10 degrees
@@ -1790,6 +1990,19 @@ function rimInto(bd,bk,r,w,x,y,z,flip,col='#c6cbd1'){const o=flip?-1:1;
   for(let k=0;k<5;k++)bd.add(bk,new T.BoxGeometry(.02,r*1.14,r*.085),col,M4(x+o*w*.31,y,z,k/5*Math.PI,0,0));
   bd.add(bk,new T.CylinderGeometry(r*.17,r*.17,w*.74,14).rotateZ(Math.PI/2),'#9aa0a7',M4(x+o*.01,y,z));
   bd.add(bk,new T.CylinderGeometry(r*.10,r*.10,w*.82,10).rotateZ(Math.PI/2),'#60656b',M4(x+o*.01,y,z))}
+// A motorbike tyre is round in section, not flat like a car's - it has to be, because the bike
+// leans. The bike was wearing a TorusGeometry of 10 radial segments with a plain grey disc for a
+// rim, which is what made it read as a toy next to everything else.
+function motoTyreGeo(r,w){const h=w/2,q=[[r*.60,h*.86],[r*.78,h*.99],[r*.90,h*.94],[r*.965,h*.66],
+    [r*.995,h*.26],[r*1.0,0],[r*.995,-h*.26],[r*.965,-h*.66],[r*.90,-h*.94],[r*.78,-h*.99],[r*.60,-h*.86]]
+  .map(v=>new T.Vector2(v[0],v[1]));
+  return new T.LatheGeometry(q,30).rotateZ(Math.PI/2)}
+function motoRimInto(bd,bk,r,w){
+  bd.add(bk,new T.CylinderGeometry(r*.30,r*.30,w*.92,16).rotateZ(Math.PI/2),'#3a3d42',M4(0,0,0));            // hub
+  for(let k=0;k<5;k++)bd.add(bk,new T.BoxGeometry(.015,r*1.28,r*.09),'#c6cbd1',M4(0,0,0,k/5*Math.PI,0,0));   // spokes
+  for(const sd of [-1,1])bd.add(bk,new T.RingGeometry(r*.58,r*.70,26).rotateY(sd*Math.PI/2),'#c6cbd1',M4(sd*w*.30,0,0));
+  bd.add(bk,new T.CylinderGeometry(r*.50,r*.50,w*.10,20).rotateZ(Math.PI/2),'#55595f',M4(-w*.58,0,0));       // brake disc
+  bd.add(bk,new T.BoxGeometry(w*.34,r*.30,r*.16),'#2d3034',M4(-w*.74,r*.34,0))}                              // caliper
 function staticWheels(bd,bk,list,r,w){for(const [x,z] of list){bd.add(bk,tyreGeo(r,w),'#141414',M4(x,r,z));rimInto(bd,bk,r,w,x,r,z,x<0)}}
 function makeWheels(g,list,r,w){const out=[];for(const [x,z] of list){const piv=new T.Group();piv.position.set(x,r,z);const base=x<0?Math.PI:0;piv.rotation.y=base;const spin=new T.Group();piv.add(spin);
   const wb=new Builder();wb.add('t',tyreGeo(r,w),'#ffffff');rimInto(wb,'r',r,w,0,0,0,false);
@@ -2003,7 +2216,10 @@ function rideHands(H,mode,vehicle){const G2=GRIPS[mode],veh=vehicle||models[mode
     for(const [k,gi] of [['L',0],['R',1]]){const g=G2[gi],tgt=veh.localToWorld(_ik.t.set(g[0],g[1],g[2])).clone(),pole=veh.localToWorld(_ik.p.set(g[0]*2.6,g[1]-.55,g[2]-.55)).clone();
       if(armIK(H['arm'+k].bone,H['fore'+k].bone,H['hand'+k],tgt,pole))short=true}
     if(!short||H.spine.rotation.x>.85)break;H.spine.rotation.x+=.05;H.root.updateMatrixWorld(true)}}
-function poseRide(H,seatY,seatZ,lean,crank){H.hips.position.set(0,seatY,seatZ);H.spine.rotation.x=lean;H.head.rotation.x=0;H.legL.rotation.z=H.legR.rotation.z=0;
+function poseRide(H,seatY,seatZ,lean,crank){
+  // a scaled-down rider still sits ON the seat
+  if(H===models.human&&PC.scale!==1){seatY/=PC.scale;seatZ/=PC.scale}
+  H.hips.position.set(0,seatY,seatZ);H.spine.rotation.x=lean;H.head.rotation.x=0;H.legL.rotation.z=H.legR.rotation.z=0;
   if(H.footL){H.footL.rotation.z=H.footR.rotation.z=0;H.footL.rotation.x=H.footR.rotation.x=0}
   if(crank===undefined){H.legL.rotation.x=H.legR.rotation.x=-1.25;H.shinL.rotation.x=H.shinR.rotation.x=1.45}
   else{H.legL.rotation.x=-1.05+.42*Math.sin(crank);H.legR.rotation.x=-1.05-.42*Math.sin(crank);H.shinL.rotation.x=1.05+.4*Math.cos(crank);H.shinR.rotation.x=1.05-.4*Math.cos(crank)}
@@ -2012,6 +2228,47 @@ function poseRide(H,seatY,seatZ,lean,crank){H.hips.position.set(0,seatY,seatZ);H
 const player=new T.Group(),body=new T.Group();player.add(body);
 const models={},wheels={};
 let headSpot;
+// ================= CONTACT (BLOB) SHADOWS =================
+// There was no ambient occlusion anywhere in the project - no aoMap on any material, no SSAO
+// pass - so people, vehicles and props met the ground at a hard unshaded seam and read as
+// stickers pasted onto it. A soft dark blob under each one restores the contact for the price of
+// two draw calls, and unlike the sun's shadow map it survives 'low' quality and phones, which is
+// exactly where it is needed most.
+function blobCanvas(){const c=mk(128,128),g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(0,0,0,.9)');gr.addColorStop(.4,'rgba(0,0,0,.5)');gr.addColorStop(.72,'rgba(0,0,0,.15)');gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gr;g.fillRect(0,0,128,128);return c}
+const blobTex=tex(blobCanvas(),null,false);
+function blobMaterial(){return new T.MeshBasicMaterial({map:blobTex,color:0x000000,transparent:true,opacity:.42,depthWrite:false,
+  polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}
+const blobMatPed=blobMaterial(),blobMatP=blobMaterial();
+const BLOB_GEO=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+const playerBlob=new T.Mesh(BLOB_GEO,blobMatP);playerBlob.frustumCulled=false;playerBlob.visible=false;scene.add(playerBlob);
+const BLOB_PED_N=64;let pedBlobs=null;
+// plane size per ride, so the scooter and the car do not float either
+const BLOB_SIZE={walk:[1.5,1.7],cycle:[1.4,2.6],bike:[1.4,2.9],scooter:[1.4,2.6],auto:[2.4,3.6],car:[2.6,5.6]};
+function updateBlobs(){
+  // contact blobs for the people close enough to see the seam on (kept here, in the blob code's own scope)
+  try{if(!pedBlobs)pedBlobs=inst(BLOB_GEO,blobMatPed,BLOB_PED_N,{receive:false});
+    let nb=0;if(G.phase==='play')for(const p of PED){if(nb>=BLOB_PED_N)break;
+      if(p.rig||p.d2<45*45)setI(pedBlobs,nb++,p.x,(p.y||0)+.04,p.z,p.hd,1.45*p.sc,1,1.65*p.sc)}
+    pedBlobs.count=nb;pedBlobs.instanceMatrix.needsUpdate=true}catch(e){}
+  const e=Math.max(0,sunDir.y);                      // sine of the sun's elevation, 0 at the horizon
+  const day=Math.min(1,Math.max(0,(e-.02)/.35));
+  // .22/.62 rather than something fainter: the blob is blended in linear HDR BEFORE the tone
+  // curve, and ACES crushes a faint one to nothing on bright ground (measured: .48 gave 3%
+  // darkening, .62 gives ~13%, which reads as contact without looking like a painted disc)
+  const op=.22+day*.40;
+  blobMatPed.opacity=op;
+  if(G.phase!=='play'||!player.visible||(BOAT&&BOAT.on)){playerBlob.visible=false;return}
+  if(P.onGround)P.gy=P.y;                            // remember the ground he left, so a jump casts below him
+  const gy=(P.gy===undefined?P.y:P.gy),air=Math.max(0,P.y-gy);
+  const sz=BLOB_SIZE[P.mode]||BLOB_SIZE.walk,shrink=Math.max(.45,1-air*.1);
+  playerBlob.visible=air<7;
+  playerBlob.position.set(P.x,gy+.04,P.z);
+  playerBlob.rotation.y=P.h;
+  playerBlob.scale.set(sz[0]*shrink,1,sz[1]*shrink);
+  blobMatP.opacity=op*Math.max(0,1-air*.12);
+}
 function buildPlayer(){
   const paint=new T.MeshPhysicalMaterial({color:C('#a3121c'),metalness:.55,roughness:.3,clearcoat:1,clearcoatRoughness:.06});
   const glassM=new T.MeshPhysicalMaterial({color:C('#0c1117'),metalness:.3,roughness:.05});
@@ -2047,9 +2304,12 @@ function buildPlayer(){
    bd.add('metal',cyl(V(0,.45,-.65),V(0,.9,-.1),.04),'#3a3d40');bd.add('metal',cyl(V(0,.5,.05),V(0,.95,.45),.05),'#3a3d40');
    bd.add('glow',new T.SphereGeometry(.09,12,8),'#ffffff',M4(0,.96,.6));bd.add('tail',new T.BoxGeometry(.14,.06,.04),'#ff2a1a',M4(0,.8,-1.04));
    const add=(k,m)=>{const ms=bd.mesh(k,m);if(ms)g.add(ms)};add('paint',bp);add('dark',VC);add('metal',VCM);add('glow',glowMat());add('tail',glowMat());
-   wheels.bike=[];for(const z of [.72,-.65]){const piv=new T.Group();piv.position.set(0,.37,z);const spin=new T.Group();piv.add(spin);
-     const t=new T.Mesh(new T.TorusGeometry(.3,.075,10,28).rotateY(Math.PI/2),std('#111214',.9));t.castShadow=true;spin.add(t);
-     const d=new T.Mesh(wheelGeo(.22,.05),std('#9aa0a6',.3,.8));spin.add(d);g.add(piv);wheels.bike.push({piv,spin,front:z>0,r:.37})}
+   wheels.bike=[];for(const z of [.72,-.65]){const piv=new T.Group();piv.position.set(0,.375,z);const spin=new T.Group();piv.add(spin);
+     const R=.375,BW=.115;
+     const t=new T.Mesh(motoTyreGeo(R,BW),new T.MeshStandardMaterial({map:tyreTex(),roughness:.96,metalness:.02}));
+     t.castShadow=true;spin.add(t);
+     const rb=new Builder();motoRimInto(rb,'r',R,BW);const rm=rb.mesh('r',VCM);if(rm){rm.castShadow=true;spin.add(rm)}
+     g.add(piv);wheels.bike.push({piv,spin,front:z>0,r:R})}
    models.bike=g}
   // cycle
   {const g=new T.Group(),bd=new Builder();const R=V(0,.34,-.52),F=V(0,.34,.52),BB=V(0,.3,-.02),S=V(0,.86,-.2),H=V(0,.86,.38),Hb=V(0,.72,.42);
@@ -2073,6 +2333,7 @@ function buildPlayer(){
   body.traverse(o=>{if(o.isMesh)o.castShadow=true});
   headSpot=new T.SpotLight(0xfff1d6,0,70,.55,.6,1.2);headSpot.position.set(0,1,1.5);headSpot.target.position.set(0,0,20);player.add(headSpot,headSpot.target);
   scene.add(player);
+
 }
 
 // ---- traffic ----
@@ -2112,7 +2373,7 @@ const MODES={car:{label:'Car',max:46,accel:12,brake:26,rev:9,grip:7.5,turn:1.75,
 const P={mode:'car',x:-141,y:W.CITY_Y,z:110,h:0,vx:0,vz:0,vy:0,fs:0,onGround:true,steer:0,lean:0,pitch:0,ph:0,state:'ok',stT:0,safe:{x:-141,y:W.CITY_Y,z:110,h:0},safeT:0,step:0};
 const CAM={yaw:0,pitch:.2,off:0,mode:0,zoom:1,shake:0,pos:new T.Vector3(),look:new T.Vector3(),lastMouse:-9,orbit:0,fov:60};
 const CAMNAMES=['Chase cam','Far chase','First person','Cinematic'];
-const G={phase:'title',time:0,hour:17.78,hourT:17.78,lapse:false,night:0,envHour:-99,fogHour:-99,envT:0,muted:(()=>{try{return localStorage.getItem('singarva_sound')!=='on'}catch(e){return true}})(),fpsN:0,fpsT:0,checkedFps:false,lastLoc:'',locT:0,revealKey:'',fwT:2,hornT:4};
+const G={phase:'title',time:0,hour:17.78,hourT:17.78,lapse:false,night:0,envHour:-99,fogHour:-99,envT:0,muted:(()=>{try{return localStorage.getItem('singarva_sound')==='off'}catch(e){return false}})(),fpsN:0,fpsT:0,checkedFps:false,lastLoc:'',locT:0,revealKey:'',fwT:2,hornT:4};
 const ST={walk:0,ride:0,top:0,bells:0,splash:0,bumps:0,t0:0};
 const keys={};let jumpPressed=false,hornPressed=false;
 const TOUCH={x:0,y:0,on:false,jump:false};
@@ -2128,14 +2389,19 @@ function applyTime(h,force){
   const night=sstep(.02,-.16,e),gold=sstep(.42,.04,e)*(1-night);G.night=night;
   SU.rayleigh.value=lerp(1.6,3.0,gold);SU.turbidity.value=lerp(6,10,gold);
   const sc=new T.Color(1,.96,.9).lerp(new T.Color(1,.52,.22),gold);
-  sun.color.copy(sc);sun.intensity=sstep(-.04,.07,e)*lerp(3.4,4.2,gold);
+  // was lerp(3.4,4.2) with hemi at 1.0 - together they pushed midday surfaces past 2.5 in
+  // linear, where ACES clamps, so the promenade, the sky and Raju's shirt all landed on white
+  sun.color.copy(sc);sun.intensity=sstep(-.04,.07,e)*lerp(2.9,3.9,gold);
   moon.intensity=.32*night;
   hemi.color.setRGB(lerp(.55,.85,gold),lerp(.65,.62,gold),lerp(.8,.55,gold)).lerp(new T.Color(.1,.12,.22),night);
   hemi.groundColor.setRGB(.36,.3,.24).lerp(new T.Color(.12,.07,.04),night);
-  hemi.intensity=lerp(lerp(1.0,.6,gold),.42,night);
+  hemi.intensity=lerp(lerp(.8,.52,gold),.20,night);  // was 1.0/.6/.42 - less flat fill by day, real darkness at night
   water.material.uniforms.sunColor.value.copy(sc).multiplyScalar(sstep(-.03,.1,e));
   water.material.uniforms.sunDirection.value.copy(sunDir);water.material.uniforms.waterAmb.value=lerp(1,.1,night);
-  GU.uExposure.value=lerp(.5,.9,night);GU.uTint.value.set(lerp(lerp(1,1.04,gold),.86,night),lerp(1,.95,night),lerp(lerp(1,.96,gold),1.14,night));
+  // exposure used to RISE to .9 at night, which lifted the village into flat grey-brown dusk
+  GU.uExposure.value=lerp(.44,.78,night);GU.uLift.value=lerp(.022,.004,night);
+  bloom.threshold=lerp(BLOOM_THRESH_DAY,BLOOM_THRESH_NIGHT,night);  // so lamps and windows actually glow after dark
+  GU.uTint.value.set(lerp(lerp(1,1.04,gold),.86,night),lerp(1,.95,night),lerp(lerp(1,.96,gold),1.14,night));
   bUni.uNight.value=sstep(.05,-.12,e);
   if(force||Math.abs(h-G.fogHour)>.05){sampleHorizon();scene.fog.color.copy(fogCol).lerp(new T.Color(.012,.016,.03),sstep(.3,.9,night));G.fogHour=h}
   // phones draw a shorter distance (see NEAR_R / LOD_FAR / the tree and traffic rings), so their haze is thicker to hide the edge
@@ -2256,7 +2522,10 @@ function updatePlayer(dt){
   if(P.act&&P.act.ax!==undefined&&Math.hypot(P.x-P.act.ax,P.z-P.act.az)>(P.act.k==='fall'?3:.6)){P.act=null;clipStop()}
   if(P.act&&P.mode==='walk'){const a=P.act;clipTick(dt);if(P.act===a){P.vx=P.vz=0;P.h=a.ah}}
   else if(heroRide()){if(P.mode==='cycle'){clipPlay('Bicycle_Ride',{loop:true});const rps=P.fs*2.1/(2*Math.PI);clipTick(dt,rps*2);if(models.cycleCrank&&ACT.action)models.cycleCrank.rotation.x=-ACT.action.time*Math.PI}
-    else{clipPlay('Motorbike_Ride',{loop:true});clipTick(dt)}}
+    else{clipPlay('Motorbike_Ride',{loop:true});clipTick(dt);
+      // the ride clip leaves Raju's left arm raised in the air (it is like that in the live build too);
+      // after the clip has posed him, put both hands back on the grips - the same IK the other riders use
+      rideHands(H,'bike')}}
   else if(clipStop(),P.mode==='walk'){if(!P.gait)P.gait={ph:0,w:0};gait(H,P.gait,sp1,dt,!P.onGround);
     const ps=Math.floor(P.gait.ph*2);if(ps!==P.step&&P.onGround&&sp1>.5&&AU.ctx){P.step=ps;noiseHit(AU.ctx.currentTime,.07,600,200,run2(sp1))}}
   else if(P.mode==='bike'){poseRide(H,.92,-.12,.2+clamp(P.fs/36,0,1)*.15);rideHands(H,'bike')}
@@ -2395,7 +2664,7 @@ function buildPlaces(){const T=t=>TASKS.find(k=>k.t.startsWith(t)),add=(name,guj
   if(KIRANA.length)add('Kirana shop','કરિયાણું','Milk, snacks and chai',KIRANA[0].fx,KIRANA[0].fz,true);
   if(RF)add('Sabarmati Riverfront','સાબરમતી રિવરફ્રન્ટ','The promenade by the river',RFX+150,RFZ-RF.ZL*.3,false);
   landmarkCards(add);
-  const box=$('#bmPlaces');box.innerHTML='';for(const q of PLACES){const b=document.createElement('button');b.innerHTML=`<span class="guj">${q.guj}</span><b>${q.name}</b><i>${q.desc}</i>`;b.addEventListener('click',e=>{e.stopPropagation();travelTo(q)});box.appendChild(b)}}
+  for(const t of TASKS){const q=PLACES.find(q=>q.x===t.x&&q.z===t.z);if(q)q.task=t}}   /* the rail beside the map (bmRail) lists them when the map opens */
 // nearest open ground at walking height (not a roof, a chabutro or the lake), searching outwards up to 12 m
 function freeSpot(x,z){for(let r=0;r<=12;r+=1.5)for(let a=0;a<6.3;a+=r?.45:7){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r,q=probe(px,pz,1.5,1.2);
     if(!q.blocked&&isFinite(q.ground)&&q.ground<1.4&&!inPond(px,pz))return [px,pz,Math.max(q.ground,-.5)]}return [x,z,0]}
@@ -2449,7 +2718,8 @@ function voxInit(){if(typeof speechSynthesis==='undefined')return;
 // g: man | woman | boy | girl.  o.native: the same line in Devanagari, for a hi/gu voice.
 // o.cut interrupts what is being said (announcements); o.force skips the crowd-control gap.
 function vox(text,g,o){o=o||{};
-  if(!VOX.ok||G.muted||!text)return;
+  if(typeof speechSynthesis==='undefined'||G.muted||!text)return;
+  if(!VOX.ok){try{VOX.list=speechSynthesis.getVoices()||[];voxPick()}catch(e){}}   // voices can arrive late
   const now=performance.now();
   if(!o.force&&now-VOX.t<900)return;
   VOX.t=now;
@@ -2458,8 +2728,10 @@ function vox(text,g,o){o=o||{};
   if(o.native&&VOX.nat){v=VOX.nat;line=o.native}
   else v=(g==='woman'||g==='girl')?(VOX.fem||VOX.en):(VOX.male||VOX.en);
   try{if(o.cut)speechSynthesis.cancel();
+    speechSynthesis.resume();                 // Chrome on Windows can leave the queue paused after idle
     const u=new SpeechSynthesisUtterance(line);
-    if(v){u.voice=v;u.lang=v.lang}
+    if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';
+    VOX.cur=u;                                // a collected utterance can be cut off mid-sentence
     u.pitch=Math.max(0,Math.min(2,gg.p));u.rate=Math.max(.1,Math.min(2,gg.r*(o.rate||1)));u.volume=o.vol==null?1:o.vol;
     speechSynthesis.speak(u)}catch(e){}}
 function voxStop(){try{speechSynthesis.cancel()}catch(e){}}
@@ -2494,7 +2766,55 @@ $('#bCar').onclick=()=>toggleGarage();$('#gClose').onclick=()=>toggleGarage(fals
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $('#phCam').onclick=cycleCam;$('#phTime').onclick=nextTime;$('#phSnap').onclick=()=>{G.snap=true};$('#phDone').onclick=()=>photoMode(false);
 // Unstuck (R on a keyboard): back to the last solid ground
+// ================= SHOWCASE =================
+// Everything this build adds, on demand, from the pause menu - so each improvement can be shown
+// in a minute instead of waiting for the right moment in play: hear the voices, get guided to a
+// metro station, start the tour, see how the city police work, change character.
+const BUILD='11 Dec 2026 · Graphical-Improvement--Mehul';
+try{console.info('Amdavad build: '+BUILD)}catch(e){}
+let SC_EL=null;
+function scStation(){let best=null,bd=1e18;
+  try{for(const st of METRO.stations){const d=(st.x-P.x)**2+(st.z-P.z)**2;if(d<bd){bd=d;best=st}}}catch(e){}
+  return best}
+function scSay(lines){if(G.muted)toggleSound();
+  let t=0;for(const [txt,g,o] of lines){setTimeout(()=>vox(txt,g,Object.assign({force:true},o||{})),t);t+=2300}}
+function scClose(){if(SC_EL)SC_EL.hidden=true;const pz=$('#pause');if(pz)pz.style.visibility=''}
+function scOpen(){
+  if(!SC_EL){
+    const d=document.createElement('div');d.id='showcase';d.className='panel';d.hidden=true;
+    d.setAttribute('role','dialog');d.setAttribute('aria-label','Showcase');
+    d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;'+
+      'width:min(380px,92vw);padding:16px 16px 12px;display:flex;flex-direction:column;gap:8px';
+    const row=(k,label,sub)=>'<button data-k="'+k+'" style="text-align:left;padding:10px 12px;line-height:1.3">'+
+      label+(sub?'<br><span style="opacity:.7;font-size:12px">'+sub+'</span>':'')+'</button>';
+    d.innerHTML='<div class="pHead">Showcase <span class="guj">નવું</span></div>'+
+      '<div style="font-size:12px;opacity:.75;margin:-2px 0 4px">Build '+BUILD+'</div>'+
+      row('voice','\u{1F50A} Hear the voices','NPCs speak their lines; the metro announces stations')+
+      row('metro','\u{1F687} Guide me to the metro','Trains now carry passengers and run clear of buildings')+
+      row('tour','\u{1F5FA} Discover Amdavad tour','5 places. On foot ×5, cycle ×4, car ×2.5, bike ×2')+
+      row('police','\u{1F46E} City police','Now patrol all of Ahmedabad, not just Singarva')+
+      row('who','\u{1F9CD} Change character','Gents, Ladies, Boy or Girl — reloads to the title')+
+      '<button data-k="close" class="pri" style="margin-top:4px">Close</button>';
+    d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+      if(k==='close'){scClose();return}
+      if(k==='voice'){const st=scStation();
+        scSay([['Arey, joine chal ne!','man',{native:VOX_NATIVE['Arey, joine chal ne!']}],
+               ['Dhyan thi, dikra!','woman',{native:VOX_NATIVE['Dhyan thi, dikra!']}],
+               ['Next station. '+(st?st.name:'Sabarmati'),'woman',{rate:.94}]]);
+        toast('Speaking… (sound is on)');return}
+      if(k==='metro'){const st=scStation();
+        if(!st){toast('The metro is still loading.');return}
+        setWaypoint(st.x,st.z);scClose();pausePanel(false);
+        toast('Follow the beam to '+st.name+' metro. Ride it to hear the announcements.');return}
+      if(k==='tour'){scClose();pausePanel(false);if(!DISC.on)discStart();else toast('The tour is already running.');return}
+      if(k==='police'){toast('City roads: 60 km/h · village 50 · highway 100. Go over and a constable comes after you.');return}
+      if(k==='who'){location.reload();return}
+    });
+    document.body.appendChild(d);SC_EL=d}
+  const pz=$('#pause');if(pz)pz.style.visibility='hidden';   // one panel at a time, so nothing shows through
+  SC_EL.hidden=false}
 {const tb=$('#pTour');if(tb)tb.addEventListener('click',()=>{pausePanel(false);DISC.on?discStop():discStart()})}
+{const sb=$('#pShow');if(sb)sb.addEventListener('click',()=>scOpen())}
 $('#pUnstuck').addEventListener('click',()=>{pausePanel(false);if(METRO.ride||BUSR.riding||BOAT.on){toast(METRO.ride?'Get off the train first':BOAT.on?'Go ashore first':'Get off the bus first');return}if(P.act){P.act=null;clipStop()}resetToSafe();toast('Back on solid ground')});
 // touch
 if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
@@ -2517,8 +2837,41 @@ if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(e.pointerId===jid)end();else if(lt&&e.pointerId===lt.id)lt=null};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up)}
 // title pickers
 let startMode='walk';
+// ================= WHO YOU PLAY =================
+// Four characters. Only raju.glb carries animation clips, and man/woman share one skeleton
+// (RIGMAP.woman = RIGMAP.man), so Gents uses the hero rig with its clips while the other three
+// fall back to the procedural gait, which is rig-agnostic. Boy and Girl are the adult rigs with
+// shorter proportions and a slightly larger head - swap in real child models when they exist and
+// only the `rig` field here has to change.
+const PC_KINDS={
+  gents: {label:'Gents', rig:'raju',  g:'man',   scale:1,   head:1,    name:'Raju'},
+  ladies:{label:'Ladies',rig:'woman', g:'woman', scale:.97, head:1,    name:'Rajvi'},
+  boy:   {label:'Boy',   rig:'man',   g:'boy',   scale:.88, head:1.12, name:'Chintu'},
+  girl:  {label:'Girl',  rig:'woman', g:'girl',  scale:.86, head:1.12, name:'Mithi'}
+};
+const PCKEY='amdavadPC';
+let PC=Object.assign({key:'gents'},PC_KINDS.gents);
+function pcSet(key,quiet){
+  const k=PC_KINDS[key]?key:'gents';
+  PC=Object.assign({key:k},PC_KINDS[k]);
+  try{localStorage.setItem(PCKEY,k)}catch(e){}
+  document.querySelectorAll('#pickWho .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===k));
+  if(!quiet&&typeof toast==='function')toast('Playing as '+PC.label+' · '+PC.name);
+}
+try{const k=localStorage.getItem(PCKEY);if(k&&PC_KINDS[k])PC=Object.assign({key:k},PC_KINDS[k])}catch(e){}
+// shorter limbs and a bigger head read as a child; pure uniform scaling reads as a small adult
+function pcProportions(H){
+  if(!H||!H.root)return;
+  H.root.scale.setScalar(PC.scale);
+  if(PC.head!==1&&H.bones){
+    const R=RIGMAP[PC.rig]||RIGMAP.man,hb=R&&H.bones[R.head];
+    if(hb)hb.scale.setScalar(PC.head);
+  }
+}
 document.querySelectorAll('#pickMode .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pickMode .chip').forEach(c=>c.classList.toggle('on',c===b));startMode=b.dataset.v});
 document.querySelectorAll('#pickTime .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pickTime .chip').forEach(c=>c.classList.toggle('on',c===b));G.hourT=parseFloat(b.dataset.v)});
+document.querySelectorAll('#pickWho .chip').forEach(b=>b.onclick=()=>pcSet(b.dataset.v,true));
+pcSet(PC.key,true);   // reflect whatever was chosen last time
 let startCar=0;
 document.querySelectorAll('#pickCar .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pickCar .chip').forEach(c=>c.classList.toggle('on',c===b));startCar=+b.dataset.v;
   startMode='car';document.querySelectorAll('#pickMode .chip').forEach(c=>c.classList.toggle('on',c.dataset.v==='car'));selectCar(startCar,true)});
@@ -2531,12 +2884,18 @@ function start(){if(G.phase==='play')return;initAudio();if(AU.ctx&&AU.ctx.state=
   setTimeout(()=>$('#help').classList.add('fade'),14000);setTimeout(greet,900);ST.t0=performance.now()}
 function greet(){const h=((G.hourT%24)+24)%24;const g=h<11.5?['Good morning','સુપ્રભાત']:h<16?['Good afternoon','શુભ બપોર']:h<19.5?['Good evening','શુભ સાંજ']:['Night in the gam','શુભ રાત્રિ'];reveal('Singarva · સિંગરવા',g[0],g[1])}
 let quality='high';
-function prxTop(q){const r=typeof GFX!=='undefined'?+GFX.res:1;if(r>=2)return Math.min(DPR,2);return (q==='high'?Math.min(DPR,1.5):IS_PHONE?Math.min(DPR,1):Math.min(DPR,1)*.75)*r}
+// bloom: lower base strength and a high threshold by day, so only real light sources glow, not the whole midday frame
+const BLOOM_BASE=.28,BLOOM_THRESH_DAY=1.6,BLOOM_THRESH_NIGHT=1.10;
+function prxTop(q){const r=typeof GFX!=='undefined'?+GFX.res:1;if(r>=2)return Math.min(DPR,2);return (q==='high'?Math.min(DPR,1.5):IS_PHONE?Math.min(DPR,1):Math.min(DPR,1)*.9)*r}
 // shaders are built for the lights as they are: when the sun's shadows switch on or off, every material needs new ones, so
 // build them all at that moment instead of one by one (a stall each) as things come into view
 function warmShaders(){if(G.phase!=='play')return;try{renderer.compile(scene,camera)}catch(e){console.warn('shader warm-up',e)}}
 function setQuality(q,say){const sh0=sun.castShadow;quality=q;PRX=prxTop(q);renderer.setPixelRatio(PRX);composer.setPixelRatio(PRX);onResize();
-  sun.castShadow=q==='high';bloom.enabled=!(IS_PHONE&&q==='low');bloom.strength=q==='high'?.5:.4;if(say)toast(q==='high'?'High quality':'Performance mode');if(sun.castShadow!==sh0)warmShaders()}
+  // 'low' used to switch the sun's shadows off altogether, and the FPS check drops to 'low' on many laptops, so the
+  // whole city lost its shadows. Keep them, at a smaller map: far cheaper than losing them.
+  {const want=q==='high'?(IS_PHONE?1024:2048):(IS_PHONE?512:1024);sun.castShadow=true;
+   if(sun.shadow.mapSize.x!==want){sun.shadow.mapSize.set(want,want);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}
+  bloom.enabled=!(IS_PHONE&&q==='low');bloom.strength=q==='high'?BLOOM_BASE:BLOOM_BASE*.8;if(say)toast(q==='high'?'High quality':'Performance mode');if(sun.castShadow!==sh0)warmShaders()}
 function onResize(){renderer.setSize(innerWidth,innerHeight,false);composer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   const c=$('#map'),s=$('#mapWrap').clientWidth||170;c.width=c.height=Math.round(s*Math.min(DPR,2))}
 addEventListener('resize',onResize);
@@ -2552,7 +2911,7 @@ function frame(now){requestAnimationFrame(frame);if(FPS_CAP&&now-last<FT_TARGET*
   if(G.hour>48){G.hour-=24;G.hourT-=24}
   if(G.phase==='play'&&G.paused){}
   else if(G.phase==='play'){if(G.scene)updateScene(dt);else if(BOAT.on)updateBoat(dt);else if(BUSR.riding)rideBus(dt);else if(METRO.ride)rideMetro(dt);else{const n=Math.max(1,Math.ceil(dt*60-.01));for(let i=0;i<n;i++)updatePlayer(dt/n)}updateHUD(dt);updateNearby();
-    if(!G.checkedFps&&!document.hidden&&now-G.prevNow<250){G.fpsN++;G.fpsT+=(now-G.prevNow)/1000;if(G.fpsT>5){G.checkedFps=true;if(G.fpsN/G.fpsT<(FPS_CAP||60)*.8&&quality==='high'&&GFX.q==='auto')setQuality('low',true)}}
+    if(!G.checkedFps&&!document.hidden&&now-G.prevNow<250&&now-(G.qStart||(G.qStart=now))>7000){G.fpsN++;G.fpsT+=(now-G.prevNow)/1000;if(G.fpsT>5){G.checkedFps=true;if(G.fpsN/G.fpsT<(FPS_CAP||60)*.8&&quality==='high'&&GFX.q==='auto')setQuality('low',true)}}
     // adaptive resolution: if frames keep running long, render fewer pixels; when there is room again, render more.
     // Only while the tab is really visible and drawing, so a hidden or throttled tab never changes it.
     {const fdt=now-G.prevNow,slow=FT_TARGET*1.32,fast=FT_TARGET*.84;if((typeof GFX==='undefined'||+GFX.ar)&&!document.hidden&&fdt>4&&fdt<(FPS_CAP?160:100)){G.arSlow=(G.arSlow||0)+(fdt>slow?dt:0)-(fdt<slow?dt*.5:0);G.arFast=(G.arFast||0)+(fdt<fast?dt:-dt*2);G.arSlow=Math.max(0,G.arSlow);G.arFast=Math.max(0,G.arFast);
@@ -2560,7 +2919,7 @@ function frame(now){requestAnimationFrame(frame);if(FPS_CAP&&now-last<FT_TARGET*
       if(G.arSlow>2.5&&PRX>lo+.01){PRX=Math.max(lo,PRX-.1);renderer.setPixelRatio(PRX);composer.setPixelRatio(PRX);onResize();G.arSlow=0;G.arFast=0}
       else if(G.arFast>6&&PRX<top-.01){PRX=Math.min(top,PRX+.1);renderer.setPixelRatio(PRX);composer.setPixelRatio(PRX);onResize();G.arFast=0}}}}
   else{player.position.set(P.x,P.y,P.z);player.rotation.y=P.h}
-  if(!G.paused){updateWorld(dt);updateCamera(dt)}updateAudio(dt);
+  if(!G.paused){updateWorld(dt);updateCamera(dt)}updateBlobs();updateAudio(dt);
   sky.position.copy(camera.position);stars.position.copy(camera.position);moonSpr.position.copy(camera.position).addScaledVector(moonDir,11000);
   sun.target.position.set(P.x,P.y,P.z);sun.position.copy(sun.target.position).addScaledVector(sunDir,350);
   GU.uTime.value=G.time;
@@ -2599,8 +2958,8 @@ const AV=[177,300,425,550,675,800,925];
 const inZ=(x,z,Z)=>x>Z.x0&&x<Z.x1&&z>Z.z0&&z<Z.z1;
 
 const BRT=[],BRT_ST=[-900,-150,550,1150],BRT_X=-300;let brtMesh=[];
-const rwater=new T.Water(new T.PlaneGeometry(W.RIVER*2+6,ZLEN+800),{textureWidth:IS_PHONE?512:1024,textureHeight:IS_PHONE?512:1024,waterNormals:waterNormals(),sunDirection:new T.Vector3(0,1,0),sunColor:0xffffff,waterColor:C('#1f3442'),distortionScale:.3,fog:true,alpha:1});
-rwater.rotation.x=-Math.PI/2; rwater.material.uniforms.size.value=6; scene.add(rwater);
+const rwater=new T.Water(new T.PlaneGeometry(W.RIVER*2+6,ZLEN+800),{textureWidth:IS_PHONE?512:1024,textureHeight:IS_PHONE?512:1024,waterNormals:waterNormals(),sunDirection:new T.Vector3(0,1,0),sunColor:0xffffff,waterColor:C('#1f3442'),distortionScale:1.7,fog:true,alpha:1});  // was .3 - almost a flat mirror, which is why the Sabarmati read as a grey band in the opening swoop
+rwater.rotation.x=-Math.PI/2; rwater.material.uniforms.size.value=14;  // was 6 - larger ripples read at river scale scene.add(rwater);
 // the river is one plane kilometres long, so it always passed the view test: only reflect when its stretch near the camera is in view
 const _rwF=new T.Frustum(),_rwM=new T.Matrix4(),_rwB=new T.Box3();
 throttleMirror(rwater,c=>{if(Math.abs(c.position.x-RFX)-W.RIVER>700)return false;_rwF.setFromProjectionMatrix(_rwM.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));
@@ -2687,21 +3046,45 @@ function buildGround(){
   }
   if(MAPDATA)buildRealRoads(stC);
   // railings (promenade water edge + wall top)
+  // The wall-top railing stops where a ramp comes up and at every bridge mouth: the decks meet the city at this level, so an
+  // unbroken railing ran straight across the road onto each bridge.
+  const gaps=[...RAMPS.map(z0=>[z0+68,z0+92]),...BRIDGES.map(b=>{const g=Math.max(b.w,13.6)/2+.6;return [b.z-g,b.z+g]})].sort((a,b)=>a[0]-b[0]);
   for(const s of [-1,1]){
     for(let z=-W.ZMAX-300;z<W.ZMAX+300;z+=3)POSTS.push([s*110.7,W.PROM_Y,z,1.05]);
-    for(let z=-W.ZMAX-300;z<W.ZMAX+300;z+=3){let skip=false;for(const z0 of RAMPS)if(z>z0+68&&z<z0+92)skip=true;if(!skip)POSTS.push([s*135.7,W.CITY_Y,z,1.1])}
-    for(const [x,y,h] of [[110.7,W.PROM_Y,1.05],[135.7,W.CITY_Y,1.1]]){B.add('steel',new T.CylinderGeometry(.05,.05,ZLEN,8).rotateX(Math.PI/2),'#c9ced1',M4(s*x,y+h,0));for(const f of [.66,.33])B.add('steel',new T.CylinderGeometry(.025,.025,ZLEN,6).rotateX(Math.PI/2),'#b3b9bc',M4(s*x,y+h*f,0))}
+    for(let z=-W.ZMAX-300;z<W.ZMAX+300;z+=3){if(!gaps.some(g=>z>g[0]&&z<g[1]))POSTS.push([s*135.7,W.CITY_Y,z,1.1])}
+    const rail=(x,y,h,z0,z1)=>{const L=z1-z0,zc=(z0+z1)/2;if(L<.5)return;B.add('steel',new T.CylinderGeometry(.05,.05,L,8).rotateX(Math.PI/2),'#c9ced1',M4(s*x,y+h,zc));for(const f of [.66,.33])B.add('steel',new T.CylinderGeometry(.025,.025,L,6).rotateX(Math.PI/2),'#b3b9bc',M4(s*x,y+h*f,zc))};
+    rail(110.7,W.PROM_Y,1.05,-ZLEN/2,ZLEN/2);
+    let z0=-ZLEN/2;for(const g of gaps){if(g[0]>z0)rail(135.7,W.CITY_Y,1.1,z0,Math.min(g[0],ZLEN/2));z0=Math.max(z0,g[1])}if(z0<ZLEN/2)rail(135.7,W.CITY_Y,1.1,z0,ZLEN/2);
   }
   // steps (ghats) down to water
   for(const s of [-1,1])for(const gz of [-1150,-640,-250,560,1100]){for(let k=0;k<6;k++)B.add('stone',new T.BoxGeometry(1.1,.3,26),'#a08c78',M4(s*(W.RIVER-0.55-k*1.1),W.PROM_Y-.3*(k+1)+.15-.15,gz))}
 }
 
 function buildRealRoads(stC){
-  const pos=[],uv=[],idx=[];let n=0;const y=W.CITY_Y+.02;
-  for(const r of MAPDATA.roads){const w=r[0],p=r.slice(1);let v=0;
+  const pos=[],uv=[],idx=[];let n=0;const R=MAPDATA.roads,y0=W.CITY_Y+.02;
+  // Every road lay at one height in this one mesh, so wherever two met their surfaces were coplanar and flickered as the
+  // camera moved. Roads that touch now never share a height (roadLevels); the levels are a fraction of a millimetre
+  // apart, so the whole stack stays under the BRT lane and the park grounds at +.025.
+  const S=[];R.forEach((r,ri)=>{for(let i=1;i<r.length-2;i+=2)S.push([r[i],r[i+1],r[i+2],r[i+3],ri])});
+  const {lev,NL,JX}=roadLevels(S,R.map(r=>r[0])),ST=Math.min(.0008,.0046/(NL+1));
+  R.forEach((r,ri)=>{const w=r[0],p=r.slice(1),y=y0+(lev[ri]+1)*ST;let v=0;   /* +1: also clear of the bridge approaches, which lie at y0 */
     for(let i=0;i<p.length-2;i+=2){const x0=p[i],z0=p[i+1],x1=p[i+2],z1=p[i+3],dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);if(L<.1)continue;
       const nx=-dz/L*w/2,nz=dx/L*w/2;pos.push(x0+nx,y,z0+nz,x0-nx,y,z0-nz,x1+nx,y,z1+nz,x1-nx,y,z1-nz);
-      const v1=v+L/16;uv.push(0,v,1,v,0,v1,1,v1);v=v1;idx.push(n,n+2,n+1,n+1,n+2,n+3);n+=4}}
+      const v1=v+L/16;uv.push(0,v,1,v,0,v1,1,v1);v=v1;idx.push(n,n+2,n+1,n+1,n+2,n+3);n+=4}});
+  // Each crossing gets a box of bare asphalt above both roads, so one road's footpath strip no longer lies across the other's
+  // carriageway: the full width of each road is cleared where it passes over the other's carriageway, but nothing past the
+  // point where that road ends (a T-junction keeps its far kerb, and a wide road does not cut the kerb of a narrower one it runs into). The asphalt is laid by ground position, so boxes that overlap show
+  // the same thing in the same place and cannot flicker against each other.
+  const jp=[],ju=[],ji=[];let jn=0;const yj=y0+(NL+1)*ST,K=.714,   /* K: the carriageway's share of a road's width in the street texture */
+    ends=(ri,x,z)=>{const r=R[ri],L=r.length;return Math.hypot(r[1]-x,r[2]-z)<.6?1:Math.hypot(r[L-2]-x,r[L-1]-z)<.6?-1:0},
+    box=(x,z,ax,az,bx,bz,s0,s1,t0,t1)=>{for(const [s,t] of [[s0,t0],[s1,t0],[s0,t1],[s1,t1]]){const px=x+ax*s+bx*t,pz=z+az*s+bz*t;jp.push(px,yj,pz);ju.push(px/2.5,pz/16)}
+      if(az*bx-ax*bz>0)ji.push(jn+1,jn+3,jn,jn,jn+3,jn+2);else ji.push(jn+1,jn,jn+3,jn,jn+2,jn+3);jn+=4};   /* wound to face up either way */
+  for(const [x,z,a,b] of JX){const la=Math.hypot(a[2]-a[0],a[3]-a[1]),lb=Math.hypot(b[2]-b[0],b[3]-b[1]),ax=(a[2]-a[0])/la,az=(a[3]-a[1])/la,bx=(b[2]-b[0])/lb,bz=(b[3]-b[1])/lb,sn=Math.abs(ax*bz-az*bx);if(sn<.34)continue;
+    const A=R[b[4]][0]/2/sn,B=R[a[4]][0]/2/sn,ea=ends(a[4],x,z),eb=ends(b[4],x,z);
+    box(x,z,ax,az,bx,bz,ea>0?0:-A,ea<0?0:A,-B*K,B*K);box(x,z,ax,az,bx,bz,-A*K,A*K,eb>0?0:-B,eb<0?0:B)}
+  if(jn){const pc=mk(80,512);pc.getContext('2d').drawImage(stC,42,0,80,512,0,0,80,512);   /* a strip of the street texture's bare asphalt */
+    const jg=new T.BufferGeometry();jg.setAttribute('position',new T.Float32BufferAttribute(jp,3));jg.setAttribute('uv',new T.Float32BufferAttribute(ju,2));jg.setIndex(ji);jg.computeVertexNormals();
+    const jm=new T.Mesh(jg,new T.MeshStandardMaterial({map:tex(pc,[1,1]),roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-12}));jm.receiveShadow=true;scene.add(jm)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=new T.Mesh(g,new T.MeshStandardMaterial({map:tex(stC,[1,1]),roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-12}));m.receiveShadow=true;scene.add(m);
   const gm=new T.MeshStandardMaterial({map:tex(grassCanvas(),[1/8,1/8]),roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
@@ -2739,11 +3122,23 @@ function buildCityData(){
     for(let k=0;k<1+(rnd()*2|0);k++)tanks.push([rr(x0+1.5,x1-1.5),W.CITY_Y+h,rr(z0+1.5,z1-1.5)])}}
   const box=new T.BoxGeometry(1,1,1).translate(0,.5,0);
   for(const [list,glass] of [[BLD,false],[GLS,true]]){const m=inst(box,bldMaterial(glass),list.length,{cast:true});
-    list.forEach((b,i)=>{setI(m,i,b.cx,W.CITY_Y,b.cz,b.ry,b.w,b.h,b.d);m.setColorAt(i,b.col)})}
+    list.forEach((b,i)=>{setI(m,i,b.cx,W.CITY_Y,b.cz,b.ry,b.w,b.h,b.d);m.setColorAt(i,b.col)});
+    // near buildings use the kit models, the box is only drawn beyond the detail ring (LOD distances are in world space, so add the riverfront offset)
+    if(!glass&&cityKit(list))addLod([m],list.map(b=>({x:b.cx+RFX,z:b.cz+RFZ})),false)}
   const tg=new T.CylinderGeometry(.7,.7,1.5,8).translate(0,.75+.3,0);
   const tm=inst(tg,std('#1c1c1c',.6),tanks.length,{layer:1});tanks.forEach((t,i)=>setI(tm,i,t[0],t[1],t[2],0,1,1,1));
   const mm=inst(box,new T.MeshStandardMaterial({roughness:.9}),mums.length,{cast:true,layer:1});mums.forEach((t,i)=>{setI(mm,i,t[0],t[1],t[2],t[4],3.4,2.8,3.6);mm.setColorAt(i,t[3])});
 }
+// Each box building gets the kit model nearest its floor count (narrow 2-floor plots get a bazaar shophouse), stretched to its footprint and height.
+// Returns false (keep the boxes everywhere) if the kit did not load.
+function cityKit(list){if(!list.length||CITYKIT.some(k=>!ASSETS[k[0]]))return false;const groups={};
+  for(const b of list){const f=Math.max(2,Math.round(b.h/3.3));let best=null,bd=1e9;
+    for(const [k,kf] of CITYKIT){if(kf===2&&b.w>10)continue;const d=Math.abs(kf-f)+((b.cx*7+b.cz*13)&3)*.01;if(d<bd){bd=d;best=k}}
+    (groups[best]||(groups[best]=[])).push(b)}
+  for(const k in groups){const A=ASSETS[k],L=groups[k],ims=[];
+    for(const p of A.parts){const im=inst(p.g,p.m,L.length,{cast:true});L.forEach((b,i)=>setI(im,i,b.cx,W.CITY_Y,b.cz,b.ry,b.w/A.w,b.h/A.h,b.d/A.d));ims.push(im)}
+    addLod(ims,L.map(b=>({x:b.cx+RFX,z:b.cz+RFZ})),true)}
+  return true}
 function buildCity(){if(MAPDATA){buildCityData();return}
   const WEST=['#e9e2d4','#dccfb9','#cdb99d','#f0eadf','#c2b8a9','#d9c4a6','#aaa59c','#e4d6c2','#cfc1ab','#b8a68e','#e6dccd'];
   const EAST=['#d9b48b','#c9906c','#e3ca91','#b8c5ca','#d9a5a1','#e7d4a9','#a1b4a5','#d0a87e','#e9ddc6','#c5a585','#d6b9a0','#bfa3c0'];
@@ -2805,6 +3200,9 @@ function buildTrees(){
   const trunk=new T.CylinderGeometry(.16,.26,1,6).translate(0,.5,0),blob=blobGeo();
   const GREENS=['#3f5d26','#4b6b2c','#56742f','#3a5522','#62803a','#4d6a35'].map(C);
   for(const [list,layer] of [[TREES_N,0],[TREES_F,1]]){
+    // kit neem tree (6.6 m tall, so x1.2 matches the old ~8 m tree); the far list uses its 20 % LOD
+    const A=ASSETS[layer?'tree_neem_lod2':'tree_neem'];
+    if(A){for(const p of A.parts){const m=inst(p.g,p.m,list.length,{cast:true,layer});list.forEach((t,i)=>{const s=t[3]*1.2;setI(m,i,t[0],t[1],t[2],(t[0]*3.1+t[2]*1.7)%6.28,s,s,s)})}continue}
     const tm=inst(trunk,std('#5a4636',.95),list.length,{cast:true,layer});
     const cm=inst(blob,new T.MeshStandardMaterial({roughness:.95}),list.length*2,{cast:true,layer});
     list.forEach((t,i)=>{const [x,y,z,s]=t;const th=3.2*s;setI(tm,i,x,y,z,0,s,th,s);
@@ -2911,13 +3309,67 @@ function buildLandmarks(){
   const fp=new T.Mesh(new T.PlaneGeometry(Z.x1-Z.x0,Z.z1-Z.z0).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:tex(grassCanvas(),[8,8]),roughness:1,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-16}));
   fp.position.set(cx,W.CITY_Y+.03,cz);fp.receiveShadow=true;scene.add(fp);
   const FL=['#e63946','#ff9f1c','#ffd23f','#d62aa1','#ffffff','#9b5de5','#f15bb5'];const beds=[];
-  for(let x=Z.x0+10;x<Z.x1-8;x+=5)for(let z=Z.z0+10;z<Z.z1-8;z+=9){if(BRIDGES.some(b=>Math.abs(z-b.z)<b.w/2+2))continue;if(Math.hypot((x-(Z.x0+Z.x1)/2)/38,(z-(Z.z0+Z.z1)/2)/27)<1)continue;beds.push([x,z,pick(FL)])}
+  // the flower-show sculptures need their ground clear: [x, z, radius]
+  const FS_CLEAR=[[Z.x1-3,Z.z0+22,9],[Z.x0+20,Z.z1-24,7],[Z.x1-20,Z.z1-25,7],[Z.x0+20,Z.z0+26,6],[Z.x1-24,Z.z0+48,9]];
+  for(let x=Z.x0+10;x<Z.x1-8;x+=5)for(let z=Z.z0+10;z<Z.z1-8;z+=9){if(BRIDGES.some(b=>Math.abs(z-b.z)<b.w/2+2))continue;if(Math.hypot((x-(Z.x0+Z.x1)/2)/38,(z-(Z.z0+Z.z1)/2)/27)<1)continue;if(FS_CLEAR.some(c=>Math.hypot(x-c[0],z-c[1])<c[2]))continue;beds.push([x,z,pick(FL)])}
   const bm=inst(new T.BoxGeometry(3.2,.45,6.5).translate(0,.22,0),new T.MeshStandardMaterial({roughness:.8}),beds.length);
   beds.forEach((b,i)=>{setI(bm,i,b[0],W.CITY_Y,b[1],0,1,1,1);bm.setColorAt(i,C(b[2]))});
   {const dx=(Z.x0+Z.x1)/2,dz=(Z.z0+Z.z1)/2;const dm=new T.Mesh(new T.SphereGeometry(1,48,16,0,Math.PI*2,0,Math.PI/2),new T.MeshPhysicalMaterial({color:C('#b8a3e0'),roughness:.15,metalness:.1,clearcoat:1,transparent:true,opacity:.85}));
    dm.scale.set(32,13,21);dm.position.set(dx,W.CITY_Y,dz);dm.castShadow=true;scene.add(dm);
    B.add('conc',new T.CylinderGeometry(1,1,.7,48),'#e9e6df',M4(dx,W.CITY_Y+.35,dz,0,0,0,33.5,1,22.5));
    addCol({x0:dx-30,x1:dx+30,z0:dz-19,z1:dz+19,top:W.CITY_Y+13});SPECIAL.push({x0:dx-32,x1:dx+32,z0:dz-21,z1:dz+21})}
+  // ---- Flower Show 2026 - "Bharat Ek Gatha": India's journey from ancient times to modern development ----
+  // (the AMC's 14th International Flower Show, Flower Garden, Paldi, January 2026). Abstract floral sculptures only:
+  // a giant floral PSLV rocket, a Konark-style wheel, a lotus, a tricolour flower carpet, an entrance arch, and boards
+  // for the six themed zones. The flower beds are kept clear of each sculpture's footprint (FS_CLEAR, above).
+  {const fsG=new T.Group();scene.add(fsG);
+   const flowerTex=(()=>{const c=mk(256,256),g=c.getContext('2d');g.fillStyle='#4b6b2a';g.fillRect(0,0,256,256);
+     for(let i=0;i<1400;i++){const x=Math.random()*256,y=Math.random()*256,r=2+Math.random()*4.5;g.fillStyle=Math.random()<.12?'#2f4a1c':'#ffffff';
+       g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();if(r>4){g.fillStyle='#e8c84a';g.beginPath();g.arc(x,y,r*.3,0,Math.PI*2);g.fill()}}
+     return tex(c,[2,2])})();
+   const FM={};const fmat=col=>FM[col]||(FM[col]=new T.MeshStandardMaterial({map:flowerTex,color:C(col),roughness:.9}));
+   const put=(geo,col,x,y,z,ry,sx,sy,sz)=>{const m=new T.Mesh(geo,fmat(col));m.position.set(x,W.CITY_Y+y,z);m.rotation.y=ry||0;
+     if(sx)m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;fsG.add(m);return m};
+   const board=(txt,sub,bg,fg,w,x,y,z,ry,two)=>{const c=mk(1024,224),g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,1024,224);
+     g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let fs=96;g.font='800 '+fs+'px system-ui,Segoe UI,Arial';
+     while(g.measureText(txt).width>960&&fs>40){fs-=4;g.font='800 '+fs+'px system-ui,Segoe UI,Arial'}g.fillText(txt,512,sub?84:112);
+     if(sub){g.font='600 52px system-ui,Segoe UI,Arial';g.fillText(sub,512,172)}
+     const t=tex(c,null);const m=new T.Mesh(new T.PlaneGeometry(w,w*224/1024),new T.MeshBasicMaterial({map:t,side:two?T.DoubleSide:T.FrontSide,toneMapped:false}));
+     m.position.set(x,W.CITY_Y+y,z);m.rotation.y=ry||0;fsG.add(m);return m};
+   const post=(x,z,h)=>{const m=new T.Mesh(new T.CylinderGeometry(.08,.08,h,6),new T.MeshStandardMaterial({color:C('#5a5a5a')}));m.position.set(x,W.CITY_Y+h/2,z);fsG.add(m)};
+   const cyl=(r0,r1,h,n)=>new T.CylinderGeometry(r0,r1,h,n||20);
+   // entrance arch on the riverfront side, the show's name on both faces
+   {const ax=Z.x1-3,az=Z.z0+22;for(const s of [-1,1]){put(cyl(1.1,1.3,9),'#ff8c1a',ax,4.5,az+s*6);put(new T.SphereGeometry(1.35,16,10),'#ffd23f',ax,9.4,az+s*6)}
+    put(new T.BoxGeometry(1.6,1.6,14),'#ffffff',ax,9.2,az);
+    board('FLOWER SHOW 2026','ભારત એક ગાથા · BHARAT EK GATHA','#7a1f5c','#ffffff',11,ax+.85,7.2,az,Math.PI/2,true);
+    addCol({x0:ax-1.4,x1:ax+1.4,z0:az-7.4,z1:az-4.6,top:W.CITY_Y+10});addCol({x0:ax-1.4,x1:ax+1.4,z0:az+4.6,z1:az+7.4,top:W.CITY_Y+10})}
+   // Science & space: the giant floral PSLV rocket
+   {const rx=Z.x0+20,rz=Z.z1-24;put(cyl(3.2,3.6,1.2,24),'#2d6a4f',rx,.6,rz);
+    put(cyl(1.5,1.5,7),'#ffffff',rx,4.7,rz);put(cyl(1.5,1.5,4),'#ff9933',rx,10.2,rz);put(cyl(1.25,1.5,3),'#ffffff',rx,13.7,rz);
+    put(new T.ConeGeometry(1.25,3.4,20),'#e63946',rx,16.9,rz);
+    for(let k=0;k<6;k++){const a=k/6*Math.PI*2,bx=rx+Math.cos(a)*2.05,bz=rz+Math.sin(a)*2.05;put(cyl(.55,.55,6,12),k%2?'#138808':'#ff9933',bx,4.2,bz);put(new T.ConeGeometry(.55,1.3,12),'#ffd23f',bx,7.85,bz)}
+    addCol({x0:rx-3.4,x1:rx+3.4,z0:rz-3.4,z1:rz+3.4,top:W.CITY_Y+18});post(rx+5,rz,2.4);board('Science & Space','PSLV in flowers','#1d4e89','#fff',3.2,rx+5,2.6,rz+.06,0)}
+   // Ancient India: a floral Konark-style wheel
+   {const wx=Z.x1-20,wz=Z.z1-25;const w=put(new T.TorusGeometry(4.2,.55,10,36),'#ff8c1a',wx,5,wz,Math.PI/2);
+    put(new T.CylinderGeometry(.9,.9,1.2,16),'#ffd23f',wx,5,wz,0).rotation.set(0,0,Math.PI/2);
+    for(let k=0;k<8;k++){const s=put(new T.BoxGeometry(.35,8,.35),'#ffffff',wx,5,wz);s.rotation.set(k/8*Math.PI,0,0)}   // in the rim's own plane (the torus faces the road, along x)
+    put(new T.BoxGeometry(2.2,.6,1.6),'#6b4a2c',wx,.3,wz);addCol({x0:wx-1.2,x1:wx+1.2,z0:wz-4.6,z1:wz+4.6,top:W.CITY_Y+9.5});
+    post(wx-3,wz+5.5,2.4);board('Ancient India','The Konark wheel','#8a5a2b','#fff',3.2,wx-3,2.6,wz+5.56,0)}
+   // the national flower: a floral lotus
+   {const lx=Z.x0+20,lz=Z.z0+26;put(cyl(3.6,3.9,.6,28),'#2d6a4f',lx,.3,lz);
+    for(let ring=0;ring<2;ring++)for(let k=0;k<10;k++){const a=k/10*Math.PI*2+ring*.31,r=ring?1.5:2.4;const p=put(new T.SphereGeometry(1,12,8),ring?'#ff7eb6':'#f15bb5',lx+Math.cos(a)*r,1.6+ring*.5,lz+Math.sin(a)*r);
+      p.scale.set(.55,1.4,1.1);p.rotation.y=-a;p.rotation.z=ring?.5:.85}
+    put(new T.SphereGeometry(.8,14,10),'#ffd23f',lx,2.1,lz);addCol({x0:lx-3,x1:lx+3,z0:lz-3,z1:lz+3,top:W.CITY_Y+3.2});
+    post(lx+4.6,lz,2.4);board('Festivals of India','Lotus, the national flower','#c1121f','#fff',3.2,lx+4.6,2.6,lz+.06,0)}
+   // Unity: a tricolour flower carpet with the chakra
+   {const cx2=Z.x1-24,cz2=Z.z0+48;const stripe=(col,dz)=>{const m=new T.Mesh(new T.BoxGeometry(14,.25,2.6),fmat(col));m.position.set(cx2,W.CITY_Y+.13,cz2+dz);m.receiveShadow=true;fsG.add(m)};
+    stripe('#ff9933',-2.6);stripe('#ffffff',0);stripe('#138808',2.6);
+    const ch=new T.Mesh(new T.TorusGeometry(1,.14,8,32),fmat('#1d3c8f'));ch.rotation.x=Math.PI/2;ch.position.set(cx2,W.CITY_Y+.3,cz2);fsG.add(ch);
+    post(cx2,cz2-4.8,2.4);board('Unity in Flowers','Three million blooms','#264653','#fff',3.2,cx2,2.6,cz2-4.74,0)}
+   // the other two of the six zones
+   post(Z.x0+12,(Z.z0+Z.z1)/2,2.6);board('Dances of India','','#6a4c93','#fff',3.2,Z.x0+12,2.8,(Z.z0+Z.z1)/2+.06,0);
+   post(Z.x1-10,(Z.z0+Z.z1)/2+30,2.6);board('Women Empowerment','','#d6336c','#fff',3.2,Z.x1-10,2.8,(Z.z0+Z.z1)/2+30.06,0)}
+
   if(MAPDATA){const O=ZONES.open;const sp=new T.Mesh(new T.PlaneGeometry(O.x1-O.x0,O.z1-O.z0).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:C('#c9b48e'),roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));
    sp.position.set((O.x0+O.x1)/2,W.CITY_Y+.012,(O.z0+O.z1)/2);sp.receiveShadow=true;scene.add(sp)}
   // Event centre
@@ -3009,7 +3461,7 @@ function locate(x,z,y){const ax=Math.abs(x),side=x<0?'West bank':'East bank',ar=
   for(const b of BRIDGES)if(Math.abs(z-b.z)<b.w/2+2&&ax<W.WALL_END&&y>W.DECK_Y-2)return [b.name,b.type==='atal'?'Footbridge · 300 m of kite colours':'Across the Sabarmati',b.guj,'b'+b.name];
   if(ax<W.RIVER)return ['Sabarmati River',y<.5?'Swimming, apparently':'Mid-river','સાબરમતી નદી','river'];
   if(inZ(x,z,ZONES.showroom))return ['Najikk Garage','West bank · supercar showroom','નજીક ગેરેજ','garage'];
-  if(inZ(x,z,ZONES.flower))return ['Flower Park','West bank · Paldi','ફ્લાવર પાર્ક','flower'];
+  if(inZ(x,z,ZONES.flower))return ['Flower Show 2026 · Bharat Ek Gatha','Flower Park, Paldi · West bank','ફ્લાવર શો','flower'];
   if(inZ(x,z,ZONES.event))return ['Riverfront Event Centre','East bank','ઇવેન્ટ સેન્ટર','event'];
   if(Math.abs(x-BRT_X)<7.5)return ['Janmarg BRTS Corridor','West bank · '+ar[2]+' city bus lane','જનમાર્ગ','brts'];
   if(inZ(x,z,ZONES.ashram))return ['Sabarmati Ashram','Hriday Kunj · Ashram Road','સાબરમતી આશ્રમ','ashram'];
@@ -3278,7 +3730,7 @@ function buildLandmarks(){try{
     lmAdd({key:'manek',name:'Manek Chowk',sub:'Old city · night food market',guj:'માણેક ચોક',x,z,r:32,vis:1200,g:m.g,night:m.night});
     // diners on about half the chairs: a villager rig posed sitting, facing the table
     const seats=SEATS.filter(q=>Math.hypot(q.x-x,q.z-z)<30);let n=0;const cap=IS_PHONE?8:16;
-    for(const q of seats){if(n>=cap||rnd()<.45)continue;const kind=rnd()<.5?'man':'woman';if(!PEOPLE[kind])continue;const H=makeRig(kind,palMat(kind,{}));
+    for(const q of seats){if(n>=cap||rnd()<.45)continue;const kind=rnd()<.5?'man':'woman';if(!PEOPLE[kind])continue;const H=crowdRig(kind);
       const cx=q.x-Math.sin(q.ry)*.41,cz=q.z-Math.cos(q.ry)*.41;H.root.position.set(cx,0,cz);H.root.rotation.y=q.ry;poseRide(H,.5,.05,.1);H.root.updateMatrixWorld(true);m.g.add(H.root);q.taken=true;n++}}
   {const [x,z]=geoXZ(23.0270,72.5810);buildSidiSaiyyed(x,z,0)}
   {const [x,z]=geoXZ(23.0066,72.6015);buildKankaria(x,z)}
@@ -3300,7 +3752,78 @@ function landmarkCards(add){for(const l of LM){if(!l.name)continue;let x=l.x,z=l
 // tools/extract_city.py + tools/build_city.py). The city is cut into 400 m tiles; only tiles near the camera are built
 // (a few per frame, so nothing stalls) and drawn. Each tile is a handful of merged meshes: walls in four painted facade
 // styles, roofs with water tanks, and streets. Every building is solid.
-let CITYD=null;const RF_GROUND_X=1130,RF_GROUND_Z=3660,CSEG=new Map(),CITY={T:400,tiles:new Map(),queue:[],mats:null,t:0,built:0};
+let CITYD=null;
+// ================= BUILDING TYPES =================
+// map/btypes.json gives each of city.json's 67,707 footprints a type, matched from OpenStreetMap: hospitals, clinics,
+// temples, schools, colleges, offices, towers, hotels, markets, industry, civic buildings. Each type gets its own facade,
+// colour and rooftop: a red cross on a hospital, a shikhara and flag on a temple, a tricolour over a school, a mast on an
+// office tower, an awning over a shop - and the 186 named ones carry a name board. Everything else is styled by its real
+// height: houses, 3-5 floor apartments, 6-9 floor blocks, glass towers over 28 m. If the file is missing nothing changes.
+let BTYPE=null;
+const BT_STYLE={H:[0,['#f6f7f8','#eef3f5']],h:[0,['#f3f6f7','#e8f1ee']],L:[2,['#e9d6b6','#d9c3a0']],S:[3,['#eab54d','#e4a948']],
+  C:[3,['#d39a62','#c98d57']],W:[1,['#f4d79a','#f1cf8a','#f6e2b8']],U:[1,['#e7cfa3','#dcc08f']],V:[0,['#e6d0a6','#e0c592']],
+  M:[1,['#f0c9a0','#e9b88a','#f2d6b3']],O:[2,['#b8c7d1','#a9bac6']],T:[2,['#a9bdca','#9fb3c2']],N:[3,['#c4bfb5','#b9b4aa']],
+  F:[0,['#f7f7f5']],X:[0,['#e3cfa8']],P:[0,['#e9e4da']],R:[0,['#efe4d2','#e6dccb','#e9e0d6','#dfe6ea']],r:[0,['#f1e6d4','#ece2cf','#f0dcd2','#e4ebe0']]};
+const BT_BOARD={H:['#c1121f','#fff'],h:['#2a9d8f','#fff'],L:['#5b3a29','#f6d58e'],S:['#1d4e89','#fff'],C:['#1d4e89','#fff'],
+  W:['#e85d04','#fff'],U:['#6a4c93','#fff'],V:['#264653','#fff'],M:['#2b2d42','#ffd166'],O:['#1b263b','#fff'],T:['#1b263b','#fff'],
+  N:['#495057','#fff'],F:['#d00000','#fff'],X:['#14213d','#fca311'],P:['#2d6a4f','#fff']};
+function bstyle(b,rnd){
+  const st=BT_STYLE[b.ty];
+  if(st)return {s:st[0],c:st[1][Math.floor(rnd()*st[1].length)]};
+  if(b.h>28)return {s:2,c:['#b3c3ce','#a7b8c4','#bccad3'][Math.floor(rnd()*3)]};          // glass tower
+  if(b.h>16)return {s:0,c:['#efe4d2','#e6dccb','#f0dcd2','#dfe6ea','#ece6da'][Math.floor(rnd()*5)]};   // 6-9 floor block
+  const wc=CITY_WALL[b.s];return {s:b.s,c:wc[Math.floor(rnd()*wc.length)]};             // houses and 3-5 floors: as before
+}
+const BT_GEO={};
+function btGeo(k){if(BT_GEO[k])return BT_GEO[k];
+  const g=k==='box'?new T.BoxGeometry(1,1,1):k==='cone'?new T.ConeGeometry(1,1,8):k==='cyl'?new T.CylinderGeometry(1,1,1,8):null;
+  return BT_GEO[k]=g.toNonIndexed()}
+const _btm=new T.Matrix4(),_btq=new T.Quaternion(),_bte=new T.Euler(),_btv=new T.Vector3(),_bts=new T.Vector3(),_btc=new T.Color();
+function btAdd(prop,kind,x,y,z,sx,sy,sz,ry,col){
+  const g=btGeo(kind),P2=g.attributes.position.array,N=g.attributes.normal.array;
+  _bte.set(0,ry||0,0);_btq.setFromEuler(_bte);_btm.compose(_btv.set(x,y,z),_btq,_bts.set(sx,sy,sz));
+  const nm=new T.Matrix3().getNormalMatrix(_btm);_btc.set(col);
+  for(let i=0;i<P2.length;i+=3){_btv.set(P2[i],P2[i+1],P2[i+2]).applyMatrix4(_btm);prop.p.push(_btv.x,_btv.y,_btv.z);
+    _bts.set(N[i],N[i+1],N[i+2]).applyMatrix3(nm).normalize();prop.n.push(_bts.x,_bts.y,_bts.z);prop.c.push(_btc.r,_btc.g,_btc.b)}}
+// ox,oz: centre of the footprint's oriented box; W along the u axis (cos ry,-sin ry), D along v (sin ry,cos ry); h roof height
+function bprops(b,prop,signs,tanks,rnd,ox,oz,W,D,ry,h){
+  const t=b.ty,m=Math.min(W,D),vx=Math.sin(ry),vz=Math.cos(ry);
+  if(t==='H'||t==='h'){const s=Math.max(2.5,Math.min(m*.42,12)),red=t==='H'?'#d62828':'#2a9d8f';      // roof cross
+    btAdd(prop,'box',ox,h+.12,oz,s,.24,s*.32,ry,red);btAdd(prop,'box',ox,h+.12,oz,s*.32,.24,s,ry,red);
+    btAdd(prop,'box',ox,h+.05,oz,s*1.15,.1,s*1.15,ry,'#ffffff');
+    // from the street the roof cross is out of sight: a coloured band round the top floor marks it from every side
+    btAdd(prop,'box',ox,h-.75,oz,W+.35,1.1,D+.35,ry,red);btAdd(prop,'box',ox,Math.min(3.6,h*.3),oz,W+.3,.35,D+.3,ry,red)}
+  else if(t==='W'){const r=Math.max(1.3,Math.min(m*.24,5.5));                                          // shikhara + flag
+    btAdd(prop,'box',ox,h+r*.35,oz,r*1.5,r*.7,r*1.5,ry,'#f1d29a');
+    btAdd(prop,'cone',ox,h+r*.7+r*1.25,oz,r*.85,r*2.5,r*.85,0,'#f0c078');
+    btAdd(prop,'cyl',ox,h+r*3.2+1.4,oz,.06,2.8,.06,0,'#6b4a2c');
+    btAdd(prop,'box',ox+.55,h+r*3.2+2.3,oz,1.1,.7,.04,ry,'#ff7a00');btAdd(prop,'box',ox,h-.5,oz,W+.3,.8,D+.3,ry,'#e8862a')}
+  else if(t==='S'||t==='C'){const fx=ox+vx*(D/2-1),fz=oz+vz*(D/2-1);                                    // flagpole + tricolour
+    btAdd(prop,'cyl',fx,h+2.6,fz,.06,5.2,.06,0,'#d9d9d9');
+    btAdd(prop,'box',fx+.7,h+4.95,fz,1.3,.28,.03,ry,'#ff9933');btAdd(prop,'box',fx+.7,h+4.67,fz,1.3,.28,.03,ry,'#ffffff');
+    btAdd(prop,'box',fx+.7,h+4.39,fz,1.3,.28,.03,ry,'#138808')}
+  else if(t==='O'||t==='T'||t==='L'||(!BT_STYLE[t]&&h>28)){                                           // parapet + mast
+    btAdd(prop,'box',ox,h+.45,oz,W*.98,.9,D*.98,ry,t==='L'?'#c9a45c':'#7f8c96');
+    btAdd(prop,'box',ox,h+.95,oz,W*.9,.2,D*.9,ry,'#9aa5ae');
+    btAdd(prop,'box',ox+(rnd()-.5)*W*.4,h+2.2,oz+(rnd()-.5)*D*.4,Math.min(5,W*.3),2.6,Math.min(4,D*.3),ry,'#c2c9cf');
+    if(h>28)btAdd(prop,'cyl',ox,h+6,oz,.12,9,.12,0,'#d0d4d8')}
+  else if(t==='M'){const aw=['#c1121f','#1d4e89','#2d6a4f','#e85d04','#6a4c93'][Math.floor(rnd()*5)];      // awning on the front
+    btAdd(prop,'box',ox+vx*(D/2+.7),3.1,oz+vz*(D/2+.7),W*.94,.14,1.5,ry,aw)}
+  else if(t==='N'){btAdd(prop,'box',ox,h+.25,oz,W*.97,.5,D*.97,ry,'#5f7f9a')}                         // tin roof
+  else if(t==='F'){btAdd(prop,'box',ox+vx*(D/2+4),5.2,oz+vz*(D/2+4),W*1.1,.5,7,ry,'#ffffff');btAdd(prop,'box',ox+vx*(D/2+4),5.55,oz+vz*(D/2+4),W*1.1,.2,7.05,ry,'#d00000')}
+  else if(h>16){btAdd(prop,'box',ox,h+.4,oz,W*.98,.8,D*.98,ry,'#d8d0c2');                            // apartment parapet + tanks
+    tanks.push([ox+(rnd()-.5)*W*.5,h,oz+(rnd()-.5)*D*.5]);if(rnd()<.6)tanks.push([ox+(rnd()-.5)*W*.5,h,oz+(rnd()-.5)*D*.5])}
+  if(b.nm&&W>4)signs.push({nm:b.nm,ty:t,x:ox+vx*(D/2+.12),z:oz+vz*(D/2+.12),y:Math.min(h-1.2,Math.max(3.2,h*.62)),ry,w:Math.min(W*.85,16)})}
+function btSign(s){
+  const col=BT_BOARD[s.ty]||['#1b263b','#fff'],c=mk(512,96),g=c.getContext('2d');
+  g.fillStyle=col[0];g.fillRect(0,0,512,96);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,0,512,6);
+  let fs=54;g.font='700 '+fs+'px system-ui,Segoe UI,Arial';while(g.measureText(s.nm).width>480&&fs>22){fs-=2;g.font='700 '+fs+'px system-ui,Segoe UI,Arial'}
+  g.fillStyle=col[1];g.textAlign='center';g.textBaseline='middle';
+  if(s.ty==='H'){g.fillText('✚  '+s.nm,256,50)}else g.fillText(s.nm,256,50);
+  const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;tx.anisotropy=4;
+  const hgt=s.w*96/512,m=new T.Mesh(new T.PlaneGeometry(s.w,hgt),new T.MeshBasicMaterial({map:tx,toneMapped:false}));
+  m.position.set(s.x,s.y,s.z);m.rotation.y=s.ry;m.layers.set(1);return m}
+const RF_GROUND_X=1130,RF_GROUND_Z=3660,CSEG=new Map(),CITY={T:400,tiles:new Map(),queue:[],mats:null,t:0,built:0};
 function cityInBox(x,z,pad=0){const b=CITYD&&CITYD.bbox;return !!b&&x>b[0]-pad&&x<b[2]+pad&&z>b[1]-pad&&z<b[3]+pad}
 // facade textures: one repeat = 2 window bays x 2 floors (7 m x 6.4 m), drawn light so each building's wall colour tints it
 function cityFacade(style){const S=256,c=mk(S,S),g=c.getContext('2d');g.fillStyle='#f4f1ea';g.fillRect(0,0,S,S);
@@ -3354,22 +3877,82 @@ function metroBlocks(P){if(!METRO.lines.length)return false;const G2=50;
         const dx=B[0]-A[0],dz=B[1]-A[1],L2=dx*dx+dz*dz||1,t=clamp(((sx-A[0])*dx+(sz-A[1])*dz)/L2,0,1);if(Math.hypot(A[0]+dx*t-sx,A[1]+dz*t-sz)<6)return true}
       if(inside)return true}}
   return false}
+// Two road surfaces at one height flicker where they overlap: which of the two is drawn flips as the camera moves. Given every
+// road's segments S=[x0,z0,x1,z1,road] and each road's width, this gives each road a level that no road touching it has (the
+// lowest free one, so only a handful are needed; with rank, the lowest one above every lower-ranked road it touches, and never
+// below its floor) and lists JX, the points where two centre lines cross. Segments go into a grid
+// so only near ones are compared.
+function roadLevels(S,wid,rank,floor){const N=wid.length,adj=Array.from({length:N},()=>new Set()),JX=[],grid=new Map(),CS=48;
+  const dps=(px,pz,a)=>{const dx=a[2]-a[0],dz=a[3]-a[1],t=clamp(((px-a[0])*dx+(pz-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return Math.hypot(a[0]+dx*t-px,a[1]+dz*t-pz)};
+  S.forEach((a,si)=>{const seen=new Set(),ra=a[4],m=wid[ra]/2+.5,d1x=a[2]-a[0],d1z=a[3]-a[1];
+    for(let i=Math.floor((Math.min(a[0],a[2])-m)/CS);i<=Math.floor((Math.max(a[0],a[2])+m)/CS);i++)for(let j=Math.floor((Math.min(a[1],a[3])-m)/CS);j<=Math.floor((Math.max(a[1],a[3])+m)/CS);j++){
+      let c=grid.get(i*8192+j);if(!c)grid.set(i*8192+j,c=[]);
+      for(const sj of c){const b=S[sj],rb=b[4];if(rb===ra||seen.has(sj))continue;seen.add(sj);
+        const d2x=b[2]-b[0],d2z=b[3]-b[1],den=d1x*d2z-d1z*d2x,ex=b[0]-a[0],ez=b[1]-a[1],t=den?(ex*d2z-ez*d2x)/den:-1,u=den?(ex*d1z-ez*d1x)/den:-1,cross=t>=-1e-9&&t<=1+1e-9&&u>=-1e-9&&u<=1+1e-9;   /* a hair of slack: where two segments both end on one shared node, t and u can round to just over 1 */
+        if(cross)JX.push([a[0]+d1x*t,a[1]+d1z*t,a,b]);
+        if(cross||Math.min(dps(a[0],a[1],b),dps(a[2],a[3],b),dps(b[0],b[1],a),dps(b[2],b[3],a))<(wid[ra]+wid[rb])/2){adj[ra].add(rb);adj[rb].add(ra)}}
+      c.push(si)}});
+  const lev=new Int8Array(N).fill(-1),ord=[...lev.keys()];if(rank)ord.sort((a,b)=>rank[a]-rank[b]);let NL=1;   /* lower ranks first, so each road can start above them */
+  for(const ri of ord){let used=0,l=floor?floor[ri]:0;for(const o of adj[ri])if(lev[o]>=0){used|=1<<lev[o];if(rank&&rank[o]<rank[ri])l=Math.max(l,lev[o]+1)}while(used>>l&1)l++;lev[ri]=l;NL=Math.max(NL,l+1)}
+  console.assert(NL<32&&adj.every((q,ri)=>[...q].every(o=>lev[o]!==lev[ri]&&(!rank||rank[o]===rank[ri]||(rank[o]<rank[ri])===(lev[o]<lev[ri])))),'road levels: two touching roads share one, or lie in the wrong order');
+  return {lev,NL,JX}}
+// One ladder of heights (level x ROADST above 2 cm) for every road drawn from map data outside the riverfront: the village's, the
+// highway map's and the streamed city's. They were levelled apart, the village and highways with 16 heights dealt round by place in
+// a list, so some roads that met shared one and flickered. And height alone is not enough: each road material also has a depth bias
+// (polygonOffset) that beats a few centimetres of height from some metres away, so where bias and height disagreed, which road lay
+// on top swapped with distance. Rank follows the bias, so the two agree: city streets (lanes lowest), then village lanes, streets,
+// highways on top. A road that crosses a lake or river (a bridge drawn at grade) starts above the water, which lies at 5 cm.
+const roadRank=k=>({tru:2,mot:2,ter:1,pri:1,sec:1,con:1})[k]||0,cityPts=r=>{const pts=[];let x=r[1]/10,z=r[2]/10;pts.push([x,z]);for(let i=3;i<r.length;i+=2){x+=r[i]/10;z+=r[i+1]/10;pts.push([x,z])}return pts};
+let ROADLV=null,ROADJX=null;const ROADST=.004;
+function roadLadder(){if(ROADLV)return;const VR=[...MAPV.roads,...(MAPR?MAPR.roads:[])],CR=CITYD?CITYD.r:[],S=[],wid=[],rank=[],floor=[];
+  const wet=(MAPR?MAPR.water:[]).map(w=>{const q=[];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<w.p.length;i+=2){const x=w.p[i],z=w.p[i+1];q.push([x,z]);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}return {q,x0,x1,z0,z1}});
+  VR.forEach((r,ri)=>{let fl=0;for(let i=2;i<r.length-2;i+=2){S.push([r[i],r[i+1],r[i+2],r[i+3],ri]);const mx=(r[i]+r[i+2])/2,mz=(r[i+1]+r[i+3])/2;if(!fl&&wet.some(w=>mx>w.x0&&mx<w.x1&&mz>w.z0&&mz<w.z1&&pip(w.q,mx,mz)))fl=9}
+    wid.push(2*Math.hypot(Math.min(r[0]/2,2),r[0]/2));rank.push(4+roadRank(r[1]));floor.push(fl)});   /* width: these ribbons run on past each end by min(w/2,2), so it is the corner's reach that counts; floor 9: 5.6 cm */
+  CR.forEach((r,ci)=>{const p=cityPts(r);for(let i=1;i<p.length;i++)S.push([p[i-1][0],p[i-1][1],p[i][0],p[i][1],VR.length+ci]);wid.push([14,10,6.5,4][r[0]]);rank.push(3-r[0]);floor.push(0)});
+  const {lev,NL,JX}=roadLevels(S,wid,rank,floor);ROADJX=JX.filter(j=>j[2][4]<VR.length&&j[3][4]<VR.length).map(j=>[...j,VR[j[2][4]],VR[j[3][4]]]);console.assert(NL<=21,'road ladder: taller than the 10 cm the roads had before');
+  ROADLV=new Map(VR.map((r,i)=>[r,lev[i]]));if(CITYD)CITYD.lv=lev.subarray(VR.length)}
+// Junction patches for the village and highway roads one buildRoads call draws. Over each crossing of two roads (at 20 degrees or more),
+// bare surface wherever one road's carriageway lies inside the other's ribbon, so neither road's footpath or edge strip shows across
+// the other. Each piece is a segment's carriageway (not run on past the road's own ends, so a T-junction keeps its far kerb) cut to
+// a segment of the other road's ribbon as drawn, and to a square round the crossing: it cannot leave the carriageway, and it follows
+// both roads round bends and past segment ends. The surface is the higher-ranked road's, laid 1.2, 2 or 2.8 mm (lane, street,
+// highway surface) above the higher of the two roads' levels: never at a road's height, and patches of different surfaces never
+// at one height either, each with its surface's own depth bias. Textured by ground position, so pieces that overlap show the same
+// thing in the same place and cannot flicker against each other.
+// Per rank: JK the carriageway's share of the road's width in its texture, JT the bare-surface crop of that texture [x,y,w,h].
+const JK=[.92,.714,.94],JT=[[14,2,108,124],[42,0,80,512],[10,0,50,512]];
+function roadPatches(roads){const cur=new Set(roads),o=[0,1,2].map(()=>({p:[],u:[],i:[]})),done=new Set(),id=new Map(),
+    quad=(r,i,carr)=>{const x0=r[2+2*i],z0=r[3+2*i],L=Math.hypot(r[4+2*i]-x0,r[5+2*i]-z0),ux=(r[4+2*i]-x0)/L,uz=(r[5+2*i]-z0)/L,e=Math.min(r[0]/2,2),m=carr?0:.02,   /* segment i as buildRoads lays it; a ribbon 2 cm over, so no patch edge lies exactly on a road's edge (they trade pixels along it) */
+      h=(carr?JK[roadRank(r[1])]:1)*r[0]/2+m,s0=carr&&i===0?0:-e-m,s1=L+(carr&&2*i+6>=r.length?0:e+m);return [[s0,-h],[s1,-h],[s1,h],[s0,h]].map(([s,t])=>[x0+ux*s-uz*t,z0+uz*s+ux*t])},
+    near=(r,x,z,R)=>{const s=[],m=R+r[0];for(let i=0;2*i+5<r.length;i++){const x0=r[2+2*i],z0=r[3+2*i],x1=r[4+2*i],z1=r[5+2*i];
+      if(Math.hypot(x1-x0,z1-z0)>=.1&&Math.max(x0,x1)>x-m&&Math.min(x0,x1)<x+m&&Math.max(z0,z1)>z-m&&Math.min(z0,z1)<z+m)s.push(i)}return s},
+    cut=(P,Q)=>{for(let j=0;j<Q.length&&P.length>2;j++){const [ax,az]=Q[j],[bx,bz]=Q[(j+1)%Q.length],f=p=>(bx-ax)*(p[1]-az)-(bz-az)*(p[0]-ax),K=[];   /* P cut to convex Q, both anticlockwise */
+      P.forEach((p,i)=>{const q=P[(i+1)%P.length],fp=f(p),fq=f(q);if(fp>=0)K.push(p);if(fp*fq<0){const t=fp/(fp-fq);K.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}});P=K}return P};
+  for(const [x,z,a,b,ra,rb] of ROADJX){if(!cur.has(ra))continue;   /* each crossing in the call that draws road a */
+    const la=Math.hypot(a[2]-a[0],a[3]-a[1]),lb=Math.hypot(b[2]-b[0],b[3]-b[1]),sn=Math.abs((a[2]-a[0])*(b[3]-b[1])-(a[3]-a[1])*(b[2]-b[0]))/la/lb;if(sn<.34)continue;
+    for(const r of [ra,rb])if(!id.has(r))id.set(r,id.size);
+    const key=Math.min(id.get(ra),id.get(rb))+','+Math.max(id.get(ra),id.get(rb))+'@'+Math.round(x)+','+Math.round(z);if(done.has(key))continue;done.add(key);   /* a shared node is one crossing per pair of its segments */
+    const k=Math.max(roadRank(ra[1]),roadRank(rb[1])),y=.02+(Math.max(ROADLV.get(ra),ROADLV.get(rb))+.3+.2*k)*ROADST,R=(ra[0]+rb[0])/2/sn+1,box=[[x-R,z-R],[x+R,z-R],[x+R,z+R],[x-R,z+R]],q=o[k],su=JT[k][2]/32,sv=JT[k][3]/32;   /* 32 texels a metre, as the roads */
+    for(const [A,B] of [[ra,rb],[rb,ra]]){const nb=near(B,x,z,R);for(const i of near(A,x,z,R))for(const j of nb){const P=cut(cut(quad(A,i,true),quad(B,j,false)),box);if(P.length<3)continue;
+      let ar=0;P.forEach((p,m)=>{const t=P[(m+1)%P.length];ar+=p[0]*t[1]-t[0]*p[1]});if(ar<1e-4)continue;
+      const n=q.p.length/3;for(const p of P){q.p.push(p[0],y,p[1]);q.u.push(p[0]/su,p[1]/sv)}for(let m=1;m<P.length-1;m++)q.i.push(n,n+m+1,n+m)}}}   /* a fan, wound to face up */
+  return o}
 // decode the delta-packed footprints and streets once
 function cityPrep(){const tiles=CITY.tiles,T2=CITY.T,key=(x,z)=>Math.floor(x/T2)+','+Math.floor(z/T2),tile=k=>{let t=tiles.get(k);if(!t){t={k,b:[],r:[],built:false,g:null};tiles.set(k,t)}return t};
-  for(const b of CITYD.b){const pts=[];let x=b[2]/10,z=b[3]/10;pts.push([x,z]);for(let i=4;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10;pts.push([x,z])}
+  for(let bi=0;bi<CITYD.b.length;bi++){const b=CITYD.b[bi];const pts=[];let x=b[2]/10,z=b[3]/10;pts.push([x,z]);for(let i=4;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10;pts.push([x,z])}
     let cx=0,cz=0;for(const p of pts){cx+=p[0];cz+=p[1]}cx/=pts.length;cz/=pts.length;if(landmarkAt(cx,cz)||metroBlocks(pts))continue;
-    const t=tile(key(cx,cz));t.b.push({h:b[0]/10,s:b[1],pts,cx,cz});const [x0,z0]=t.k.split(',').map(Number);t.cx=(x0+.5)*T2;t.cz=(z0+.5)*T2}
-  for(const r of CITYD.r){const pts=[];let x=r[1]/10,z=r[2]/10;pts.push([x,z]);for(let i=3;i<r.length;i+=2){x+=r[i]/10;z+=r[i+1]/10;pts.push([x,z])}
-    const m=pts[pts.length>>1];if(landmarkAt(m[0],m[1]))continue;const t=tile(key(m[0],m[1]));t.r.push({c:r[0],pts});
+    const t=tile(key(cx,cz));t.b.push({h:b[0]/10,s:b[1],pts,cx,cz,ty:BTYPE?BTYPE.t[bi]:'.',nm:BTYPE&&BTYPE.n?BTYPE.n[bi]:null});const [x0,z0]=t.k.split(',').map(Number);t.cx=(x0+.5)*T2;t.cz=(z0+.5)*T2}
+  roadLadder();for(const [ci,r] of CITYD.r.entries()){const pts=cityPts(r);
+    const m=pts[pts.length>>1];if(landmarkAt(m[0],m[1]))continue;const t=tile(key(m[0],m[1]));t.r.push({c:r[0],pts,lv:CITYD.lv[ci]});
     // the minimap's near view and the overview map show the real streets too
     for(let i=1;i<pts.length;i++){const a=pts[i-1],q=pts[i],k=rgk((a[0]+q[0])/2,(a[1]+q[1])/2);if(!CSEG.has(k))CSEG.set(k,[]);CSEG.get(k).push([a,q,[12,9,6,4][r[0]]])}   /* own index: traffic reads RSEG */
-    if(typeof regionC!=='undefined'&&regionC&&MAPR){const g=regionC.getContext('2d'),XR=MAPR.bounds[0],ZR=MAPR.bounds[1];g.strokeStyle='#625d55';g.lineWidth=r[0]<2?1.4:.8;g.beginPath();pts.forEach((p,i)=>i?g.lineTo((p[0]+XR)*RS,(p[1]+ZR)*RS):g.moveTo((p[0]+XR)*RS,(p[1]+ZR)*RS));g.stroke()}const [x0,z0]=t.k.split(',').map(Number);t.cx=(x0+.5)*T2;t.cz=(z0+.5)*T2}}
+    if(typeof regionC!=='undefined'&&regionC&&MAPR){const g=regionC.getContext('2d'),XR=MAPR.bounds[0],ZR=MAPR.bounds[1];g.strokeStyle=r[0]<2?MAPCOL.main:MAPCOL.minor;g.lineWidth=r[0]<2?1.4:.8;g.beginPath();pts.forEach((p,i)=>i?g.lineTo((p[0]+XR)*RS,(p[1]+ZR)*RS):g.moveTo((p[0]+XR)*RS,(p[1]+ZR)*RS));g.stroke()}const [x0,z0]=t.k.split(',').map(Number);t.cx=(x0+.5)*T2;t.cz=(z0+.5)*T2}}
 // A tile is built a little at a time: the generator pauses whenever this frame's budget (CITY.dl) is spent, and after each
 // finished mesh (so its upload to the GPU gets a frame of its own). cityBuildTile runs one straight through.
 function* cityTileGen(t){const M=cityMats(),g=new T.Group(),rnd=mulberry(t.k.length*7919+Math.round(t.cx*13+t.cz*7)),
-    walls=[[],[],[],[]].map(()=>({p:[],n:[],u:[],c:[]})),roof={p:[],n:[],c:[]},tanks=[],col=new T.Color();let nb=0;
+    walls=[[],[],[],[]].map(()=>({p:[],n:[],u:[],c:[]})),roof={p:[],n:[],c:[]},prop={p:[],n:[],c:[]},signs=[],tanks=[],col=new T.Color();let nb=0;
   scene.add(g);t.g=g;
-  for(const b of t.b){if((++nb&15)===0&&performance.now()>CITY.dl)yield;const P=b.pts,n=P.length,h=b.h,wc=CITY_WALL[b.s],tint=col.set(wc[Math.floor(rnd()*wc.length)]),W=walls[b.s];
+  for(const b of t.b){if((++nb&15)===0&&performance.now()>CITY.dl)yield;const P=b.pts,n=P.length,h=b.h,bs=bstyle(b,rnd),tint=col.set(bs.c),W=walls[bs.s];
     let run=0;
     for(let i=0;i<n;i++){const a=P[i],q=P[(i+1)%n],dx=q[0]-a[0],dz=q[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)continue;
       let nx=dz/L,nz=-dx/L;const mx=(a[0]+q[0])/2-b.cx,mz=(a[1]+q[1])/2-b.cz;const out=nx*mx+nz*mz>=0;if(!out){nx=-nx;nz=-nz}
@@ -3388,15 +3971,18 @@ function* cityTileGen(t){const M=cityMats(),g=new T.Group(),rnd=mulberry(t.k.len
     let bi=0,bl=0;for(let i=0;i<n;i++){const q=P[(i+1)%n],l=Math.hypot(q[0]-P[i][0],q[1]-P[i][1]);if(l>bl){bl=l;bi=i}}
     const q=P[(bi+1)%n],ry=Math.atan2(-(q[1]-P[bi][1]),q[0]-P[bi][0]),cs=Math.cos(ry),sn=Math.sin(ry);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
     for(const p of P){const dx=p[0]-b.cx,dz=p[1]-b.cz,u=dx*cs-dz*sn,v=dx*sn+dz*cs;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
-    const uc=(u0+u1)/2,vc=(v0+v1)/2;orientedCol(b.cx+uc*cs+vc*sn,b.cz-uc*sn+vc*cs,(u1-u0)*.96,(v1-v0)*.96,ry,h)}
+    const uc=(u0+u1)/2,vc=(v0+v1)/2;orientedCol(b.cx+uc*cs+vc*sn,b.cz-uc*sn+vc*cs,(u1-u0)*.96,(v1-v0)*.96,ry,h);
+    bprops(b,prop,signs,tanks,rnd,b.cx+uc*cs+vc*sn,b.cz-uc*sn+vc*cs,u1-u0,v1-v0,ry,h)}
   const mesh=(d,mat,uv)=>{if(!d.p.length)return;const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(d.p,3));geo.setAttribute('normal',new T.Float32BufferAttribute(d.n,3));
     if(uv)geo.setAttribute('uv',new T.Float32BufferAttribute(d.u,2));geo.setAttribute('color',new T.Float32BufferAttribute(d.c,3));geo.computeBoundingSphere();const m=new T.Mesh(geo,mat);m.castShadow=!IS_PHONE;m.receiveShadow=true;m.layers.set(1);g.add(m)};
   for(let i=0;i<4;i++)if(walls[i].p.length){mesh(walls[i],M.wall[i],true);yield 'mesh'}
   mesh(roof,M.roof,false);yield 'mesh';
+  if(prop.p.length){mesh(prop,M.roof,false);yield 'mesh'}
+  for(const sg of signs)g.add(btSign(sg));
   if(tanks.length){const im=new T.InstancedMesh(M.tankGeo,M.tank,tanks.length),mt=new T.Matrix4();tanks.forEach((p,i)=>im.setMatrixAt(i,mt.makeTranslation(p[0],p[1],p[2])));im.computeBoundingSphere&&im.computeBoundingSphere();im.layers.set(1);g.add(im)}
   // streets: ribbons with mitred joints; main streets carry lane markings
   const RW=[14,10,6.5,4],road=[{p:[],n:[],u:[]},{p:[],n:[],u:[]}];let nr=0;
-  for(const r of t.r){if((++nr&31)===0&&performance.now()>CITY.dl)yield;const P=r.pts,w=RW[r.c]/2,d=road[r.c<=1?0:1],y=.04+(3-r.c)*.015+(Math.abs((P[0][0]*7.31+P[0][1]*13.77)|0)%7)*.0035;let acc=0;
+  for(const r of t.r){if((++nr&31)===0&&performance.now()>CITY.dl)yield;const P=r.pts,w=RW[r.c]/2,d=road[r.c<=1?0:1],y=.02+r.lv*ROADST;let acc=0;   /* r.lv: this street's level on the road ladder (roadLadder): no road touching it shares it, main streets lie above the lanes they meet, highways above both */
     const side=i=>{const a=P[Math.max(0,i-1)],q=P[Math.min(P.length-1,i+1)];let dx=q[0]-a[0],dz=q[1]-a[1];const L=Math.hypot(dx,dz)||1;return [-dz/L*w,dx/L*w]};
     for(let i=0;i<P.length-1;i++){const a=P[i],q=P[i+1],sa=side(i),sb=side(i+1),L=Math.hypot(q[0]-a[0],q[1]-a[1]),v0=acc/(2*w),v1=(acc+L)/(2*w);acc+=L;
       const A=[a[0]+sa[0],y,a[1]+sa[1]],B=[a[0]-sa[0],y,a[1]-sa[1]],Cq=[q[0]+sb[0],y,q[1]+sb[1]],D=[q[0]-sb[0],y,q[1]-sb[1]];
@@ -3416,7 +4002,7 @@ function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a
 // be drawn whole, all 7.6 km of them, from anywhere. Now each keeps only the instances near the camera (repacked twice a second).
 const RFC={sets:null,meshes:null,t:0,lx:1e9,lz:1e9},_RFV=new T.Vector3();
 function rfCullInit(){RFC.sets=[];if(!RF)return;RF.scene.updateMatrixWorld(true);
-  RF.scene.traverse(o=>{if(!o.isInstancedMesh||o.count<600)return;const n=o.count,M=o.instanceMatrix.array.slice(0,n*16),Cc=o.instanceColor?o.instanceColor.array.slice(0,n*3):null;
+  RF.scene.traverse(o=>{if(!o.isInstancedMesh||o.count<600||o.userData.lod)return;/* LOD-managed (kit buildings and their far boxes) repack themselves */const n=o.count,M=o.instanceMatrix.array.slice(0,n*16),Cc=o.instanceColor?o.instanceColor.array.slice(0,n*3):null;
     const g=o.geometry;g.computeBoundingBox();const big=(g.boundingBox.max.y-g.boundingBox.min.y)>=.99&&(g.type==='BoxGeometry')&&n<20000;   // buildings: unit boxes scaled up, seen from further
     RFC.sets.push({o,n,M,Cc,far:big});o.frustumCulled=false})}
 function rfCull(dt){if(!RF)return;if(!RFC.sets)rfCullInit();RFC.t-=dt;const cx=camera.position.x-RFX,cz=camera.position.z-RFZ;
@@ -3582,10 +4168,7 @@ function buildMetro(){if(!METRO.lines.length)return;const CON='#c9c4ba',CON2='#b
     for(const sd of [-1,1])for(const v of [-24,24])sign(4.2,1.26,sd*9.2,v,Y+4.5);if(up)for(const sd of [-1,1])sign(9,2.7,sd*13.06,0,Y-3.5);
     g.add(new T.Mesh(T.BufferGeometryUtils.mergeBufferGeometries(sgs,false),sm));   // the name boards: one draw
     for(const k in bd.p){const m=bd.mesh(k,k==='m'?VCM:VC,{cast:!IS_PHONE});if(m)g.add(m)}g.traverse(o=>o.layers.set(1));scene.add(g);METRO.chunks.push({g,x:st.x,z:st.z})}
-  // on the overview map, and in the minimap's near view
-  if(typeof regionC!=='undefined'&&regionC&&MAPR){const cg=regionC.getContext('2d'),XR=MAPR.bounds[0],ZR=MAPR.bounds[1],X=x=>(x+XR)*RS,Y=z=>(z+ZR)*RS;cg.lineWidth=3;cg.lineCap='round';
-    for(const ln of METRO.lines){cg.strokeStyle=METRO_COL[ln.c];cg.beginPath();for(let i=0;i<ln.xs.length;i+=4)i?cg.lineTo(X(ln.xs[i]),Y(ln.zs[i])):cg.moveTo(X(ln.xs[i]),Y(ln.zs[i]));cg.stroke()}
-    for(const st of METRO.stations){cg.fillStyle='#fff';cg.beginPath();cg.arc(X(st.x),Y(st.z),3,0,6.3);cg.fill();cg.strokeStyle=METRO_COL[st.c];cg.lineWidth=1.5;cg.stroke()}}
+  // the minimap's near view reads these; the big map draws the lines itself
   for(const ln of METRO.lines)for(let i=8;i<ln.xs.length+7;i+=8){const j=Math.min(i,ln.xs.length-1),a=[ln.xs[i-8],ln.zs[i-8]],q=[ln.xs[j],ln.zs[j]],k=rgk((a[0]+q[0])/2,(a[1]+q[1])/2);if(!CSEG.has(k))CSEG.set(k,[]);CSEG.get(k).push([a,q,7,METRO_COL[ln.c]])}
   for(const ln of METRO.lines){const S=ln.st;if(S.length<2)continue;const n=IS_PHONE?2:3,a=S[0].s,b=S[S.length-1].s;for(let i=0;i<n;i++)metroTrain(ln,a+(b-a)*(i+.5)/n,i%2?-1:1)}}
 // ---------- the trains: Hyundai Rotem three-car sets, silver-white with a dark window band; burnt orange doors, poles and seat ends inside ----------
@@ -3740,7 +4323,8 @@ function brtsRide(i){const j=i+1<BRT_ST.length?i+1:i-1,fare=10,nm=['Wadaj','Usma
   if((G.money||0)>=fare){addMoney(-fare);toast('Janmarg ticket ₹'+fare+' · '+nm)}else toast('Free ride today · '+nm);
   travelTo({name:nm+' BRTS station',x:RFX+BRT_X+7,z:RFZ+BRT_ST[j],exact:true,h:Math.PI})}
 const PEOPLE={},PEOPLE_GEO={},PEOPLE_ANIM={};let HERO_PROPS=null;
-function loadPeople(done){let n=4;const L=new T.GLTFLoader();
+function loadPeople(done){let n=4+NPCKIT.man.length+NPCKIT.woman.length;const L=new T.GLTFLoader();
+  for(const a of [...NPCKIT.man,...NPCKIT.woman])L.load('assets/city/npc/'+a+'.glb',g=>{const w=new T.Group();g.scene.rotation.y=-Math.PI/2;w.add(g.scene);/* kit people face +X; the game's face +Z */PEOPLE[a]=w;PEOPLE_ANIM[a]=[];RIGMAP[a]=RIGMAP.kit;if(--n===0)done()},undefined,e=>{console.warn('people failed',a,e);if(--n===0)done()});
   // the hero's bicycle, motorbike, car and chair (each group's origin is where the rider's feet go)
   L.load('assets/singarva/hero_props.glb',g=>{HERO_PROPS={};g.scene.traverse(o=>{if(/^Prop_/.test(o.name))HERO_PROPS[o.name.slice(5)]=o;if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});if(--n===0)done()},undefined,e=>{console.warn('hero props failed',e);if(--n===0)done()});
   for(const a of ['man','woman','raju'])L.load('assets/singarva/'+a+'.glb',g=>{PEOPLE[a]=g.scene;PEOPLE_ANIM[a]=g.animations||[];g.scene.updateMatrixWorld(true);
@@ -3770,6 +4354,11 @@ function hipProxy(b){const j=jointProxy(b),ud=b.userData,p={x:0,y:.95,z:0};
 // bone names per rig (glTF drops the dots, so Raju's 'upperleg01.R' arrives as 'upperleg01R'); the game's L limbs are on -x = the rig's right side
 const RIGMAP={man:{hips:'hips',spine:'spine',head:'head',legL:'thigh_R',legR:'thigh_L',shinL:'shin_R',shinR:'shin_L',footL:'foot_R',footR:'foot_L',handL:'hand_R',handR:'hand_L',armL:'upperarm_R',armR:'upperarm_L',foreL:'forearm_R',foreR:'forearm_L'},
   raju:{hips:'root',spine:'spine04',head:'head',legL:'upperleg01R',legR:'upperleg01L',shinL:'lowerleg01R',shinR:'lowerleg01L',footL:'footR',footR:'footL',handL:'wristR',handR:'wristL',armL:'upperarm01R',armR:'upperarm01L',foreL:'lowerarm01R',foreR:'lowerarm01L'}};RIGMAP.woman=RIGMAP.man;
+// Ahmedabad kit people (assets/city/npc): one shared simple skeleton without hands or feet, their own clothes; random passers-by use them
+RIGMAP.kit={hips:'pelvis',spine:'spine',head:'head',legL:'thigh_r',legR:'thigh_l',shinL:'calf_r',shinR:'calf_l',footL:'-',footR:'-',handL:'-',handR:'-',armL:'upperarm_r',armR:'upperarm_l',foreL:'lowerarm_r',foreR:'lowerarm_l'};
+const NPCKIT={man:['npc_man_kurta','npc_man_office','npc_chaiwala','npc_elder_kediyu','npc_kid_school'],woman:['npc_woman_saree','npc_woman_kurti','npc_woman_chaniyacholi']};
+// a random person of that gender: a kit character if loaded, else the palette-dressed man/woman
+function crowdRig(g){const k=NPCKIT[g==='woman'?'woman':'man'].filter(a=>PEOPLE[a]);return k.length?makeRig(pick(k),null):makeRig(g,palMat(g,{}))}
 function makeRig(kind,mat){const root=T.SkeletonUtils.clone(PEOPLE[kind]);const bones={};let mesh=null;
   root.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isSkinnedMesh){mesh=o;if(mat)o.material=mat;else{const m=o.material;if(m.transparent&&/hair|brows|lashes/.test(m.name)){m.transparent=false;m.alphaTest=.45;m.depthWrite=true}if(m.name==='raju_lens'){m.depthWrite=false}}o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
   root.updateMatrixWorld(true);const wq=new T.Quaternion();
@@ -3778,19 +4367,35 @@ function makeRig(kind,mat){const root=T.SkeletonUtils.clone(PEOPLE[kind]);const 
   const R=RIGMAP[kind],J=k=>jointProxy(bones[R[k]]);
   const H={root,mesh,bones,hips:hipProxy(bones[R.hips]),spine:J('spine'),head:J('head'),legL:J('legL'),legR:J('legR'),shinL:J('shinL'),shinR:J('shinR'),
     armL:J('armL'),armR:J('armR'),foreL:J('foreL'),foreR:J('foreR'),footL:bones[R.footL]?J('footL'):null,footR:bones[R.footR]?J('footR'):null,handL:bones[R.handL]||null,handR:bones[R.handR]||null};
-  H.dims=rigDims(H,bones[R.footL]);return H}
+  H.dims=rigDims(H,bones[R.footL]);H.kit=kind.startsWith('npc_');return H}
 // leg measurements from the rest pose, in the side view (y up, z forward): thigh a, shin b, their rest angles, hip and ankle heights
 function rigDims(H,foot){const wp=b=>{const v=new T.Vector3();b.getWorldPosition(v);return H.root.worldToLocal(v)};
   const h=wp(H.legL.bone),k=wp(H.shinL.bone),an=foot?wp(foot):new T.Vector3(h.x,.08,h.z),l=Math.hypot(h.y-an.y,an.z-h.z);
   return {hy:h.y,a:Math.hypot(h.y-k.y,k.z-h.z),b:Math.hypot(k.y-an.y,an.z-k.z),t0:Math.atan2(k.z-h.z,h.y-k.y),s0:Math.atan2(an.z-k.z,k.y-an.y),
     ha:an.y,zc:an.z-h.z,l,side:Math.sign(h.x)||-1,hx:Math.abs(h.x),ax:an.x-h.x,bz:.165*l,by:Math.max(.01,an.y-.03)}}
 // the player: an 18-year-old in a teal t-shirt, jeans and white sneakers
-function makeHuman(){if(PEOPLE.raju)return makeRig('raju',null);return makeRig('man',palMat('man',{skin:'#a8714d',hair:'#120d09',top:'#1f6f78',bottom:'#2b3d63',shoes:'#e9e6df',clean:true}))}
+function makeHuman(){
+  const look={skin:'#a8714d',hair:'#120d09',top:'#1f6f78',bottom:'#2b3d63',shoes:'#e9e6df',clean:true};
+  const want=PC.rig;
+  let H=null;
+  if(want==='raju'&&PEOPLE.raju)H=makeRig('raju',null);
+  // outfit() keys differ by rig: men take top/bottom, women take sari/blouse. Passing the wrong
+  // ones falls through to a random pick, which is why Ladies and Girl first came out identical.
+  else if(PEOPLE[want])H=makeRig(want,palMat(want==='woman'?'woman':'man',
+    PC.g==='girl'  ?{skin:look.skin,hair:look.hair,sari:'#1d7a4c',blouse:'#f2c12e'}:
+    PC.g==='woman' ?{skin:look.skin,hair:look.hair,sari:'#b3122e',blouse:'#d4a72c'}:
+    PC.g==='boy'   ?Object.assign({},look,{top:'#e0a33a',bottom:'#334155'}):look));
+  else if(PEOPLE.raju)H=makeRig('raju',null);
+  else H=makeRig('man',palMat('man',look));
+  pcProportions(H);
+  return H}
 // ---------- the hero's own animation clips: sitting, fighting, being knocked down, riding the hero's bicycle and motorbike ----------
 // raju.glb carries mocap clips baked onto the game's rest pose. While a clip plays the mixer owns every bone; when it stops,
 // every bone goes back to rest so the walking and riding code starts from a clean pose again.
 const ACT={H:null,mixer:null,clips:{},cur:null,action:null,end:null};
-function actInit(H){const an=PEOPLE_ANIM.raju;if(!H||!an||!an.length)return;ACT.H=H;ACT.mixer=new T.AnimationMixer(H.root);
+function actInit(H){ACT.clips={};ACT.mixer=null;ACT.cur=null;
+  if(PC.rig!=='raju')return;          // another skeleton: hasClip() stays false, gait() drives
+  const an=PEOPLE_ANIM.raju;if(!H||!an||!an.length)return;ACT.H=H;ACT.mixer=new T.AnimationMixer(H.root);
   for(const c of an)ACT.clips[c.name]=c;
   ACT.mixer.addEventListener('finished',e=>{if(e.action===ACT.action&&ACT.end){const f=ACT.end;ACT.end=null;f()}})}
 const hasClip=n=>!!ACT.clips[n],hasClipFile=n=>!!(PEOPLE_ANIM.raju||[]).find(c=>c.name===n);
@@ -3801,7 +4406,9 @@ function clipPlay(n,o={}){const c=ACT.clips[n];if(!c||!ACT.mixer)return false;if
 function clipStop(){if(!ACT.cur)return;ACT.mixer.stopAllAction();ACT.cur=null;ACT.action=null;ACT.end=null;restPose(ACT.H)}
 function clipTick(dt,speed=1){if(ACT.cur)ACT.mixer.update(dt*speed)}
 // riding the hero's own bicycle and motorbike: the rider's clip already has the hands on the grips and the feet on the pedals
-const heroRide=()=>(P.mode==='cycle'&&models.cycle&&models.cycle.userData.hero)||(P.mode==='bike'&&models.bike&&models.bike.userData.hero);
+// the hero cycle and bike are posed by Raju's own clips; any other rider has none to play, so it must fall
+// through to the procedural poseRide() below - otherwise Ladies, Boy and Girl stood straight through the bike
+const heroRide=()=>(P.mode==='cycle'&&models.cycle&&models.cycle.userData.hero&&hasClip('Bicycle_Ride'))||(P.mode==='bike'&&models.bike&&models.bike.userData.hero&&hasClip('Motorbike_Ride'));
 function heroVehicle(g,kind,wheelR){if(!HERO_PROPS||!HERO_PROPS[kind])return null;const p=HERO_PROPS[kind].clone(true);
   g.children.slice().forEach(c=>c.visible=false);g.add(p);g.userData.hero=true;const W2=[];
   p.traverse(o=>{if(/FrontWheel|RearWheel/.test(o.name))W2.push({spin:o,r:wheelR,front:false})});return {p,W2,crank:p.getObjectByName(kind+'_Crank')}}
@@ -3835,19 +4442,28 @@ function buildPeds(){POLYS=MAPV.roads.map(polyOf);const lanes=POLYS.filter(p=>['
   for(const g of ['man','woman'])for(let i=0;i<10;i++)PMATS[g].push(palMat(g));
   for(let i=0;i<260;i++){const pl=pick(lanes),g=rnd()<.45?'woman':'man';
     PED.push({pl,g,mat:pick(PMATS[g]),s:rr(0,pl.L),dir:rnd()<.5?-1:1,v:rr(.7,1.4),off:rr(1.2,pl.w/2+.6)*(rnd()<.5?-1:1),sc:rr(.92,1.04)*(g==='woman'?.95:1),ph:rr(0,6),stop:0,x:0,z:0,hd:0,d2:1e9,rig:null})}
-  for(let i=0;i<(IS_PHONE?10:20);i++){const g=i%5<2?'woman':'man';const H=makeRig(g,PMATS[g][0]);H.g=g;H.ped=null;H.root.visible=false;scene.add(H.root);RIGS.push(H)}
+  // city and riverfront walkers: footpaths beside the city streets and Riverfront Road, and the lower promenade along the river.
+  // Those grounds are flat, so each path carries its own height (the village is at 0). Bridges are left out (their decks rise).
+  if(RF){const W=RF.W,cy=W.CITY_Y+RFY,paths=[];
+    RF.navRoads.forEach((r,i)=>{if(RF.navNames[i]&&RF.navNames[i]!=='Riverfront Road')return;const p=polyOf(r);if(p.L<40)return;p.y=cy;p.side=p.w/2+1.6;paths.push(p)});
+    for(const s of [-1,1]){const p=polyOf([5,'prom',s*118+RFX,-W.ZMAX+RFZ,s*118+RFX,W.ZMAX+RFZ]);p.y=W.PROM_Y+RFY;p.side=0;p.prom=true;paths.push(p)}
+    const proms=paths.filter(p=>p.prom),tot=paths.reduce((a,p)=>a+p.L,0),N=IS_PHONE?180:420;
+    for(let i=0;i<N;i++){let r=rnd()*tot,pl=paths[0];for(const p of paths){r-=p.L;if(r<=0){pl=p;break}}if(rnd()<.3)pl=pick(proms);   /* about a third stroll the promenade */const g=rnd()<.45?'woman':'man';
+      PED.push({pl,g,y:pl.y,mat:pick(PMATS[g]),s:rr(0,pl.L),dir:rnd()<.5?-1:1,v:rr(.7,1.4),off:(pl.prom?rr(-2,2):(pl.side+rr(0,.9))*(rnd()<.5?-1:1)),sc:rr(.92,1.04)*(g==='woman'?.95:1),ph:rr(0,6),stop:0,x:0,z:0,hd:0,d2:1e9,rig:null})}}
+  for(let i=0;i<(IS_PHONE?10:20);i++){const g=i%5<2?'woman':'man';const H=crowdRig(g);H.g=g;H.ped=null;H.root.visible=false;scene.add(H.root);RIGS.push(H)}
   for(const g of ['man','woman']){const m=new T.MeshStandardMaterial({map:PMATS[g][0].map,roughness:.82});pedFar[g]=inst(PEOPLE_GEO[g],m,PED.length,{cast:false,layer:1});pedFar[g].count=0}}
 function drawPeds(dt){const cx=camera.position.x,cz=camera.position.z;pedT-=dt;
   if(pedT<0){pedT=.4;for(const p of PED)p.d2=(p.x-cx)**2+(p.z-cz)**2;
     const cap={man:0,woman:0};for(const r of RIGS)cap[r.g]++;const want=new Set();
     for(const p of PED.filter(p=>p.d2<100*100).sort((a,b)=>a.d2-b.d2))if(cap[p.g]>0){cap[p.g]--;want.add(p)}
     for(const r of RIGS)if(r.ped&&!want.has(r.ped)){r.ped.rig=null;r.ped=null;r.root.visible=false}
-    for(const p of want)if(!p.rig){const r=RIGS.find(r=>!r.ped&&r.g===p.g);if(r){r.ped=p;p.rig=r;r.mesh.material=p.mat;r.root.visible=true}}}
+    for(const p of want)if(!p.rig){const r=RIGS.find(r=>!r.ped&&r.g===p.g);if(r){r.ped=p;p.rig=r;if(!r.kit)r.mesh.material=p.mat;r.root.visible=true}}}
   const k={man:0,woman:0};
-  for(const p of PED){if(p.rig){const H=p.rig;H.root.position.set(p.x,0,p.z);H.root.rotation.y=p.hd;H.root.scale.setScalar(p.sc);
+  for(const p of PED){if(p.rig){const H=p.rig;H.root.position.set(p.x,p.y||0,p.z);H.root.rotation.y=p.hd;H.root.scale.setScalar(p.sc);
       if(!p.gait)p.gait={ph:rnd(),w:p.stop>0?0:1};gait(H,p.gait,p.stop>0?0:p.v,dt);if(p.stop>0){H.armL.rotation.z=-.06;H.armR.rotation.z=.06;H.head.rotation.x=Math.sin(G.time*.4+p.ph)*.12}else H.head.rotation.x=0;continue}
-    if(p.d2>(IS_PHONE?200*200:480*480)||!inView(p.x-cx,p.z-cz,Math.sqrt(p.d2),2))continue;setI(pedFar[p.g],k[p.g]++,p.x,0,p.z,p.hd,p.sc,p.sc,p.sc)}
-  for(const g in pedFar){pedFar[g].count=k[g];pedFar[g].instanceMatrix.needsUpdate=true}}
+    if(p.d2>(IS_PHONE?200*200:480*480)||!inView(p.x-cx,p.z-cz,Math.sqrt(p.d2),2))continue;setI(pedFar[p.g],k[p.g]++,p.x,p.y||0,p.z,p.hd,p.sc,p.sc,p.sc)}
+  for(const g in pedFar){pedFar[g].count=k[g];pedFar[g].instanceMatrix.needsUpdate=true}
+}
 
 // ---------- cattle, buffaloes and street dogs (Blender models, instanced) ----------
 const ANIM={};
@@ -3958,8 +4574,29 @@ function savePhoto(){const h=$('#photoHint');try{canvas.toBlob(b=>{if(!b)return;
 const WP={on:false,x:0,z:0};let bmOpen=false,BMV={s:1,cx:0,cz:0},wpBeam=null,wpRing=null,bmDrag=null;
 function bmK(){const c=$('#bm');return Math.min(c.width,c.height)/(2*W.XMAX)*BMV.s}
 function bmToWorld(px,py){const c=$('#bm'),k=bmK();return [BMV.cx+(px-c.width/2)/k,BMV.cz+(py-c.height/2)/k]}
-function openBigMap(on){bmOpen=on===undefined?!bmOpen:on;$('#bigmap').hidden=!bmOpen;document.body.classList.toggle('bmOpen',bmOpen);if(isTouch)$('#bmClose').textContent='Close';
-  if(bmOpen){const c=$('#bm'),r=c.getBoundingClientRect();c.width=Math.round(r.width*Math.min(DPR,2));c.height=Math.round(r.height*Math.min(DPR,2));BMV={s:MAPR?8:1.6,cx:P.x,cz:P.z};drawBig()}}
+function bmSize(){const c=$('#bm'),r=c.getBoundingClientRect();c.width=Math.max(2,Math.round(r.width*Math.min(DPR,2)));c.height=Math.max(2,Math.round(r.height*Math.min(DPR,2)))}
+function openBigMap(on){bmOpen=on===undefined?!bmOpen:on;$('#bigmap').hidden=!bmOpen;document.body.classList.toggle('bmOpen',bmOpen);
+  if(bmOpen){if(isTouch)$('#bmClose').textContent='Close map';BMT=null;BMHOT=null;bmSize();BMV={s:MAPR?8:1.6,cx:P.x,cz:P.z};bmRail();drawBig()}}
+// ---- the rail beside the map: today's plan in order (the clock's "now" sits between the stops), then everywhere else, nearest
+// first. A row takes you to its place; pointing at one shows where it is on the map.
+const bmFmtD=d=>d<950?Math.max(10,Math.round(d/10)*10)+' m':(d<9950?(d/1000).toFixed(1):Math.round(d/1000))+' km';
+const bmFmtH=h=>{const m=Math.round((((h%24)+24)%24)*12)*5%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const BM_ME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z" fill="#ff9f1c"/></svg>';
+let BMHOT=null,BMT=null,bmRows=[],bmRailT=0,bmBarTxt=null,bmHereK='';
+function bmRowEl(q,html){const b=document.createElement('button');b.type='button';b.className='bmRow';b.innerHTML=html+'<span class="bmD"></span>';
+  const on=()=>{BMHOT=q},off=()=>{if(BMHOT===q)BMHOT=null};b.addEventListener('click',()=>travelTo(q));
+  b.addEventListener('pointerenter',on);b.addEventListener('focus',on);b.addEventListener('pointerleave',off);b.addEventListener('blur',off);
+  bmRows.push({q,d:b.lastChild});const li=document.createElement('li');li.appendChild(b);return li}
+function bmRail(){bmRows=[];const tl=$('#bmToday'),pl=$('#bmPlaces'),hn=((G.hour%24)+24)%24;tl.innerHTML='';pl.innerHTML='';let needle=false;
+  const now=()=>{needle=true;const li=document.createElement('li');li.className='bmNow';li.innerHTML='<time id="bmNowT"></time><span class="bmKnot"></span><span>now</span>';tl.appendChild(li)};
+  TASKS.forEach((t,i)=>{if(!needle&&t.hour>hn)now();const q=PLACES.find(q=>q.task===t)||{name:t.t,guj:t.g,x:t.x,z:t.z,exact:true,task:t};
+    const li=bmRowEl(q,`<time>${bmFmtH(t.hour)}</time><span class="bmKnot"></span><span><span class="guj" lang="gu">${t.g}</span><em>${t.t}</em></span>`);li.className=t.done?'done':i===taskIdx?'next':'';tl.appendChild(li)});
+  if(!needle)now();
+  PLACES.filter(q=>!q.task).map(q=>[Math.hypot(q.x-P.x,q.z-P.z),q]).sort((a,b)=>a[0]-b[0]).forEach(e=>pl.appendChild(bmRowEl(e[1],`<span><span class="guj" lang="gu">${e[1].guj}</span><em><b>${e[1].name}</b>${e[1].desc}</em></span>`)));
+  bmRailTick()}
+function bmRailTick(){for(const r of bmRows)r.d.textContent=r.q.task&&r.q.task.done?'done':bmFmtD(Math.hypot(r.q.x-P.x,r.q.z-P.z));
+  const n=$('#bmNowT');if(n)n.textContent=$('#clock').textContent;
+  const L=locate(),k=L[0]+'|'+L[1];if(k!==bmHereK){bmHereK=k;$('#bmHere').innerHTML=BM_ME+`<b>${L[0]}</b><span>${L[1]}</span>`}}
 function mapLabels(){const L=[];L.push({x:HOUSE.x,z:HOUSE.z,t:'Rane Mansion',g:'રાણે મેન્શન',c:'#ffd27a',home:1});
   for(const p of MAPV.pois){if(p.k==='temple')L.push({x:p.x,z:p.z,t:p.n==='Mahadev Mandir'?'Siddhnath Mahadev':p.n,g:'મંદિર',c:'#ff9f1c'});
     else if(p.k==='hospital')L.push({x:p.x,z:p.z,t:'Sub District Hospital',g:'હોસ્પિટલ',c:'#ff5a5f'});
@@ -3967,7 +4604,7 @@ function mapLabels(){const L=[];L.push({x:HOUSE.x,z:HOUSE.z,t:'Rane Mansion',g:'
     else if(p.k==='cricket')L.push({x:p.x,z:p.z,t:'Balaji Cricket Academy',g:'ક્રિકેટ',c:'#7bd389'})}
   for(const p of PONDS){let cx=0,cz=0;p.forEach(q=>{cx+=q[0];cz+=q[1]});L.push({x:cx/p.length,z:cz/p.length,t:'Singarva Talav',g:'તળાવ',c:'#6fc3df'})}
   if(TEA)L.push({x:TEA.x,z:TEA.z,t:'Cha ni kitli',g:'ચા',c:'#ffd23f'});
-  for(const st of BUSR.stops)L.push({x:st.x,z:st.z,t:'Bus · '+st.name,g:'બસ',c:'#6fb6ff'});
+  for(const st of BUSR.stops)L.push({x:st.x,z:st.z,t:st.name+' bus stop',g:'બસ',c:'#6fb6ff',bus:1});
   if(MKT.stalls.length)L.push({x:CHOWK.x,z:CHOWK.z+16,t:'Khau galli',g:'ખાઉ ગલી',c:'#ff9f1c'});
   if(RF){L.push({x:RFX+150,z:RFZ-RF.ZL*.3,t:'Sabarmati Riverfront',g:'સાબરમતી રિવરફ્રન્ટ',c:'#6fc3df',place:1});for(const b of RF.BRIDGES)L.push({x:RFX,z:b.z+RFZ,t:b.name,g:b.guj,c:'#9fd3ff'});
     const Z=RF.ZONES.showroom;L.push({x:(Z.x0+Z.x1)/2+RFX,z:(Z.z0+Z.z1)/2+RFZ,t:'Najikk Garage',g:'નજીક ગેરેજ',c:'#ff9f1c'})}
@@ -3976,53 +4613,101 @@ function mapLabels(){const L=[];L.push({x:HOUSE.x,z:HOUSE.z,t:'Rane Mansion',g:'
     for(const n in by){const tot=by[n].reduce((a,b)=>a+b[0],0);if(tot<1800)continue;const r=by[n].sort((a,b)=>b[0]-a[0])[0][1],m=2*Math.floor((r.length-2)/4)+2;L.push({x:r[m],z:r[m+1],t:n,g:'',c:'#d9a441',road:1})}}
   return L}
 let MAPL=null;
-function drawBig(){const c=$('#bm'),g=c.getContext('2d'),w=c.width,h=c.height,k=bmK(),X=x=>w/2+(x-BMV.cx)*k,Y=z=>h/2+(z-BMV.cz)*k,u=Math.min(DPR,2);
-  g.setTransform(1,0,0,1,0,0);g.fillStyle='#211e19';g.fillRect(0,0,w,h);g.imageSmoothingEnabled=k*MS<2;
+function bmFly(cx,cz,s){BMT={t0:performance.now(),ms:matchMedia('(prefers-reduced-motion:reduce)').matches?1:300,a:[BMV.cx,BMV.cz,BMV.s],b:[cx,cz,s]};drawBig()}
+// block-printed waves for the water: one small tile, repeated, and pinned to the ground so it moves with the map
+let bmWave=null,bmDot=null;
+// beyond the surveyed sheet the cloth is left plain: a faint tie-dye dot lattice, pinned to the ground like the waves
+function bmDots(g,u,ox,oy){if(!bmDot||bmDot.u!==u){const s=Math.round(20*u),c=mk(s,s),q=c.getContext('2d');q.fillStyle='rgba(239,230,210,.07)';for(const d of [.25,.75]){q.beginPath();q.arc(s*d,s*d,1.15*u,0,7);q.fill()}bmDot={u,s,p:g.createPattern(c,'repeat')}}
+  try{bmDot.p.setTransform(new DOMMatrix().translate(((ox%bmDot.s)+bmDot.s)%bmDot.s,((oy%bmDot.s)+bmDot.s)%bmDot.s))}catch(e){}return bmDot.p}
+function bmWaves(g,u,ox,oy){if(!bmWave||bmWave.u!==u){const s=Math.round(26*u),hh=Math.round(11*u),c=mk(s,hh),q=c.getContext('2d');q.strokeStyle='rgba(226,238,255,.17)';q.lineWidth=1.2*u;q.lineCap='round';
+    q.beginPath();q.moveTo(-s*.25,hh*.6);q.quadraticCurveTo(0,-hh*.25,s*.25,hh*.6);q.quadraticCurveTo(s*.5,hh*1.3,s*.75,hh*.6);q.quadraticCurveTo(s,-hh*.25,s*1.25,hh*.6);q.stroke();bmWave={u,s,hh,p:g.createPattern(c,'repeat')}}
+  try{bmWave.p.setTransform(new DOMMatrix().translate(((ox%bmWave.s)+bmWave.s)%bmWave.s,((oy%bmWave.hh)+bmWave.hh)%bmWave.hh))}catch(e){}return bmWave.p}
+function drawBig(){const c=$('#bm'),g=c.getContext('2d'),w=c.width,h=c.height,u=Math.min(DPR,2),now=performance.now();
+  if(BMT){const t=Math.min(1,(now-BMT.t0)/BMT.ms),e=1-Math.pow(1-t,3),A=BMT.a,B=BMT.b;BMV.cx=A[0]+(B[0]-A[0])*e;BMV.cz=A[1]+(B[1]-A[1])*e;BMV.s=A[2]*Math.pow(B[2]/A[2],e);if(t>=1)BMT=null}
+  const k=bmK(),X=x=>w/2+(x-BMV.cx)*k,Y=z=>h/2+(z-BMV.cz)*k,pulse=.5+.5*Math.sin(now/420);
+  const INK='rgba(10,15,38,.92)',KH='#efe6d2',SANS='"Bricolage Grotesque",system-ui,sans-serif',GUJ='"Anek Gujarati","Nirmala UI",sans-serif';
+  g.setTransform(1,0,0,1,0,0);g.fillStyle=MAPCOL.far;g.fillRect(0,0,w,h);g.fillStyle=bmDots(g,u,X(0),Y(0));g.fillRect(0,0,w,h);g.imageSmoothingEnabled=k*MS<2;g.lineJoin='round';g.textBaseline='alphabetic';
   if(regionC){const XR=MAPR.bounds[0],ZR=MAPR.bounds[1];g.drawImage(regionC,X(-XR),Y(-ZR),2*XR*k,2*ZR*k)}
-  g.drawImage(mapC,X(-VB),Y(-VB),2*VB*k,2*VB*k);if(MAPR&&k>.35){const rad=Math.max(w,h)/k*.6;drawRegionNear(g,BMV.cx,BMV.cz,rad,X,Y,k)}drawRoute(g,X,Y,Math.max(3*u,2.2*k));
+  g.drawImage(mapC,X(-VB),Y(-VB),2*VB*k,2*VB*k);if(MAPR&&k>.35){const rad=Math.max(w,h)/k*.6;drawRegionNear(g,BMV.cx,BMV.cz,rad,X,Y,k)}
+  // water: waves over the river, the lakes and the village pond
+  g.save();g.beginPath();if(RF)g.rect(X(RFX-RF.W.RIVER),Y(RFZ-RF.ZL),2*RF.W.RIVER*k,2*RF.ZL*k);
+  for(const p of PONDS){p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.closePath()}
+  if(MAPR)for(const wv of MAPR.water){const p=wv.p;for(let i=0;i<p.length;i+=2)i?g.lineTo(X(p[i]),Y(p[i+1])):g.moveTo(X(p[i]),Y(p[i+1]));g.closePath()}
+  g.fillStyle=bmWaves(g,u,X(0),Y(0));g.fill();g.restore();
+  // the Sabarmati carries its name, in turn in Gujarati and English, in the reaches between the bridges
+  if(RF){const rw=2*RF.W.RIVER*k;if(rw>22*u){const fs=clamp(rw*.34,11*u,30*u),zs=[RFZ-RF.ZL,...RF.BRIDGES.map(b=>b.z+RFZ).sort((a,b)=>a-b),RFZ+RF.ZL];
+      g.save();g.fillStyle='rgba(226,238,255,.6)';g.textAlign='center';g.textBaseline='middle';
+      for(let i=0;i<zs.length-1;i++){if(zs[i+1]-zs[i]<430)continue;const y=Y((zs[i]+zs[i+1])/2);if(y<-200||y>h+200)continue;const en=i%2===1;
+        g.save();g.translate(X(RFX),y);g.rotate(-Math.PI/2);g.font=en?`600 ${fs*.78}px ${SANS}`:`700 ${fs}px ${GUJ}`;g.letterSpacing=en?(fs*.2).toFixed(1)+'px':'0px';g.fillText(en?'Sabarmati':'સાબરમતી',0,0);g.restore()}
+      g.restore()}}
+  // the metro: two dyed threads, a knot at every station
+  g.lineCap='round';for(const ln of METRO.lines){const n=ln.xs.length;if(n<2)continue;g.beginPath();for(let i=0;i<n;i+=4)i?g.lineTo(X(ln.xs[i]),Y(ln.zs[i])):g.moveTo(X(ln.xs[i]),Y(ln.zs[i]));g.lineTo(X(ln.xs[n-1]),Y(ln.zs[n-1]));
+    const lw=Math.max(3.2*u,13*k);g.strokeStyle=INK;g.lineWidth=lw+3*u;g.stroke();g.strokeStyle=METRO_COL[ln.c];g.lineWidth=lw;g.stroke()}
+  if(k>.05)for(const st of METRO.stations){const x=X(st.x),y=Y(st.z);if(x<-9||y<-9||x>w+9||y>h+9)continue;g.fillStyle=KH;g.strokeStyle=METRO_COL[st.c];g.lineWidth=1.8*u;g.beginPath();g.arc(x,y,3.6*u,0,7);g.fill();g.stroke()}
+  drawRoute(g,X,Y,Math.max(3*u,2.2*k));
   // highway name along the trunk road
-  g.font=`600 ${11*u}px IBM Plex Mono, monospace`;g.fillStyle='rgba(240,232,220,.55)';g.textAlign='center';
-  const hw=POLYS.find(r=>r.k==='tru'&&r.L>400);if(hw&&k>.3){const m=hw.pts[Math.floor(hw.pts.length/2)];g.fillText('ZALOD–AHMEDABAD HWY',X(m[0]),Y(m[1])-8*u)}
+  g.font=`600 ${11*u}px ${SANS}`;g.textAlign='center';
+  const hw=POLYS.find(r=>r.k==='tru'&&r.L>400);if(hw&&k>.3){const m=hw.pts[Math.floor(hw.pts.length/2)],tx=X(m[0]),ty=Y(m[1])-8*u;g.lineWidth=4*u;g.strokeStyle=INK;g.strokeText('Zalod–Ahmedabad Highway',tx,ty);g.fillStyle='rgba(236,214,160,.92)';g.fillText('Zalod–Ahmedabad Highway',tx,ty)}
   if(!MAPL)MAPL=mapLabels();
-  const placed=[];const hit=r=>placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
+  const placed=[[X(P.x)-11*u,Y(P.z)-11*u,X(P.x)+11*u,Y(P.z)+11*u]];const hit=r=>placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
   const vis=l=>!(l.road&&k>1.2)&&!(!l.place&&!l.road&&!l.home&&k<.12);
+  // every place is a bandhani dot: a ring of its colour tied round a small centre (home is a house, a bus stop a plain dot)
   for(const l of MAPL){const x=X(l.x),y=Y(l.z);if(x<-50||y<-50||x>w+50||y>h+50||!vis(l)||l.road)continue;
-    g.fillStyle=l.c;g.strokeStyle='#14120f';g.lineWidth=2*u;g.beginPath();if(l.home){g.moveTo(x,y-7*u);g.lineTo(x+7*u,y);g.lineTo(x+4.5*u,y);g.lineTo(x+4.5*u,y+6*u);g.lineTo(x-4.5*u,y+6*u);g.lineTo(x-4.5*u,y);g.lineTo(x-7*u,y);g.closePath()}else g.arc(x,y,5*u,0,7);g.fill();g.stroke();
+    g.lineWidth=2*u;g.strokeStyle=INK;g.fillStyle=l.c;g.beginPath();
+    if(l.home){g.moveTo(x,y-7*u);g.lineTo(x+7*u,y);g.lineTo(x+4.5*u,y);g.lineTo(x+4.5*u,y+6*u);g.lineTo(x-4.5*u,y+6*u);g.lineTo(x-4.5*u,y);g.lineTo(x-7*u,y);g.closePath();g.fill();g.stroke()}
+    else if(l.bus){g.arc(x,y,3.4*u,0,7);g.fill();g.stroke()}
+    else{g.fillStyle=INK;g.arc(x,y,6.4*u,0,7);g.fill();g.strokeStyle=l.c;g.lineWidth=1.9*u;g.beginPath();g.arc(x,y,4.5*u,0,7);g.stroke();g.fillStyle=l.c;g.beginPath();g.arc(x,y,1.9*u,0,7);g.fill()}
     placed.push([x-6*u,y-7*u,x+6*u,y+7*u])}
   // labels: try right, left, above and below each dot and skip a label rather than overlap another
-  for(const l of MAPL){const x=X(l.x),y=Y(l.z);if(x<-50||y<-50||x>w+50||y>h+50||!vis(l))continue;
-    if(l.road){g.font=`600 ${11*u}px IBM Plex Mono, monospace`;const tw=g.measureText(l.t).width,r=[x-tw/2,y-8*u,x+tw/2,y+6*u];if(hit(r))continue;placed.push(r);g.textAlign='center';g.lineWidth=4*u;g.strokeStyle='rgba(15,13,10,.85)';g.strokeText(l.t,x,y+4*u);g.fillStyle=l.c;g.fillText(l.t,x,y+4*u);continue}
-    g.font=`700 ${13*u}px "Bricolage Grotesque",system-ui,sans-serif`;const tw=Math.max(g.measureText(l.t).width,60*u),th=30*u;
-    const opts=[[x+9*u,y-8*u],[x-9*u-tw,y-8*u],[x-tw/2,y-12*u-th],[x-tw/2,y+12*u]];let at=null;
+  for(const l of MAPL){const x=X(l.x),y=Y(l.z);if(x<-50||y<-50||x>w+50||y>h+50||!vis(l)||(l.bus&&k<.45))continue;
+    if(l.road){g.font=`600 ${11*u}px ${SANS}`;const tw=g.measureText(l.t).width,r=[x-tw/2,y-8*u,x+tw/2,y+6*u];if(hit(r))continue;placed.push(r);g.textAlign='center';g.lineWidth=4*u;g.strokeStyle=INK;g.strokeText(l.t,x,y+4*u);g.fillStyle='rgba(236,214,160,.92)';g.fillText(l.t,x,y+4*u);continue}
+    g.font=`700 ${13*u}px ${SANS}`;const tw=Math.max(g.measureText(l.t).width,60*u),th=30*u;
+    const opts=[[x+10*u,y-8*u],[x-10*u-tw,y-8*u],[x-tw/2,y-12*u-th],[x-tw/2,y+12*u]];let at=null;
     for(const [ox,oy] of opts){const r=[ox,oy,ox+tw,oy+th];if(!hit(r)){at=[ox,oy];placed.push(r);break}}
-    if(!at)continue;g.textAlign='left';g.lineWidth=4*u;g.strokeStyle='rgba(15,13,10,.85)';g.strokeText(l.t,at[0],at[1]+12*u);g.fillStyle='#f6efe3';g.fillText(l.t,at[0],at[1]+12*u);
-    g.font=`600 ${11*u}px "Anek Gujarati","Nirmala UI",sans-serif`;g.strokeText(l.g,at[0],at[1]+26*u);g.fillStyle=l.c;g.fillText(l.g,at[0],at[1]+26*u)}
-  const t=missionTarget();if(t){g.fillStyle='#ffb43a';g.strokeStyle='#1b1205';g.lineWidth=2*u;g.beginPath();g.arc(X(t.x),Y(t.z),7*u,0,7);g.fill();g.stroke()}
+    if(!at)continue;g.textAlign='left';g.lineWidth=4*u;g.strokeStyle=INK;g.strokeText(l.t,at[0],at[1]+12*u);g.fillStyle=KH;g.fillText(l.t,at[0],at[1]+12*u);
+    g.font=`600 ${11*u}px ${GUJ}`;g.strokeText(l.g,at[0],at[1]+26*u);g.fillStyle=l.c;g.fillText(l.g,at[0],at[1]+26*u)}
+  // metro trains, where they are right now
+  for(const tr of METRO.trains){if(!tr.cars[1].visible)continue;const q=tr.cars[1].position,x=X(q.x),y=Y(q.z);if(x<0||y<0||x>w||y>h)continue;g.fillStyle=METRO_COL[tr.ln.c];g.strokeStyle=KH;g.lineWidth=1.6*u;g.beginPath();g.rect(x-5*u,y-5*u,10*u,10*u);g.fill();g.stroke()}
+  // the next stop of the day beats quietly so the eye finds it
+  const t=missionTarget();if(t){const x=X(t.x),y=Y(t.z);g.strokeStyle=`rgba(255,159,28,${(.6-.5*pulse).toFixed(3)})`;g.lineWidth=2*u;g.beginPath();g.arc(x,y,(9+10*pulse)*u,0,7);g.stroke();g.fillStyle='#ff9f1c';g.strokeStyle='#1b1205';g.beginPath();g.arc(x,y,7*u,0,7);g.fill();g.stroke()}
   {const f=fareTarget();if(f){g.fillStyle='#22d3c5';g.strokeStyle='#04211f';g.lineWidth=2*u;g.beginPath();g.arc(X(f.x),Y(f.z),7*u,0,7);g.fill();g.stroke()}}
   if(WP.on)drawPin(g,X(WP.x),Y(WP.z),u);
+  // the place under the pointer in the rail: ringed if it is on the sheet, else an arrow on the edge that points the way
+  if(BMHOT){const q=BMHOT,x=X(q.x),y=Y(q.z),m=34*u,txt=q.name+'   '+bmFmtD(Math.hypot(q.x-P.x,q.z-P.z));
+    const chip=(cx,cy)=>{g.font=`700 ${13*u}px ${SANS}`;const tw=g.measureText(txt).width+20*u,bx=clamp(cx-tw/2,8*u,w-tw-8*u),by=clamp(cy-13*u,8*u,h-34*u);g.fillStyle='rgba(14,20,49,.94)';g.strokeStyle='#ff9f1c';g.lineWidth=1.5*u;g.beginPath();if(g.roundRect)g.roundRect(bx,by,tw,26*u,8*u);else g.rect(bx,by,tw,26*u);g.fill();g.stroke();g.fillStyle=KH;g.textAlign='left';g.fillText(txt,bx+10*u,by+17.5*u)};
+    if(x>m&&y>m&&x<w-m&&y<h-m){g.strokeStyle=INK;g.lineWidth=5*u;g.beginPath();g.arc(x,y,(15+3*pulse)*u,0,7);g.stroke();g.strokeStyle='#ff9f1c';g.lineWidth=2.5*u;g.beginPath();g.arc(x,y,(15+3*pulse)*u,0,7);g.stroke();chip(x,y-(y>80*u?40:-40)*u)}
+    else{const dx=x-w/2,dy=y-h/2,sc=Math.min((w/2-m)/Math.max(1e-6,Math.abs(dx)),(h/2-m)/Math.max(1e-6,Math.abs(dy))),ex=w/2+dx*sc,ey=h/2+dy*sc,a=Math.atan2(dy,dx);
+      g.save();g.translate(ex,ey);g.rotate(a);g.fillStyle='#ff9f1c';g.strokeStyle='#1b1205';g.lineWidth=2*u;g.beginPath();g.moveTo(16*u,0);g.lineTo(-7*u,10*u);g.lineTo(-2*u,0);g.lineTo(-7*u,-10*u);g.closePath();g.fill();g.stroke();g.restore();chip(ex-Math.cos(a)*34*u,ey-Math.sin(a)*34*u)}}
   // you are here
-  const px=X(P.x),py=Y(P.z);g.save();g.translate(px,py);g.rotate(Math.atan2(Math.cos(P.h),Math.sin(P.h)));g.fillStyle='#ff9f1c';g.strokeStyle='#1b1205';g.lineWidth=2*u;
+  const px=X(P.x),py=Y(P.z);g.strokeStyle=`rgba(255,159,28,${(.55-.45*pulse).toFixed(3)})`;g.lineWidth=2*u;g.beginPath();g.arc(px,py,(15+11*pulse)*u,0,7);g.stroke();
+  g.save();g.translate(px,py);g.rotate(Math.atan2(Math.cos(P.h),Math.sin(P.h)));g.fillStyle='#ff9f1c';g.strokeStyle='#1b1205';g.lineWidth=2*u;
   g.beginPath();g.moveTo(14*u,0);g.lineTo(-9*u,8*u);g.lineTo(-4*u,0);g.lineTo(-9*u,-8*u);g.closePath();g.fill();g.stroke();g.restore();
   // scale bar
-  const m=[25,50,100,250,500,1000,2000,5000].find(v=>v*k>60*u)||5000;g.fillStyle='rgba(246,239,227,.8)';g.fillRect(20*u,h-26*u,m*k,3*u);g.font=`600 ${11*u}px IBM Plex Mono, monospace`;g.textAlign='left';g.fillText(m>=1000?m/1000+' km':m+' m',20*u,h-34*u);
-  $('#bmInfo').textContent=WP.on?`Marker set · ${Math.round(Math.hypot(WP.x-P.x,WP.z-P.z))} m away · ${isTouch?'tap':'click'} it again to remove`:isTouch?'Tap to drop a marker · pinch to zoom · drag to move':'Click anywhere to drop a marker · scroll to zoom · drag to move'}
+  const m=[25,50,100,250,500,1000,2000,5000].find(v=>v*k>70*u)||5000,sx=20*u,sy=h-22*u;g.strokeStyle=INK;g.lineWidth=4.5*u;g.beginPath();g.moveTo(sx,sy-5*u);g.lineTo(sx,sy);g.lineTo(sx+m*k,sy);g.lineTo(sx+m*k,sy-5*u);g.stroke();g.strokeStyle=KH;g.lineWidth=1.6*u;g.stroke();
+  g.font=`600 ${11.5*u}px ${SANS}`;g.textAlign='left';g.lineWidth=4*u;g.strokeStyle=INK;const st=m>=1000?m/1000+' km':m+' m';g.strokeText(st,sx,sy-10*u);g.fillStyle=KH;g.fillText(st,sx,sy-10*u);
+  // the bar under the map says what a click does, and offers the marker's actions only while there is a marker
+  const bar=WP.on?'Marker '+bmFmtD(Math.hypot(WP.x-P.x,WP.z-P.z))+' away':isTouch?'Tap the map to drop a marker':'Click the map to drop a marker';
+  if(bar!==bmBarTxt){bmBarTxt=bar;$('#bmInfo').textContent=bar;$('#bmGo').hidden=$('#bmClear').hidden=!WP.on}
+  if(now-bmRailT>500){bmRailT=now;bmRailTick()}}
 function drawPin(g,x,y,u){g.fillStyle='#22d3c5';g.strokeStyle='#0b1d1b';g.lineWidth=2*u;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x-9*u,y-12*u,x-9*u,y-24*u,x,y-24*u);g.bezierCurveTo(x+9*u,y-24*u,x+9*u,y-12*u,x,y);g.fill();g.stroke();g.fillStyle='#0b1d1b';g.beginPath();g.arc(x,y-17*u,3.2*u,0,7);g.fill()}
 function setWaypoint(x,z){WP.on=true;WP.x=x;WP.z=z;if(!wpBeam){wpBeam=new T.Mesh(new T.CylinderGeometry(1.1,1.1,140,16,1,true),new T.MeshBasicMaterial({color:C('#22d3c5'),transparent:true,opacity:.18,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));
     wpRing=new T.Mesh(new T.RingGeometry(2.4,3.1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:C('#22d3c5'),transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false}));scene.add(wpBeam,wpRing)}
   wpBeam.position.set(x,70,z);wpRing.position.set(x,.1,z);wpBeam.visible=wpRing.visible=true;$('#wpInfo').hidden=false;NAV.route=null;NAV.lastT=-9;if(NAV.mesh)NAV.mesh.visible=false}
 function clearWaypoint(){WP.on=false;clearRoute();if(wpBeam)wpBeam.visible=wpRing.visible=false;$('#wpInfo').hidden=true}
-function updateWaypoint(){if(bmOpen)drawBig();if(!WP.on)return;const d=Math.hypot(WP.x-P.x,WP.z-P.z);wpRing.rotation.y+=.01;wpBeam.material.opacity=.14+.06*Math.sin(G.time*3);
+function updateWaypoint(){if(bmOpen)drawBig();if(!WP.on)return;const d=Math.hypot(WP.x-P.x,WP.z-P.z);wpRing.rotation.y+=.01;wpBeam.material.opacity=beaconFade(WP.x,WP.z,.14+.06*Math.sin(G.time*3));
   $('#wpInfo').textContent=`◆ Marker · ${d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km'}`;
   if(d<7&&G.phase==='play'){clearWaypoint();toast('You reached your marker')}}
-function initBigMap(){const c=$('#bm');$('#mapWrap').addEventListener('click',()=>openBigMap(true));$('#bmClose').addEventListener('click',()=>openBigMap(false));$('#bmClear').addEventListener('click',()=>{clearWaypoint();drawBig()});
+function initBigMap(){const c=$('#bm'),zoom=f=>bmFly(BMV.cx,BMV.cz,clamp(BMV.s*f,.8,MAPR?90:10));$('#bmIn').addEventListener('click',()=>zoom(1.7));$('#bmOut').addEventListener('click',()=>zoom(1/1.7));
+  $('#bmMe').addEventListener('click',()=>bmFly(P.x,P.z,Math.max(BMV.s,MAPR?8:1.6)));addEventListener('resize',()=>{if(bmOpen){bmSize();drawBig()}});
+  $('#mapWrap').addEventListener('click',()=>openBigMap(true));$('#bmClose').addEventListener('click',()=>openBigMap(false));$('#bmClear').addEventListener('click',()=>{clearWaypoint();drawBig()});
   $('#bmGo').addEventListener('click',()=>{if(!WP.on){toast('Drop a marker first');return}let x=WP.x,z=WP.z;if(NAV.nodes){const n=navNearest(WP.x,WP.z);if(n>=0){x=NAV.nodes.X[n];z=NAV.nodes.Z[n]}}
     const g=probe(x,z,40,60).ground;Object.assign(P,{x,z,y:isFinite(g)?Math.max(g,-.5):0,vx:0,vz:0,vy:0,fs:0});P.safe={x:P.x,y:P.y,z:P.z,h:P.h};openBigMap(false);toast('Jumped to your marker')});
-  c.addEventListener('wheel',e=>{e.preventDefault();const r=c.getBoundingClientRect(),u=c.width/r.width,px=(e.clientX-r.left)*u,py=(e.clientY-r.top)*u;const [wx,wz]=bmToWorld(px,py);
+  c.addEventListener('wheel',e=>{e.preventDefault();BMT=null;const r=c.getBoundingClientRect(),u=c.width/r.width,px=(e.clientX-r.left)*u,py=(e.clientY-r.top)*u;const [wx,wz]=bmToWorld(px,py);
     BMV.s=clamp(BMV.s*Math.exp(-e.deltaY*.0015),.8,MAPR?90:10);const k=bmK();BMV.cx=wx-(px-c.width/2)/k;BMV.cz=wz-(py-c.height/2)/k;drawBig()},{passive:false});
   // two fingers pinch the map in and out round the point between them (phones have no scroll wheel)
   const bp=new Map();let bpin=null;const bpd=()=>{const [a,b]=[...bp.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
   const bpEnd=e=>{bp.delete(e.pointerId);if(bp.size<2)bpin=null};c.addEventListener('pointercancel',e=>{bpEnd(e);bmDrag=null});
-  c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch(err){}bp.set(e.pointerId,{x:e.clientX,y:e.clientY});if(bp.size===2){bpin={d:bpd().d,s:BMV.s};bmDrag=null;return}bmDrag={x:e.clientX,y:e.clientY,cx:BMV.cx,cz:BMV.cz,moved:false}});
+  c.addEventListener('pointerdown',e=>{BMT=null;try{c.setPointerCapture(e.pointerId)}catch(err){}bp.set(e.pointerId,{x:e.clientX,y:e.clientY});if(bp.size===2){bpin={d:bpd().d,s:BMV.s};bmDrag=null;return}bmDrag={x:e.clientX,y:e.clientY,cx:BMV.cx,cz:BMV.cz,moved:false}});
   c.addEventListener('pointermove',e=>{const q=bp.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY}
     if(bpin&&bp.size>=2){const m=bpd(),r=c.getBoundingClientRect(),u=c.width/r.width,px=(m.x-r.left)*u,py=(m.y-r.top)*u,[wx,wz]=bmToWorld(px,py);
       BMV.s=clamp(bpin.s*m.d/bpin.d,.8,MAPR?90:10);const k=bmK();BMV.cx=wx-(px-c.width/2)/k;BMV.cz=wz-(py-c.height/2)/k;drawBig();return}
@@ -4105,22 +4790,22 @@ function buildRegionNature(){const trunk=new T.CylinderGeometry(.16,.28,1,6).tra
   shadowSplit([tm,cm,cm2],L.map(t=>({x:t[0],z:t[1]})),IS_PHONE?520:1300)   /* region trees: only the near ones (phones: 60 fps) */}
 // region map raster for the big map
 function buildRegionMap(){const XR=MAPR.bounds[0],ZR=MAPR.bounds[1];regionC=mk(Math.round(2*XR*RS),Math.round(2*ZR*RS));const g=regionC.getContext('2d'),X=x=>(x+XR)*RS,Y=z=>(z+ZR)*RS;
-  g.fillStyle='#3a342b';g.fillRect(0,0,regionC.width,regionC.height);
-  if(MAPR.fields){const FC=['#3f5a2c','#344f26','#6b6334','#5a4a36','#5f5c48','#77702f'];for(const f of MAPR.fields){g.save();g.translate(X(f[0]),Y(f[1]));g.rotate(-f[4]);g.fillStyle=FC[f[5]%6];g.fillRect(-f[2]*RS/2,-f[3]*RS/2,f[2]*RS,f[3]*RS);g.restore()}}
-  g.fillStyle='#2d6c88';for(const wv of MAPR.water){g.beginPath();for(let i=0;i<wv.p.length;i+=2)i?g.lineTo(X(wv.p[i]),Y(wv.p[i+1])):g.moveTo(X(wv.p[i]),Y(wv.p[i+1]));g.fill()}
-  if(RF){g.fillStyle='#2d6c88';g.fillRect(X(RFX-RF.W.RIVER),Y(RFZ-RF.ZL),2*RF.W.RIVER*RS,2*RF.ZL*RS);g.fillStyle='#2a2620';for(const b of RF.mapBld)g.fillRect(X(b[0])-b[2]*RS/2,Y(b[1])-b[3]*RS/2,Math.max(1,b[2]*RS),Math.max(1,b[3]*RS));
-    g.strokeStyle='#8d877c';g.lineCap='round';for(const r of RF.navRoads){g.lineWidth=Math.max(1.2,r[0]*RS);g.beginPath();for(let j=2;j<r.length;j+=2)j===2?g.moveTo(X(r[j]),Y(r[j+1])):g.lineTo(X(r[j]),Y(r[j+1]));g.stroke()}}
-  g.fillStyle='#2a2620';for(const b of MAPR.buildings){g.fillRect(X(b[0])-b[2]*RS/2,Y(b[1])-b[2]*RS/2,Math.max(1,b[2]*RS),Math.max(1,b[3]*RS))}
+  g.fillStyle=MAPCOL.land;g.fillRect(0,0,regionC.width,regionC.height);
+  if(MAPR.fields){const FC=MAPCOL.field;for(const f of MAPR.fields){g.save();g.translate(X(f[0]),Y(f[1]));g.rotate(-f[4]);g.fillStyle=FC[f[5]%6];g.fillRect(-f[2]*RS/2,-f[3]*RS/2,f[2]*RS,f[3]*RS);g.restore()}}
+  g.fillStyle=MAPCOL.water;for(const wv of MAPR.water){g.beginPath();for(let i=0;i<wv.p.length;i+=2)i?g.lineTo(X(wv.p[i]),Y(wv.p[i+1])):g.moveTo(X(wv.p[i]),Y(wv.p[i+1]));g.fill()}
+  if(RF){g.fillStyle=MAPCOL.water;g.fillRect(X(RFX-RF.W.RIVER),Y(RFZ-RF.ZL),2*RF.W.RIVER*RS,2*RF.ZL*RS);g.fillStyle=MAPCOL.block;for(const b of RF.mapBld)g.fillRect(X(b[0])-b[2]*RS/2,Y(b[1])-b[3]*RS/2,Math.max(1,b[2]*RS),Math.max(1,b[3]*RS));
+    g.strokeStyle=MAPCOL.main;g.lineCap='round';for(const r of RF.navRoads){g.lineWidth=Math.max(1.2,r[0]*RS);g.beginPath();for(let j=2;j<r.length;j+=2)j===2?g.moveTo(X(r[j]),Y(r[j+1])):g.lineTo(X(r[j]),Y(r[j+1]));g.stroke()}}
+  g.fillStyle=MAPCOL.block;for(const b of MAPR.buildings){g.fillRect(X(b[0])-b[2]*RS/2,Y(b[1])-b[2]*RS/2,Math.max(1,b[2]*RS),Math.max(1,b[3]*RS))}
   g.lineCap='round';g.lineJoin='round';
   for(const pass of [0,1])for(let i=0;i<MAPR.roads.length;i++){const r=MAPR.roads[i],k=r[1],big=k==='mot'||k==='tru';if(pass!==(big?1:0))continue;
-    g.strokeStyle=k==='mot'?'#d9a441':k==='tru'?'#b8a27a':k==='pri'?'#8d877c':'#6e6960';g.lineWidth=Math.max(big?2.6:1.4,r[0]*RS);g.beginPath();for(let j=2;j<r.length;j+=2)j===2?g.moveTo(X(r[j]),Y(r[j+1])):g.lineTo(X(r[j]),Y(r[j+1]));g.stroke()}}
+    g.strokeStyle=k==='mot'?MAPCOL.express:k==='tru'?MAPCOL.trunk:k==='pri'?MAPCOL.main:MAPCOL.minor;g.lineWidth=Math.max(big?2.6:1.4,r[0]*RS);g.beginPath();for(let j=2;j<r.length;j+=2)j===2?g.moveTo(X(r[j]),Y(r[j+1])):g.lineTo(X(r[j]),Y(r[j+1]));g.stroke()}}
 function drawRegionNear(g,cx,cz,rad,X,Y,sc){// vector roads + buildings around a point (minimap and zoomed big map)
   const i0=Math.floor((cx-rad)/RG),i1=Math.floor((cx+rad)/RG),j0=Math.floor((cz-rad)/RG),j1=Math.floor((cz+rad)/RG);
-  g.fillStyle='#24211c';for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=RBLD.get(i*100003+j);if(!L)continue;
+  g.fillStyle=MAPCOL.block;for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=RBLD.get(i*100003+j);if(!L)continue;
     for(const b of L){g.save();g.translate(X(b[0]),Y(b[1]));g.rotate(b[4]);g.fillRect(-b[2]/2*sc,-b[3]/2*sc,b[2]*sc,b[3]*sc);g.restore()}}
-  g.lineCap='round';for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=CSEG.get(i*100003+j);if(!L)continue;for(const s of L){g.strokeStyle=s[3]||'#5f5a52';g.lineWidth=Math.max(s[3]?2.5:1.4,s[2]*sc);g.beginPath();g.moveTo(X(s[0][0]),Y(s[0][1]));g.lineTo(X(s[1][0]),Y(s[1][1]));g.stroke()}}
+  g.lineCap='round';for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=CSEG.get(i*100003+j);if(!L)continue;for(const s of L){g.strokeStyle=s[3]||MAPCOL.lane;g.lineWidth=Math.max(s[3]?2.5:1.4,s[2]*sc);g.beginPath();g.moveTo(X(s[0][0]),Y(s[0][1]));g.lineTo(X(s[1][0]),Y(s[1][1]));g.stroke()}}
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=RSEG.get(i*100003+j);if(!L)continue;
-    for(const s of L){g.strokeStyle=s.k==='mot'?'#b9924a':s.k==='tru'?'#9a8f7c':s.k==='pri'?'#8d877c':'#6e6960';g.lineWidth=Math.max(2,s.w*sc);g.beginPath();g.moveTo(X(s.a[0]),Y(s.a[1]));g.lineTo(X(s.b[0]),Y(s.b[1]));g.stroke()}}}
+    for(const s of L){g.strokeStyle=s.k==='mot'?MAPCOL.express:s.k==='tru'?MAPCOL.trunk:s.k==='pri'?MAPCOL.main:MAPCOL.minor;g.lineWidth=Math.max(2,s.w*sc);g.beginPath();g.moveTo(X(s.a[0]),Y(s.a[1]));g.lineTo(X(s.b[0]),Y(s.b[1]));g.stroke()}}}
 function regionLocate(x,z){if(!MAPR||(Math.abs(x)<VB+40&&Math.abs(z)<VB+40))return null;
   let best=null;const k=rgk(x,z);for(const s of (RSEG.get(k)||[])){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],L2=dx*dx+dz*dz||1,t=clamp(((x-s.a[0])*dx+(z-s.a[1])*dz)/L2,0,1),d=Math.hypot(s.a[0]+dx*t-x,s.a[1]+dz*t-z);if(d<s.w/2+6&&s.pl.name&&(!best||d<best.d))best={d,s}}
   let pl=null,pd=1e9;for(const p of MAPR.places){const d=Math.hypot(p.x-x,p.z-z);if(d<pd){pd=d;pl=p}}
@@ -4129,7 +4814,7 @@ function regionLocate(x,z){if(!MAPR||(Math.abs(x)<VB+40&&Math.abs(z)<VB+40))retu
   return [area,'Ahmedabad',pl&&pl.g||'અમદાવાદ','a'+area]}
 // traffic on the region roads keeps re-appearing around you so the highways never feel empty
 function respawnNear(tr){const cx=P.x+rr(-600,600),cz=P.z+rr(-600,600);for(let n=0;n<12;n++){const L=RSEG.get(rgk(cx+rr(-500,500),cz+rr(-500,500)));if(!L||!L.length)continue;
-  const s=pick(L);if(s.pl.L<150)continue;const d=Math.hypot((s.a[0]+s.b[0])/2-P.x,(s.a[1]+s.b[1])/2-P.z);if(d<220)continue;
+  const s=pick(L);if(s.pl.L<150||(tr.kind==='auto'&&noAutoRoad(s.pl)))continue;const d=Math.hypot((s.a[0]+s.b[0])/2-P.x,(s.a[1]+s.b[1])/2-P.z);if(d<220)continue;
   let crowd=0;for(const o of TR)if(o!==tr&&o.pl===s.pl&&Math.abs(o.s-s.s)<120)crowd++;if(crowd>=2)continue;   // not onto a stretch that already has traffic
   tr.pl=s.pl;tr.s=s.s;tr.ut=null;tr.tx=null;tr.nx=undefined;tr.v0=(tr.kind==='truck'?rr(13,18):tr.kind==='car'?rr(17,24):tr.kind==='auto'?rr(10,13):rr(13,17))*(s.k==='mot'?1.3:1);return}}
 
@@ -4248,7 +4933,7 @@ function buildMarket(){if(!CHOWK)return;const cx=CHOWK.x,cz=CHOWK.z,n=DISHES.len
   // vendors behind their counters, customers at the stalls (fewer on phones)
   const nv=IS_PHONE?4:8,nc=IS_PHONE?4:8;
   for(let i=0;i<nv+nc;i++){const vendor=i<nv,st=MKT.stalls[vendor?(IS_PHONE?i*2:i):((i-nv)*(IS_PHONE?2:1)+1)%n],g=rnd()<(vendor?.3:.5)?'woman':'man';
-    const H=makeRig(g,palMat(g));H.vendor=vendor;H.gs={ph:0,w:0};H.ph=rr(0,6);let x,z,hd;
+    const H=crowdRig(g);H.vendor=vendor;H.gs={ph:0,w:0};H.ph=rr(0,6);let x,z,hd;
     if(vendor){x=st.vx;z=st.vz;hd=st.ry}else{const q=LW(st.x,st.z,st.ry,rr(-.7,.7),rr(1.25,1.55));x=q[0];z=q[1];hd=st.ry+Math.PI+rr(-.3,.3)}
     H.root.position.set(x,0,z);H.root.rotation.y=hd;scene.add(H.root);MKT.rigs.push(H)}}
 function updateMarket(dt){if(!MKT.stalls.length)return;const n=bUni.uNight.value;if(MKT.bulbMat)MKT.bulbMat.color.setScalar(.55+n*1.9);
@@ -4377,6 +5062,6 @@ function init(){
   }catch(err){console.error(err);$('#status').textContent='Could not build Ahmedabad: '+err.message}
 }
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
-else fetch('map/singarva.json').then(r=>{if(!r.ok)throw new Error('map file missing');return r.json()}).then(d=>{MAPV=d;$('#status').textContent='Loading the highways around Ahmedabad…';return Promise.all([fetch('map/region.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/riverfront.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/city.json').then(r=>r.ok?r.json():null).catch(()=>null)])}).then(([rd,rfd,cd])=>{MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;$('#status').textContent='Loading the Blender models…';loadAssets(()=>loadPeople(()=>setTimeout(init,40)))}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
+else fetch('map/singarva.json').then(r=>{if(!r.ok)throw new Error('map file missing');return r.json()}).then(d=>{MAPV=d;$('#status').textContent='Loading the highways around Ahmedabad…';return Promise.all([fetch('map/region.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/riverfront.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/city.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/btypes.json').then(r=>r.ok?r.json():null).catch(()=>null)])}).then(([rd,rfd,cd,bt])=>{MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;$('#status').textContent='Loading the Blender models…';loadAssets(()=>loadPeople(()=>setTimeout(init,40)))}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
