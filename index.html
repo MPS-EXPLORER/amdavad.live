@@ -310,6 +310,36 @@ body.ios:not(.standalone) #iosHint{display:block}
   body.touch #modes{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
   body.touch #navBox{top:calc(40px + env(safe-area-inset-top,0px));max-width:calc(100vw - 460px)}
 }
+
+/* ---- touch buttons: readable on bright ground, light up when pressed, Use says what it will do ---- */
+body.touch #tbtns button{background:rgba(12,14,18,.62);border:2px solid rgba(255,244,228,.42);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .08s,background .08s,opacity .2s;padding:0;line-height:1.1}
+body.touch #tbtns button.press{transform:scale(.9);background:rgba(255,159,28,.88);border-color:#ffb547;color:#1b1205;text-shadow:none}
+body.touch #tJump{border-color:rgba(255,159,28,.85)}
+body.touch #tUse.ready{border-color:#ffb547;background:rgba(255,159,28,.38);animation:usePulse 1.4s ease-in-out infinite}
+body.touch #tUse.idle{opacity:.45}
+@keyframes usePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,159,28,.6)}50%{box-shadow:0 0 0 8px rgba(255,159,28,0)}}
+/* phone held upright: everything sits in the bottom strip, clear of the rider in the middle of the screen.
+   stick bottom-left, buttons bottom-right in the thumb's reach (Brake/Jump in the corner), speedometer above the stick, Menu above the buttons */
+@media (orientation:portrait) and (max-width:720px){
+  body.touch #joy{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:124px;height:124px}
+  body.touch #knob{left:38px;top:38px;width:48px;height:48px}
+  body.touch #tbtns,body.touch.walking #tbtns{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:10px;grid-template-areas:"horn swap cam" ". use jump"}
+  body.touch #tbtns button{width:58px;height:58px;font-size:11px}
+  body.touch #speedo{width:76px;height:76px;left:calc(14px + env(safe-area-inset-left,0px));right:auto;bottom:calc(160px + env(safe-area-inset-bottom,0px))}body.touch #spd{font-size:22px}body.touch #unit{font-size:8px}
+  body.touch #tMenu{top:auto;left:auto;transform:none;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(164px + env(safe-area-inset-bottom,0px))}
+  body.touch #modes,body.touch.toolsOpen #tools{top:auto!important;bottom:calc(208px + env(safe-area-inset-bottom,0px))!important}
+  body.touch #prompt{bottom:auto;top:calc(172px + env(safe-area-inset-top,0px))}
+  body.touch #toast{bottom:auto;top:calc(222px + env(safe-area-inset-top,0px))}
+  body.touch #job{bottom:auto;top:calc(272px + env(safe-area-inset-top,0px))}
+}
+/* same button order sideways: Brake/Jump in the bottom corner under the thumb, Use beside it */
+@media (max-height:500px){
+  body.touch #tbtns{grid-template-areas:"horn swap cam" ". use jump"}
+}
+@media (max-height:500px),(orientation:portrait) and (max-width:720px){
+  body.touch.walking #tbtns{grid-template-areas:"swap cam kick" "use punch jump"}
+  #tJump{grid-area:jump}#tHorn{grid-area:horn}#tSwap{grid-area:swap}#tUse{grid-area:use}#tCam{grid-area:cam}#tPunch{grid-area:punch}#tKick{grid-area:kick}
+}
 </style>
 
 <canvas id="c" tabindex="0" aria-label="Ahmedabad 3D view"></canvas>
@@ -1428,6 +1458,15 @@ function copTarget(){return CH.on?{x:CH.x,z:CH.z}:null}
 
 // ---------- interactions ----------
 let nearUse=null;
+// the Use button names what it will do right now (Talk, Buy, Get off...) and dims when there is nothing to use
+const USE_LBL={talk:'Talk',food:'Buy',bus:'Board',busstop:'Bus',metro:'Metro',brts:'BRTS',boat:'Boat',ashore:'Ashore',busride:'Get off',metroride:'Get off',sit:'Sit',stand:'Stand',bell:'Ring',show:'Drive',vehicle:'Get in',scooter:'Ride'};
+let _useL='';
+function useBtnLabel(){const b=document.getElementById('tUse');if(!b)return;const out=P.mode==='car'||P.mode==='auto'?'Get out':'Get off';let l='Use',st='idle';
+  if(G.scene){l='Next';st='ready'}
+  else if(nearUse){l=nearUse.k==='exit'?out:USE_LBL[nearUse.k]||'Use';if((nearUse.k==='busride'||nearUse.k==='metroride')&&/^stay/.test(nearUse.txt||''))l='Stay';st='ready'}
+  else if(P.mode!=='walk'){l=out;st=''}
+  const k=l+'|'+st;if(k===_useL)return;_useL=k;b.textContent=l;b.classList.toggle('ready',st==='ready');b.classList.toggle('idle',st==='idle')}
+
 function updateNearby(){nearUse=null;const pr=$('#prompt');
   if(parkedScooter&&parkedScooter.visible&&P.mode==='walk'&&Math.hypot(P.x-parkedScooter.position.x,P.z-parkedScooter.position.z)<3)nearUse={k:'scooter',txt:'ride the family scooter'};
   for(const t of TEMPLES)if(Math.hypot(P.x-t.x,P.z-t.z)<10*t.s)nearUse={k:'bell',txt:'ring the temple bell',t};
@@ -1448,7 +1487,7 @@ function updateNearby(){nearUse=null;const pr=$('#prompt');
   if(nearBoat())nearUse={k:'boat',key:'E',txt:'take the boat out on the talav'};if(BOAT.on)nearUse={k:'ashore',key:'E',txt:'go ashore'};
   if(METRO.ride){const R=METRO.ride,tr=R.tr;nearUse={k:'metroride',key:'E',txt:tr.state==='dwell'?'get off at '+tr.ln.st[tr.at].name:R.req?'stay on the train':'get off at '+tr.ln.st[tr.next].name}}
   if(BUSR.riding){const b=BUSR.riding,cur=b.r.stops[b.next].name;nearUse={k:'busride',key:'E',txt:b.state==='dwell'?'get off at '+cur:BUSR.req?'stay on the bus':'get off at the next stop · '+cur}}
-  let si;if(nearUse&&G.phase==='play'&&!bmOpen){pr.textContent=(isTouch?'Tap Use':'Press '+(nearUse.key||'E'))+' · '+nearUse.txt;pr.hidden=false}else pr.hidden=true;
+  let si;if(isTouch)useBtnLabel();if(nearUse&&G.phase==='play'&&!bmOpen){pr.textContent=(isTouch?'Tap Use':'Press '+(nearUse.key||'E'))+' · '+nearUse.txt;pr.hidden=false}else pr.hidden=true;
   updateTasks()}
 function useNearby(){if(!nearUse)return;if(nearUse.k==='busstop'){busCall(nearUse.st);return}if(nearUse.k==='metro'){metroBoard(nearUse.mo);return}if(nearUse.k==='metroride'){metroRideUse();return}if(nearUse.k==='brts'){brtsRide(nearUse.i);return}if(nearUse.k==='sit'){sitDown(nearUse.s);return}if(nearUse.k==='stand'){standUp();return}if(nearUse.k==='busride'){busRideUse();return}if(nearUse.k==='bus'){boardBus(nearUse.b);return}if(nearUse.k==='food'){buyFood(nearUse);return}if(nearUse.k==='talk'){startMission(nearUse.t);return}if(nearUse.k==='boat'){boardBoat();return}if(nearUse.k==='ashore'){leaveBoat();return}if(nearUse.k==='show'){RF.useShow(nearUse.s);return}if(nearUse.k==='vehicle'){enterParked(nearUse.v);return}if(nearUse.k==='exit'){exitVehicle();return}if(nearUse.k==='scooter'){parkedScooter.visible=false;setMode('scooter',true);P.x=parkedScooter.position.x;P.z=parkedScooter.position.z;P.h=parkedScooter.rotation.y;toast('Activa started. Helmet on.')}
   else if(nearUse.k==='bell'){ST.bells++;if(AU.ctx){const t=AU.ctx.currentTime;for(let k=0;k<3;k++){bell(1180,t+k*.45,.18);bell(1770,t+k*.45,.08)}}}}
@@ -2508,7 +2547,8 @@ if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
   $('#tMenu').addEventListener('click',()=>{document.body.classList.remove('toolsOpen','modesOpen');pausePanel()});
   $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='bTime')setTimeout(()=>document.body.classList.remove('toolsOpen'),150)});
   $('#modes').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>document.body.classList.remove('modesOpen'),150)});
-  const tj=$('#tJump');tj.addEventListener('pointerdown',()=>{TOUCH.jump=true;jumpPressed=true});tj.addEventListener('pointerup',()=>TOUCH.jump=false);tj.addEventListener('pointercancel',()=>TOUCH.jump=false);
+  for(const b of document.querySelectorAll('#tbtns button')){const on=()=>{b.classList.add('press');if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}},off=()=>b.classList.remove('press');b.addEventListener('pointerdown',on);for(const ev of ['pointerup','pointercancel','pointerleave','lostpointercapture'])b.addEventListener(ev,off)}
+  const tj=$('#tJump');tj.addEventListener('lostpointercapture',()=>TOUCH.jump=false);tj.addEventListener('pointerdown',()=>{TOUCH.jump=true;jumpPressed=true});tj.addEventListener('pointerup',()=>TOUCH.jump=false);tj.addEventListener('pointercancel',()=>TOUCH.jump=false);
   $('#tHorn').addEventListener('pointerdown',horn);$('#tPunch').addEventListener('pointerdown',()=>fightMove(false));$('#tKick').addEventListener('pointerdown',()=>fightMove(true));$('#tUse').addEventListener('pointerdown',()=>{if(G.scene){nextLine();return}if(nearUse&&['talk','boat','ashore','bell','scooter','show','food','bus','busride','sit','stand','metro','metroride','busstop','brts'].includes(nearUse.k))useNearby();else if(P.mode!=='walk'||nearParked())enterExit();else useNearby()});$('#tSwap').addEventListener('click',()=>{document.body.classList.toggle('modesOpen');document.body.classList.remove('toolsOpen')});$('#tCam').addEventListener('pointerdown',cycleCam);
   // two fingers on the screen (not the stick) pinch the camera in and out, like the mouse wheel
   const pts=new Map();let pinch=null;const pd=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
