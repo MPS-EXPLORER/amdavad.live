@@ -7,6 +7,7 @@ if (!$site || $site !== parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_
 $d = json_decode(file_get_contents('php://input', false, null, 0, 4096), true);
 if (!is_array($d) || !is_string($d['sid'] ?? null) || $d['sid'] === '' || !is_string($d['page'] ?? null)
     || !in_array($d['kind'] ?? '', ['page', 'heartbeat'], true)) { http_response_code(400); exit; }
+if (!in_array(preg_replace('/^www\./', '', $site), ['amdavad.life'], true)) { echo '{"ok":true}'; exit; } // count the real site only: ignore localhost and preview domains
 require __DIR__ . '/db.php';
 $page = explode('#', explode('?', $d['page'])[0])[0];
 $db->prepare('insert into events values(?,?,?,?,?,?,?)')->execute([
