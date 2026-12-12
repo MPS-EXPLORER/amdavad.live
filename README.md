@@ -13,7 +13,8 @@ upload everything here and the game opens at the address you upload it to.
 ```
 index.html             the entire game: markup, styles and code in one file
 assets/singarva/       Blender models (.glb) and textures
-cars/                  the drivable cars, as JSON meshes
+cars/                  the drivable cars, as JSON meshes (generic names: see Credits below)
+vendor/three/          three.js r147 (MIT), served with the game so it needs no CDN
 map/                   OpenStreetMap-derived data
   city.json              67,707 Ahmedabad building footprints, roads, metro, stations
   region.json            the wider region
@@ -24,8 +25,8 @@ manifest.webmanifest   installable-web-app metadata
 .htaccess              Apache MIME types and caching
 ```
 
-No build step and no server code. `index.html` loads three.js r147 and Google Fonts
-from public CDNs, so the game needs an internet connection but no backend.
+No build step and no server code. three.js r147 ships in `vendor/three/`; only the fonts come from
+Google Fonts, and without a connection the game falls back to system fonts.
 
 ## Run it on your computer
 
@@ -48,9 +49,10 @@ git pull
 **2. Serve it — don't double-click `index.html`.**
 
 - **Windows:** double-click **`START-GAME.bat`**. It serves the folder and opens the
-  browser at http://localhost:8080/. Keep its window open while you play.
+  browser at http://localhost:8090/. Keep its window open while you play.
+  (Port 8090, not 8080, so it does not clash with other local servers.)
 - **VS Code:** right-click `index.html` → **Open with Live Server**.
-- **Anywhere with Node:** `npx http-server -c-1 .` then open http://localhost:8080/
+- **Anywhere with Node:** `npx http-server -p 8090 -c-1 .` then open http://localhost:8090/
 
 Opened straight from disk (`file://`), the browser refuses to load the map data and the
 city never appears.
@@ -87,3 +89,10 @@ Open the address in a browser. That is the whole deployment.
   on `window`. To inspect it from a console or a headless browser, add a hook just
   before the closing `})();`.
 - Map data is © OpenStreetMap contributors, ODbL.
+
+## Credits still to add before publishing
+
+The six sports cars in `cars/` and the city bus (`assets/singarva/karosa.glb`, from BlendSwap) are
+third-party models. Their in-game names are now generic, but their authors and licences are not yet
+in the game's Credits (Menu → Credits). Add each model's source and licence there, or replace the
+model, before the game is published. Check the models' textures for maker badges too.

@@ -1,7 +1,7 @@
 @echo off
 title Amdavad - local server
 cd /d "%~dp0"
-set PORT=8080
+set PORT=8090
 
 echo.
 echo  Ahmedabad - One Day
