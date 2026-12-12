@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Character customizer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#b9c6d2;font:14px/1.35 system-ui,Segoe UI,sans-serif;color:#1d2733;overflow:hidden}
+#panel{position:fixed;top:0;left:0;bottom:0;width:300px;background:#f7f9fbf2;box-shadow:2px 0 12px #0002;padding:14px 16px;overflow-y:auto}
+h1{font-size:17px;margin:0 0 10px}
+.row{margin:0 0 11px}
+.row>label{display:block;font-size:12px;font-weight:600;color:#566474;margin:0 0 4px;text-transform:uppercase;letter-spacing:.04em}
+select{width:100%;padding:6px 8px;border:1px solid #c5ced8;border-radius:6px;background:#fff;font:inherit}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;padding:6px 8px;border:1px solid #c5ced8;border-radius:6px;background:#fff;font:inherit;cursor:pointer}
+.seg button.on{background:#1d2733;color:#fff;border-color:#1d2733}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c5ced8;cursor:pointer;padding:0}
+.sw button.on{box-shadow:0 0 0 2px #1d2733}
+#tools{display:flex;gap:6px;margin:6px 0 10px}
+#tools button,#tools a{flex:1;padding:7px;border:0;border-radius:6px;background:#2b6cb0;color:#fff;font:inherit;cursor:pointer;text-align:center;text-decoration:none}
+#tools a{background:#566474}
+#status{position:fixed;right:12px;bottom:10px;font:12px monospace;color:#33404d;background:#fffc;padding:4px 8px;border-radius:4px}
+</style></head><body>
+<div id="panel">
+  <h1>Character customizer</h1>
+  <div class="row"><label>Character</label><div class="seg" id="sex"></div></div>
+  <div id="opts"></div>
+  <div class="row"><label>Animation</label><div class="seg" id="anims"></div></div>
+  <div class="row"><label>Camera</label><div class="seg" id="cams"></div></div>
+  <div id="tools"><button id="rand">Randomize</button><a href="npcs.html">NPC crowd</a><a href="drive.html">Drive</a></div>
+</div>
+<div id="status">loading…</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const T = THREE, $ = id => document.getElementById(id);
+const status = s => { $('status').textContent = s; console.log(s); };
+
+// ---------------------------------------------------------------- scene
+const r = new T.WebGLRenderer({antialias: true});
+r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+document.body.appendChild(r.domElement);
+const sc = new T.Scene(); sc.background = new T.Color(0xb9c6d2);
+const cam = new T.PerspectiveCamera(30, 1, 0.05, 50);
+const ctl = new T.OrbitControls(cam, r.domElement);
+ctl.enableDamping = true; ctl.minDistance = 0.6; ctl.maxDistance = 8; ctl.maxPolarAngle = Math.PI * 0.55;
+function resize() {
+  const w = innerWidth - 300; r.setSize(innerWidth, innerHeight); r.domElement.style.marginLeft = '0';
+  cam.aspect = innerWidth / innerHeight; cam.setViewOffset(innerWidth, innerHeight, -150, 0, innerWidth, innerHeight);
+  cam.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+sc.add(new T.HemisphereLight(0xf4f6ff, 0x6b5e52, 0.75));
+const key = new T.DirectionalLight(0xffffff, 1.6); key.position.set(-2, 4, 3); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, {left: -1.5, right: 1.5, top: 2.2, bottom: -0.2});
+key.shadow.bias = -0.0004; sc.add(key);
+const fill = new T.DirectionalLight(0xdfe8ff, 0.55); fill.position.set(3, 2, 2); sc.add(fill);
+const rim = new T.DirectionalLight(0xffffff, 0.8); rim.position.set(0.5, 3, -3); sc.add(rim);
+const floor = new T.Mesh(new T.CircleGeometry(1.6, 64), new T.MeshStandardMaterial({color: 0x56616c, roughness: 0.95}));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; sc.add(floor);
+
+// ---------------------------------------------------------------- friendly names
+const NAMES = {
+  female_casualsuit01: 'Tee + jeans', female_casualsuit02: 'Tee + shorts', female_elegantsuit01: 'Shirt + skirt',
+  female_sportsuit01: 'Crop top + leggings', male_casualsuit01: 'Shirt + jeans', male_casualsuit02: 'Long-sleeve tee',
+  male_casualsuit03: 'Striped shirt', male_casualsuit04: 'T-shirt', male_casualsuit05: 'Field jacket',
+  male_casualsuit06: 'White tee', male_elegantsuit01: 'Suit', male_worksuit01: 'Overalls',
+  shoes01: 'Brown leather', shoes02: 'Grey trainers', shoes03: 'Black formal', shoes04: 'Black loafers',
+  shoes05: 'White sneakers', shoes06: 'Blue sneakers',
+  long01: 'Long', ponytail01: 'Ponytail', braid01: 'Braid', bob01: 'Side bob', bob02: 'Bob',
+  short02: 'Short', short01: 'Textured', short03: 'Side fringe', short04: 'Slicked back',
+  brown: 'Brown', brownlight: 'Light brown', green: 'Green', fedora01: 'Fedora', fedora_cocked: 'Tilted fedora',
+  // tops and bottoms cut from the built-in outfits
+  blue_tee: 'Blue tee', jeans: 'Jeans', denim_shorts: 'Denim shorts', striped_shirt: 'Striped shirt',
+  grey_skirt: 'Grey pencil skirt', crop_top: 'Crop top', leggings: 'Leggings', long_sleeve_tee: 'Long-sleeve tee',
+  field_jacket: 'Field jacket', white_tee: 'White tee',
+  // MakeHuman community CC0 packs
+  'joepal_crude_t-shirt_female': 'White tee', 'toigo_basic_tucked_t-shirt': 'Grey fitted tee',
+  'toigo_bodice-style_top': 'Bodice top', toigo_camisole_top: 'Pink camisole', toigo_fisherman_sweater: 'Knit sweater',
+  toigo_keyhole_tank_top: 'Leopard tank top', toigo_turtleneck_halter_top: 'Halter top',
+  skalldyrssuppe_tube_top_funky_colors: 'Tube top', 'elvs_crude_t-shirt_male': 'Crew-neck tee',
+  namuhekam_male_polo_shirt: 'Polo shirt',
+  cortu_cargo_pants: 'Cargo pants', cortu_jeans_shorts: 'Jean shorts', toigo_harem_pants: 'Harem pants',
+  toigo_wool_pants: 'Wool trousers', frankyaye_mini_skirt_01: 'Plaid mini skirt', frankyaye_mini_skirt_02: 'Plaid pleated skirt',
+  toigo_long_full_skirt: 'Long full skirt', toigo_skirt_with_lace_ruffle: 'Ruffle skirt',
+  toigo_tiered_mini_skirt: 'Tiered mini skirt', toigo_tiered_skirt: 'Tiered long skirt',
+  toigo_shift_dress: 'Shift dress', toigo_halter_dress_knee_length: 'Halter dress', toigo_halter_dress_midi: 'Halter midi dress',
+  toigo_keyhole_neck_dress: 'Keyhole dress', toigo_cut_out_dress: 'Cut-out dress', toigo_dress_with_tiered_skirt: 'Tiered dress',
+  toigo_camisole_dress_with_full_skirt: 'Camisole dress', toigo_bodice_dress_with_lace_ruffle_skirt: 'Bodice dress',
+  toigo_strapless_ruffle_top_dress: 'Strapless dress', aethelraed_flapper_dress: 'Flapper dress', mindfront_kimono: 'Kimono robe',
+  toigo_female_suit: 'Skirt suit', toigo_female_suit_2: 'Trouser suit', 'toigo_female_double-breasted_suit': 'Double-breasted suit',
+  toigo_male_suit_3: 'Grey suit', 'toigo_male_double-breasted_suit': 'Double-breasted suit',
+  toigo_male_suit_tie_and_jacket: 'Suit and tie', toigo_suit_with_dinner_jacket: 'Dinner jacket',
+  toigo_suit_with_jacket_and_bowtie: 'Bow-tie suit',
+  toigo_ankle_boots_female: 'Ankle boots', toigo_ballet_flats: 'Ballet flats', toigo_ballet_flats_with_bows: 'Bow flats',
+  toigo_mj_cloth_shoes: 'Mary Janes', 'cortu_t-bar': 'T-bar shoes', toigo_flats: 'Flats', toigo_stiletto_booties: 'Stiletto booties',
+  toigo_ankle_boots_male: 'Ankle boots', culturalibre_male_boots: 'Work boots',
+  jujube_newsboy_cap: 'Newsboy cap', aethelraed_unraed_cloche_hat: 'Cloche hat', joepal_xmas_cap: 'Santa hat',
+};
+const nice = k => NAMES[k] || k.replace(/^eyebrow0*/, 'Brows ');
+const WEAR = ['hair', 'brows', 'eyes', 'lashes', 'outfit', 'top', 'bottom', 'shoes', 'hat'];
+const HIDE = ['top', 'bottom', 'outfit', 'shoes', 'hat'];
+
+// Skin under worn clothes: the body carries one bit mask per clothing category (_HIDE_TOP …, bit k = the
+// category's k-th item covers this vertex). The skin shader drops every face touching a covered vertex.
+function hideSkin(mat, uni) {
+  mat.onBeforeCompile = sh => {
+    for (const c of HIDE) sh.uniforms['uHide_' + c] = uni[c];
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' +
+      HIDE.map(c => `attribute float _hide_${c};\nuniform float uHide_${c};`).join('\n') +
+      '\nvarying float vHide;\nfloat hbit(float m, float k) { return k < 0.0 ? 0.0 : step(0.5, mod(floor((m + 0.5) / exp2(k)), 2.0)); }'
+    ).replace('#include <begin_vertex>', '#include <begin_vertex>\nvHide = max(max(max(hbit(_hide_top, uHide_top), ' +
+      'hbit(_hide_bottom, uHide_bottom)), max(hbit(_hide_outfit, uHide_outfit), hbit(_hide_shoes, uHide_shoes))), hbit(_hide_hat, uHide_hat));');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHide;')
+      .replace('void main() {', 'void main() {\n  if (vHide > 0.0001) discard;');
+  };
+  mat.customProgramCacheKey = () => 'hide-skin';
+  mat.needsUpdate = true;
+}
+const SKIN_SWATCH = {Fair: '#e9c3a6', Wheatish: '#c99572', Brown: '#9c6545', Dark: '#5e3a27'};
+
+// ---------------------------------------------------------------- characters
+const chars = {};           // sex -> {root, meta, mixer, acts, byName, skinMats, sel, cur}
+let active = null;
+const clock = new T.Clock();
+
+function load(sex) {
+  return new Promise((res, rej) => new T.GLTFLoader().load(`mpfb_${sex}.glb`, gl => {
+    const root = gl.scene;
+    let meta = root.userData.bundle;
+    meta = typeof meta === 'string' ? JSON.parse(meta) : meta;
+    if (!meta) return rej(new Error('no bundle metadata in ' + sex));
+    const byName = {}, skinMats = {};
+    root.traverse(o => {
+      if (o.name) byName[o.name] = o;
+      if (o.isMesh) {
+        o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+        const m = o.material;
+        if (m && /^Skin_/.test(m.name)) skinMats[m.name.replace(/^Skin_/, '')] = m;
+      }
+    });
+    if (byName.SkinLibrary) byName.SkinLibrary.visible = false;
+    const hideU = {};
+    for (const cat of HIDE) hideU[cat] = {value: -1};
+    for (const m of Object.values(skinMats)) hideSkin(m, hideU);
+    const mixer = new T.AnimationMixer(root), acts = {};
+    for (const c of gl.animations) acts[c.name] = mixer.clipAction(c);
+    const sel = {};
+    for (const cat of ['face', 'skin', ...WEAR]) sel[cat] = meta[cat].default;
+    sel.hair_color = 'Black';
+    const c = chars[sex] = {root, meta, mixer, acts, byName, skinMats, sel, hideU, cur: null};
+    root.visible = false; sc.add(root);
+    apply(c); play(c, 'Idle');
+    res(c);
+  }, undefined, rej));
+}
+
+// one mesh object per item; multi-material objects come in as a Group of meshes
+function meshesOf(obj) { const out = []; if (obj) obj.traverse(o => { if (o.isMesh) out.push(o); }); return out; }
+function setMorph(meshes, name, v) {
+  for (const m of meshes) {
+    const i = m.morphTargetDictionary && m.morphTargetDictionary[name];
+    if (i !== undefined) m.morphTargetInfluences[i] = v;
+  }
+}
+
+function apply(c) {
+  const {meta, sel, byName} = c;
+  // a full outfit, or a top plus a bottom
+  const worn = {...sel};
+  if (sel.outfit) worn.top = worn.bottom = null;
+  else { worn.top = sel.top || meta.top.default; worn.bottom = sel.bottom || meta.bottom.default; }
+  // visibility per category
+  for (const cat of WEAR)
+    for (const [item, obj] of Object.entries(meta[cat].items))
+      if (byName[obj]) byName[obj].visible = item === worn[cat];
+  // skin hidden under whatever is worn
+  for (const cat of HIDE) c.hideU[cat].value = worn[cat] ? meta.body.hide_bits[cat].indexOf(worn[cat]) : -1;
+  // morphs: face preset on everything, hair squashed under the hat, socks tucked under long trousers
+  const all = meshesOf(c.root);
+  for (const k of Object.values(meta.face.items)) if (k) setMorph(all, k, 0);
+  if (meta.face.items[sel.face]) setMorph(all, meta.face.items[sel.face], 1);
+  for (const k of Object.values(meta.hat.hair_morph || {})) setMorph(all, k, 0);
+  if (sel.hat && meta.hat.hair_morph) setMorph(all, meta.hat.hair_morph[sel.hat], 1);
+  const long = meta.shoes.tuck_with.includes(worn.outfit) || meta.shoes.tuck_with.includes(worn.bottom);
+  setMorph(all, meta.shoes.tuck_morph || 'tuck', long ? 1 : 0);
+  // skin tone: swap the body's material
+  const sm = c.skinMats[sel.skin];
+  if (sm) for (const name of meta.body.meshes) for (const m of meshesOf(byName[name])) m.material = sm;
+  // hair colour on hair and brows (the texture is grey, the colour multiplies it)
+  const col = meta.hair_colors[sel.hair_color];
+  for (const cat of ['hair', 'brows']) for (const obj of Object.values(meta[cat].items))
+    for (const m of meshesOf(byName[obj])) m.material.color.setRGB(col[0], col[1], col[2]);
+  window.characterChoice = {sex: meta.sex, ...worn, hair_color: sel.hair_color};   // what a game would save
+}
+
+function play(c, name) {
+  const a = c.acts[name]; if (!a) return;
+  a.reset().play();
+  if (c.cur && c.cur !== a) a.crossFadeFrom(c.cur, 0.25, false);
+  c.cur = a; c.curName = name; buildAnims();
+}
+
+// ---------------------------------------------------------------- UI
+function seg(el, items, cur, onpick, label = x => x) {
+  el.innerHTML = '';
+  for (const it of items) {
+    const b = document.createElement('button'); b.textContent = label(it);
+    if (it === cur) b.className = 'on';
+    b.onclick = () => onpick(it); el.appendChild(b);
+  }
+}
+function buildUI() {
+  const c = chars[active], {meta, sel} = c;
+  seg($('sex'), ['female', 'male'].filter(s => chars[s]), active, s => show(s), s => s[0].toUpperCase() + s.slice(1));
+  const opts = $('opts'); opts.innerHTML = '';
+  const row = (title, node) => { const d = document.createElement('div'); d.className = 'row';
+    d.innerHTML = `<label>${title}</label>`; d.appendChild(node); opts.appendChild(d); };
+  const select = (cat, title, none = 'None', rebuild = false) => {
+    const s = document.createElement('select');
+    const items = Object.keys(meta[cat].items);
+    if (meta[cat].optional) items.unshift('');
+    for (const it of items) { const o = document.createElement('option'); o.value = it; o.textContent = it ? nice(it) : none;
+      if ((sel[cat] || '') === it) o.selected = true; s.appendChild(o); }
+    s.onchange = () => { sel[cat] = s.value || null; apply(c); if (rebuild) buildUI(); };
+    row(title, s);
+  };
+  const faces = document.createElement('div'); faces.className = 'seg';
+  seg(faces, Object.keys(meta.face.items), sel.face, f => { sel.face = f; apply(c); buildUI(); });
+  row('Face shape', faces);
+  const skins = document.createElement('div'); skins.className = 'sw';
+  for (const t of Object.keys(meta.skin.items)) {
+    const b = document.createElement('button'); b.title = t; b.style.background = SKIN_SWATCH[t] || '#ccc';
+    if (t === sel.skin) b.className = 'on';
+    b.onclick = () => { sel.skin = t; apply(c); buildUI(); }; skins.appendChild(b);
+  }
+  row('Skin tone · ' + sel.skin, skins);
+  select('hair', 'Hair');
+  const hc = document.createElement('div'); hc.className = 'sw';
+  for (const [n, v] of Object.entries(meta.hair_colors)) {
+    const b = document.createElement('button'); b.title = n;
+    b.style.background = '#' + new T.Color(v[0], v[1], v[2]).convertLinearToSRGB().getHexString();
+    if (n === sel.hair_color) b.className = 'on';
+    b.onclick = () => { sel.hair_color = n; apply(c); buildUI(); }; hc.appendChild(b);
+  }
+  row('Hair colour · ' + sel.hair_color, hc);
+  select('brows', 'Eyebrows'); select('eyes', 'Eyes');
+  select('outfit', 'Outfit', 'Mix a top + bottom', true);
+  if (!sel.outfit) { select('top', 'Top'); select('bottom', 'Bottom'); }
+  select('shoes', 'Shoes'); select('hat', 'Hat');
+  buildAnims();
+}
+function buildAnims() {
+  const c = chars[active]; if (!c) return;
+  seg($('anims'), Object.keys(c.acts), c.curName, n => play(c, n));
+}
+const CAMS = {Full: [new T.Vector3(0, 1.05, 4.6), new T.Vector3(0, 0.88, 0)],
+              Face: [new T.Vector3(0.3, 1.55, 1.45), new T.Vector3(0, 1.5, 0)],
+              Feet: [new T.Vector3(0.6, 0.35, 1.6), new T.Vector3(0, 0.15, 0)]};
+function camTo(n) {
+  const [p, t] = CAMS[n]; const k = n === 'Face' ? (chars[active].meta.sex === 'male' ? 1.08 : 1.0) : 1;
+  // back off on narrow screens so the subject still fits beside the panel
+  const fitK = Math.max(1, 520 / Math.max(200, innerWidth - 300) * innerHeight / 900);
+  const tt = new T.Vector3(t.x, t.y * k, t.z), pp = new T.Vector3(p.x, p.y * k, p.z);
+  if (n !== 'Full') pp.sub(tt).multiplyScalar(fitK).add(tt);
+  cam.position.copy(pp); ctl.target.copy(tt); ctl.update();
+  seg($('cams'), Object.keys(CAMS), n, camTo);
+}
+function show(sex) {
+  for (const s in chars) chars[s].root.visible = s === sex;
+  active = sex; buildUI();
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+$('rand').onclick = () => {
+  const c = chars[active], {meta, sel} = c;
+  for (const cat of ['face', 'skin', 'hair', 'brows', 'eyes', 'top', 'bottom', 'shoes']) sel[cat] = pick(Object.keys(meta[cat].items));
+  sel.outfit = Math.random() < 0.35 ? pick(Object.keys(meta.outfit.items)) : null;
+  sel.hat = Math.random() < 0.25 ? pick(Object.keys(meta.hat.items)) : null;
+  sel.hair_color = pick(Object.keys(meta.hair_colors));
+  apply(c); buildUI();
+};
+
+Promise.all([load('female'), load('male')]).then(() => {
+  show('female'); camTo('Full');
+  const info = Object.values(chars).map(c => {
+    let tris = 0; c.root.traverse(o => { if (o.isMesh && o.visible) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+    return `${c.meta.sex}: ${Object.keys(c.acts).length} clips`;
+  });
+  status(info.join(' · '));
+}).catch(e => status('FAILED ' + e));
+
+(function loop() {
+  requestAnimationFrame(loop);
+  const d = Math.min(clock.getDelta(), 0.05);
+  for (const s in chars) if (chars[s].root.visible) chars[s].mixer.update(d);
+  ctl.update(); r.render(sc, cam);
+})();
+</script></body></html>

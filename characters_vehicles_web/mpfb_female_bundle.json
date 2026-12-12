@@ -1,0 +1,284 @@
+{
+ "sex": "female",
+ "version": 1,
+ "source": "MPFB / MakeHuman system assets (CC0)",
+ "face": {
+  "default": "Classic",
+  "items": {
+   "Classic": null,
+   "Round": "face_round",
+   "Square": "face_square",
+   "Heart": "face_heart",
+   "Slim": "face_slim",
+   "Full": "face_full"
+  }
+ },
+ "skin": {
+  "default": "Wheatish",
+  "body_material": "Skin_Wheatish",
+  "items": {
+   "Fair": "Skin_Fair",
+   "Wheatish": "Skin_Wheatish",
+   "Brown": "Skin_Brown",
+   "Dark": "Skin_Dark"
+  }
+ },
+ "hair": {
+  "default": "long01",
+  "optional": true,
+  "items": {
+   "long01": "hair_long01",
+   "ponytail01": "hair_ponytail01",
+   "braid01": "hair_braid01",
+   "bob01": "hair_bob01",
+   "bob02": "hair_bob02"
+  }
+ },
+ "brows": {
+  "default": "eyebrow010",
+  "items": {
+   "eyebrow001": "brows_eyebrow001",
+   "eyebrow002": "brows_eyebrow002",
+   "eyebrow003": "brows_eyebrow003",
+   "eyebrow004": "brows_eyebrow004",
+   "eyebrow005": "brows_eyebrow005",
+   "eyebrow006": "brows_eyebrow006",
+   "eyebrow007": "brows_eyebrow007",
+   "eyebrow008": "brows_eyebrow008",
+   "eyebrow009": "brows_eyebrow009",
+   "eyebrow010": "brows_eyebrow010",
+   "eyebrow011": "brows_eyebrow011",
+   "eyebrow012": "brows_eyebrow012"
+  }
+ },
+ "eyes": {
+  "default": "brown",
+  "items": {
+   "brown": "eyes_brown",
+   "brownlight": "eyes_brownlight",
+   "green": "eyes_green"
+  }
+ },
+ "lashes": {
+  "default": "eyelashes02",
+  "items": {
+   "eyelashes02": "lashes_eyelashes02"
+  }
+ },
+ "outfit": {
+  "default": null,
+  "optional": true,
+  "items": {
+   "toigo_shift_dress": "outfit_toigo_shift_dress",
+   "toigo_halter_dress_knee_length": "outfit_toigo_halter_dress_knee_length",
+   "toigo_halter_dress_midi": "outfit_toigo_halter_dress_midi",
+   "toigo_keyhole_neck_dress": "outfit_toigo_keyhole_neck_dress",
+   "toigo_cut_out_dress": "outfit_toigo_cut_out_dress",
+   "toigo_dress_with_tiered_skirt": "outfit_toigo_dress_with_tiered_skirt",
+   "toigo_camisole_dress_with_full_skirt": "outfit_toigo_camisole_dress_with_full_skirt",
+   "toigo_bodice_dress_with_lace_ruffle_skirt": "outfit_toigo_bodice_dress_with_lace_ruffle_skirt",
+   "toigo_strapless_ruffle_top_dress": "outfit_toigo_strapless_ruffle_top_dress",
+   "aethelraed_flapper_dress": "outfit_aethelraed_flapper_dress",
+   "mindfront_kimono": "outfit_mindfront_kimono",
+   "toigo_female_suit": "outfit_toigo_female_suit",
+   "toigo_female_suit_2": "outfit_toigo_female_suit_2",
+   "toigo_female_double-breasted_suit": "outfit_toigo_female_double_breasted_suit"
+  }
+ },
+ "top": {
+  "default": "blue_tee",
+  "items": {
+   "joepal_crude_t-shirt_female": "top_joepal_crude_t_shirt_female",
+   "toigo_basic_tucked_t-shirt": "top_toigo_basic_tucked_t_shirt",
+   "toigo_bodice-style_top": "top_toigo_bodice_style_top",
+   "toigo_camisole_top": "top_toigo_camisole_top",
+   "toigo_fisherman_sweater": "top_toigo_fisherman_sweater",
+   "toigo_keyhole_tank_top": "top_toigo_keyhole_tank_top",
+   "toigo_turtleneck_halter_top": "top_toigo_turtleneck_halter_top",
+   "skalldyrssuppe_tube_top_funky_colors": "top_skalldyrssuppe_tube_top_funky_colors",
+   "blue_tee": "top_blue_tee",
+   "striped_shirt": "top_striped_shirt",
+   "crop_top": "top_crop_top"
+  }
+ },
+ "bottom": {
+  "default": "jeans",
+  "items": {
+   "cortu_cargo_pants": "bottom_cortu_cargo_pants",
+   "cortu_jeans_shorts": "bottom_cortu_jeans_shorts",
+   "toigo_harem_pants": "bottom_toigo_harem_pants",
+   "toigo_wool_pants": "bottom_toigo_wool_pants",
+   "frankyaye_mini_skirt_01": "bottom_frankyaye_mini_skirt_01",
+   "frankyaye_mini_skirt_02": "bottom_frankyaye_mini_skirt_02",
+   "toigo_long_full_skirt": "bottom_toigo_long_full_skirt",
+   "toigo_skirt_with_lace_ruffle": "bottom_toigo_skirt_with_lace_ruffle",
+   "toigo_tiered_mini_skirt": "bottom_toigo_tiered_mini_skirt",
+   "toigo_tiered_skirt": "bottom_toigo_tiered_skirt",
+   "jeans": "bottom_jeans",
+   "denim_shorts": "bottom_denim_shorts",
+   "grey_skirt": "bottom_grey_skirt",
+   "leggings": "bottom_leggings"
+  }
+ },
+ "shoes": {
+  "default": "shoes02",
+  "optional": true,
+  "items": {
+   "shoes01": "shoes_shoes01",
+   "shoes02": "shoes_shoes02",
+   "shoes03": "shoes_shoes03",
+   "shoes04": "shoes_shoes04",
+   "shoes05": "shoes_shoes05",
+   "shoes06": "shoes_shoes06",
+   "toigo_ankle_boots_female": "shoes_toigo_ankle_boots_female",
+   "toigo_ballet_flats": "shoes_toigo_ballet_flats",
+   "toigo_ballet_flats_with_bows": "shoes_toigo_ballet_flats_with_bows",
+   "toigo_mj_cloth_shoes": "shoes_toigo_mj_cloth_shoes",
+   "cortu_t-bar": "shoes_cortu_t_bar",
+   "toigo_flats": "shoes_toigo_flats",
+   "toigo_stiletto_booties": "shoes_toigo_stiletto_booties"
+  },
+  "tuck_morph": "tuck",
+  "tuck_with": [
+   "mindfront_kimono",
+   "toigo_female_suit_2",
+   "toigo_female_double-breasted_suit",
+   "cortu_cargo_pants",
+   "toigo_wool_pants",
+   "toigo_long_full_skirt",
+   "jeans",
+   "leggings"
+  ]
+ },
+ "hat": {
+  "default": null,
+  "optional": true,
+  "items": {
+   "fedora01": "hat_fedora01",
+   "fedora_cocked": "hat_fedora_cocked",
+   "jujube_newsboy_cap": "hat_jujube_newsboy_cap",
+   "aethelraed_unraed_cloche_hat": "hat_aethelraed_unraed_cloche_hat",
+   "joepal_xmas_cap": "hat_joepal_xmas_cap"
+  },
+  "hair_morph": {
+   "fedora01": "hat_fedora01",
+   "fedora_cocked": "hat_fedora_cocked",
+   "jujube_newsboy_cap": "hat_jujube_newsboy_cap",
+   "aethelraed_unraed_cloche_hat": "hat_aethelraed_unraed_cloche_hat",
+   "joepal_xmas_cap": "hat_joepal_xmas_cap"
+  }
+ },
+ "hair_colors": {
+  "Black": [
+   0.035,
+   0.03,
+   0.028
+  ],
+  "Dark brown": [
+   0.09,
+   0.06,
+   0.04
+  ],
+  "Brown": [
+   0.2,
+   0.12,
+   0.07
+  ],
+  "Auburn": [
+   0.3,
+   0.11,
+   0.05
+  ],
+  "Grey": [
+   0.42,
+   0.41,
+   0.4
+  ],
+  "Blonde": [
+   0.55,
+   0.42,
+   0.24
+  ]
+ },
+ "body": {
+  "meshes": [
+   "Body"
+  ],
+  "hide_attributes": {
+   "top": "_HIDE_TOP",
+   "bottom": "_HIDE_BOTTOM",
+   "outfit": "_HIDE_OUTFIT",
+   "shoes": "_HIDE_SHOES",
+   "hat": "_HIDE_HAT"
+  },
+  "hide_bits": {
+   "top": [
+    "joepal_crude_t-shirt_female",
+    "toigo_basic_tucked_t-shirt",
+    "toigo_bodice-style_top",
+    "toigo_camisole_top",
+    "toigo_fisherman_sweater",
+    "toigo_keyhole_tank_top",
+    "toigo_turtleneck_halter_top",
+    "skalldyrssuppe_tube_top_funky_colors",
+    "blue_tee",
+    "striped_shirt",
+    "crop_top"
+   ],
+   "bottom": [
+    "cortu_cargo_pants",
+    "cortu_jeans_shorts",
+    "toigo_harem_pants",
+    "toigo_wool_pants",
+    "frankyaye_mini_skirt_01",
+    "frankyaye_mini_skirt_02",
+    "toigo_long_full_skirt",
+    "toigo_skirt_with_lace_ruffle",
+    "toigo_tiered_mini_skirt",
+    "toigo_tiered_skirt",
+    "jeans",
+    "denim_shorts",
+    "grey_skirt",
+    "leggings"
+   ],
+   "outfit": [
+    "toigo_shift_dress",
+    "toigo_halter_dress_knee_length",
+    "toigo_halter_dress_midi",
+    "toigo_keyhole_neck_dress",
+    "toigo_cut_out_dress",
+    "toigo_dress_with_tiered_skirt",
+    "toigo_camisole_dress_with_full_skirt",
+    "toigo_bodice_dress_with_lace_ruffle_skirt",
+    "toigo_strapless_ruffle_top_dress",
+    "aethelraed_flapper_dress",
+    "mindfront_kimono",
+    "toigo_female_suit",
+    "toigo_female_suit_2",
+    "toigo_female_double-breasted_suit"
+   ],
+   "shoes": [
+    "shoes01",
+    "shoes02",
+    "shoes03",
+    "shoes04",
+    "shoes05",
+    "shoes06",
+    "toigo_ankle_boots_female",
+    "toigo_ballet_flats",
+    "toigo_ballet_flats_with_bows",
+    "toigo_mj_cloth_shoes",
+    "cortu_t-bar",
+    "toigo_flats",
+    "toigo_stiletto_booties"
+   ],
+   "hat": [
+    "fedora01",
+    "fedora_cocked",
+    "jujube_newsboy_cap",
+    "aethelraed_unraed_cloche_hat",
+    "joepal_xmas_cap"
+   ]
+  }
+ }
+}

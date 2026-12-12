@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Drive: vehicles, traffic and people</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#bcd3e6;font:14px/1.35 system-ui,Segoe UI,sans-serif;color:#1d2733;overflow:hidden;user-select:none}
+#panel{position:fixed;top:12px;left:12px;width:236px;background:#f7f9fbf0;box-shadow:0 2px 14px #0003;border-radius:10px;padding:12px 14px}
+h1{font-size:17px;margin:0 0 8px}
+label{display:block;font-size:12px;font-weight:600;color:#566474;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+input[type=range]{width:100%}
+.btns{display:flex;gap:6px;margin-top:6px}
+.btns button,.btns a{flex:1;padding:7px 4px;border:0;border-radius:6px;background:#2b6cb0;color:#fff;font:inherit;font-size:13px;cursor:pointer;text-align:center;text-decoration:none}
+.btns a{background:#566474}
+#keys{font-size:12px;color:#3c4a58;margin-top:10px;line-height:1.65}
+#keys b{display:inline-block;min-width:18px;padding:0 4px;border:1px solid #b8c2cc;border-radius:4px;background:#fff;text-align:center;font-weight:600;font-size:11px}
+#hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0d1520c8;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;white-space:nowrap}
+#hint b{color:#ffd60a}
+#status{position:fixed;right:12px;bottom:10px;font:12px monospace;color:#33404d;background:#fffc;padding:4px 8px;border-radius:4px}
+#map{position:fixed;right:12px;top:12px;width:180px;height:180px;border-radius:50%;box-shadow:0 2px 14px #0004;background:#6f8a55}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#1d2733;pointer-events:none}
+</style></head><body>
+<div id="panel">
+  <h1>Drive</h1>
+  <div class="btns"><button id="asM">Play as man</button><button id="asF">Play as woman</button></div>
+  <label>Traffic · <span id="tval">14</span> vehicles</label>
+  <input id="traffic" type="range" min="0" max="26" value="14">
+  <label>People in the plaza · <span id="pval">14</span></label>
+  <input id="crowdN" type="range" min="0" max="30" value="14">
+  <div id="keys">
+    <b>W</b><b>A</b><b>S</b><b>D</b> walk / drive · <b>Shift</b> run<br>
+    <b>E</b> get on or off (drivers get out for you)<br>
+    <b>Space</b> brake · <b>H</b> horn · <b>C</b> camera<br>
+    drag to look · scroll to zoom
+  </div>
+  <div class="btns" style="margin-top:10px"><a href="npcs.html">Crowd</a><a href="index.html">Customizer</a></div>
+</div>
+<canvas id="map" width="360" height="360"></canvas>
+<div id="hint">loading…</div>
+<div id="status">loading…</div>
+<div id="load">loading people and vehicles…</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="npc.js"></script>
+<script src="vehicle.js"></script>
+<script>
+const T = THREE, $ = id => document.getElementById(id);
+const status = s => { $('status').textContent = s; };
+
+// ---------------------------------------------------------------- renderer, sky, sun
+const r = new T.WebGLRenderer({antialias: true});
+r.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 0.92;
+r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+document.body.appendChild(r.domElement);
+const sc = new T.Scene(); sc.background = new T.Color(0xbcd3e6); sc.fog = new T.Fog(0xbcd3e6, 80, 190);
+const cam = new T.PerspectiveCamera(55, 1, 0.1, 400); cam.position.set(30, 6, 14);
+function resize() { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+sc.add(new T.HemisphereLight(0xeef3ff, 0x6f6252, 0.62));
+const sun = new T.DirectionalLight(0xfff1de, 1.55); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 90});
+sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sc.add(sun); sc.add(sun.target);
+const fillL = new T.DirectionalLight(0xdfe8ff, 0.4); fillL.position.set(10, 8, -6); sc.add(fillL);
+
+// ---------------------------------------------------------------- the town: plaza, roundabout, four roads, outer ring
+const RING_IN = [19, 27], LANE_IN = 23, RING_OUT = [66, 74], LANE_OUT = 70, LANE_OFF = 2.0, ROAD_HW = 4.5;
+const LOT = {x0: 20, x1: 47, z0: 20, z1: 37};
+const aniso = r.capabilities.getMaxAnisotropy();
+function canvasTex(w, h, draw, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.anisotropy = aniso;
+  if (rep) t.repeat.set(rep[0], rep[1]); return t;
+}
+const noise = (g, w, h, base, amp) => {
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < w * h / 6; i++) { const v = Math.random() * amp; g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${v})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+};
+const flat = (geo, mat, y) => { const m = new T.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; sc.add(m); return m; };
+// grass
+flat(new T.PlaneGeometry(520, 520), new T.MeshStandardMaterial({color: 0x7d9660, roughness: 1,
+  map: canvasTex(128, 128, (g, w, h) => noise(g, w, h, '#ffffff', 0.12), [90, 90])}), 0);
+// plaza
+const paving = canvasTex(256, 256, (g) => {
+  g.fillStyle = '#857c70'; g.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    const v = 128 + Math.floor(Math.random() * 20); g.fillStyle = `rgb(${v + 12},${v + 4},${v - 8})`; g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
+  }
+}, [26, 26]);
+flat(new T.CircleGeometry(18.8, 96), new T.MeshStandardMaterial({map: paving, roughness: 0.92}), 0.006);
+// asphalt
+const asphaltTex = canvasTex(128, 128, (g, w, h) => noise(g, w, h, '#4a4c50', 0.16), [40, 40]);
+const asphalt = new T.MeshStandardMaterial({color: 0xffffff, map: asphaltTex, roughness: 0.95});
+const paint = new T.MeshBasicMaterial({color: 0xe9e6dc}), yellow = new T.MeshBasicMaterial({color: 0xe1b62c});
+flat(new T.RingGeometry(RING_IN[0], RING_IN[1], 180), asphalt, 0.01);
+flat(new T.RingGeometry(RING_OUT[0], RING_OUT[1], 360), asphalt, 0.01);
+const line = (R, w, a0, a1, mat) => flat(new T.RingGeometry(R - w / 2, R + w / 2, Math.max(8, Math.ceil(R * (a1 - a0) / 1.5)), 1, -a1, a1 - a0), mat || paint, 0.02);
+line(RING_IN[0] + 0.35, 0.15, 0, Math.PI * 2);
+line(RING_OUT[1] - 0.35, 0.15, 0, Math.PI * 2);
+for (let i = 0; i < 4; i++) {
+  const a = i * Math.PI / 2, hi = Math.asin(ROAD_HW / (RING_IN[1] - 0.35)), ho = Math.asin(ROAD_HW / (RING_OUT[0] + 0.35));
+  line(RING_IN[1] - 0.35, 0.15, a + hi, a + Math.PI / 2 - hi);
+  line(RING_OUT[0] + 0.35, 0.15, a + ho, a + Math.PI / 2 - ho);
+}
+// radial roads: their own texture with edge lines and a dashed centre line
+const roadTex = canvasTex(128, 128, (g, w, h) => {
+  noise(g, w, h, '#4a4c50', 0.16);
+  const px = w / (ROAD_HW * 2);
+  g.fillStyle = '#e9e6dc'; g.fillRect(0.28 * px, 0, 0.15 * px, h); g.fillRect(w - 0.43 * px, 0, 0.15 * px, h);
+  g.fillRect(w / 2 - 0.08 * px, 0, 0.16 * px, h / 2);
+}, [1, 1]);
+const RAD_LEN = RING_OUT[0] - RING_IN[1] + 0.2;
+for (let i = 0; i < 4; i++) {
+  const a = i * Math.PI / 2, g = new T.Group(); g.rotation.y = -a; sc.add(g);
+  const t = roadTex.clone(); t.needsUpdate = true; t.repeat.set(1, RAD_LEN / 6);
+  const m = new T.Mesh(new T.PlaneGeometry(ROAD_HW * 2, RAD_LEN), new T.MeshStandardMaterial({map: t, roughness: 0.95}));
+  m.rotation.set(-Math.PI / 2, 0, Math.PI / 2); m.position.set((RING_IN[1] + RING_OUT[0]) / 2, 0.012, 0); m.receiveShadow = true; g.add(m);
+  // give-way line where each road meets the roundabout (inbound half)
+  const gw = new T.Mesh(new T.PlaneGeometry(0.3, ROAD_HW - 0.4), paint); gw.rotation.x = -Math.PI / 2;
+  gw.position.set(RING_IN[1] + 0.5, 0.022, ROAD_HW / 2); g.add(gw);
+  const gw2 = gw.clone(); gw2.position.set(RING_OUT[0] - 0.5, 0.022, -ROAD_HW / 2); g.add(gw2);
+}
+// parking lot beside the roundabout
+const lotMat = new T.MeshStandardMaterial({map: canvasTex(128, 128, (g, w, h) => noise(g, w, h, '#8f8c85', 0.14), [10, 8]), roughness: 0.95});
+const lot = flat(new T.PlaneGeometry(LOT.x1 - LOT.x0, LOT.z1 - LOT.z0), lotMat, 0.008);
+lot.position.set((LOT.x0 + LOT.x1) / 2, 0.008, (LOT.z0 + LOT.z1) / 2);
+for (const x of [21.6, 24.3, 27, 30.3, 34, 37.9, 42, 46.4]) {
+  const m = new T.Mesh(new T.PlaneGeometry(0.12, 8.6), paint); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.02, 29.5); sc.add(m);
+}
+// fountain and trees in the plaza
+const stone = new T.MeshStandardMaterial({color: 0xb8ae9e, roughness: 0.85});
+const basin = new T.Mesh(new T.CylinderGeometry(2.7, 2.85, 0.5, 48), stone); basin.position.y = 0.25;
+const water = new T.Mesh(new T.CircleGeometry(2.45, 48), new T.MeshStandardMaterial({color: 0x5d93b5, roughness: 0.15, metalness: 0.1}));
+water.rotation.x = -Math.PI / 2; water.position.y = 0.42;
+const pillar = new T.Mesh(new T.CylinderGeometry(0.35, 0.5, 1.6, 24), stone); pillar.position.y = 0.8;
+const bowl = new T.Mesh(new T.CylinderGeometry(1.0, 0.4, 0.3, 32), stone); bowl.position.y = 1.65;
+[basin, water, pillar, bowl].forEach(m => { m.castShadow = m.receiveShadow = true; sc.add(m); });
+const kerb = new T.Mesh(new T.RingGeometry(18.8, 19.05, 128), stone); kerb.rotation.x = -Math.PI / 2; kerb.position.y = 0.03; sc.add(kerb);
+const plazaObst = [{x: 0, z: 0, r: 2.85}];
+const colliders = [{x: 0, z: 0, r: 2.85}];
+const trunkM = new T.MeshStandardMaterial({color: 0x6b4a33, roughness: 1});
+const leafM = new T.MeshStandardMaterial({color: 0x3f6b2c, roughness: 0.9, flatShading: true});
+const treeSpots = [];
+for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.3; treeSpots.push([Math.sin(a) * 10.5, Math.cos(a) * 10.5, true]); }
+// street trees along the four roads
+for (let i = 0; i < 4; i++) for (const side of [-1, 1]) for (let t = 32; t < 64; t += 9) {
+  const a = i * Math.PI / 2, x = Math.cos(a) * t - Math.sin(a) * side * (ROAD_HW + 2.2), z = Math.sin(a) * t + Math.cos(a) * side * (ROAD_HW + 2.2);
+  if (x > LOT.x0 - 3 && x < LOT.x1 + 3 && z > LOT.z0 - 3 && z < LOT.z1 + 3) continue;
+  treeSpots.push([x, z, false]);
+}
+{
+  const trunkG = new T.CylinderGeometry(0.12, 0.18, 2.6, 8), leafG = new T.IcosahedronGeometry(1.5, 1), planterG = new T.CylinderGeometry(0.85, 0.9, 0.45, 20);
+  const n = treeSpots.length, tr = new T.InstancedMesh(trunkG, trunkM, n), lf = new T.InstancedMesh(leafG, leafM, n);
+  const pl = new T.InstancedMesh(planterG, stone, treeSpots.filter(t => t[2]).length);
+  const M = new T.Matrix4(), q = new T.Quaternion(); let k = 0;
+  treeSpots.forEach(([x, z, planter], i) => {
+    const s = 0.85 + Math.random() * 0.35;
+    tr.setMatrixAt(i, M.compose(new T.Vector3(x, 1.3 * s + (planter ? 0.2 : 0), z), q, new T.Vector3(s, s, s)));
+    lf.setMatrixAt(i, M.compose(new T.Vector3(x, 3.3 * s + (planter ? 0.2 : 0), z), q.setFromAxisAngle(new T.Vector3(0, 1, 0), Math.random() * 6), new T.Vector3(s, s * 0.85, s)));
+    q.identity();
+    if (planter) { pl.setMatrixAt(k++, M.compose(new T.Vector3(x, 0.22, z), q, new T.Vector3(1, 1, 1))); plazaObst.push({x, z, r: 0.9}); }
+    colliders.push({x, z, r: planter ? 0.9 : 0.3});
+  });
+  [tr, lf, pl].forEach(m => { m.castShadow = m.receiveShadow = true; sc.add(m); });
+}
+// buildings in the blocks between the roads
+const winTex = canvasTex(64, 64, (g) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);
+  g.fillStyle = '#e4e0d8'; g.fillRect(0, 54, 64, 10);
+  g.fillStyle = '#4b5966'; g.fillRect(17, 14, 30, 30);
+  g.fillStyle = '#6b7b88'; g.fillRect(19, 16, 12, 26); g.fillRect(33, 16, 12, 26);
+  g.fillStyle = '#cfc8bb'; g.fillRect(14, 44, 36, 4);
+});
+const roofMat = new T.MeshStandardMaterial({color: 0x9a948a, roughness: 0.95});
+const wallMats = ['#efe6d2', '#e9c9a0', '#d98e6a', '#cfd9d6', '#f3e3a6', '#c6b8d6', '#f1f1ec', '#b9cfa9']
+  .map(c => new T.MeshStandardMaterial({color: c, map: winTex, roughness: 0.9}));
+function building(cx, cz, w, d, h) {
+  const geo = new T.BoxGeometry(w, h, d), uv = geo.attributes.uv;
+  const spans = [d, d, 0, 0, w, w];   // px nx py ny pz nz
+  for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) {
+    const i = f * 4 + v;
+    if (spans[f]) uv.setXY(i, uv.getX(i) * Math.round(spans[f] / 3.6), uv.getY(i) * Math.round(h / 3.3));
+    else uv.setXY(i, 0, 0);
+  }
+  const wall = wallMats[Math.floor(Math.random() * wallMats.length)];
+  const m = new T.Mesh(geo, [wall, wall, roofMat, roofMat, wall, wall]);
+  m.position.set(cx, h / 2, cz); m.castShadow = m.receiveShadow = true; sc.add(m);
+  colliders.push({x: cx, z: cz, hx: w / 2, hz: d / 2});
+}
+for (let gx = -60; gx <= 60; gx += 14) for (let gz = -60; gz <= 60; gz += 14) {
+  const w = 7 + Math.random() * 5, d = 7 + Math.random() * 5, cx = gx + (Math.random() - 0.5) * 3, cz = gz + (Math.random() - 0.5) * 3;
+  const corners = [[cx - w / 2, cz - d / 2], [cx + w / 2, cz - d / 2], [cx - w / 2, cz + d / 2], [cx + w / 2, cz + d / 2]];
+  if (corners.some(([x, z]) => { const R = Math.hypot(x, z); return R < RING_IN[1] + 5 || R > RING_OUT[0] - 4; })) continue;
+  if (Math.abs(cx) - w / 2 < ROAD_HW + 4 || Math.abs(cz) - d / 2 < ROAD_HW + 4) continue;
+  if (cx + w / 2 > LOT.x0 - 3 && cx - w / 2 < LOT.x1 + 3 && cz + d / 2 > LOT.z0 - 3 && cz - d / 2 < LOT.z1 + 3) continue;
+  building(cx, cz, w, d, 6 + Math.floor(Math.random() * 5) * 3.3);
+}
+
+// ---------------------------------------------------------------- traffic routes: out on road i, a quarter of the outer ring, back in on road i+1, three quarters round the plaza
+function smooth(pts, w, passes) {
+  const n = pts.length;
+  for (let p = 0; p < passes; p++) {
+    const src = pts.map(q => q.slice());
+    for (let i = 0; i < n; i++) {
+      let sx = 0, sz = 0;
+      for (let k = -w; k <= w; k++) { const q = src[(i + k + n) % n]; sx += q[0]; sz += q[1]; }
+      pts[i][0] = sx / (2 * w + 1); pts[i][1] = sz / (2 * w + 1);
+    }
+  }
+  return pts;
+}
+function loopRoute(world, i) {
+  const a = i * Math.PI / 2, b = a + Math.PI / 2, pts = [];
+  const seg = (p0, p1) => { const n = Math.ceil(Math.hypot(p1[0] - p0[0], p1[1] - p0[1])); for (let k = 0; k < n; k++) pts.push([p0[0] + (p1[0] - p0[0]) * k / n, p0[1] + (p1[1] - p0[1]) * k / n]); };
+  const arc = (R, a0, a1) => { const n = Math.ceil(R * (a1 - a0)); for (let k = 0; k < n; k++) { const t = a0 + (a1 - a0) * k / n; pts.push([R * Math.cos(t), R * Math.sin(t)]); } };
+  const tIn = Math.sqrt(LANE_IN ** 2 - LANE_OFF ** 2), tOut = Math.sqrt(LANE_OUT ** 2 - LANE_OFF ** 2);
+  // keep left: the outbound lane is on the left of the outbound direction, the inbound lane on the other side
+  const d = [Math.cos(a), Math.sin(a)], oL = [Math.sin(a) * LANE_OFF, -Math.cos(a) * LANE_OFF];
+  seg([d[0] * tIn + oL[0], d[1] * tIn + oL[1]], [d[0] * tOut + oL[0], d[1] * tOut + oL[1]]);
+  const outer = pts.length, dA = Math.atan2(LANE_OFF, tOut);
+  arc(LANE_OUT, a - dA, b + dA);
+  const e = [Math.cos(b), Math.sin(b)], oR = [-Math.sin(b) * LANE_OFF, Math.cos(b) * LANE_OFF];
+  seg([e[0] * tOut + oR[0], e[1] * tOut + oR[1]], [e[0] * tIn + oR[0], e[1] * tIn + oR[1]]);
+  const inner = pts.length, dI = Math.atan2(LANE_OFF, tIn);
+  arc(LANE_IN, b + dI, a + 2 * Math.PI - dI);
+  smooth(pts, 7, 2);
+  return world.route(pts, {speed: 13, name: 'loop ' + i, merges: [{i: inner, r: 9}, {i: outer, r: 9}]});
+}
+
+// ---------------------------------------------------------------- people, vehicles, player
+const MIX = ['auto', 'scooter', 'taxi', 'auto', 'bus', 'scooter', 'suv', 'auto', 'tempo', 'scooter', 'taxi', 'auto', 'bicycle', 'suv',
+             'auto', 'scooter', 'taxi', 'tempo', 'auto', 'scooter', 'suv', 'bus', 'auto', 'taxi', 'scooter', 'auto'];
+const PASS = {auto: [0, 3], taxi: [0, 2], scooter: [0, 1], suv: [0, 2], bus: [4, 10], tempo: [1, 3], bicycle: [0, 0]};
+const PARK = [['scooter', 23], ['bicycle', 25.6], ['auto', 28.6], ['tempo', 32.1], ['taxi', 35.9], ['suv', 39.9], ['bus', 44.2]];
+let people, cars, crowd, world, player, routes = [], traffic = [];
+const D = window.D = {};
+const prog = {};
+const onProgress = (k, a, b) => { prog[k] = [a, b || a || 1]; const v = Object.values(prog); status(`loading ${Math.round(v.reduce((s, x) => s + x[0], 0) / v.reduce((s, x) => s + x[1], 0) * 100)} %`); };
+Promise.all([NPC.load({female: 'mpfb_female.glb', male: 'mpfb_male.glb'}, {onProgress}), VEH.load(undefined, {onProgress})]).then(([p, c]) => {
+  people = p; cars = c;
+  crowd = people.crowd({scene: sc, area: {x: 0, z: 0, radius: 15.5}, obstacles: plazaObst});
+  world = cars.world({scene: sc, people, crowd, colliders});
+  for (let i = 0; i < 4; i++) routes.push(loopRoute(world, i));
+  for (const [k, x] of PARK) world.spawn(k, {x, z: 29.5, yaw: Math.PI});
+  player = world.player({camera: cam, dom: r.domElement, sex: 'male', seed: 11, x: 32.1, z: 23.2, yaw: 0});
+  setTraffic(+$('traffic').value); crowd.spawn(+$('crowdN').value);
+  Object.assign(D, {people, cars, crowd, world, player, routes, traffic, cam, sc, r});
+  $('load').remove();
+}).catch(e => { status('FAILED ' + e); console.error(e); });
+
+function setTraffic(n) {
+  while (traffic.length > n) { const v = traffic.pop(); if (v.playerDriven) continue; world.remove(v); }
+  while (traffic.length < n) {
+    const k = traffic.length, key = MIX[k % MIX.length], route = routes[k % 4];
+    let s = 0;
+    for (let tries = 0; tries < 40; tries++) {
+      s = Math.random() * route.len; const p = route.at(s);
+      if (world.vehicles.every(v => Math.hypot(v.x - p[0], v.z - p[1]) > 12) && Math.hypot(p[0] - player.pos().x, p[1] - player.pos().z) > 10) break;
+    }
+    const [lo, hi] = PASS[key];
+    traffic.push(world.spawn(key, {route, s, driver: true, passengers: lo + Math.floor(Math.random() * (hi - lo + 1))}));
+  }
+}
+$('traffic').oninput = () => { $('tval').textContent = $('traffic').value; };
+$('traffic').onchange = () => world && setTraffic(+$('traffic').value);
+$('crowdN').oninput = () => { $('pval').textContent = $('crowdN').value; };
+$('crowdN').onchange = () => {
+  if (!crowd) return;
+  const want = +$('crowdN').value;
+  while (crowd.npcs.length > want) crowd.remove(crowd.npcs[crowd.npcs.length - 1]);
+  if (crowd.npcs.length < want) crowd.spawn(want - crowd.npcs.length);
+};
+$('asM').onclick = () => player && player.setLook('male', Math.floor(Math.random() * 1e6));
+$('asF').onclick = () => player && player.setLook('female', Math.floor(Math.random() * 1e6));
+document.querySelectorAll('button').forEach(b => b.addEventListener('keydown', e => e.preventDefault()));
+
+// ---------------------------------------------------------------- minimap
+const mapC = $('map'), mg = mapC.getContext('2d'), MS = 360 / 2 / 82;
+const KCOL = {car: '#f2f2f2', trike: '#3fbf5a', bike: '#5ab0ff'};
+function drawMap() {
+  const p = player.vehicle ? {x: player.vehicle.x, z: player.vehicle.z} : player.pos();
+  mg.setTransform(1, 0, 0, 1, 0, 0); mg.fillStyle = '#6f8a55'; mg.fillRect(0, 0, 360, 360);
+  // the town seen from straight above, centred on the plaza
+  mg.setTransform(MS, 0, 0, MS, 180, 180);
+  mg.strokeStyle = '#47494d'; mg.lineCap = 'butt';
+  mg.lineWidth = RING_IN[1] - RING_IN[0]; mg.beginPath(); mg.arc(0, 0, (RING_IN[0] + RING_IN[1]) / 2, 0, 7); mg.stroke();
+  mg.lineWidth = RING_OUT[1] - RING_OUT[0]; mg.beginPath(); mg.arc(0, 0, (RING_OUT[0] + RING_OUT[1]) / 2, 0, 7); mg.stroke();
+  mg.lineWidth = ROAD_HW * 2; mg.beginPath(); mg.moveTo(-RING_OUT[0], 0); mg.lineTo(RING_OUT[0], 0); mg.moveTo(0, -RING_OUT[0]); mg.lineTo(0, RING_OUT[0]); mg.stroke();
+  mg.fillStyle = '#9b9488'; mg.beginPath(); mg.arc(0, 0, 18.8, 0, 7); mg.fill();
+  mg.fillStyle = '#8f8c85'; mg.fillRect(LOT.x0, LOT.z0, LOT.x1 - LOT.x0, LOT.z1 - LOT.z0);
+  mg.fillStyle = '#d9cfbd'; for (const c of colliders) if (c.hx) mg.fillRect(c.x - c.hx, c.z - c.hz, c.hx * 2, c.hz * 2);
+  for (const v of world.vehicles) {
+    if (v === player.vehicle) continue;
+    mg.fillStyle = v.driver() ? KCOL[v.kind] : '#9aa'; mg.beginPath(); mg.arc(v.x, v.z, 1.6 + v.t.length * 0.25, 0, 7); mg.fill();
+  }
+  mg.fillStyle = '#ffd60a';
+  for (const n of crowd.npcs) { mg.beginPath(); mg.arc(n.root.position.x, n.root.position.z, 0.9, 0, 7); mg.fill(); }
+  const yaw = player.vehicle ? player.vehicle.yaw : player.yaw;
+  mg.save(); mg.translate(p.x, p.z); mg.rotate(-yaw);
+  mg.fillStyle = '#e2332e'; mg.strokeStyle = '#fff'; mg.lineWidth = 0.8;
+  mg.beginPath(); mg.moveTo(0, 5); mg.lineTo(3.2, -3.5); mg.lineTo(-3.2, -3.5); mg.closePath(); mg.fill(); mg.stroke(); mg.restore();
+}
+
+// ---------------------------------------------------------------- loop
+const clock = new T.Clock(); let fpsT = 0, frames = 0, hudT = 0;
+(function loop() {
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (world) {
+    crowd.update(dt, cam);
+    world.update(dt, cam);
+    const f = player.vehicle ? {x: player.vehicle.x, z: player.vehicle.z} : player.pos();
+    sun.position.set(f.x - 22, 34, f.z + 16); sun.target.position.set(f.x, 0, f.z); sun.target.updateMatrixWorld();
+    if ((hudT += dt) > 0.12) { hudT = 0; $('hint').innerHTML = player.hint(); drawMap(); }
+  }
+  r.render(sc, cam);
+  frames++; fpsT += dt;
+  if (fpsT > 0.5 && world) {
+    const seated = world.vehicles.reduce((s, v) => s + v.occupants().length, 0);
+    status(`${world.vehicles.length} vehicles · ${crowd.npcs.length + seated + 1} people · ${Math.round(frames / fpsT)} fps · ${(r.info.render.triangles / 1e6).toFixed(2)} M tris · ${r.info.render.calls} draws`);
+    frames = 0; fpsT = 0;
+  }
+})();
+</script></body></html>

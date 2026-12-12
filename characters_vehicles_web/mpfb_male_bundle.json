@@ -1,0 +1,229 @@
+{
+ "sex": "male",
+ "version": 1,
+ "source": "MPFB / MakeHuman system assets (CC0)",
+ "face": {
+  "default": "Classic",
+  "items": {
+   "Classic": null,
+   "Round": "face_round",
+   "Square": "face_square",
+   "Heart": "face_heart",
+   "Slim": "face_slim",
+   "Full": "face_full"
+  }
+ },
+ "skin": {
+  "default": "Wheatish",
+  "body_material": "Skin_Wheatish",
+  "items": {
+   "Fair": "Skin_Fair",
+   "Wheatish": "Skin_Wheatish",
+   "Brown": "Skin_Brown",
+   "Dark": "Skin_Dark"
+  }
+ },
+ "hair": {
+  "default": "short02",
+  "optional": true,
+  "items": {
+   "short02": "hair_short02",
+   "short01": "hair_short01",
+   "short03": "hair_short03",
+   "short04": "hair_short04"
+  }
+ },
+ "brows": {
+  "default": "eyebrow001",
+  "items": {
+   "eyebrow001": "brows_eyebrow001",
+   "eyebrow002": "brows_eyebrow002",
+   "eyebrow003": "brows_eyebrow003",
+   "eyebrow004": "brows_eyebrow004",
+   "eyebrow005": "brows_eyebrow005",
+   "eyebrow006": "brows_eyebrow006",
+   "eyebrow007": "brows_eyebrow007",
+   "eyebrow008": "brows_eyebrow008",
+   "eyebrow009": "brows_eyebrow009",
+   "eyebrow010": "brows_eyebrow010",
+   "eyebrow011": "brows_eyebrow011",
+   "eyebrow012": "brows_eyebrow012"
+  }
+ },
+ "eyes": {
+  "default": "brown",
+  "items": {
+   "brown": "eyes_brown",
+   "brownlight": "eyes_brownlight",
+   "green": "eyes_green"
+  }
+ },
+ "lashes": {
+  "default": "eyelashes01",
+  "items": {
+   "eyelashes01": "lashes_eyelashes01"
+  }
+ },
+ "outfit": {
+  "default": "male_casualsuit01",
+  "optional": true,
+  "items": {
+   "male_casualsuit01": "outfit_male_casualsuit01",
+   "male_elegantsuit01": "outfit_male_elegantsuit01",
+   "male_worksuit01": "outfit_male_worksuit01",
+   "toigo_male_suit_3": "outfit_toigo_male_suit_3",
+   "toigo_male_double-breasted_suit": "outfit_toigo_male_double_breasted_suit",
+   "toigo_male_suit_tie_and_jacket": "outfit_toigo_male_suit_tie_and_jacket",
+   "toigo_suit_with_dinner_jacket": "outfit_toigo_suit_with_dinner_jacket",
+   "toigo_suit_with_jacket_and_bowtie": "outfit_toigo_suit_with_jacket_and_bowtie"
+  }
+ },
+ "top": {
+  "default": "blue_tee",
+  "items": {
+   "elvs_crude_t-shirt_male": "top_elvs_crude_t_shirt_male",
+   "toigo_basic_tucked_t-shirt": "top_toigo_basic_tucked_t_shirt",
+   "toigo_fisherman_sweater": "top_toigo_fisherman_sweater",
+   "long_sleeve_tee": "top_long_sleeve_tee",
+   "striped_shirt": "top_striped_shirt",
+   "blue_tee": "top_blue_tee",
+   "field_jacket": "top_field_jacket",
+   "white_tee": "top_white_tee"
+  }
+ },
+ "bottom": {
+  "default": "jeans",
+  "items": {
+   "cortu_cargo_pants": "bottom_cortu_cargo_pants",
+   "toigo_wool_pants": "bottom_toigo_wool_pants",
+   "jeans": "bottom_jeans"
+  }
+ },
+ "shoes": {
+  "default": "shoes01",
+  "optional": true,
+  "items": {
+   "shoes01": "shoes_shoes01",
+   "shoes02": "shoes_shoes02",
+   "shoes03": "shoes_shoes03",
+   "shoes04": "shoes_shoes04",
+   "shoes05": "shoes_shoes05",
+   "shoes06": "shoes_shoes06"
+  },
+  "tuck_morph": "tuck",
+  "tuck_with": [
+   "male_casualsuit01",
+   "male_elegantsuit01",
+   "male_worksuit01",
+   "toigo_male_suit_3",
+   "toigo_male_double-breasted_suit",
+   "toigo_male_suit_tie_and_jacket",
+   "toigo_suit_with_dinner_jacket",
+   "toigo_suit_with_jacket_and_bowtie",
+   "cortu_cargo_pants",
+   "toigo_wool_pants",
+   "jeans"
+  ]
+ },
+ "hat": {
+  "default": null,
+  "optional": true,
+  "items": {
+   "fedora01": "hat_fedora01",
+   "fedora_cocked": "hat_fedora_cocked",
+   "jujube_newsboy_cap": "hat_jujube_newsboy_cap",
+   "joepal_xmas_cap": "hat_joepal_xmas_cap"
+  },
+  "hair_morph": {
+   "fedora01": "hat_fedora01",
+   "fedora_cocked": "hat_fedora_cocked",
+   "jujube_newsboy_cap": "hat_jujube_newsboy_cap",
+   "joepal_xmas_cap": "hat_joepal_xmas_cap"
+  }
+ },
+ "hair_colors": {
+  "Black": [
+   0.035,
+   0.03,
+   0.028
+  ],
+  "Dark brown": [
+   0.09,
+   0.06,
+   0.04
+  ],
+  "Brown": [
+   0.2,
+   0.12,
+   0.07
+  ],
+  "Auburn": [
+   0.3,
+   0.11,
+   0.05
+  ],
+  "Grey": [
+   0.42,
+   0.41,
+   0.4
+  ],
+  "Blonde": [
+   0.55,
+   0.42,
+   0.24
+  ]
+ },
+ "body": {
+  "meshes": [
+   "Body"
+  ],
+  "hide_attributes": {
+   "top": "_HIDE_TOP",
+   "bottom": "_HIDE_BOTTOM",
+   "outfit": "_HIDE_OUTFIT",
+   "shoes": "_HIDE_SHOES",
+   "hat": "_HIDE_HAT"
+  },
+  "hide_bits": {
+   "top": [
+    "elvs_crude_t-shirt_male",
+    "toigo_basic_tucked_t-shirt",
+    "toigo_fisherman_sweater",
+    "long_sleeve_tee",
+    "striped_shirt",
+    "blue_tee",
+    "field_jacket",
+    "white_tee"
+   ],
+   "bottom": [
+    "cortu_cargo_pants",
+    "toigo_wool_pants",
+    "jeans"
+   ],
+   "outfit": [
+    "male_casualsuit01",
+    "male_elegantsuit01",
+    "male_worksuit01",
+    "toigo_male_suit_3",
+    "toigo_male_double-breasted_suit",
+    "toigo_male_suit_tie_and_jacket",
+    "toigo_suit_with_dinner_jacket",
+    "toigo_suit_with_jacket_and_bowtie"
+   ],
+   "shoes": [
+    "shoes01",
+    "shoes02",
+    "shoes03",
+    "shoes04",
+    "shoes05",
+    "shoes06"
+   ],
+   "hat": [
+    "fedora01",
+    "fedora_cocked",
+    "jujube_newsboy_cap",
+    "joepal_xmas_cap"
+   ]
+  }
+ }
+}

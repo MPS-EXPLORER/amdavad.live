@@ -1,0 +1,79 @@
+Characters (BlendSwap, CC0):
+  asian_male   - "Asian male" by arenyart (BlendSwap asset 13076), CC0
+  street_thief - "Street thief" by Roachburn (BlendSwap asset 17623), CC0
+
+Customizable characters (mpfb_female.glb, mpfb_male.glb):
+  Body, faces, skins, hair, eyebrows, eyes and the built-in clothes, shoes and hats are MakeHuman / MPFB
+  system assets, CC0. Extra clothes come from the MakeHuman community asset packs (CC0 only), by author:
+  MargaretToigo: toigo_ankle_boots_female, toigo_ballet_flats, toigo_ballet_flats_with_bows, toigo_basic_tucked_t-shirt, toigo_bodice-style_top, toigo_bodice_dress_with_lace_ruffle_skirt, toigo_camisole_dress_with_full_skirt, toigo_camisole_top, toigo_cut_out_dress, toigo_dress_with_tiered_skirt, toigo_female_double-breasted_suit, toigo_female_suit, toigo_female_suit_2, toigo_fisherman_sweater, toigo_flats, toigo_halter_dress_knee_length, toigo_halter_dress_midi, toigo_harem_pants, toigo_keyhole_neck_dress, toigo_keyhole_tank_top, toigo_long_full_skirt, toigo_male_double-breasted_suit, toigo_male_suit_3, toigo_male_suit_tie_and_jacket, toigo_mj_cloth_shoes, toigo_shift_dress, toigo_skirt_with_lace_ruffle, toigo_stiletto_booties, toigo_strapless_ruffle_top_dress, toigo_suit_with_dinner_jacket, toigo_suit_with_jacket_and_bowtie, toigo_tiered_mini_skirt, toigo_tiered_skirt, toigo_turtleneck_halter_top, toigo_wool_pants
+  Cortu: cortu_cargo_pants, cortu_jeans_shorts, cortu_t-bar
+  Aethelraed_Unraed: aethelraed_flapper_dress, aethelraed_unraed_cloche_hat
+  frankyaye: frankyaye_mini_skirt_01, frankyaye_mini_skirt_02
+  Joel Palmius: joepal_crude_t-shirt_female, joepal_xmas_cap
+  Elvaerwyn: elvs_crude_t-shirt_male
+  jujube: jujube_newsboy_cap
+  Mindfront: mindfront_kimono
+  skalldyrssuppe: skalldyrssuppe_tube_top_funky_colors
+  Packs: shirts01, pants01, skirts01, dress01, suits01, shoes01, hats01 (files.makehumancommunity.org, *_cc0.zip).
+
+  How a game applies the options (customizer.html / index.html does exactly this):
+  - Clothes: wear one full outfit, or a top plus a bottom. Show one item per category, hide the rest.
+  - Skin under clothes: the Body mesh carries vertex attributes _HIDE_TOP, _HIDE_BOTTOM, _HIDE_OUTFIT,
+    _HIDE_SHOES, _HIDE_HAT. Bit k of a value is set when the k-th item of that category (order in
+    bundle.body.hide_bits) covers the vertex. Drop body faces that touch a covered vertex of a worn item
+    (the customizer does it in the skin shader with one discard).
+  - Morphs: face_* on everything, hat_<hat> on hair under that hat, tuck on shoes with long trousers
+    (shoes.tuck_with lists those outfits and bottoms).
+  - Skin tone: swap the Body material to Skin_<tone> (all four live on the hidden SkinLibrary mesh).
+  - Hair colour: set the hair/brows material colour (the textures are grey).
+  Options and object names: mpfb_<sex>_bundle.json, also inside the GLB as scene extras "bundle".
+
+Animations: CMU Graphics Lab Motion Capture Database (free for any use), BVH conversion by B. Hahne / cgspeed.
+  Walk       16_15  walk
+  Run        16_35  run/jog
+  Idle       77_02  standing (calm stretch, head turns softened)
+  Wave       143_25 waving (raise, side-to-side wave twice, lower; pieces of the take blended; one-shot ~2.1 s)
+  Talk       18_08  conversation - explain with hand gestures
+  LookAround 77_02  standing (looking around)
+  Sit / Drive / Ride / Pedal  seated poses keyed for this pack (free to use): the lowest point of the
+             buttocks sits at the character's origin, so put the origin on the seat surface under the pelvis.
+             vehicle.js pulls hands and feet onto the wheel, grips, floor or pedals with two-bone IK.
+Credit line requested by CMU:
+  "The data used in this project was obtained from mocap.cs.cmu.edu."
+  "The database was created with funding from NSF EIA-0196217."
+
+Walk/Run play in place. Move the character at these speeds so the feet stay planted:
+  asian_male    Walk 1.16 m/s   Run 2.94 m/s
+  street_thief  Walk 1.20 m/s   Run 3.03 m/s
+  mpfb_female   Walk 1.07 m/s   Run 2.69 m/s
+  mpfb_male     Walk 1.16 m/s   Run 2.94 m/s
+
+Vehicles (vehicle_*.glb), converted for games: wheels split out to spin and steer, one material per
+paint / glass / lamps, textures packed, sizes set to real-world scale (from BlendSwap):
+  vehicle_taxi.glb     "Low Poly Taxi" by sudeepsingh (BlendSwap 28524), CC0
+  vehicle_bus.glb      "Low Poly Bus" by sudeepsingh (BlendSwap 27602), CC0
+  vehicle_tempo.glb    "Tempo Three Wheeler" by sudeepsingh (BlendSwap 27601), CC0
+  vehicle_suv.glb      "4x4 Overland SUV" by jermesa-studio (BlendSwap 35003), CC0
+  vehicle_scooter.glb  "Scooter" by kateregga (BlendSwap 26481), CC0
+  vehicle_bicycle.glb  "Old Bicycle" by 5thElement (BlendSwap 26933), CC0
+  vehicle_auto.glb     "Auto Rickshaw" by ramaswamy1984 (BlendSwap 7425, blendswap.com/blends/view/61778),
+                       Creative Commons Attribution-ShareAlike 3.0
+                       (https://creativecommons.org/licenses/by-sa/3.0/).
+                       Changed from the original: reduced polygon count, recoloured materials, wheels and
+                       handlebar split into moving parts, rescaled, exported to glTF.
+                       This modified model is shared under the same CC BY-SA 3.0 licence. Keep this credit
+                       wherever the game shows its credits.
+
+How a game uses them (vehicle.js does all of this; drive.html is a working demo):
+  - Each GLB has one root "vehicle_<key>" facing +Z, origin on the ground midway between the axles,
+    +X is the vehicle's left. Its extras "veh" give wheel slots, radii, the steering axis and size.
+  - wheel_<slot> (F, R, FL, FR, RL, RR): car front wheels turn about Y here. spin_<slot> under it rolls
+    about X: spin.rotation.x += speed * dt / radius.
+  - steer (scooter, bicycle, auto, tempo): turn about its local +Y for the handlebar; the front wheel is inside it.
+  - steering_wheel (SUV): turn about its local +Y. The taxi, bus and tempo get a steering wheel or
+    handlebar, cabin floor and seats from vehicle.js (the source models have none).
+  - Materials named paint* can be recoloured; glass* is see-through.
+  - Seats, grips and foot rests for each vehicle are in vehicle.js (DEFS).
+
+Traffic in drive.html keeps left (India): roundabouts run clockwise, slower traffic yields where it joins a
+ring, and vehicles go round anything parked in their lane.
