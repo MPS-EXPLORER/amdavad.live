@@ -67,6 +67,7 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #go[disabled]{opacity:.5;cursor:wait;transform:none}
 .keys{font-family:var(--mono);font-size:11.5px;color:var(--mute);line-height:1.9}
 #status{font-family:var(--mono);font-size:12px;color:var(--teal)}
+#loadBar{height:3px;width:min(320px,70vw);margin-top:6px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#loadBar i{display:block;height:100%;width:0;background:var(--teal);transition:width .25s}#loadBar.done{display:none}
 
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
@@ -87,13 +88,16 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #tools{position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 #tools button{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:10px;padding:7px 12px;font-size:13px;display:flex;align-items:center}
 #clock{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600}
-#reveal{position:fixed;left:0;right:0;top:24%;text-align:center;opacity:0;transition:opacity .9s ease,transform .9s ease;transform:translateY(8px);text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#reveal{position:fixed;left:0;right:0;top:13%;text-align:center;pointer-events:none;opacity:0;transition:opacity .9s ease,transform .9s ease;transform:translateY(8px);text-shadow:0 4px 30px rgba(0,0,0,.6)}
 #reveal.on{opacity:1;transform:none}
 #reveal .r0{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--saffron)}
-#reveal .r1{font-size:clamp(36px,6.5vw,84px);font-weight:800;letter-spacing:-.035em;line-height:1}
+#reveal .r1{font-size:clamp(30px,4.6vw,60px);font-weight:800;letter-spacing:-.035em;line-height:1}
 #reveal .r2{font-family:var(--guj);font-size:clamp(20px,2.6vw,30px);font-weight:700;opacity:.9}
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:9px 16px;font-size:14px;opacity:0;transition:opacity .4s;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:9px 16px;font-size:14px;opacity:0;transition:opacity .4s,transform .3s;width:max-content;max-width:min(720px,calc(100vw - 32px));text-align:center}
 #toast.on{opacity:1}
+/* the Discover tour pill sits at the toast's height: while the tour runs, the toast and the prompt step up one row */
+body.discOn #toast{transform:translateX(-50%) translateY(-46px)}
+body.discOn #prompt{transform:translateX(-50%) translateY(-46px)}
 #prompt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom,0px));padding:10px 18px;font-size:15px;font-weight:600;border-color:rgba(255,159,28,.6)}
 #garage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));padding:16px;pointer-events:auto;z-index:15;display:flex;flex-direction:column;gap:10px}
 #garage[hidden]{display:none!important}
@@ -551,27 +555,34 @@ body.ios:not(.standalone) #iosHint{display:block}
     <div class="tBtns"><button id="go" disabled>Start the day</button><button id="fsBtn">⛶ Full screen</button></div>
     <div id="iosHint">On iPhone: tap Share, then <b>Add to Home Screen</b>, and open Ahmedabad from there to play full screen.</div>
     <div class="tKeys">Left stick: walk or drive (push all the way to run) · drag the screen: look around · pinch: zoom · Use: talk, buy, sit or stand, get in or out, board or leave the metro, bus and boat · View: camera · Ride: car, bike, cycle, auto, scooter · Jump (Brake in a vehicle) · Punch, Kick · Horn · tap the minimap for the full map · ☰ Menu: map, garage, shirt, time, sound, photo, Unstuck, graphics</div>
-    <div id="status">Building Ahmedabad…</div>
+    <div id="status">Building Ahmedabad…</div><div id="loadBar" aria-hidden="true"><i></i></div>
     <div class="keys">W A S D walk · Shift run · E use · 1–6 switch ride · C camera · T time · P photo<br>Roads and lake from OpenStreetMap; houses placed from satellite views</div>
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/objects/Sky.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/objects/Water.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="vendor/three/build/three.min.js"></script>
+<script src="vendor/three/examples/js/objects/Sky.js"></script>
+<script src="vendor/three/examples/js/objects/Water.js"></script>
+<script src="vendor/three/examples/js/utils/BufferGeometryUtils.js"></script>
+<script src="vendor/three/examples/js/loaders/GLTFLoader.js"></script>
+<script src="vendor/three/examples/js/shaders/CopyShader.js"></script>
+<script src="vendor/three/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="vendor/three/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="vendor/three/examples/js/postprocessing/RenderPass.js"></script>
+<script src="vendor/three/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="vendor/three/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="vendor/three/examples/js/utils/SkeletonUtils.js"></script>
 <script>
 (function(){
 'use strict';
 const T=THREE, $=s=>document.querySelector(s);
+// Every frame three.js rebuilds each object's matrix from its position, rotation and scale, then its world matrix: 2,700 objects,
+// of which about 60 move. An object whose position, rotation and scale are unchanged since its last build keeps its matrix
+// (and, unless a parent moved, its world matrix). Same result, a few percent of a phone's frame saved.
+{const P0=T.Object3D.prototype;P0.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale;let c=this._mc;
+  if(c&&c[0]===p.x&&c[1]===p.y&&c[2]===p.z&&c[3]===q._x&&c[4]===q._y&&c[5]===q._z&&c[6]===q._w&&c[7]===s.x&&c[8]===s.y&&c[9]===s.z)return;
+  if(!c)c=this._mc=new Float64Array(10);c[0]=p.x;c[1]=p.y;c[2]=p.z;c[3]=q._x;c[4]=q._y;c[5]=q._z;c[6]=q._w;c[7]=s.x;c[8]=s.y;c[9]=s.z;
+  this.matrix.compose(p,q,s);this.matrixWorldNeedsUpdate=true}}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 const sstep=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t)};
 const damp=(k,dt)=>1-Math.exp(-k*dt);
@@ -714,13 +725,13 @@ const VCM=new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:
 const tintGlows=[];
 const GARAGE=[
  {id:'hatch',name:'Ahmedabad hatchback',short:'Hatchback',file:null,max:46,accel:12},
- {id:'porsche',name:'Porsche 911 (992)',short:'Porsche 911',file:'cars/porsche-911.json',paint:'#c4c7c8',paintMat:'CAT_misc_Material',max:53,accel:16.5},
- {id:'lambo',name:'Lamborghini Aventador SVJ',short:'Aventador SVJ',file:'cars/lamborghini-svj.json',paint:'#e3a40c',max:58,accel:18.5},
- {id:'corvette',name:'Chevrolet Corvette C7 Stingray',short:'Corvette C7',file:'cars/corvette-c7.json',paint:'#b3121b',max:52,accel:16},
- {id:'bmw',name:'BMW M4 (F82)',short:'BMW M4',file:'cars/bmw-m4.json',paint:'#1c4ea6',max:50,accel:15},
- {id:'lexus',name:'Lexus LFA',short:'Lexus LFA',file:'cars/lexus-lfa.json',paint:'#eeeeea',max:55,accel:16.5},
- {id:'supra',name:'Toyota Supra (Mk4)',short:'Supra Mk4',file:'cars/toyota-supra.json',paint:'#df651c',max:50,accel:15},
- {id:'karosa',name:'Karosa city bus (BlendSwap)',short:'Karosa bus',file:'assets/singarva/karosa.glb',paint:'#1d5fa8',max:22,accel:4.2,bus:true,cam:[18,3.8],turn:1.05}];
+ {id:'porsche',name:'Rear-engine sports coupé',short:'Coupé',file:'cars/rear-engine-coupe.json',paint:'#c4c7c8',paintMat:'CAT_misc_Material',max:53,accel:16.5},
+ {id:'lambo',name:'V12 supercar',short:'Supercar',file:'cars/v12-supercar.json',paint:'#e3a40c',max:58,accel:18.5},
+ {id:'corvette',name:'V8 muscle coupé',short:'V8 coupé',file:'cars/v8-coupe.json',paint:'#b3121b',max:52,accel:16},
+ {id:'bmw',name:'Sports saloon',short:'Saloon',file:'cars/sport-saloon.json',paint:'#1c4ea6',max:50,accel:15},
+ {id:'lexus',name:'Front-engine GT',short:'GT',file:'cars/front-engine-gt.json',paint:'#eeeeea',max:55,accel:16.5},
+ {id:'supra',name:'90s tuner coupé',short:'Tuner',file:'cars/tuner-coupe.json',paint:'#df651c',max:50,accel:15},
+ {id:'karosa',name:'City bus',short:'Bus',file:'assets/singarva/karosa.glb',paint:'#1d5fa8',max:22,accel:4.2,bus:true,cam:[18,3.8],turn:1.05}];
 const carCache={};let carIdx=0;
 function carMats(hex){const glow=c=>{const m=new T.MeshBasicMaterial({color:C(c)});tintGlows.push({m,b:C(c)});m.color.copy(C(c)).multiplyScalar(.8+bUni.uNight.value*5);return m};
   return {paint:new T.MeshPhysicalMaterial({color:C(hex),metalness:.55,roughness:.26,clearcoat:1,clearcoatRoughness:.04}),
@@ -1228,7 +1239,7 @@ function buildTasks(){const mah=TEMPLES.find(t=>t.name.startsWith('Mahadev'))||T
   if(cri)TASKS.push({t:'Cricket practice at Balaji Academy',g:'બાલાજી ક્રિકેટ એકેડેમી',x:cri.x,z:cri.z,r:30,done:false,hour:17.6});
   TASKS.push({t:'Back home to Rane Mansion before dinner',g:'ઘરે પાછા',x:HOUSE.x+Math.sin(HOUSE.ry)*10.8,z:HOUSE.z+Math.cos(HOUSE.ry)*10.8,r:5,done:false,hour:20.4});
   beacon=new T.Mesh(new T.CylinderGeometry(1.4,1.4,60,24,1,true),new T.MeshBasicMaterial({color:C('#ffb43a'),transparent:true,opacity:.22,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));beacon.position.y=30;scene.add(beacon);
-  beaconRing=new T.Mesh(new T.RingGeometry(2.2,2.8,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:C('#ffb43a'),transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false}));beaconRing.position.y=.08;scene.add(beaconRing);buildMissions();buildBoat();renderTasks()}
+  beaconRing=new T.Mesh(new T.RingGeometry(2.2,2.8,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:C('#ffb43a'),transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false}));beaconRing.position.y=.08;scene.add(beaconRing);buildMissions();buildBoat();loadTasks()}
 // Every beacon is a tall OPEN cylinder with an additive double-sided shell, so arriving at one
 // puts the camera inside it and washes the whole screen with colour (this is the translucent
 // orange slab seen at Mahadev Mandir). Fade it out as you get close - by then the ring on the
@@ -1256,6 +1267,8 @@ function discHudEl(){if(!DISC.el){const d=document.createElement('div');d.id='di
       'padding:7px 14px;font-size:13px;font-weight:600;white-space:nowrap;border-color:rgba(255,180,58,.55);z-index:6';
     (document.getElementById('hud')||document.body).appendChild(d);DISC.el=d}return DISC.el}
 function discHud(){const e=discHudEl();
+  // while the tour pill sits above the ride bar, toasts and prompts move up a row so they do not cover it
+  document.body.classList.toggle('discOn',!!DISC.on);
   if(!DISC.on){e.hidden=true;return}
   e.hidden=false;
   if(DISC.ret){e.textContent='\u{1F5FA} 5/5 · back to '+DISC.start.n+' · '+discDist(Math.hypot(P.x-DISC.start.x,P.z-DISC.start.z));return}
@@ -1298,16 +1311,14 @@ function updateDiscover(dt){
     DISC.i++;
     if(DISC.i>=DISC.list.length){DISC.ret=true;toast('All five found. Back to '+DISC.start.n+' for the bonus.')}
     discHud()}}
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
-  if(e.code!=='KeyJ'||G.phase!=='play'||G.scene)return;
-  DISC.on?discStop():discStart()});
-function updateTasks(){const dt=G.dt||.016;updateNpcs(dt);updateMission(dt);updateFares(dt);updatePolice(dt);updateDiscover(dt);
-  const ft=fareTarget();if(goalBeacon){goalBeacon.visible=!!ft;if(ft){goalBeacon.position.x=ft.x;goalBeacon.position.z=ft.z;goalBeacon.material.opacity=beaconFade(ft.x,ft.z,.16+.08*Math.sin(G.time*4))}}
+// (J used to start and stop the tour here too, but J is also punch: every punch toggled the tour. It starts from the menu: Discover.)
+function updateTasks(){const dt=G.dt||.016;updateNpcs(dt);updateMission(dt);updateFares(dt);updateJob(dt);updatePolice(dt);updateDiscover(dt);
+  const ft=fareTarget();if(goalBeacon){goalBeacon.visible=!!ft;if(ft){goalBeacon.position.x=ft.x;goalBeacon.position.z=ft.z;goalBeacon.material.opacity=beaconFade(ft.x,ft.z,.3+.12*Math.sin(G.time*4))}}
   G.tlT=(G.tlT||0)-dt;if(G.tlT<0){G.tlT=.25;const T0=TASKS[taskIdx];$('#taskNow').textContent=T0?missionLine():'Day complete. Free roam until you sleep.'}
   const t=TASKS[taskIdx],tg=missionTarget();if(!t||!tg){beacon.visible=beaconRing.visible=false;return}
   beacon.visible=beaconRing.visible=true;beacon.position.x=beaconRing.position.x=tg.x;beacon.position.z=beaconRing.position.z=tg.z;beaconRing.rotation.y+=.01;beacon.material.opacity=beaconFade(tg.x,tg.z,.16+.08*Math.sin(G.time*3));
   // a stop with no person (if a model failed to load) still completes by just arriving, as before
-  if(!t.m&&Math.hypot(P.x-t.x,P.z-t.z)<t.r&&G.phase==='play'){t.done=true;taskIdx++;{const hn=((G.hourT%24)+24)%24;if(t.hour>hn)G.hourT+=t.hour-hn}if(taskIdx>=TASKS.length)dayDone();
+  if(!t.m&&Math.hypot(P.x-t.x,P.z-t.z)<t.r&&G.phase==='play'){t.done=true;taskIdx++;saveTasks();{const hn=((G.hourT%24)+24)%24;if(t.hour>hn)G.hourT+=t.hour-hn}if(taskIdx>=TASKS.length)dayDone();
     reveal('Done','✓ '+t.t,t.g);if(AU.ctx){const tt=AU.ctx.currentTime;bell(880,tt,.1);bell(1320,tt+.12,.08)}renderTasks()}}
 
 
@@ -1326,7 +1337,8 @@ function addMoney(n){G.money=Math.max(0,(G.money||0)+n);try{localStorage.setItem
 // ---- people: rigged villagers who stand, face you and gesture while talking ----
 const NPCS=[];
 function groundAt(x,z){try{const g=probe(x,z,4,8).ground;return g>-50?g:0}catch(e){return 0}}
-function makeNpc(o){if(!PEOPLE[o.g])return null;const H=o.look?makeRig(o.g,palMat(o.g,o.look)):crowdRig(o.g);H.root.position.set(o.x,groundAt(o.x,o.z),o.z);H.root.rotation.y=o.ry||0;
+// o.kit: one of the dressed Ahmedabad characters (assets/city/npc) when it loaded; else the palette-dressed body in o.look
+function makeNpc(o){if(!PEOPLE[o.g])return null;const H=o.kit&&PEOPLE[o.kit]?makeRig(o.kit,null):o.look?makeRig(o.g,palMat(o.g,o.look)):crowdRig(o.g);H.root.position.set(o.x,groundAt(o.x,o.z),o.z);H.root.rotation.y=o.ry||0;
   H.root.scale.setScalar(o.sc||1);scene.add(H.root);H.gaitS={ph:0,w:0};H.name=o.name;H.talk=0;H.wave=false;NPCS.push(H);return H}
 function updateNpcs(dt){for(const H of NPCS){if(!H.root.visible||H.riding)continue;const dx=P.x-H.root.position.x,dz=P.z-H.root.position.z,d=Math.hypot(dx,dz);
     if(H.mesh)H.mesh.visible=d<(IS_PHONE?300:700)||H.talk>0;   // rigs skip the view test (frustumCulled off), so far ones were drawn from anywhere
@@ -1336,9 +1348,11 @@ function updateNpcs(dt){for(const H of NPCS){if(!H.root.visible||H.riding)contin
     else if(H.talk>0){const s=Math.sin(G.time*4.3+H.root.position.x);H.armR.rotation.x=-.55+.25*s;H.foreR.rotation.x=-.9-.3*s;H.armL.rotation.x=-.2+.12*Math.sin(G.time*3.1);H.head.rotation.x=.06*Math.sin(G.time*5.2)}}}
 
 // ---- cutscenes: black bars, subtitles, camera cuts ----
-function playScene(npc,lines,onEnd){G.scene={npc,lines,i:-1,t:0,dur:0,onEnd};document.body.classList.add('scene');
+function playScene(npc,lines,onEnd){G.scene={npc,lines,i:-1,t:0,dur:0,onEnd};document.body.classList.add('scene');$('#reveal').classList.remove('on');
   P.vx=P.vz=0;P.fs=0;if(npc){npc.talk=1;if(P.mode==='walk'){const nx=npc.root.position.x,nz=npc.root.position.z,dx=P.x-nx,dz=P.z-nz,L=Math.hypot(dx,dz)||1;
-      if(L>2.4||L<1.2){P.x=nx+dx/L*1.9;P.z=nz+dz/L*1.9}P.h=Math.atan2(nx-P.x,nz-P.z);player.position.set(P.x,P.y,P.z);player.rotation.y=P.h}}
+      // stand 1.9 m from them, on open ground: turn round them until the spot is clear (not inside the kitli's counter)
+      if(L>2.4||L<1.2){const a0=Math.atan2(dx,dz);P.x=nx+dx/L*1.9;P.z=nz+dz/L*1.9;
+        for(let k=0;k<12;k++){const a=a0+(k%2?1:-1)*Math.ceil(k/2)*.52,px=nx+Math.sin(a)*1.9,pz=nz+Math.cos(a)*1.9;if(!probe(px,pz,P.y+.5,.3).blocked){P.x=px;P.z=pz;break}}}P.h=Math.atan2(nx-P.x,nz-P.z);player.position.set(P.x,P.y,P.z);player.rotation.y=P.h}}
   $('#sub').hidden=false;nextLine()}
 // who is speaking, for the voice: the hero uses the character you picked, an NPC its own,
 // and anyone else is read off the name (…ben, …didi, aunty, madam are women).
@@ -1358,9 +1372,22 @@ function updateScene(dt){const S=G.scene;S.t+=dt;if(S.t>S.dur)nextLine();if(!G.s
 function sceneCamera(){const S=G.scene,n=S.npc;if(!n){camera.position.set(P.x+3,P.y+2,P.z+3);camera.lookAt(P.x,P.y+1.4,P.z);return}
   const nx=n.root.position.x,nz=n.root.position.z,ny=n.root.position.y,ux0=nx-P.x,uz0=nz-P.z,L=Math.hypot(ux0,uz0)||1,ux=ux0/L,uz=uz0/L,sx=uz,sz=-ux;
   const eyeR=P.y+(P.mode==='walk'?1.55:1.3),eyeN=ny+1.5;
-  if(!S.raju){camera.position.set(P.x-ux*1.5+sx*.75,eyeR+.12,P.z-uz*1.5+sz*.75);camera.lookAt(nx,eyeN-.05,nz)}
-  else{camera.position.set(nx+ux*1.3-sx*.75,eyeN+.1,nz+uz*1.3-sz*.75);camera.lookAt(P.x,eyeR-.05,P.z)}
-  camera.fov=38;camera.updateProjectionMatrix()}
+  // the shot is chosen once per line: over the listener's shoulder if that spot is open and sees the speaker, else the next framing
+  const key=S.i+(S.raju?'r':'n');if(S.camKey!==key){S.camKey=key;
+    S.cam=S.raju?sceneShot(nx,nz,eyeN,-ux,-uz,P.x,P.z,eyeR):sceneShot(P.x,P.z,eyeR,ux,uz,nx,nz,eyeN)}
+  camera.position.set(S.cam[0],S.cam[1],S.cam[2]);camera.lookAt(S.cam[3],S.cam[4]-.05,S.cam[5]);
+  camera.fov=S.cam[6];camera.updateProjectionMatrix()}
+// A camera spot behind (fx,fz) looking along (ux,uz) at the speaker (tx,tz). The fixed over-the-shoulder spot used to land
+// inside the kitli's walls; now each framing must be open ground with a clear line to the speaker's face.
+const camOpen=(x,y,z)=>!probe(x,z,y-.25,0).blocked;
+function camSees(x,y,z,tx,ty,tz){const L=Math.hypot(tx-x,ty-y,tz-z),n=Math.ceil(L/.3);for(let i=1;i<n-1;i++){const t=i/n;if(!camOpen(x+(tx-x)*t,y+(ty-y)*t,z+(tz-z)*t))return false}return true}
+function sceneShot(fx,fz,eyeF,ux,uz,tx,tz,eyeT){const sx=uz,sz=-ux;
+  for(const [b,s,dy,fov] of [[1.5,.75,.12,38],[1.5,-.75,.12,38],[1.0,.55,.15,44],[1.0,-.55,.15,44],[.55,.4,.2,50],[.55,-.4,.2,50]]){
+    const x=fx-ux*b+sx*s,z=fz-uz*b+sz*s,y=eyeF+dy;if(camOpen(x,y,z)&&camSees(x,y,z,tx,eyeT,tz))return [x,y,z,tx,eyeT,tz,fov]}
+  // nothing behind is open: a wider two-shot from the side, a little higher, looking at the space between them
+  const mx=(fx+tx)/2,mz=(fz+tz)/2,my=(eyeF+eyeT)/2;
+  for(const s of [2.6,-2.6,1.8,-1.8]){const x=mx+sx*s,z=mz+sz*s,y=my+.5;if(camOpen(x,y,z)&&camSees(x,y,z,mx,my,mz))return [x,y,z,mx,my,mz,50]}
+  return [fx-ux*1.5+sx*.75,eyeF+.12,fz-uz*1.5+sz*.75,tx,eyeT,tz,38]}
 
 // ---- the six missions, one per stop of the day ----
 const KIRANA=[];let M=null,goalBeacon=null;
@@ -1370,33 +1397,35 @@ function buildMissions(){const mah=TEMPLES.find(t=>t.name.startsWith('Mahadev'))
   let shop=null;for(const k of KIRANA){const d=Math.hypot(k.x-HOUSE.x,k.z-HOUSE.z);if(d>45&&(!shop||d<shop.d))shop={...k,d}}
   let specs=null;if(pond){const q=pond[Math.floor(pond.length/3)];let pcx=0,pcz=0;pond.forEach(p=>{pcx+=p[0];pcz+=p[1]});pcx/=pond.length;pcz/=pond.length;const dx=q[0]-pcx,dz=q[1]-pcz,L=Math.hypot(dx,dz)||1;specs={x:q[0]+dx/L*2.5,z:q[1]+dz/L*2.5}}
   const D={
-    'Morning darshan at Mahadev Mandir':{who:'Pujari ji',g:'man',look:{top:'#f4f1ea',bottom:'#efebe3',hair:'#8f8a83'},title:'Ghanti aur Prasad',guj:'ઘંટ અને પ્રસાદ',reward:21,
+    'Morning darshan at Mahadev Mandir':{who:'Pujari ji',g:'man',kit:'npc_elder_kediyu',look:{top:'#f4f1ea',bottom:'#efebe3',hair:'#8f8a83'},title:'Ghanti aur Prasad',guj:'ઘંટ અને પ્રસાદ',reward:21,
       lines:[['Pujari ji','Jai Mahadev, Raju beta! Aaj der se aaya?'],['Raju','Sorry Pujari ji, alarm hi nahi baja.'],['Pujari ji','Chal, pehle ghanti baja. Phir prasad milega.']],
       legs:mah?[{bell:true,x:mah.x,z:mah.z,r:6,txt:'Ring the temple bell · walk into the mandir and '+(isTouch?'tap Use':'press E')}]:[{back:true,r:4,txt:'Talk to Pujari ji'}],
       done:[['Pujari ji','Shabaash. Ye le prasad, aur ye ₹21. Mummy ko pranam bolna.']]},
-    'Cutting cha at the kitli by the highway':{who:'Kanu kaka',g:'man',look:{top:'#e9d8a6',bottom:'#3a3a3c'},title:'Garam Chai Express',guj:'ગરમ ચા',reward:30,time:60,
-      lines:[['Kanu kaka','Aavo Raju! Ek cutting?'],['Raju','Haan kaka, ekdum kadak.'],['Kanu kaka','Pehle ek kaam kar. Highway pe truck waale bhai ko ye chai de aa.'],['Kanu kaka','Ek minute mein! Thandi chai koi nahi peeta.']],
+    'Cutting cha at the kitli by the highway':{who:'Kanu kaka',g:'man',kit:'npc_chaiwala',look:{top:'#e9d8a6',bottom:'#3a3a3c'},title:'Garam Chai Express',guj:'ગરમ ચા',reward:30,time:90,
+      lines:[['Kanu kaka','Aavo Raju! Ek cutting?'],['Raju','Haan kaka, ekdum kadak.'],['Kanu kaka','Pehle ek kaam kar. Highway pe truck waale bhai ko ye chai de aa.'],['Kanu kaka','Dedh minute mein! Thandi chai koi nahi peeta.']],
       legs:truck?[{x:truck.x,z:truck.z,r:7,txt:'Take the chai to the truck driver on the highway'},{back:true,r:4,txt:'Back to Kanu kaka'}]:[{back:true,r:4,txt:'Talk to Kanu kaka'}],
       done:[['Kanu kaka','Waah, ekdum garam pahunchi! Ye le ₹30, aur tera cutting free.']]},
-    'Meet friends at the gam chowk':{who:'Jignesh',g:'man',look:{top:'#c84b31',bottom:'#26365e',shoes:'#e9e6df'},title:'Bat Bhool Gaya',guj:'બેટ ભૂલી ગયો',reward:50,time:180,
+    'Meet friends at the gam chowk':{who:'Jignesh',g:'man',kit:'npc_man_kurta',look:{top:'#c84b31',bottom:'#26365e',shoes:'#e9e6df'},title:'Bat Bhool Gaya',guj:'બેટ ભૂલી ગયો',reward:50,time:180,
       lines:[['Jignesh','Oye Raju! Bat kidhar hai?'],['Raju','Bat? Arre... ghar pe reh gaya.'],['Jignesh','Jaldi le aa bhai, match teen minute mein shuru!']],
       legs:[{x:home.x,z:home.z,r:5,txt:'Get the bat from Rane Mansion'},{back:true,r:5,txt:'Bring the bat to Jignesh at the chowk'}],
       done:[['Jignesh','Ab aayega maza! Ye le ₹50, chai-nashta mera taraf se.']]},
-    'Evening walk at Singarva Talav':{who:'Ba',g:'woman',look:{sari:'#f4f1ea',blouse:'#f4f1ea',hair:'#8f8a83'},title:"Ba ka Chashma",guj:'બાનાં ચશ્મા',reward:40,
+    'Evening walk at Singarva Talav':{who:'Ba',g:'woman',kit:'npc_woman_chaniyacholi',look:{sari:'#f4f1ea',blouse:'#f4f1ea',hair:'#8f8a83'},title:"Ba ka Chashma",guj:'બાનાં ચશ્મા',reward:40,
       lines:[['Ba','Raju, beta... mera chashma kahin gir gaya ghaat pe.'],['Raju','Tension mat lo Ba, main dhoondh leta hoon.']],
       legs:specs?[{x:specs.x,z:specs.z,r:3,txt:"Find Ba's glasses by the water",item:true},{back:true,r:4,txt:'Give Ba her glasses'}]:[{back:true,r:4,txt:'Talk to Ba'}],
       done:[['Ba','Jeeta reh beta. Le, ₹40 chocolate ke liye.']]},
-    'Cricket practice at Balaji Academy':{who:'Coach sir',g:'man',look:{top:'#f4f1ea',bottom:'#f4f1ea',shoes:'#e9e6df'},title:'Warm-up Pehle',guj:'પહેલા વોર્મ-અપ',reward:60,time:80,
+    'Cricket practice at Balaji Academy':{who:'Coach sir',g:'man',kit:'npc_man_office',look:{top:'#f4f1ea',bottom:'#f4f1ea',shoes:'#e9e6df'},title:'Warm-up Pehle',guj:'પહેલા વોર્મ-અપ',reward:60,time:80,
       lines:[['Coach sir','Raju! Warm-up ke bina batting nahi.'],['Raju','Kitne round, sir?'],['Coach sir','Ground ke teen flag chhoo ke wapas aa. 80 second!']],
       legs:cri?[0,1,2].map(k=>({x:cri.x+Math.sin(k*2.094+.6)*40,z:cri.z+Math.cos(k*2.094+.6)*40,r:4,txt:'Touch flag '+(k+1)+' of 3',flag:true})).concat([{back:true,r:4,txt:'Back to Coach sir'}]):[{back:true,r:4,txt:'Talk to Coach sir'}],
       done:[['Coach sir','Not bad! Ye le ₹60. Kal se 70 second.']]},
-    'Back home to Rane Mansion before dinner':{who:'Mummy',g:'woman',look:{sari:'#7b2d8e',blouse:'#d4a72c'},title:'Doodh Le Aa',guj:'દૂધ લઈ આવ',reward:25,time:160,
+    'Back home to Rane Mansion before dinner':{who:'Mummy',g:'woman',kit:'npc_woman_saree',look:{sari:'#7b2d8e',blouse:'#d4a72c'},title:'Doodh Le Aa',guj:'દૂધ લઈ આવ',reward:25,time:160,
       lines:[['Mummy','Aa gaya? Kitna ghoomta hai!'],['Raju','Mummy, poore gam ka kaam kiya aaj.'],['Mummy','Achha? Toh ek aur. Kirana se doodh le aa, dinner ke liye.']],
       legs:shop?[{x:shop.fx,z:shop.fz,r:5,txt:'Buy milk at the kirana shop'},{back:true,r:4,txt:'Bring the milk home to Mummy'}]:[{back:true,r:4,txt:'Talk to Mummy'}],
       done:[['Mummy','Mera beta! Ye le ₹25. Chal, haath dho, khana lag gaya.']]}};
   for(const t of TASKS){const d=D[t.t];if(!d)continue;let gx=t.x,gz=t.z;
     if(t.t.startsWith('Meet')||t.t.startsWith('Cutting')){const dx=HOUSE.x-t.x,dz=HOUSE.z-t.z,L=Math.hypot(dx,dz)||1;gx=t.x+dx/L*(t.t.startsWith('Meet')?5.5:2.6);gz=t.z+dz/L*(t.t.startsWith('Meet')?5.5:2.6)}
-    t.m=d;d.gx=gx;d.gz=gz;d.npc=makeNpc({g:d.g,look:d.look,x:gx,z:gz,name:d.who})}
+    // stand them on open ground: Kanu kaka's spot, 2.6 m from the kitli towards the house, was on the next house's roof (8 m up)
+    {const sp=freeSpot(gx,gz);gx=sp[0];gz=sp[1]}
+    t.m=d;d.gx=gx;d.gz=gz;d.npc=makeNpc({g:d.g,kit:d.kit,look:d.look,x:gx,z:gz,name:d.who})}
   // little props for legs that need one: Ba's glasses, the coach's flags
   for(const t of TASKS){const d=t.m;if(!d)continue;for(const l of d.legs){if(l.item){const g=new T.Group();const fr=new T.MeshStandardMaterial({color:C('#1a1a1a'),roughness:.4,metalness:.5});
         for(const s of [-1,1]){const r=new T.Mesh(new T.TorusGeometry(.07,.012,6,16),fr);r.position.set(s*.085,0,0);g.add(r)}const b=new T.Mesh(new T.BoxGeometry(.04,.01,.01),fr);g.add(b);
@@ -1409,11 +1438,12 @@ function resetMissions(){M=null;for(const t of TASKS)if(t.m)for(const l of t.m.l
 // where the orange marker points: the person to talk to, or the current goal of a running mission
 function missionTarget(){const t=TASKS[taskIdx];if(!t)return null;if(M&&M.t===t&&M.phase==='run'){const l=t.m.legs[M.leg];if(!l)return null;return l.back?{x:t.m.gx,z:t.m.gz}:{x:l.x,z:l.z}}
   return t.m?{x:t.m.gx,z:t.m.gz}:{x:t.x,z:t.z}}
-function canTalk(){const t=TASKS[taskIdx];if(!t||!t.m||G.scene||(M&&M.phase!=='fail'&&M.t===t))return null;if(FARE.state==='ride')return null;
-  return Math.hypot(P.x-t.m.gx,P.z-t.m.gz)<(P.mode==='walk'?3.2:5)&&Math.abs(P.fs)<2?t:null}
+// r: a wider reach, used where a shop counter stands next to the person (the kitli), so E there talks instead of buying
+function canTalk(r){const t=TASKS[taskIdx];if(!t||!t.m||G.scene||(M&&M.phase!=='fail'&&M.t===t))return null;if(FARE.state==='ride')return null;
+  return Math.hypot(P.x-t.m.gx,P.z-t.m.gz)<(r||(P.mode==='walk'?3.2:5))&&Math.abs(P.fs)<2?t:null}
 function startMission(t){const d=t.m;M={t,phase:'scene',leg:0,left:d.time||0,bells:ST.bells};
   playScene(d.npc,d.lines,()=>{M.phase='run';reveal('Mission',d.title,d.guj);if(AU.ctx){const tt=AU.ctx.currentTime;bell(660,tt,.08);bell(990,tt+.14,.07)}renderTasks()})}
-function finishMission(){const t=M.t,d=t.m;M.phase='outro';playScene(d.npc,d.done,()=>{addMoney(d.reward);t.done=true;taskIdx++;M=null;
+function finishMission(){const t=M.t,d=t.m;M.phase='outro';playScene(d.npc,d.done,()=>{addMoney(d.reward);t.done=true;taskIdx++;saveTasks();M=null;
     {const hn=((G.hourT%24)+24)%24;if(t.hour>hn)G.hourT+=t.hour-hn}reveal('Mission passed','+ ₹'+d.reward,d.guj);
     if(AU.ctx){const tt=AU.ctx.currentTime;bell(880,tt,.1);bell(1320,tt+.12,.08);bell(1760,tt+.26,.07)}renderTasks();if(taskIdx>=TASKS.length)dayDone()})}
 function updateMission(dt){if(!M||M.phase!=='run')return;const t=M.t,d=t.m,l=d.legs[M.leg];
@@ -1426,7 +1456,15 @@ const fmtT=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%6
 function missionLine(){const t=TASKS[taskIdx];if(!t)return null;if(!t.m)return t.t;
   if(M&&M.t===t&&(M.phase==='run')){const l=t.m.legs[M.leg];return t.m.title+' · '+(l?l.txt:'')+(t.m.time?' · ⏱ '+fmtT(M.left):'')}
   if(M&&M.t===t&&M.phase==='fail')return 'Mission failed · talk to '+t.m.who+' to try again';
-  return t.t+' · talk to '+t.m.who}
+  return t.t+' · talk to '+t.m.who+farHint()}
+// The day starts on the riverfront and its first stop is in Singarva, about 12 km east: say how to get there quickly.
+function farHint(){const tg=missionTarget();if(!tg)return '';const d=Math.hypot(P.x-tg.x,P.z-tg.z);if(d<1500)return '';
+  return ' · '+bmFmtD(d)+' away · '+(isTouch?'Menu → Map to travel':'Tab: map, pick it to travel')}
+// mission progress is kept in the browser with the rupees and the patang, so closing the tab does not lose the day
+const TASKKEY='singarva.tasks.v1';
+function saveTasks(){try{localStorage.setItem(TASKKEY,String(taskIdx))}catch(e){}}
+function loadTasks(){let n=0;try{n=parseInt(localStorage.getItem(TASKKEY)||'0',10)||0}catch(e){}n=Math.max(0,Math.min(TASKS.length,n));
+  taskIdx=n;TASKS.forEach((t,i)=>t.done=i<n);if(n>0){const h=TASKS[n-1].hour,hn=((G.hourT%24)+24)%24;if(h>hn)G.hourT+=h-hn}renderTasks()}
 
 // ---- auto-rickshaw fares ----
 const FARE={state:'off',t:0,pax:null,rigs:{},pick:null,dest:null,left:0,fare:0,bumps:0,told:false};
@@ -1485,18 +1523,35 @@ function updateFares(dt){const F=FARE;F.t-=dt;
   if(F.state==='cool'&&F.t<=0){const p=roadside(45,150,P.x,P.z);if(!p){F.t=2;return}const H=paxRig();if(!H){F.state='off';return}
     H.root.position.set(p.x,groundAt(p.x,p.z),p.z);H.wave=true;F.pax=H;F.pick=p;F.state='wait';$('#job').hidden=false;
     if(!F.told){F.told=true;toast('Someone is waving for an auto. Stop next to them.')}}
-  if(F.state==='wait'){const d=Math.hypot(P.x-F.pick.x,P.z-F.pick.z);$('#job').textContent='🛺 Passenger waiting · '+Math.round(d)+' m';
+  if(F.state==='wait'){const d=Math.hypot(P.x-F.pick.x,P.z-F.pick.z);$('#job').textContent='🛺 Passenger waiting · '+dirArrow(F.pick.x,F.pick.z)+' '+Math.round(d)+' m';
     if(d>320){F.pax.root.visible=false;F.state='cool';F.t=1;return}
     if(d<5.5&&Math.abs(P.fs)<2.2){const dst=roadside(220,750,F.pick.x,F.pick.z);if(!dst){F.state='cool';F.t=1;return}
       F.pax.root.visible=false;F.pax.wave=false;F.dest=dst;F.dest.n=placeName(dst.x,dst.z);const dd=Math.hypot(dst.x-F.pick.x,dst.z-F.pick.z);
       F.fare=Math.round(20+dd*.06);F.left=Math.round(dd/7.5+25);F.bumps=0;F.state='ride';{const ln=pick(PAXLINES).replace('{d}',F.dest.n);toast(ln[0].toUpperCase()+ln.slice(1))}if(AU.ctx)bell(990,AU.ctx.currentTime,.06)}}
   if(F.state==='ride'){F.left-=dt;const d=Math.hypot(P.x-F.dest.x,P.z-F.dest.z);
-    $('#job').textContent='🛺 '+F.dest.n+' · '+Math.round(d)+' m · ⏱ '+fmtT(F.left)+' · ₹'+F.fare;$('#job').classList.toggle('late',F.left<=0);
+    $('#job').textContent='🛺 '+F.dest.n+' · '+dirArrow(F.dest.x,F.dest.z)+' '+Math.round(d)+' m · ⏱ '+fmtT(F.left)+' · ₹'+F.fare;$('#job').classList.toggle('late',F.left<=0);
     if(d<7&&Math.abs(P.fs)<2.5){let pay=F.left>0?F.fare+Math.min(Math.round(F.left*.5),Math.round(F.fare*.5)):Math.round(F.fare*.6),tip=pay-F.fare;pay=Math.max(10,pay-F.bumps*5);
       addMoney(pay);toast(F.left<=0?'Late! Half fare: ₹'+pay:F.bumps?'Fare ₹'+pay+' (bumpy ride, less tip)':'Fare ₹'+F.fare+' + tip ₹'+tip+'. Ekdum smooth!');
       const H=F.pax;if(H){H.root.position.set(F.dest.x,groundAt(F.dest.x,F.dest.z),F.dest.z);H.root.visible=true;setTimeout(()=>{if(F.state!=='wait')H.root.visible=false},3500)}
       F.state='cool';F.t=4;$('#job').classList.remove('late');$('#job').textContent='🛺 Looking for the next passenger…'}}}
-function fareTarget(){const F=FARE;return F.state==='wait'?F.pick:F.state==='ride'?F.dest:null}
+// which way to turn for a point, from where Raju faces (forward is sin h, cos h; a positive angle is to the left)
+function dirArrow(x,z){let a=Math.atan2(x-P.x,z-P.z)-P.h;a=((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+  return ['↓','↘','→','↗','↑','↖','←','↙','↓'][Math.round((a+Math.PI)/(Math.PI/4))]}
+function fareTarget(){const F=FARE;return F.state==='wait'?F.pick:F.state==='ride'?F.dest:JOB.on?JOB.dest:null}
+// ---- chai deliveries: once his mission is done, Kanu kaka always has another cutting to send somewhere in the gam ----
+// Walk (or ride) it there before it goes cold; the pay grows with the distance, and every fifth one in a row adds a bonus.
+const JOB={on:false,dest:null,left:0,pay:0,streak:0};
+function jobGiver(){const t=TASKS.find(k=>k.t.startsWith('Cutting'));return t&&t.done&&t.m&&t.m.npc?t.m:null}
+function jobOffer(){if(JOB.on||G.scene||(M&&M.phase==='run')||FARE.state==='ride'||FARE.state==='wait')return null;const d=jobGiver();if(!d)return null;
+  return Math.hypot(P.x-d.gx,P.z-d.gz)<(P.mode==='walk'?3.4:5)&&Math.abs(P.fs)<2?d:null}
+function jobStart(d){const q=roadside(110,330,d.gx,d.gz);if(!q){toast('Kanu kaka: "Abhi koi order nahi, thodi der mein aana."');return}
+  const dist=Math.hypot(q.x-d.gx,q.z-d.gz);JOB.dest={x:q.x,z:q.z,n:placeName(q.x,q.z)};JOB.left=Math.round(dist/4.2+20);JOB.pay=Math.round(15+dist*.08);JOB.on=true;
+  toast('Kanu kaka: "Ek cutting '+JOB.dest.n+' pe de aa. Garam garam!"');if(AU.ctx)bell(990,AU.ctx.currentTime,.06)}
+function updateJob(dt){if(!JOB.on)return;const e=$('#job');JOB.left-=dt;const d=Math.hypot(P.x-JOB.dest.x,P.z-JOB.dest.z);
+  if(FARE.state!=='ride'&&FARE.state!=='wait'){e.hidden=false;e.textContent='☕ Chai for '+JOB.dest.n+' · '+dirArrow(JOB.dest.x,JOB.dest.z)+' '+Math.round(d)+' m · ⏱ '+fmtT(JOB.left)+' · ₹'+JOB.pay;e.classList.toggle('late',JOB.left<=0)}
+  if(JOB.left<=0){JOB.on=false;JOB.streak=0;e.hidden=true;e.classList.remove('late');toast('The chai went cold. Kanu kaka has another one waiting.');return}
+  if(d<6){JOB.on=false;JOB.streak++;const bonus=JOB.streak%5===0?50:0;addMoney(JOB.pay+bonus);ST.jobs=(ST.jobs||0)+1;e.hidden=true;
+    toast(bonus?'Delivered! ₹'+JOB.pay+' + ₹50 for five in a row':'Delivered, still hot! ₹'+JOB.pay+' · back to Kanu kaka for another');if(AU.ctx){const t=AU.ctx.currentTime;bell(1319,t,.07);bell(1760,t+.1,.06)}}}
 
 // ================= FIELDS, TALAV BOAT AND TRAFFIC POLICE =================
 // ---- farm fields on the open land of the region (generated by map/build_fill.py) ----
@@ -1607,9 +1662,11 @@ function updateNearby(){nearUse=null;const pr=$('#prompt');
   else if(Math.abs(P.fs)<1.2&&G.phase==='play')nearUse={k:'exit',key:'Enter',txt:'get out and walk'};
   {const st=marketStall();if(st)nearUse={k:'food',item:'dish',st,price:st.price,key:'E',txt:'buy '+st.name+' · ₹'+st.price}}
   {const bb=busToBoard();if(bb)nearUse={k:'bus',b:bb,key:'E',txt:'board the bus to '+bb.r.stops[(bb.next+1)%bb.r.stops.length].name+' · ₹'+bb.r.fare}}
-  if(P.mode==='walk'&&G.phase==='play'&&!nearUse){if(TEA&&Math.hypot(P.x-TEA.x,P.z-TEA.z)<4.5)nearUse={k:'food',item:'chai',price:10,key:'E',txt:'buy cutting chai · ₹10'};
+  // the stall's counter reaches 4.5 m, further than talking (3.2 m): while someone there has a mission waiting, E talks to them
+  if(P.mode==='walk'&&G.phase==='play'&&!nearUse){if(TEA&&Math.hypot(P.x-TEA.x,P.z-TEA.z)<4.5){const tk=canTalk(7.5);nearUse=tk?{k:'talk',t:tk,key:'E',txt:'talk to '+tk.m.who}:{k:'food',item:'chai',price:10,key:'E',txt:'buy cutting chai · ₹10'}}
     else for(const q of KIRANA)if(Math.hypot(P.x-q.fx,P.z-q.fz)<3){nearUse={k:'food',item:'snack',price:20,key:'E',txt:'buy a samosa · ₹20'};break}}
   {const tk=canTalk();if(tk)nearUse={k:'talk',t:tk,key:'E',txt:'talk to '+tk.m.who}}
+  {const jd=jobOffer();if(jd)nearUse={k:'job',d:jd,key:'E',txt:'take a chai delivery from Kanu kaka'}}
   {const st=nearSeat();if(st&&(!nearUse||st.d<1))nearUse={k:'sit',s:st,key:'E',txt:'sit down'}}
   if(!nearUse&&G.phase==='play'){const mo=metroNear();if(mo)nearUse={k:'metro',mo,key:'E',txt:'metro to '+mo.nx.name+' · towards '+mo.end.name+' · ₹'+METRO.fare}}
   if(!nearUse&&G.phase==='play'){const st=stopNear();if(st)nearUse={k:'busstop',st,key:'E',txt:'bus to '+st.r.stops[(st.i+1)%st.r.stops.length].name+' · '+st.r.name+' · ₹'+st.r.fare}}
@@ -1620,7 +1677,7 @@ function updateNearby(){nearUse=null;const pr=$('#prompt');
   if(BUSR.riding){const b=BUSR.riding,cur=b.r.stops[b.next].name;nearUse={k:'busride',key:'E',txt:b.state==='dwell'?'get off at '+cur:BUSR.req?'stay on the bus':'get off at the next stop · '+cur}}
   let si;if(nearUse&&G.phase==='play'&&!bmOpen){pr.textContent=(isTouch?'Tap Use':'Press '+(nearUse.key||'E'))+' · '+nearUse.txt;pr.hidden=false}else pr.hidden=true;
   updateTasks()}
-function useNearby(){if(!nearUse)return;if(nearUse.k==='busstop'){busCall(nearUse.st);return}if(nearUse.k==='metro'){metroBoard(nearUse.mo);return}if(nearUse.k==='metroride'){metroRideUse();return}if(nearUse.k==='brts'){brtsRide(nearUse.i);return}if(nearUse.k==='sit'){sitDown(nearUse.s);return}if(nearUse.k==='stand'){standUp();return}if(nearUse.k==='busride'){busRideUse();return}if(nearUse.k==='bus'){boardBus(nearUse.b);return}if(nearUse.k==='food'){buyFood(nearUse);return}if(nearUse.k==='talk'){startMission(nearUse.t);return}if(nearUse.k==='boat'){boardBoat();return}if(nearUse.k==='ashore'){leaveBoat();return}if(nearUse.k==='show'){RF.useShow(nearUse.s);return}if(nearUse.k==='vehicle'){enterParked(nearUse.v);return}if(nearUse.k==='exit'){exitVehicle();return}if(nearUse.k==='scooter'){parkedScooter.visible=false;setMode('scooter',true);P.x=parkedScooter.position.x;P.z=parkedScooter.position.z;P.h=parkedScooter.rotation.y;toast('Activa started. Helmet on.')}
+function useNearby(){if(!nearUse)return;if(nearUse.k==='busstop'){busCall(nearUse.st);return}if(nearUse.k==='metro'){metroBoard(nearUse.mo);return}if(nearUse.k==='metroride'){metroRideUse();return}if(nearUse.k==='brts'){brtsRide(nearUse.i);return}if(nearUse.k==='sit'){sitDown(nearUse.s);return}if(nearUse.k==='stand'){standUp();return}if(nearUse.k==='busride'){busRideUse();return}if(nearUse.k==='bus'){boardBus(nearUse.b);return}if(nearUse.k==='food'){buyFood(nearUse);return}if(nearUse.k==='talk'){startMission(nearUse.t);return}if(nearUse.k==='job'){jobStart(nearUse.d);return}if(nearUse.k==='boat'){boardBoat();return}if(nearUse.k==='ashore'){leaveBoat();return}if(nearUse.k==='show'){RF.useShow(nearUse.s);return}if(nearUse.k==='vehicle'){enterParked(nearUse.v);return}if(nearUse.k==='exit'){exitVehicle();return}if(nearUse.k==='scooter'){parkedScooter.visible=false;setMode('scooter',true);P.x=parkedScooter.position.x;P.z=parkedScooter.position.z;P.h=parkedScooter.rotation.y;toast('Activa started. Helmet on.')}
   else if(nearUse.k==='bell'){ST.bells++;if(AU.ctx){const t=AU.ctx.currentTime;for(let k=0;k<3;k++){bell(1180,t+k*.45,.18);bell(1770,t+k*.45,.08)}}}}
 
 // ---------- minimap ----------
@@ -2379,10 +2436,13 @@ const keys={};let jumpPressed=false,hornPressed=false;
 const TOUCH={x:0,y:0,on:false,jump:false};
 
 // ================= TIME OF DAY =================
-const hzRT=new T.WebGLRenderTarget(16,8),hzCam=new T.PerspectiveCamera(50,2,.1,100),hzBuf=new Uint8Array(16*8*4),fogCol=new T.Color();
-function sampleHorizon(){let r=0,g=0,b=0,n=0;for(let k=0;k<4;k++){const a=k*Math.PI/2+.4;hzCam.position.set(0,0,0);hzCam.lookAt(Math.sin(a),.05,Math.cos(a));hzCam.updateMatrixWorld();
-  renderer.setRenderTarget(hzRT);renderer.render(skyScene,hzCam);renderer.readRenderTargetPixels(hzRT,0,3,16,2,hzBuf);
-  for(let i=0;i<32;i++){r+=hzBuf[i*4];g+=hzBuf[i*4+1];b+=hzBuf[i*4+2];n++}}renderer.setRenderTarget(null);fogCol.setRGB(r/n/255,g/n/255,b/n/255)}
+// the four horizon views are drawn side by side into one 64x8 strip and read back once (a readback makes the CPU wait for the GPU)
+const hzRT=new T.WebGLRenderTarget(64,8),hzCam=new T.PerspectiveCamera(50,2,.1,100),hzBuf=new Uint8Array(64*2*4),fogCol=new T.Color();
+function sampleHorizon(){let r=0,g=0,b=0,n=0;renderer.setRenderTarget(hzRT);
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+.4;hzCam.position.set(0,0,0);hzCam.lookAt(Math.sin(a),.05,Math.cos(a));hzCam.updateMatrixWorld();
+    hzRT.viewport.set(k*16,0,16,8);renderer.setRenderTarget(hzRT);renderer.render(skyScene,hzCam)}
+  hzRT.viewport.set(0,0,64,8);renderer.readRenderTargetPixels(hzRT,0,3,64,2,hzBuf);
+  for(let i=0;i<128;i++){r+=hzBuf[i*4];g+=hzBuf[i*4+1];b+=hzBuf[i*4+2];n++}renderer.setRenderTarget(null);fogCol.setRGB(r/n/255,g/n/255,b/n/255)}
 function applyTime(h,force){
   const th=(h-6)/12*Math.PI;sunDir.set(Math.cos(th)*.92,Math.sin(th)*.8,Math.sin(th)*.42+.08).normalize();
   const e=sunDir.y;SU.sunPosition.value.copy(sunDir);
@@ -2403,10 +2463,13 @@ function applyTime(h,force){
   bloom.threshold=lerp(BLOOM_THRESH_DAY,BLOOM_THRESH_NIGHT,night);  // so lamps and windows actually glow after dark
   GU.uTint.value.set(lerp(lerp(1,1.04,gold),.86,night),lerp(1,.95,night),lerp(lerp(1,.96,gold),1.14,night));
   bUni.uNight.value=sstep(.05,-.12,e);
-  if(force||Math.abs(h-G.fogHour)>.05){sampleHorizon();scene.fog.color.copy(fogCol).lerp(new T.Color(.012,.016,.03),sstep(.3,.9,night));G.fogHour=h}
+  // While the clock slides (T, timelapse) these two ran almost every frame: sampleHorizon reads pixels back from the GPU (a stall
+  // each time) and fromScene rebuilds the sky reflection. Now they run every half second / two seconds while it moves, then once more when it stops.
+  const moving=G.lapse||Math.abs(G.hourT-G.hour)>.03,settled=G.wasMoving&&!moving;G.wasMoving=moving;
+  if(force||settled||(Math.abs(h-G.fogHour)>.05&&(!moving||G.time-(G.fogT||0)>.5))){sampleHorizon();G.fogT=G.time;scene.fog.color.copy(fogCol).lerp(new T.Color(.012,.016,.03),sstep(.3,.9,night));G.fogHour=h}
   // phones draw a shorter distance (see NEAR_R / LOD_FAR / the tree and traffic rings), so their haze is thicker to hide the edge
   scene.fog.density=lerp(.0007,.00085,gold)*lerp(1,.85,night)*(IS_PHONE?3.2:1);
-  if(force||(Math.abs(h-G.envHour)>.25&&G.time-G.envT>.6)){const n=pmrem.fromScene(skyScene,0,.1,100);if(envRT)envRT.dispose();envRT=n;scene.environment=n.texture;G.envHour=h;G.envT=G.time}
+  if(force||settled||(Math.abs(h-G.envHour)>.25&&G.time-G.envT>(moving?2:.6))){const n=pmrem.fromScene(skyScene,0,.1,100);if(envRT)envRT.dispose();envRT=n;scene.environment=n.texture;G.envHour=h;G.envT=G.time}
   stars.material.opacity=night*.95;moonSpr.visible=night>.05;moonSpr.material.opacity=night;
   const n2=bUni.uNight.value;if(RF)RF.night(n2,sc,e);
   lampHeads.material.color.setRGB(lerp(.55,7,n2),lerp(.55,4.6,n2),lerp(.55,2.4,n2));lampPools.material.opacity=n2*.85;
@@ -2580,13 +2643,15 @@ function updateCamera(dt){
 }
 
 let revealTO=0,toastTO=0;
-function reveal(a,b,c){const r=$('#reveal');r.querySelector('.r0').textContent=a;r.querySelector('.r1').textContent=b;r.querySelector('.r2').textContent=c;r.classList.add('on');clearTimeout(revealTO);revealTO=setTimeout(()=>r.classList.remove('on'),3200)}
+function reveal(a,b,c){if(G.scene)return;const r=$('#reveal');r.querySelector('.r0').textContent=a;r.querySelector('.r1').textContent=b;r.querySelector('.r2').textContent=c;r.classList.add('on');clearTimeout(revealTO);revealTO=setTimeout(()=>r.classList.remove('on'),3200)}
 function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('on'),2600)}
 function updateHUD(dt){updateHint();drawBubbles(dt);if(G.hudMode!==P.mode){G.hudMode=P.mode;document.body.classList.toggle('walking',P.mode==='walk');$('#tJump').textContent=P.mode==='walk'?'Jump':'Brake'}
-  const kmh=Math.round(Math.abs(P.fs)*3.6);$('#spd').textContent=kmh;$('#arc').setAttribute('stroke-dasharray',`${Math.min(245,kmh/(MODES[P.mode].max*3.6)*245)} 400`);
+  // on foot the forward speed (fs) stays 0, the body moves by vx/vz: read that, so walking and running show on the dial
+  const kmh=Math.round((P.mode==='walk'?Math.hypot(P.vx,P.vz):Math.abs(P.fs))*3.6);$('#spd').textContent=kmh;$('#arc').setAttribute('stroke-dasharray',`${Math.min(245,kmh/(MODES[P.mode].max*3.6)*245)} 400`);
   G.locT-=dt;if(G.locT<0){G.locT=.3;const L=locate();$('#locName').textContent=L[0];$('#locArea').textContent=L[1];
     if(L[3]!==G.revealKey){if(G.pendKey===L[3]){G.pendT-=.3;if(G.pendT<0){G.revealKey=L[3];if(!L[3].startsWith('a')||G.revealCount++%1===0)reveal(L[3].startsWith('b')?'Now crossing':L[3].startsWith('a')?'Entering':'Arriving at',L[3].startsWith('a')?L[3].slice(1):L[0],L[2])}}else{G.pendKey=L[3];G.pendT=.9}}}
-  drawMap()}
+  // the minimap is a 2D canvas redrawn from scratch: 20 times a second on phones (30 elsewhere) is plenty and frees the frame
+  G.mapT=(G.mapT||0)-dt;if(G.mapT<=0){G.mapT=IS_PHONE?1/20:1/30;drawMap()}}
 G.revealCount=0;
 
 // ================= INPUT =================
@@ -2653,10 +2718,13 @@ $('#pRestart').addEventListener('click',()=>{pausePanel(false);newDay();toast('A
 $('#pQuit').addEventListener('click',()=>location.reload());
 // ---------- places: pick one on the full map to travel there (a short fade, then "Welcome to …") ----------
 const PLACES=[];
+// Where travel to a task lands. The kitli's point is the stall's centre, under its canopy (Raju hidden, the camera above the roof):
+// land 2.2 m in front of Kanu kaka instead, on the side away from the stall.
+function taskSpot(t){if(t&&t.m&&t.t.startsWith('Cutting')){const dx=t.m.gx-t.x,dz=t.m.gz-t.z,L=Math.hypot(dx,dz)||1;return {x:t.m.gx+dx/L*2.2,z:t.m.gz+dz/L*2.2}}return {x:t.x,z:t.z}}
 function buildPlaces(){const T=t=>TASKS.find(k=>k.t.startsWith(t)),add=(name,guj,desc,x,z,exact,h)=>{if(isFinite(x)&&isFinite(z))PLACES.push({name,guj,desc,x,z,exact,h})};
   const h=T('Back home');add('Rane Mansion','રાણે મેન્શન','Home · society lane',h?h.x:HOUSE.x,h?h.z:HOUSE.z,!!h);
   const m=T('Morning darshan');if(m)add('Mahadev Mandir','મહાદેવ મંદિર','Darshan and the temple bell',m.x,m.z,true);
-  const c=T('Cutting cha');if(c)add('Cha ni kitli','ચા ની કીટલી','Cutting chai by the highway',c.x,c.z,true);
+  const c=T('Cutting cha');if(c){const q=taskSpot(c);add('Cha ni kitli','ચા ની કીટલી','Cutting chai by the highway',q.x,q.z,true,c.m?Math.atan2(c.m.gx-q.x,c.m.gz-q.z):undefined)}
   const k=T('Meet friends');if(k)add('Gam Chowk','ગામ ચોક','The chabutro and friends',k.x,k.z,true);
   const w=T('Evening walk');if(w)add('Singarva Talav','સિંગરવા તળાવ','Lake walk and the boat',w.x,w.z,true);
   const r=T('Cricket practice');if(r)add('Balaji Cricket Academy','બાલાજી ક્રિકેટ','Practice before dark',r.x,r.z,true);
@@ -2666,12 +2734,17 @@ function buildPlaces(){const T=t=>TASKS.find(k=>k.t.startsWith(t)),add=(name,guj
   landmarkCards(add);
   for(const t of TASKS){const q=PLACES.find(q=>q.x===t.x&&q.z===t.z);if(q)q.task=t}}   /* the rail beside the map (bmRail) lists them when the map opens */
 // nearest open ground at walking height (not a roof, a chabutro or the lake), searching outwards up to 12 m
-function freeSpot(x,z){for(let r=0;r<=12;r+=1.5)for(let a=0;a<6.3;a+=r?.45:7){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r,q=probe(px,pz,1.5,1.2);
-    if(!q.blocked&&isFinite(q.ground)&&q.ground<1.4&&!inPond(px,pz))return [px,pz,Math.max(q.ground,-.5)]}return [x,z,0]}
+// chairs and market tables have no colliders, so a landing spot also keeps 1.9 m clear of every seat (Manek Chowk put Raju in a table)
+const nearChair=(x,z)=>{for(const s of SEATS)if((s.x-x)**2+(s.z-z)**2<3.6)return true;return false};
+function freeSpot(x,z){for(let r=0;r<=16;r+=1.5)for(let a=0;a<6.3;a+=r?.45:7){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r,q=probe(px,pz,1.5,1.2);
+    if(!q.blocked&&isFinite(q.ground)&&q.ground<1.4&&!inPond(px,pz)&&!nearChair(px,pz))return [px,pz,Math.max(q.ground,-.5)]}return [x,z,0]}
+// the chase camera sits 6 m behind Raju: after a jump, turn him until that space is open, or a wall behind pulls the camera onto his head
+const camRoom=(x,z,y,h)=>{for(let d=1.5;d<=6;d+=1.5)if(probe(x-Math.sin(h)*d,z-Math.cos(h)*d,y+2.4,0).blocked)return d-1.5;return 6};
+function openHeading(x,z,y,h0){let best=h0,bd=-1;for(let i=0;i<16;i++){const h=h0+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/8,d=camRoom(x,z,y,h);if(d>=6)return h;if(d>bd){bd=d;best=h}}return best}
 function travelTo(q){if(G.scene||BOAT.on){toast(BOAT.on?'Go ashore first':'Finish the scene first');return}
   let x=q.x,z=q.z;if(!q.exact&&NAV.nodes){const n=navNearest(x,z);if(n>=0){x=NAV.nodes.X[n];z=NAV.nodes.Z[n]}}
   openBigMap(false);const f=$('#fadeOv');f.classList.add('on');
-  setTimeout(()=>{if(METRO.ride)metroEnd();if(BUSR.riding)busEnd();cityBuildAround(x,z);const sp=freeSpot(x,z);x=sp[0];z=sp[1];Object.assign(P,{x,z,y:sp[2],vx:0,vz:0,vy:0,fs:0});if(q.h!==undefined)P.h=q.h;P.safe={x:P.x,y:P.y,z:P.z,h:P.h};CAM.yaw=P.h;
+  setTimeout(()=>{if(METRO.ride)metroEnd();if(BUSR.riding)busEnd();cityBuildAround(x,z);const sp=freeSpot(x,z);x=sp[0];z=sp[1];Object.assign(P,{x,z,y:sp[2],vx:0,vz:0,vy:0,fs:0});P.h=openHeading(x,z,sp[2],q.h!==undefined?q.h:P.h);P.safe={x:P.x,y:P.y,z:P.z,h:P.h};CAM.yaw=P.h;
     CAM.pos.set(P.x-Math.sin(P.h)*6,P.y+3,P.z-Math.cos(P.h)*6);CAM.look.set(P.x,P.y+1.4,P.z);updateLOD(true);f.classList.remove('on');toast('Welcome to '+q.name)},300)}
 // ---------- villagers answer back when Raju runs or rides into them ----------
 const BUMP_WALK=['Arey, joine chal ne!','Aankh kya che, bhai?','Dhyan thi, dikra!','Oye hero, aaram thi!','Kem dhakka maare che?','Rasto aakho taro nathi!','Dhire, dhire!'];
@@ -2829,7 +2902,7 @@ if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
   $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='bTime')setTimeout(()=>document.body.classList.remove('toolsOpen'),150)});
   $('#modes').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>document.body.classList.remove('modesOpen'),150)});
   const tj=$('#tJump');tj.addEventListener('pointerdown',()=>{TOUCH.jump=true;jumpPressed=true});tj.addEventListener('pointerup',()=>TOUCH.jump=false);tj.addEventListener('pointercancel',()=>TOUCH.jump=false);
-  $('#tHorn').addEventListener('pointerdown',horn);$('#tPunch').addEventListener('pointerdown',()=>fightMove(false));$('#tKick').addEventListener('pointerdown',()=>fightMove(true));$('#tUse').addEventListener('pointerdown',()=>{if(G.scene){nextLine();return}if(nearUse&&['talk','boat','ashore','bell','scooter','show','food','bus','busride','sit','stand','metro','metroride','busstop','brts'].includes(nearUse.k))useNearby();else if(P.mode!=='walk'||nearParked())enterExit();else useNearby()});$('#tSwap').addEventListener('click',()=>{document.body.classList.toggle('modesOpen');document.body.classList.remove('toolsOpen')});$('#tCam').addEventListener('pointerdown',cycleCam);
+  $('#tHorn').addEventListener('pointerdown',horn);$('#tPunch').addEventListener('pointerdown',()=>fightMove(false));$('#tKick').addEventListener('pointerdown',()=>fightMove(true));$('#tUse').addEventListener('pointerdown',()=>{if(G.scene){nextLine();return}if(nearUse&&['talk','job','boat','ashore','bell','scooter','show','food','bus','busride','sit','stand','metro','metroride','busstop','brts'].includes(nearUse.k))useNearby();else if(P.mode!=='walk'||nearParked())enterExit();else useNearby()});$('#tSwap').addEventListener('click',()=>{document.body.classList.toggle('modesOpen');document.body.classList.remove('toolsOpen')});$('#tCam').addEventListener('pointerdown',cycleCam);
   // two fingers on the screen (not the stick) pinch the camera in and out, like the mouse wheel
   const pts=new Map();let pinch=null;const pd=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
   let lt=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(jid===null&&!G.scene&&zoneHit(e)){startAt(e);return}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){pinch={d:pd(),z:CAM.zoom};lt=null;return}lt={x:e.clientX,y:e.clientY,id:e.pointerId}});
@@ -2882,7 +2955,9 @@ function start(){if(G.phase==='play')return;initAudio();if(AU.ctx&&AU.ctx.state=
   G.phase='play';$('#title').classList.add('gone');setTimeout(()=>$('#title').hidden=true,1000);$('#hud').hidden=false;if(isTouch)$('#touch').hidden=false;
   setMode(startMode,true);if(startCar)selectCar(startCar,false);CAM.yaw=P.h;G.swoop=2.2;G.fpsN=0;G.fpsT=0;canvas.focus();
   setTimeout(()=>$('#help').classList.add('fade'),14000);setTimeout(greet,900);ST.t0=performance.now()}
-function greet(){const h=((G.hourT%24)+24)%24;const g=h<11.5?['Good morning','સુપ્રભાત']:h<16?['Good afternoon','શુભ બપોર']:h<19.5?['Good evening','શુભ સાંજ']:['Night in the gam','શુભ રાત્રિ'];reveal('Singarva · સિંગરવા',g[0],g[1])}
+function greet(){const h=((G.hourT%24)+24)%24;const g=h<11.5?['Good morning','સુપ્રભાત']:h<16?['Good afternoon','શુભ બપોર']:h<19.5?['Good evening','શુભ સાંજ']:['Night in the gam','શુભ રાત્રિ'];reveal('Singarva · સિંગરવા',g[0],g[1]);
+  // first stop far away (the day starts on the riverfront): say once how to get there
+  setTimeout(()=>{const t=TASKS[taskIdx];if(G.phase==='play'&&t&&farHint())toast(t.t+' is '+farHint().slice(3))},4200)}
 let quality='high';
 // bloom: lower base strength and a high threshold by day, so only real light sources glow, not the whole midday frame
 const BLOOM_BASE=.28,BLOOM_THRESH_DAY=1.6,BLOOM_THRESH_NIGHT=1.10;
@@ -4555,10 +4630,10 @@ function dayDone(){G.fest=Math.max(G.fest||0,10);setTimeout(showDayCard,3400)}
 function showDayCard(){if(G.phase!=='play')return;const mins=Math.max(1,Math.round((performance.now()-ST.t0)/60000));
   const title=ST.splash>1?'Talav swimmer · the lake knows you well':ST.top*3.6>110?'Highway hero · the whole gam heard you':ST.bumps>6?'Compound-wall tester':ST.walk>ST.ride?'True gam walker · chappals well used':'Activa regular · never walks if it can ride';
   $('#dTitle').textContent=title;const S2=$('#dStats');S2.innerHTML='';
-  for(const [k,v] of [['Time played',mins+' min'],['Top speed',Math.round(ST.top*3.6)+' km/h'],['Walked',fmtM(ST.walk)],['Rode',fmtM(ST.ride)],['Temple bells',ST.bells],['Patang found',patGot+' / '+PAT.length],['Splashes',ST.splash],['Bumps',ST.bumps]]){const d=document.createElement('div'),a=document.createElement('small'),b=document.createElement('b');a.textContent=k;b.textContent=v;d.append(a,b);S2.append(d)}
+  for(const [k,v] of [['Time played',mins+' min'],['Top speed',Math.round(ST.top*3.6)+' km/h'],['Walked',fmtM(ST.walk)],['Rode',fmtM(ST.ride)],['Temple bells',ST.bells],['Patang found',patGot+' / '+PAT.length],['Splashes',ST.splash],['Bumps',ST.bumps],['Chai delivered',ST.jobs||0]]){const d=document.createElement('div'),a=document.createElement('small'),b=document.createElement('b');a.textContent=k;b.textContent=v;d.append(a,b);S2.append(d)}
   if(bmOpen)openBigMap(false);toggleGarage(false);if(G.photo)photoMode(false);$('#daycard').hidden=false;G.cardOpen=true;$('#dRoam').focus()}
 function closeDayCard(){$('#daycard').hidden=true;G.cardOpen=false;canvas.focus()}
-function newDay(){if(METRO.ride)metroEnd();if(BUSR.riding)busEnd();closeDayCard();TASKS.forEach(t=>t.done=false);taskIdx=0;resetMissions();renderTasks();Object.assign(ST,{walk:0,ride:0,top:0,bells:0,splash:0,bumps:0,t0:performance.now()});
+function newDay(){if(METRO.ride)metroEnd();if(BUSR.riding)busEnd();closeDayCard();TASKS.forEach(t=>t.done=false);taskIdx=0;saveTasks();resetMissions();renderTasks();Object.assign(ST,{walk:0,ride:0,top:0,bells:0,splash:0,bumps:0,jobs:0,t0:performance.now()});JOB.on=false;JOB.streak=0;
   PAT.forEach(q=>{q.got=false;q.m.visible=q.ring.visible=true});patGot=0;savePatang();renderPatang();myKite.visible=myStr.visible=false;G.fest=0;clearWaypoint();
   setMode('walk',true);const sp=G.spawn;Object.assign(P,{x:sp.x,y:sp.y||0,z:sp.z,h:sp.h,vx:0,vz:0,vy:0,fs:0,state:'ok'});P.safe={x:sp.x,y:sp.y||0,z:sp.z,h:sp.h};CAM.yaw=sp.h;G.swoop=1.2;
   {const h=((G.hourT%24)+24)%24;G.hourT+=((7.4-h)+24)%24}setTimeout(greet,700)}
@@ -4589,7 +4664,7 @@ function bmRowEl(q,html){const b=document.createElement('button');b.type='button
   bmRows.push({q,d:b.lastChild});const li=document.createElement('li');li.appendChild(b);return li}
 function bmRail(){bmRows=[];const tl=$('#bmToday'),pl=$('#bmPlaces'),hn=((G.hour%24)+24)%24;tl.innerHTML='';pl.innerHTML='';let needle=false;
   const now=()=>{needle=true;const li=document.createElement('li');li.className='bmNow';li.innerHTML='<time id="bmNowT"></time><span class="bmKnot"></span><span>now</span>';tl.appendChild(li)};
-  TASKS.forEach((t,i)=>{if(!needle&&t.hour>hn)now();const q=PLACES.find(q=>q.task===t)||{name:t.t,guj:t.g,x:t.x,z:t.z,exact:true,task:t};
+  TASKS.forEach((t,i)=>{if(!needle&&t.hour>hn)now();const q=PLACES.find(q=>q.task===t)||{name:t.t,guj:t.g,...taskSpot(t),exact:true,task:t};
     const li=bmRowEl(q,`<time>${bmFmtH(t.hour)}</time><span class="bmKnot"></span><span><span class="guj" lang="gu">${t.g}</span><em>${t.t}</em></span>`);li.className=t.done?'done':i===taskIdx?'next':'';tl.appendChild(li)});
   if(!needle)now();
   PLACES.filter(q=>!q.task).map(q=>[Math.hypot(q.x-P.x,q.z-P.z),q]).sort((a,b)=>a[0]-b[0]).forEach(e=>pl.appendChild(bmRowEl(e[1],`<span><span class="guj" lang="gu">${e[1].guj}</span><em><b>${e[1].name}</b>${e[1].desc}</em></span>`)));
@@ -5056,12 +5131,20 @@ function init(){
     if(IS_PHONE&&quality==='high')setQuality('low');
     applyGfx(false);   /* the saved Graphics settings */
     try{renderer.compile(scene,camera)}catch(e){console.warn('shader warm-up',e)}
-    $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;
+    $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}
     if(/[?&]debug/.test(location.search))window.SG={SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK};
     requestAnimationFrame(frame);
   }catch(err){console.error(err);$('#status').textContent='Could not build Ahmedabad: '+err.message}
 }
+// Loading shows how far it has got: megabytes of map data (the files stream in), then the models one by one.
+const LP={got:0,tot:0,files:0,done:0},lpBar=f=>{const b=$('#loadBar');if(b)b.firstChild.style.width=Math.round(Math.min(1,f)*100)+'%'};
+const lpShow=()=>{$('#status').textContent='Downloading the map · '+(LP.got/1e6).toFixed(1)+(LP.tot>=LP.got?' of '+(LP.tot/1e6).toFixed(1):'')+' MB';lpBar(LP.tot>=LP.got?.6*LP.got/LP.tot:.3)};   /* a compressed download reports a smaller size than it delivers: then no total */
+function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw new Error('map file missing');return null}const n=+r.headers.get('content-length')||0;LP.tot+=n;
+    if(!r.body||!r.body.getReader)return r.json();const rd=r.body.getReader(),parts=[];let len=0;
+    const pump=()=>rd.read().then(({done,value})=>{if(done){const all=new Uint8Array(len);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(all))}
+      parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(need)throw e;return null})}
+if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){$('#status').textContent='Loading the 3D models · '+i+' of '+Math.max(i,n);lpBar(.6+.38*i/Math.max(1,n))}};
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
-else fetch('map/singarva.json').then(r=>{if(!r.ok)throw new Error('map file missing');return r.json()}).then(d=>{MAPV=d;$('#status').textContent='Loading the highways around Ahmedabad…';return Promise.all([fetch('map/region.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/riverfront.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/city.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/btypes.json').then(r=>r.ok?r.json():null).catch(()=>null)])}).then(([rd,rfd,cd,bt])=>{MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;$('#status').textContent='Loading the Blender models…';loadAssets(()=>loadPeople(()=>setTimeout(init,40)))}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
+else fetchJSON('map/singarva.json',true).then(d=>{MAPV=d;$('#status').textContent='Loading the highways around Ahmedabad…';return Promise.all([fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json')])}).then(([rd,rfd,cd,bt])=>{MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;$('#status').textContent='Loading the 3D models…';lpBar(.6);loadAssets(()=>loadPeople(()=>setTimeout(init,40)))}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
