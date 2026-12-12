@@ -118,7 +118,7 @@ body.discOn #prompt{transform:translateX(-50%) translateY(-46px)}
 #hint b{color:var(--saffron);font-weight:600}body.touch #hint,body.photo #hint,body.paused #hint{display:none}
 /* pause menu */
 #pause{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100vw - 32px));max-height:calc(100% - 24px);overflow:auto;padding:16px;z-index:17;display:flex;flex-direction:column;gap:7px;pointer-events:auto}
-#pause[hidden]{display:none}
+#pause[hidden]{display:none}body:not(.touch) #pRide{display:none}
 #pause .pHead{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px;display:flex;align-items:baseline;gap:10px}#pause .pHead .guj{font-family:var(--guj);font-size:16px;color:var(--saffron)}
 #pause button{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:10px;padding:10px 14px;font-size:14.5px;font-weight:600;text-align:left;cursor:pointer}
 #pause button:hover{background:rgba(255,159,28,.16)}#pause button.pri{background:var(--saffron);color:#1b1205;border-color:transparent}
@@ -132,24 +132,53 @@ body.bmOpen #touch,body.garageOpen #touch{display:none!important}   /* the stick
 #busInfo{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:9px 16px;font-size:14px;font-weight:600;white-space:nowrap;border-color:rgba(79,163,255,.65)}
 #pause .gfx{display:grid;gap:6px;font-size:13px;margin-top:6px}#pause .gfx[hidden]{display:none}#pause .gfx label{display:flex;justify-content:space-between;align-items:center;gap:10px}#pause .gfx select{background:#1c1f24;color:#f4efe6;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px 6px}#pause .gNote{opacity:.7;font-size:11.5px}#pCredBox{line-height:1.55;font-size:12px}
 /* on the metro: only Use (get off) and looking around; the task card would sit under the ride bar */
-body.metro #joy,body.metro #tJump,body.metro #tSwap,body.metro #tPunch,body.metro #tKick,body.touch.metro #tasks{display:none!important}
+body.metro #joy,body.metro #tJump,body.touch.metro #tasks{display:none!important}
 @media (max-height:500px){body.touch #busInfo{top:calc(44px + env(safe-area-inset-top,0px));font-size:12px;padding:6px 12px}}
 #fadeOv{position:fixed;inset:0;background:#0b0a08;opacity:0;pointer-events:none;transition:opacity .28s;z-index:20}#fadeOv.on{opacity:1}
 .bub{position:fixed;left:0;top:0;padding:6px 11px;border-radius:12px;background:rgba(250,246,238,.96);color:#1b1205;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:9}
 .bub::after{content:'';position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:rgba(250,246,238,.96);border-bottom:0}
 #help.fade{opacity:0}
 #touch{position:fixed;inset:0;z-index:11;pointer-events:none}
-#joy{position:absolute;left:calc(26px + env(safe-area-inset-left,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px));width:130px;height:130px;border-radius:50%;border:2px solid rgba(255,244,228,.25);background:rgba(10,12,16,.3);pointer-events:auto;touch-action:none}
-#knob{position:absolute;left:41px;top:41px;width:48px;height:48px;border-radius:50%;background:rgba(246,239,227,.75)}
-#tbtns{position:absolute;right:calc(190px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;pointer-events:auto}
-#tbtns button{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,244,228,.3);background:rgba(10,12,16,.45);font-size:12px;font-weight:600;touch-action:none}
+#joy{position:absolute;left:calc(26px + env(safe-area-inset-left,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px));width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(255,244,228,.08) 0 34%,rgba(10,12,16,.38) 35% 100%);box-shadow:inset 0 0 0 1.5px rgba(255,244,228,.26),0 8px 24px rgba(0,0,0,.28);pointer-events:auto;touch-action:none}
+#joy::before{content:'';position:absolute;inset:9px;border-radius:50%;border:1px dashed rgba(255,244,228,.17);pointer-events:none}
+#knob{position:absolute;left:41px;top:41px;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fffaf0,#d8cdb9 72%);box-shadow:0 5px 14px rgba(0,0,0,.45),inset 0 -3px 6px rgba(0,0,0,.2)}
+/* ---------- touch action buttons: one column under the right thumb ----------
+   --k scales the column, --cr / --cb are its gap from the right and bottom edges (set per screen shape further down).
+   Top to bottom: View, Horn (only in a vehicle), and the big button in the corner: Jump on foot, the speedometer-brake in a vehicle.
+   Use, Ride, Punch and Kick have no button: tap the prompt to use something, and the ride picker opens from the Menu. */
+body.touch{--k:1.1;--cr:22px;--cb:26px}
+#tbtns{position:absolute;right:calc(var(--cr) + env(safe-area-inset-right,0px));bottom:calc(var(--cb) + env(safe-area-inset-bottom,0px));width:calc(80px*var(--k));display:flex;flex-direction:column;align-items:center;gap:calc(10px*var(--k));pointer-events:none}
+#tbtns button{position:relative;flex:none;width:calc(54px*var(--k));height:calc(54px*var(--k));padding:0;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1.5px*var(--k));color:var(--c,var(--paper));background:radial-gradient(110% 110% at 30% 18%,rgba(255,255,255,.16),rgba(255,255,255,0) 58%),rgba(12,14,19,.6);box-shadow:inset 0 0 0 1.5px var(--r,rgba(255,244,228,.3)),0 6px 16px rgba(0,0,0,.32);pointer-events:auto;touch-action:none;transition:transform .09s ease-out,box-shadow .15s}
+#tbtns svg{width:calc(21px*var(--k));height:calc(21px*var(--k));fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#tbtns .tl{font-family:var(--mono);font-size:calc(8.5px*var(--k));font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1}
+#tbtns #tCam{width:calc(48px*var(--k));height:calc(48px*var(--k));--c:rgba(246,239,227,.86);--r:rgba(255,244,228,.26)}
+#tbtns #tCam svg{width:calc(18px*var(--k));height:calc(18px*var(--k))}
+#tbtns #tCam .tl{font-size:calc(7.5px*var(--k))}
+#tHorn{--c:#ffd87a;--r:rgba(255,209,102,.6)}
+#tbtns #tJump{width:calc(80px*var(--k));height:calc(80px*var(--k));--r:rgba(255,244,228,.45)}
+#tbtns #tJump svg{width:calc(28px*var(--k));height:calc(28px*var(--k))}
+#tbtns #tJump .tl{font-size:calc(9.5px*var(--k))}
+#tbtns button.dn{transform:scale(.9);background:var(--c,var(--paper));color:#14110c;box-shadow:0 0 0 1.5px var(--r,rgba(255,244,228,.3)),0 0 22px var(--r,rgba(255,244,228,.3))}
+/* in a vehicle the corner button IS the speedometer: the dial (in the HUD, right underneath) shows through it,
+   the word Brake sits in the gap of the arc, and holding it turns the dial red */
+body.touch #speedo{right:calc(var(--cr) + env(safe-area-inset-right,0px));bottom:calc(var(--cb) + env(safe-area-inset-bottom,0px));width:calc(80px*var(--k));height:calc(80px*var(--k));border-radius:50%;background:rgba(12,14,19,.6);box-shadow:0 6px 16px rgba(0,0,0,.32)}
+body.touch #speedo>div{transform:translateY(calc(-5px*var(--k)))}
+body.touch #spd{font-size:calc(25px*var(--k))}body.touch #unit{font-size:calc(7px*var(--k));letter-spacing:.1em}
+body.touch:not(.walking) #tJump{background:none;box-shadow:none;justify-content:flex-end}
+body.touch:not(.walking) #tJump svg{display:none}
+body.touch:not(.walking) #tbtns #tJump .tl{color:#ff9d9d;font-size:calc(8px*var(--k));margin-bottom:calc(4px*var(--k))}
+body.touch:not(.walking) #tJump.dn{transform:scale(.94);background:radial-gradient(circle,rgba(230,57,70,.42),rgba(230,57,70,.1) 72%);box-shadow:0 0 0 2px rgba(230,57,70,.85),0 0 24px rgba(230,57,70,.5)}
+body.touch:not(.walking) #tbtns #tJump.dn .tl{color:#fff}
+/* no Use button: the prompt is the button. It says what a tap will do; on foot it breathes so the eye finds it */
+body.touch #prompt{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body.touch #prompt:active{filter:brightness(1.35)}
+body.touch.walking #prompt{animation:promptPulse 1.6s ease-out infinite}
+@keyframes promptPulse{0%{box-shadow:0 0 0 0 rgba(255,159,28,.5)}100%{box-shadow:0 0 0 12px rgba(255,159,28,0)}}
+@media (prefers-reduced-motion:reduce){body.touch.walking #prompt{animation:none}#tbtns button{transition:none}}
 @media (max-width:720px){
   #mapWrap{width:118px;height:118px}
   #speedo{width:118px;height:118px}#spd{font-size:32px}
   #help{display:none}
-  #modes button{padding:7px 9px;font-size:13px}#modes kbd{display:none}
-  #tools{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
-  #tbtns{right:calc(140px + env(safe-area-inset-right,0px))}
   .keys{display:none}
 }
 @media (prefers-reduced-motion:reduce){#title,#reveal,#toast,#help{transition:none}}
@@ -286,21 +315,55 @@ body.scene #hud>*:not(#bars):not(#sub):not(#reveal){visibility:hidden}
 #subLine{font-size:clamp(18px,2.4vw,26px);font-weight:700;line-height:1.3}
 #subHint{margin-top:10px;font:11px/1 var(--mono);opacity:.55;letter-spacing:.08em}
 @media (max-width:720px){#cash{top:calc(144px + env(safe-area-inset-top,0px));font-size:16px}#job{top:auto;bottom:calc(200px + env(safe-area-inset-bottom,0px));font-size:12px}}
+/* the "Today" card is off the screen on every device: the day's plan is on the full map (Tab, or Menu > Map) */
+#tasks{display:none!important}
+/* left buttons: one even column, every button the same width, pinned to the corner */
+#tools{align-items:stretch;gap:5px}
+#tools button{justify-content:flex-start;white-space:nowrap}
+/* ride bar: sits clear of the map credit, which stays on one line under it */
+#modes{bottom:calc(24px + env(safe-area-inset-bottom,0px));white-space:nowrap}
+#credit{white-space:nowrap;max-width:calc(100vw - 16px);overflow:hidden;text-overflow:ellipsis}
+/* messages stay in the lane between the left buttons and the speedometer instead of running across them */
+#toast{max-width:min(720px,calc(100vw - 360px))}
+@media (max-width:620px){#toast{max-width:calc(100vw - 32px)}}
+/* narrower windows: the ride bar drops its key hints before it can reach the buttons or the speedometer... */
+@media (max-width:1120px){#modes kbd{display:none}}
+@media (max-width:940px){#modes button{padding:7px 9px;font-size:13px}#modes .mi{display:none}}
+/* pictures on the ride bar, and every HUD button answers the pointer */
+#modes .mi{font-style:normal;font-size:15px;line-height:1;margin-right:6px}
+#modes button{transition:background-color .15s,transform .09s ease-out}
+#modes button:active{transform:scale(.95)}
+#tools button{transition:background-color .15s,border-color .15s,transform .09s ease-out}
+#tools button:active{transform:scale(.97)}
+/* hover only where there is a pointer that hovers: on a touch screen the highlight would stick to the last button tapped */
+@media (hover:hover){#modes button:hover:not(.on){background:rgba(255,244,228,.1)}#tools button:hover{background:rgba(255,159,28,.16);border-color:rgba(255,159,28,.55)}}
+#tools kbd{display:inline-block;min-width:11px;text-align:center}
+/* ...and only when the three no longer fit side by side do the buttons and the speedometer step up above it */
+@media (max-width:620px){#tools,#speedo{bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
 /* ---------- phones and tablets ---------- */
 body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body.touch button{touch-action:manipulation}
 body.touch #help,body.touch #fps,body.touch .keys{display:none!important}
 .tKeys{display:none}body.touch .tKeys{display:block;font-family:var(--mono);font-size:11.5px;color:var(--mute);line-height:1.7}
-/* phone HUD: tools fold into one menu button, the ride bar opens from the Ride button, vehicle-only bits hide on foot */
+/* phone HUD: the tools and the ride picker fold into the Menu button, vehicle-only bits hide on foot */
 #tMenu{display:none}
-body.touch #tMenu{display:flex;align-items:center;gap:6px;position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:12;border:1px solid var(--line);background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:10px;padding:7px 16px;font-size:12.5px;font-weight:600;touch-action:manipulation}
+body.touch #tMenu{display:flex;align-items:center;gap:7px;position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:12;border:0;background:rgba(12,14,19,.6);box-shadow:inset 0 0 0 1.5px rgba(255,244,228,.24),0 6px 16px rgba(0,0,0,.3);border-radius:999px;padding:8px 16px 8px 12px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;touch-action:manipulation;transition:transform .09s ease-out}
+body.touch #tMenu svg{width:16px;height:16px;fill:none;stroke:var(--saffron);stroke-width:2.2;stroke-linecap:round}
+body.touch #tMenu:active{transform:translateX(-50%) scale(.94)}
+/* the ride picker (Menu > Change ride): six tiles, a picture and a name each, in the middle of the screen; a tap outside closes it */
+body.touch #modes{top:50%;bottom:auto;transform:translate(-50%,-50%);padding:4px;gap:3px;border-radius:16px;box-sizing:border-box;width:min(360px,calc(100vw - 20px))}
+body.touch #modes button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:5px 2px;font-size:10.5px;border-radius:12px}
+body.touch #modes .mi{display:block;font-size:21px;line-height:1.1;margin:0}
+body.touch #modes kbd{display:none}
+body.touch.modesOpen #modes{animation:pickIn .18s ease-out}
+@keyframes pickIn{from{opacity:0;transform:translate(-50%,-42%)}to{opacity:1;transform:translate(-50%,-50%)}}
+@media (prefers-reduced-motion:reduce){body.touch.modesOpen #modes{animation:none}}
 body.touch:not(.toolsOpen) #tools{display:none!important}
 body.touch.toolsOpen #tools{left:50%!important;right:auto!important;transform:translateX(-50%)!important;top:calc(46px + env(safe-area-inset-top,0px))!important;bottom:auto!important;flex-direction:column!important;align-items:stretch!important;z-index:12}
 body.touch.toolsOpen #tools button{justify-content:center;padding:8px 18px!important;font-size:13px!important}
 body.touch:not(.modesOpen) #modes{display:none!important}
 body.touch.modesOpen #modes{z-index:12}
 body.touch.walking #speedo,body.touch.walking #tHorn{display:none!important}
-body.touch:not(.walking) #tPunch,body.touch:not(.walking) #tKick{display:none!important}
 #joy.float{opacity:.85;transition:none}
 .tBtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #fsBtn{display:none;border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:999px;padding:12px 18px;font-weight:700;font-size:15px;margin-top:6px}
@@ -324,15 +387,11 @@ body.ios:not(.standalone) #iosHint{display:block}
   body.touch #heat{top:calc(170px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
   body.touch #tools{left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));top:calc(236px + env(safe-area-inset-top,0px));bottom:auto;flex-direction:row;flex-wrap:wrap;gap:5px}
   body.touch #tools button{padding:5px 8px;font-size:11px;border-radius:8px;white-space:nowrap}body.touch #tools kbd{display:none}
-  body.touch #modes{bottom:calc(52px + env(safe-area-inset-bottom,0px));padding:3px;gap:1px}body.touch #modes button{padding:6px 7px;font-size:11.5px}
   body.touch #tMenu{top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
   body.touch.toolsOpen #tools{top:auto!important;bottom:calc(52px + env(safe-area-inset-bottom,0px))!important}
-  body.touch #speedo{width:96px;height:96px;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(60px + env(safe-area-inset-bottom,0px))}body.touch #spd{font-size:26px}
-  body.touch #joy{left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));width:120px;height:120px}
+  body.touch #joy{left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:120px;height:120px}
   body.touch #knob{left:36px;top:36px;width:44px;height:44px}
-  body.touch #tbtns{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(166px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,56px);gap:8px}
-  body.touch #tbtns button{width:56px;height:56px;font-size:10.5px}
-  body.touch.walking #tbtns{grid-template-columns:repeat(3,56px);bottom:calc(60px + env(safe-area-inset-bottom,0px))}   /* on foot: five buttons in two rows where the speedometer would be */
+  body.touch{--k:1;--cr:12px;--cb:14px}   /* the column goes right down into the corner: the Menu pill sits between it and the stick */
   body.touch #prompt{bottom:calc(300px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px);font-size:13px}
   body.touch #toast{bottom:calc(344px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px);white-space:normal;text-align:center;font-size:13px}
   body.touch #job{top:auto;bottom:calc(390px + env(safe-area-inset-bottom,0px));font-size:12px}
@@ -354,11 +413,7 @@ body.ios:not(.standalone) #iosHint{display:block}
   body.touch #job{top:calc(44px + env(safe-area-inset-top,0px));font-size:12px;padding:6px 12px}
   body.touch #navBox{top:calc(80px + env(safe-area-inset-top,0px));bottom:auto;min-width:0;max-width:calc(100vw - 400px);padding:6px 12px 6px 8px;gap:8px}
   body.touch #navArrow{width:30px;height:30px}body.touch #navDist{font-size:16px}body.touch #navTxt{font-size:12px}body.touch #navLeft{display:none}
-  body.touch #modes{bottom:calc(6px + env(safe-area-inset-bottom,0px));padding:3px;gap:2px}
-  body.touch #modes button{padding:6px 9px;font-size:11.5px;border-radius:8px}body.touch #modes kbd{display:none}
-  body.touch #speedo{width:86px;height:86px;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px))}
-  body.touch #spd{font-size:22px}body.touch #unit{font-size:8.5px}
-  body.touch #prompt{bottom:calc(52px + env(safe-area-inset-bottom,0px));font-size:13px;padding:7px 12px}
+  body.touch #prompt{bottom:calc(52px + env(safe-area-inset-bottom,0px));font-size:13px;padding:7px 12px;max-width:calc(100vw - 300px);text-align:center}
   body.touch #toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));font-size:12.5px;padding:7px 12px;max-width:calc(100vw - 300px);white-space:normal;text-align:center}
   body.touch #reveal{top:16%}body.touch #reveal .r1{font-size:34px}body.touch #reveal .r2{font-size:17px}body.touch #reveal .r0{font-size:10px}
   body.touch #credit{display:none}
@@ -367,9 +422,7 @@ body.ios:not(.standalone) #iosHint{display:block}
   body.touch #garage{max-height:calc(100% - 16px);overflow:auto;padding:12px}
   body.touch #joy{left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:112px;height:112px}
   body.touch #knob{left:32px;top:32px;width:44px;height:44px}
-  body.touch #tbtns{right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(100px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,54px);gap:8px}
-  body.touch.walking #tbtns{grid-template-columns:repeat(3,54px)}   /* on foot: Jump Ride Use / Punch Kick in two rows, clear of the rupee counter */
-  body.touch #tbtns button{width:54px;height:54px;font-size:10.5px}
+  body.touch{--k:.9;--cr:10px;--cb:10px}
   body.touch #title{overflow-y:auto;align-items:flex-start}
   body.touch .tWrap{gap:7px;margin-top:auto;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   body.touch #title h1{font-size:clamp(40px,15vh,84px)}body.touch .guj{font-size:18px}body.touch .lede{font-size:12.5px;line-height:1.4;max-width:62ch}
@@ -385,13 +438,9 @@ body.ios:not(.standalone) #iosHint{display:block}
   body.touch #tasks{top:calc(40px + env(safe-area-inset-top,0px));width:min(230px,30vw);padding:6px 9px}body.touch #taskNow{font-size:11.5px}
   body.touch #patLine{display:none}
   body.touch #locName{font-size:14px}body.touch #locArea{display:none}
-  body.touch #tbtns{bottom:calc(10px + env(safe-area-inset-bottom,0px));grid-template-columns:repeat(3,50px);gap:6px}
-  body.touch.walking #tbtns{grid-template-columns:repeat(3,50px)}
-  body.touch #tbtns button{width:50px;height:50px;font-size:10.5px}
-  body.touch #speedo{width:70px;height:70px;right:calc(126px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px))}body.touch #spd{font-size:19px}
+  body.touch{--k:.8;--cr:8px;--cb:8px}
   body.touch #joy{bottom:calc(10px + env(safe-area-inset-bottom,0px));width:100px;height:100px}body.touch #knob{left:28px;top:28px;width:40px;height:40px}
   body.touch #prompt{bottom:calc(10px + env(safe-area-inset-bottom,0px))}body.touch #toast{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
-  body.touch #modes{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
   body.touch #navBox{top:calc(40px + env(safe-area-inset-top,0px));max-width:calc(100vw - 460px)}
 }
 </style>
@@ -403,7 +452,7 @@ body.ios:not(.standalone) #iosHint{display:block}
   <div id="pause" class="panel" hidden role="dialog" aria-label="Paused">
     <div class="pHead">Paused <span class="guj">વિરામ</span></div>
     <button id="pResume" class="pri">Resume</button>
-    <div class="pGrid"><button id="pMap">Map</button><button id="pGarage">Garage</button><button id="pLook">Shirt</button><button id="pTime">Time</button><button id="pCam">Camera</button><button id="pSound">Sound</button><button id="pShow" class="pri">Showcase</button><button id="pTour">Discover</button><button id="pPhoto">Photo mode</button><button id="pFs" hidden>Full screen</button><button id="pHelp">Controls</button><button id="pGfx">Graphics</button><button id="pCred">Credits</button><button id="pUnstuck">Unstuck</button><button id="pRestart">Restart the day</button><button id="pQuit">Quit to title</button></div>
+    <div class="pGrid"><button id="pMap">Map</button><button id="pGarage">Garage</button><button id="pRide">Change ride</button><button id="pLook">Shirt</button><button id="pTime">Time</button><button id="pCam">Camera</button><button id="pSound">Sound</button><button id="pShow" class="pri">Showcase</button><button id="pTour">Discover</button><button id="pPhoto">Photo mode</button><button id="pFs" hidden>Full screen</button><button id="pHelp">Controls</button><button id="pGfx">Graphics</button><button id="pCred">Credits</button><button id="pUnstuck">Unstuck</button><button id="pRestart">Restart the day</button><button id="pQuit">Quit to title</button></div>
     <div id="pHelpBox" hidden></div>
     <div id="pGfxBox" hidden class="gfx">
       <label>Quality<select id="gQ"><option value="auto">Auto</option><option value="low">Low</option><option value="high">High</option></select></label>
@@ -463,21 +512,21 @@ body.ios:not(.standalone) #iosHint{display:block}
     <div><div id="spd">0</div><div id="unit">km/h</div></div>
   </div>
   <div id="modes" class="panel">
-    <button data-mode="car"><kbd>1</kbd>Car</button>
-    <button data-mode="bike"><kbd>2</kbd>Bike</button>
-    <button data-mode="cycle"><kbd>3</kbd>Cycle</button>
-    <button data-mode="walk"><kbd>4</kbd>Walk</button>
-    <button data-mode="auto"><kbd>5</kbd>Auto</button>
-    <button data-mode="scooter"><kbd>6</kbd>Scooter</button>
+    <button data-mode="car"><kbd>1</kbd><i class="mi" aria-hidden="true">🚗</i><span>Car</span></button>
+    <button data-mode="bike"><kbd>2</kbd><i class="mi" aria-hidden="true">🏍️</i><span>Bike</span></button>
+    <button data-mode="cycle"><kbd>3</kbd><i class="mi" aria-hidden="true">🚲</i><span>Cycle</span></button>
+    <button data-mode="walk"><kbd>4</kbd><i class="mi" aria-hidden="true">🚶</i><span>Walk</span></button>
+    <button data-mode="auto"><kbd>5</kbd><i class="mi" aria-hidden="true">🛺</i><span>Auto</span></button>
+    <button data-mode="scooter"><kbd>6</kbd><i class="mi" aria-hidden="true">🛵</i><span>Scooter</span></button>
   </div>
-  <button id="tMenu" aria-label="Menu: time, car, camera, sound, photo, full screen">☰ Menu</button>
+  <button id="tMenu" aria-label="Menu: time, car, camera, sound, photo, full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14M5 12h14M5 16.5h9"/></svg><span>Menu</span></button>
   <div id="tools">
     <button id="bTime" title="Change time of day (T)"><kbd>T</kbd><span id="clock">07:24</span></button>
     <button id="bCar" title="Open the garage (G)"><kbd>G</kbd><span id="carName">Hatchback</span></button>
     <button id="bCam" title="Change camera (C)"><kbd>C</kbd><span id="camName">Chase cam</span></button>
     <button id="bSound" title="Sound on or off (M)"><kbd>M</kbd><span id="sndName">Sound off</span></button>
     <button id="bPhoto" title="Photo mode (P)"><kbd>P</kbd><span>Photo</span></button>
-    <button id="bFs" title="Full screen"><span>⛶ Full</span></button>
+    <button id="bFs" title="Full screen"><kbd>⛶</kbd><span>Full screen</span></button>
   </div>
   <div id="reveal"><div class="r0"></div><div class="r1"></div><div class="r2"></div></div>
   <div id="toast" class="panel"></div>
@@ -508,13 +557,11 @@ body.ios:not(.standalone) #iosHint{display:block}
 <div id="touch" hidden>
   <div id="joy"><div id="knob"></div></div>
   <div id="tbtns">
-    <button id="tJump">Jump</button>
-    <button id="tHorn">Horn</button>
-    <button id="tSwap">Ride</button>
-    <button id="tUse">Use</button>
-    <button id="tCam">View</button>
-    <button id="tPunch">Punch</button>
-    <button id="tKick">Kick</button>
+    <!-- one column under the right thumb, top to bottom: View, Horn (in a vehicle), and the big corner button
+         (Jump on foot; in a vehicle it is the speedometer, press to brake). To use something, tap the prompt. -->
+    <button id="tCam" aria-label="Change camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h3.6L8.8 6h6.4l1.7 2.5h3.6V19h-17z"/><circle cx="12" cy="13.4" r="3.4"/></svg><span class="tl">View</span></button>
+    <button id="tHorn" aria-label="Horn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5.5 4V6L7 10zM16 9.5a3.6 3.6 0 0 1 0 5M18.6 7a7.2 7.2 0 0 1 0 10"/></svg><span class="tl">Horn</span></button>
+    <button id="tJump" aria-label="Jump, or brake in a vehicle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12 12 6.5 17.5 12M6.5 18.5 12 13l5.5 5.5"/></svg><span class="tl">Jump</span></button>
   </div>
 </div>
 
@@ -554,7 +601,7 @@ body.ios:not(.standalone) #iosHint{display:block}
     </div>
     <div class="tBtns"><button id="go" disabled>Start the day</button><button id="fsBtn">⛶ Full screen</button></div>
     <div id="iosHint">On iPhone: tap Share, then <b>Add to Home Screen</b>, and open Ahmedabad from there to play full screen.</div>
-    <div class="tKeys">Left stick: walk or drive (push all the way to run) · drag the screen: look around · pinch: zoom · Use: talk, buy, sit or stand, get in or out, board or leave the metro, bus and boat · View: camera · Ride: car, bike, cycle, auto, scooter · Jump (Brake in a vehicle) · Punch, Kick · Horn · tap the minimap for the full map · ☰ Menu: map, garage, shirt, time, sound, photo, Unstuck, graphics</div>
+    <div class="tKeys">Left stick: walk or drive (push all the way to run) · drag the screen: look around · pinch: zoom · tap the prompt that pops up: talk, buy, sit or stand, get in or out, board or leave the metro, bus and boat · View: camera · Jump on foot · in a vehicle the speedometer is the brake · Horn · tap the minimap for the full map · ☰ Menu: map, garage, change ride, shirt, time, sound, photo, Unstuck, graphics</div>
     <div id="status">Building Ahmedabad…</div><div id="loadBar" aria-hidden="true"><i></i></div>
     <div class="keys">W A S D walk · Shift run · E use · 1–6 switch ride · C camera · T time · P photo<br>Roads and lake from OpenStreetMap; houses placed from satellite views</div>
   </div>
@@ -780,7 +827,7 @@ function loadShowroom(){let k=0;const next=()=>{if(k>=SHOW.length)return;const s
 function updateShowroom(){nearShow=null;let best=6;
   for(const s of SHOW){if(!s.obj)continue;const driving=P.mode==='car'&&carIdx===s.i;s.obj.visible=!driving;if(s.col)s.col.off=driving;
     const d=Math.hypot(P.x-s.x,P.z-s.z);if(!driving&&d<best&&Math.abs(P.y-W.CITY_Y)<2){best=d;nearShow=s}}
-  const pr=$('#prompt');if(nearShow&&G.phase==='play'){pr.textContent=(isTouch?'Tap Use':'Press E')+' · drive the '+GARAGE[nearShow.i].name;pr.hidden=false}else pr.hidden=true}
+  const pr=$('#prompt');if(nearShow&&G.phase==='play'){pr.textContent=(isTouch?'Tap here':'Press E')+' · drive the '+GARAGE[nearShow.i].name;pr.hidden=false}else pr.hidden=true}
 function useShowroom(){if(!nearShow)return;const s=nearShow;setMode('car',true);selectCar(s.i,false);Object.assign(P,{x:s.x,z:s.z,y:W.CITY_Y,h:s.h,vx:0,vz:0,vy:0,fs:0});CAM.yaw=s.h;CAM.off=0}
 function toggleGarage(force){const gp=$('#garage');const show=force!==undefined?force:gp.hidden;document.body.classList.toggle('garageOpen',!!show);if(isTouch)$('#gClose').textContent='Close';
   if(show){const L=$('#gList');L.innerHTML='';GARAGE.forEach((c,i)=>{const b=document.createElement('button');b.className=(P.mode==='car'&&carIdx===i)?'on':'';
@@ -1399,7 +1446,7 @@ function buildMissions(){const mah=TEMPLES.find(t=>t.name.startsWith('Mahadev'))
   const D={
     'Morning darshan at Mahadev Mandir':{who:'Pujari ji',g:'man',kit:'npc_elder_kediyu',look:{top:'#f4f1ea',bottom:'#efebe3',hair:'#8f8a83'},title:'Ghanti aur Prasad',guj:'ઘંટ અને પ્રસાદ',reward:21,
       lines:[['Pujari ji','Jai Mahadev, Raju beta! Aaj der se aaya?'],['Raju','Sorry Pujari ji, alarm hi nahi baja.'],['Pujari ji','Chal, pehle ghanti baja. Phir prasad milega.']],
-      legs:mah?[{bell:true,x:mah.x,z:mah.z,r:6,txt:'Ring the temple bell · walk into the mandir and '+(isTouch?'tap Use':'press E')}]:[{back:true,r:4,txt:'Talk to Pujari ji'}],
+      legs:mah?[{bell:true,x:mah.x,z:mah.z,r:6,txt:'Ring the temple bell · walk into the mandir and '+(isTouch?'tap the prompt':'press E')}]:[{back:true,r:4,txt:'Talk to Pujari ji'}],
       done:[['Pujari ji','Shabaash. Ye le prasad, aur ye ₹21. Mummy ko pranam bolna.']]},
     'Cutting cha at the kitli by the highway':{who:'Kanu kaka',g:'man',kit:'npc_chaiwala',look:{top:'#e9d8a6',bottom:'#3a3a3c'},title:'Garam Chai Express',guj:'ગરમ ચા',reward:30,time:90,
       lines:[['Kanu kaka','Aavo Raju! Ek cutting?'],['Raju','Haan kaka, ekdum kadak.'],['Kanu kaka','Pehle ek kaam kar. Highway pe truck waale bhai ko ye chai de aa.'],['Kanu kaka','Dedh minute mein! Thandi chai koi nahi peeta.']],
@@ -1675,7 +1722,7 @@ function updateNearby(){nearUse=null;const pr=$('#prompt');
   if(nearBoat())nearUse={k:'boat',key:'E',txt:'take the boat out on the talav'};if(BOAT.on)nearUse={k:'ashore',key:'E',txt:'go ashore'};
   if(METRO.ride){const R=METRO.ride,tr=R.tr;nearUse={k:'metroride',key:'E',txt:tr.state==='dwell'?'get off at '+tr.ln.st[tr.at].name:R.req?'stay on the train':'get off at '+tr.ln.st[tr.next].name}}
   if(BUSR.riding){const b=BUSR.riding,cur=b.r.stops[b.next].name;nearUse={k:'busride',key:'E',txt:b.state==='dwell'?'get off at '+cur:BUSR.req?'stay on the bus':'get off at the next stop · '+cur}}
-  let si;if(nearUse&&G.phase==='play'&&!bmOpen){pr.textContent=(isTouch?'Tap Use':'Press '+(nearUse.key||'E'))+' · '+nearUse.txt;pr.hidden=false}else pr.hidden=true;
+  let si;if(nearUse&&G.phase==='play'&&!bmOpen){pr.textContent=(isTouch?'Tap here':'Press '+(nearUse.key||'E'))+' · '+nearUse.txt;pr.hidden=false}else pr.hidden=true;
   updateTasks()}
 function useNearby(){if(!nearUse)return;if(nearUse.k==='busstop'){busCall(nearUse.st);return}if(nearUse.k==='metro'){metroBoard(nearUse.mo);return}if(nearUse.k==='metroride'){metroRideUse();return}if(nearUse.k==='brts'){brtsRide(nearUse.i);return}if(nearUse.k==='sit'){sitDown(nearUse.s);return}if(nearUse.k==='stand'){standUp();return}if(nearUse.k==='busride'){busRideUse();return}if(nearUse.k==='bus'){boardBus(nearUse.b);return}if(nearUse.k==='food'){buyFood(nearUse);return}if(nearUse.k==='talk'){startMission(nearUse.t);return}if(nearUse.k==='job'){jobStart(nearUse.d);return}if(nearUse.k==='boat'){boardBoat();return}if(nearUse.k==='ashore'){leaveBoat();return}if(nearUse.k==='show'){RF.useShow(nearUse.s);return}if(nearUse.k==='vehicle'){enterParked(nearUse.v);return}if(nearUse.k==='exit'){exitVehicle();return}if(nearUse.k==='scooter'){parkedScooter.visible=false;setMode('scooter',true);P.x=parkedScooter.position.x;P.z=parkedScooter.position.z;P.h=parkedScooter.rotation.y;toast('Activa started. Helmet on.')}
   else if(nearUse.k==='bell'){ST.bells++;if(AU.ctx){const t=AU.ctx.currentTime;for(let k=0;k<3;k++){bell(1180,t+k*.45,.18);bell(1770,t+k*.45,.08)}}}}
@@ -2645,7 +2692,7 @@ function updateCamera(dt){
 let revealTO=0,toastTO=0;
 function reveal(a,b,c){if(G.scene)return;const r=$('#reveal');r.querySelector('.r0').textContent=a;r.querySelector('.r1').textContent=b;r.querySelector('.r2').textContent=c;r.classList.add('on');clearTimeout(revealTO);revealTO=setTimeout(()=>r.classList.remove('on'),3200)}
 function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('on'),2600)}
-function updateHUD(dt){updateHint();drawBubbles(dt);if(G.hudMode!==P.mode){G.hudMode=P.mode;document.body.classList.toggle('walking',P.mode==='walk');$('#tJump').textContent=P.mode==='walk'?'Jump':'Brake'}
+function updateHUD(dt){updateHint();drawBubbles(dt);if(G.hudMode!==P.mode){G.hudMode=P.mode;document.body.classList.toggle('walking',P.mode==='walk');$('#tJump .tl').textContent=P.mode==='walk'?'Jump':'Brake'}
   // on foot the forward speed (fs) stays 0, the body moves by vx/vz: read that, so walking and running show on the dial
   const kmh=Math.round((P.mode==='walk'?Math.hypot(P.vx,P.vz):Math.abs(P.fs))*3.6);$('#spd').textContent=kmh;$('#arc').setAttribute('stroke-dasharray',`${Math.min(245,kmh/(MODES[P.mode].max*3.6)*245)} 400`);
   G.locT-=dt;if(G.locT<0){G.locT=.3;const L=locate();$('#locName').textContent=L[0];$('#locArea').textContent=L[1];
@@ -2891,18 +2938,27 @@ function scOpen(){
 $('#pUnstuck').addEventListener('click',()=>{pausePanel(false);if(METRO.ride||BUSR.riding||BOAT.on){toast(METRO.ride?'Get off the train first':BOAT.on?'Go ashore first':'Get off the bus first');return}if(P.act){P.act=null;clipStop()}resetToSafe();toast('Back on solid ground')});
 // touch
 if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
-  const mv=e=>{const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}TOUCH.x=x;TOUCH.y=y;knob.style.transform=`translate(${x*40}px,${y*40}px)`};
+  // while the stick is hidden (Menu open, map open) it has no size: a finger still moving on it would divide by zero and poison the player's position
+  const mv=e=>{const r=joy.getBoundingClientRect();if(!r.width||!r.height)return;let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}TOUCH.x=x;TOUCH.y=y;knob.style.transform=`translate(${x*40}px,${y*40}px)`};
   joy.addEventListener('pointerdown',e=>{jid=e.pointerId;try{joy.setPointerCapture(jid)}catch(err){}TOUCH.on=true;mv(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)mv(e)});
   const end=()=>{jid=null;TOUCH.on=false;TOUCH.x=TOUCH.y=0;knob.style.transform='';joy.style.left=joy.style.top=joy.style.bottom='';joy.classList.remove('float')};joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
   // floating stick: a touch anywhere in the lower left of the screen puts the stick under the thumb
   const zoneHit=e=>e.clientX<innerWidth*.42&&e.clientY>innerHeight*.34;
   const startAt=e=>{jid=e.pointerId;const w=joy.offsetWidth,h=joy.offsetHeight;joy.style.left=clamp(e.clientX-w/2,4,innerWidth-w-4)+'px';joy.style.top=clamp(e.clientY-h/2,4,innerHeight-h-4)+'px';joy.style.bottom='auto';joy.classList.add('float');TOUCH.on=true;mv(e)};
-  // the six tools fold into the Menu button; the ride bar opens from Ride and closes once a ride is picked
+  // the six tools fold into the Menu button; so does the ride picker, which closes once a ride is picked
   $('#tMenu').addEventListener('click',()=>{document.body.classList.remove('toolsOpen','modesOpen');pausePanel()});
   $('#tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id!=='bTime')setTimeout(()=>document.body.classList.remove('toolsOpen'),150)});
   $('#modes').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>document.body.classList.remove('modesOpen'),150)});
+  // every action button shows it is held (and gives a short tick on phones that can vibrate)
+  document.querySelectorAll('#tbtns button').forEach(b=>{const up=()=>b.classList.remove('dn');b.addEventListener('pointerdown',()=>{b.classList.add('dn');try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(8)}catch(err){}});['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,up))});
   const tj=$('#tJump');tj.addEventListener('pointerdown',()=>{TOUCH.jump=true;jumpPressed=true});tj.addEventListener('pointerup',()=>TOUCH.jump=false);tj.addEventListener('pointercancel',()=>TOUCH.jump=false);
-  $('#tHorn').addEventListener('pointerdown',horn);$('#tPunch').addEventListener('pointerdown',()=>fightMove(false));$('#tKick').addEventListener('pointerdown',()=>fightMove(true));$('#tUse').addEventListener('pointerdown',()=>{if(G.scene){nextLine();return}if(nearUse&&['talk','job','boat','ashore','bell','scooter','show','food','bus','busride','sit','stand','metro','metroride','busstop','brts'].includes(nearUse.k))useNearby();else if(P.mode!=='walk'||nearParked())enterExit();else useNearby()});$('#tSwap').addEventListener('click',()=>{document.body.classList.toggle('modesOpen');document.body.classList.remove('toolsOpen')});$('#tCam').addEventListener('pointerdown',cycleCam);
+  $('#tHorn').addEventListener('pointerdown',horn);
+  // there is no Use button: a tap on the prompt ("Tap here · ...") does what the prompt says
+  $('#prompt').addEventListener('pointerdown',e=>{e.preventDefault();if(G.scene){nextLine();return}if(nearUse&&['talk','job','boat','ashore','bell','scooter','show','food','bus','busride','sit','stand','metro','metroride','busstop','brts'].includes(nearUse.k))useNearby();else if(P.mode!=='walk'||nearParked())enterExit();else useNearby()});
+  // the ride picker opens from Menu > Change ride, and a tap anywhere outside it closes it again
+  $('#pRide').addEventListener('click',()=>{pausePanel(false);document.body.classList.add('modesOpen')});
+  addEventListener('pointerdown',e=>{if(document.body.classList.contains('modesOpen')&&!e.target.closest('#modes'))document.body.classList.remove('modesOpen')},true);
+  $('#tCam').addEventListener('pointerdown',cycleCam);
   // two fingers on the screen (not the stick) pinch the camera in and out, like the mouse wheel
   const pts=new Map();let pinch=null;const pd=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
   let lt=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(jid===null&&!G.scene&&zoneHit(e)){startAt(e);return}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){pinch={d:pd(),z:CAM.zoom};lt=null;return}lt={x:e.clientX,y:e.clientY,id:e.pointerId}});
@@ -4571,7 +4627,7 @@ function exitVehicle(){const mode=P.mode;if(mode==='walk')return;if(Math.abs(P.f
   PARKED.push({mode,obj:o,x:P.x,y:P.y,z:P.z,h:P.h,col,car:mode==='car'?G.carWant:null});
   if(PARKED.length>6){const old=PARKED.shift();scene.remove(old.obj);old.col.off=true}
   Object.assign(P,{x:ex,z:ez,vx:0,vz:0,fs:0});setMode('walk',true);
-  toast(MODES[mode].label+' parked. Walk up to it and '+(isTouch?'tap Use':'press Enter')+' to get back in.')}
+  toast(MODES[mode].label+' parked. Walk up to it and '+(isTouch?'tap the prompt':'press Enter')+' to get back in.')}
 function enterParked(v){const i=PARKED.indexOf(v);if(i<0)return;PARKED.splice(i,1);scene.remove(v.obj);v.col.off=true;
   Object.assign(P,{x:v.x,y:v.y,z:v.z,h:v.h,vx:0,vz:0,vy:0,fs:0});setMode(v.mode,true);if(v.mode==='car'&&v.car!=null&&v.car!==G.carWant)selectCar(v.car,true);CAM.yaw=v.h;
   toast(v.mode==='car'?'Back in the car':v.mode==='auto'?'Back in the auto':'Back on the '+MODES[v.mode].label.toLowerCase())}
