@@ -47,6 +47,27 @@ button:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
 .panel{background:var(--glass);backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);border:1px solid var(--line);border-radius:14px}
 kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;border:1px solid rgba(255,244,228,.3);color:var(--mute);margin-right:6px}
 
+/* ---------- loading screen: Atal Bridge builds itself over the blurred home screen ---------- */
+#boot{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:calc(9vh + 64px);
+  background:rgba(7,8,10,.55);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);transition:opacity .7s ease}
+#boot.out{opacity:0;pointer-events:none}
+.atal{width:min(960px,96vw);max-height:46vh;overflow:visible}
+.atal .ch{fill:none;stroke:var(--paper);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.atal .dg{stroke-width:1.5}.atal .dk{stroke-width:5}
+.atal .pn{fill:var(--c);transform-box:fill-box;transform-origin:50% 0;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
+.atal .pn.on{transform:scale(1)}
+.atal .spark{fill:#fff;filter:drop-shadow(0 0 8px var(--saffron)) drop-shadow(0 0 16px var(--saffron))}
+.atal .rp{stroke:var(--paper);stroke-width:1.5;stroke-linecap:round;opacity:0;animation:atalRp 3.4s ease-in-out infinite}
+@keyframes atalRp{0%{opacity:0;transform:translateX(-14px)}50%{opacity:.45}100%{opacity:0;transform:translateX(14px)}}
+.bootRow{display:flex;gap:12px;font-family:var(--mono);font-size:12px;color:var(--teal)}
+.bootRow b{font-weight:600;color:var(--paper)}
+.bootEye{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--saffron)}
+#bootRetry{margin-top:6px;background:var(--saffron);color:#1b1205;border:0;border-radius:999px;padding:10px 22px;font-weight:800}
+#boot.err .bootRow{color:var(--kite)}
+/* Start the day: beats like a heart once the game is ready */
+#go.ready{animation:goBeat 1.1s ease-in-out infinite}
+@keyframes goBeat{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,159,28,.6)}14%{transform:scale(1.1);box-shadow:0 0 0 10px rgba(255,159,28,.25)}28%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,159,28,0)}42%{transform:scale(1.07);box-shadow:0 0 0 8px rgba(255,159,28,.2)}70%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,159,28,0)}}
+@media (prefers-reduced-motion:reduce){.atal .rp,#go.ready{animation:none}}
 /* ---------- title ---------- */
 #title{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;
   background:linear-gradient(90deg,rgba(6,7,9,.82) 0%,rgba(6,7,9,.45) 42%,rgba(6,7,9,0) 70%),linear-gradient(0deg,rgba(6,7,9,.7),rgba(6,7,9,0) 45%);
@@ -607,6 +628,59 @@ body.ios:not(.standalone) #iosHint{display:block}
   </div>
 </div>
 
+<div id="boot" role="status" aria-live="polite">
+  <svg class="atal" viewBox="0 0 1000 372" aria-hidden="true">
+    <defs>
+      <clipPath id="aSky"><rect y="-100" width="1000" height="336"/></clipPath>
+      <clipPath id="aSkyR"><rect y="100" width="1000" height="136"/></clipPath>
+      <clipPath id="aRev"><rect id="aRevR" y="-20" width="0" height="300"/></clipPath>
+      <filter id="aRip" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".008 .16" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter>
+    </defs>
+    <g class="top" clip-path="url(#aSky)"></g>
+    <g transform="translate(0 472) scale(1 -1)" filter="url(#aRip)" opacity=".3"><g class="top" clip-path="url(#aSkyR)"></g></g>
+    <line x1="0" x2="1000" y1="236" y2="236" stroke="#f6efe3" opacity=".2"/>
+    <g class="rips"></g>
+  </svg>
+  <div class="bootEye">Ahmedabad · One Day</div>
+  <div class="bootRow"><b id="bootPct">0%</b><span id="bootMsg">Getting ready…</span></div>
+  <button id="bootRetry" hidden onclick="location.reload()">Reload</button>
+</div>
+<script>
+/* Loading screen: draws the Atal Bridge as the game's #status / #loadBar progress advances, then fades out and makes #go beat. */
+(function(){
+  var boot=document.getElementById('boot'),msg=document.getElementById('bootMsg'),pct=document.getElementById('bootPct'),
+      st=document.getElementById('status'),bar=document.getElementById('loadBar'),go=document.getElementById('go');
+  var N=28,R=Math.random,f=function(v){return v.toFixed(1)},X=function(t){return 30+940*t},dk=function(t){return 218-34*Math.sin(Math.PI*t)},tp=function(t){return dk(t)-12-58*Math.sin(Math.PI*t)};
+  var COL=['#ff9f1c','#e63946','#2ec4b6','#ffd23f','#3a86ff','#8ac926'];
+  function curve(y){var a=[];for(var i=0;i<=60;i++)a.push(f(X(i/60))+' '+f(y(i/60)));return a.join('L')}
+  function nd(i){return[X(i/N),(i%2?tp:dk)(i/N)]}
+  var svg='',tr=[];for(var i=0;i<=N;i++)tr.push(nd(i).map(f).join(' '));
+  for(i=2;i<N;i+=2){var a=nd(i-1),b=nd(i+1),c=nd(i),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+    svg+='<polygon class="pn" data-t="'+(i+1)/N+'" style="--c:'+COL[i/2%COL.length]+'" points="'+f(a[0])+','+f(a[1])+' '+f(b[0])+','+f(b[1])+' '+f(mx+(c[0]-mx)*.74)+','+f(my+(c[1]-my)*.74)+'"/>'}
+  svg+='<path class="ch dk" d="M'+curve(function(t){return dk(t)+3})+'"/><path class="ch" d="M'+curve(tp)+'"/><path class="ch dg" d="M'+tr.join('L')+'M30 '+f(tp(0))+'V'+f(dk(0))+'M970 '+f(tp(1))+'V'+f(dk(1))+'"/>';
+  [.28,.72].forEach(function(t){svg+='<path class="ch dk" d="M'+f(X(t)-36)+' '+f(dk(t-.038)+3)+'L'+f(X(t))+' 236L'+f(X(t)+36)+' '+f(dk(t+.038)+3)+'"/>'});
+  boot.querySelectorAll('.top').forEach(function(g){g.innerHTML='<g clip-path="url(#aRev)">'+svg+'</g><circle class="spark" r="5"/>'});
+  var rp='';for(i=0;i<10;i++){var x=R()*880,y=248+R()*112;rp+='<line class="rp" x1="'+f(x)+'" x2="'+f(x+30+R()*70)+'" y1="'+f(y)+'" y2="'+f(y)+'" style="animation-delay:-'+f(R()*3.4)+'s"/>'}
+  boot.querySelector('.rips').innerHTML=rp;
+  var revR=document.getElementById('aRevR'),pans=boot.querySelectorAll('.pn'),sparks=boot.querySelectorAll('.spark');
+  function draw(w){var p=w/100;revR.setAttribute('width',w>=100?1000:X(p));
+    sparks.forEach(function(e){e.setAttribute('cx',X(p));e.setAttribute('cy',dk(p));e.style.opacity=w>=100?0:1});
+    pans.forEach(function(e){e.classList.toggle('on',p>=+e.dataset.t||w>=100)})}
+  draw(0);
+  function sync(){
+    var t=st.textContent||'';msg.textContent=t;
+    if(/^Could not/.test(t)){boot.classList.add('err');document.getElementById('bootRetry').hidden=false}
+    var w=parseInt(bar.firstChild.style.width,10)||0;draw(w);pct.textContent=w+'%';
+    if(bar.classList.contains('done')||!go.disabled){draw(100);pct.textContent='100%';mo.disconnect();
+      setTimeout(function(){boot.classList.add('out');go.classList.add('ready');setTimeout(function(){boot.remove()},800)},900)}   /* hold the finished bridge a moment */
+  }
+  var mo=new MutationObserver(sync);
+  mo.observe(st,{childList:true,characterData:true,subtree:true});
+  mo.observe(bar,{attributes:true,subtree:true,attributeFilter:['style','class']});
+  mo.observe(go,{attributes:true,attributeFilter:['disabled']});
+  sync();
+})();
+</script>
 <script src="vendor/three/build/three.min.js"></script>
 <script src="vendor/three/examples/js/objects/Sky.js"></script>
 <script src="vendor/three/examples/js/objects/Water.js"></script>
@@ -5199,9 +5273,9 @@ function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw 
     if(!r.body||!r.body.getReader)return r.json();const rd=r.body.getReader(),parts=[];let len=0;
     const pump=()=>rd.read().then(({done,value})=>{if(done){const all=new Uint8Array(len);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(all))}
       parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(need)throw e;return null})}
-if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){$('#status').textContent='Loading the 3D models · '+i+' of '+Math.max(i,n);lpBar(.6+.38*i/Math.max(1,n))}};
+if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){lpBar(.6+.38*i/Math.max(1,n))}};
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
-else fetchJSON('map/singarva.json',true).then(d=>{MAPV=d;$('#status').textContent='Loading the highways around Ahmedabad…';return Promise.all([fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json')])}).then(([rd,rfd,cd,bt])=>{MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;$('#status').textContent='Loading the 3D models…';lpBar(.6);loadAssets(()=>loadPeople(()=>setTimeout(init,40)))}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
+else fetchJSON('map/singarva.json',true).then(d=>{MAPV=d;$('#status').textContent='Loading the highways around Ahmedabad…';return Promise.all([fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json')])}).then(([rd,rfd,cd,bt])=>{MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;$('#status').textContent='Getting things ready…';lpBar(.6);loadAssets(()=>loadPeople(()=>setTimeout(init,40)))}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
 <script src="/live/loader.js"></script>
