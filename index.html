@@ -4733,7 +4733,11 @@ function mpfbCrowd(){NPC.load({female:'characters_vehicles_web/mpfb_female.glb',
   const n={man:0,woman:0};for(const r of RIGS){if(n[r.g]++>=4)continue;const m=lib.create({sex:r.g==='woman'?'female':'male'});m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});m.root.visible=false;scene.add(m.root);r.mp=m}   /* only the 8 nearest walkers are new characters (each one is heavy to draw); no shadows from them */}).catch(e=>console.warn('new characters failed, keeping the kit people',e))}
 /* The hero on foot is a new character too: idle, walk and run only. Every other action (sitting, fighting, falling, riding, the bicycle and
    motorbike clips) still plays on the old body, which is swapped in for that moment. Ladies and Girl get the female body, Gents and Boy the male one. */
-function heroMp(){if(!MPLIB)return null;const sex=PC.g==='woman'||PC.g==='girl'?'female':'male',k=sex+PC.key;
+/* phones: fetch only the hero's own body (10-13 MB), on first need; the old body stands in until it arrives */
+const MPL_ASK={};function mpForHero(sex){if(MPL_ASK[sex]||!window.NPC)return;MPL_ASK[sex]=1;
+  NPC.load({[sex]:'characters_vehicles_web/mpfb_'+sex+'.glb'}).then(lib=>{if(MPLIB){MPLIB.templates[sex]=lib.templates[sex];MPLIB.sexes.push(sex)}else MPLIB=lib}).catch(e=>console.warn('hero body failed, keeping the old one',e))}
+function heroMp(){const sex=PC.g==='woman'||PC.g==='girl'?'female':'male',k=sex+PC.key;
+  if(!MPLIB||!MPLIB.templates[sex]){if(isTouch)mpForHero(sex);if(HMP){body.remove(HMP.root);HMP.dispose();HMP=null;HMPK=''}return null}
   if(!HMP||HMPK!==k){if(HMP){body.remove(HMP.root);HMP.dispose()}const L=PC_LOOK[PC.key]||PC_LOOK.gents;HMP=MPLIB.create({sex,role:L.role,seed:L.seed});HMP.ai=false;if(PC.head!==1){const hb=HMP.byName.head;if(hb)hb.scale.setScalar(PC.head)}body.add(HMP.root);HMPK=k}return HMP}
 /* returns true when the new body is the one drawn this frame; sp is the ground speed in m/s */
 /* riding on the new body: clip, and where the seat surface is in the player's frame (the seated clips put the pelvis on the origin).
