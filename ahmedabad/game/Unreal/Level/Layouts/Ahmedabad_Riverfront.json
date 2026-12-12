@@ -1,0 +1,1066 @@
+{
+ "level": "RiverfrontLevel",
+ "units": "metres, Blender axes (Z up, right-handed)",
+ "items": [
+  {
+   "type": "static_mesh",
+   "asset": "SM_Riverfront_Promenade_20m",
+   "folder": "Landmarks",
+   "location": [
+    -80.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Sabarmati_Water_20m",
+   "folder": "Landmarks",
+   "location": [
+    -80.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    -76.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    -73.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    -66.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    -63.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Riverfront_Promenade_20m",
+   "folder": "Landmarks",
+   "location": [
+    -60.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Sabarmati_Water_20m",
+   "folder": "Landmarks",
+   "location": [
+    -60.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    -56.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    -53.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    -46.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    -43.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Riverfront_Promenade_20m",
+   "folder": "Landmarks",
+   "location": [
+    -40.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Sabarmati_Water_20m",
+   "folder": "Landmarks",
+   "location": [
+    -40.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    -36.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    -33.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    -26.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    -23.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Riverfront_Promenade_20m",
+   "folder": "Landmarks",
+   "location": [
+    -20.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Sabarmati_Water_20m",
+   "folder": "Landmarks",
+   "location": [
+    -20.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    -16.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    -13.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    -6.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    -3.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Riverfront_Promenade_20m",
+   "folder": "Landmarks",
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Sabarmati_Water_20m",
+   "folder": "Landmarks",
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    4.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    7.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    14.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    17.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Riverfront_Promenade_20m",
+   "folder": "Landmarks",
+   "location": [
+    20.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Sabarmati_Water_20m",
+   "folder": "Landmarks",
+   "location": [
+    20.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    24.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    27.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    34.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    37.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Riverfront_Promenade_20m",
+   "folder": "Landmarks",
+   "location": [
+    40.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Sabarmati_Water_20m",
+   "folder": "Landmarks",
+   "location": [
+    40.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    44.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    47.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    54.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    57.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Riverfront_Promenade_20m",
+   "folder": "Landmarks",
+   "location": [
+    60.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Sabarmati_Water_20m",
+   "folder": "Landmarks",
+   "location": [
+    60.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    64.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    67.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PromenadeLamp",
+   "folder": "Landmarks",
+   "location": [
+    74.0,
+    2.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bench",
+   "folder": "Landmarks",
+   "location": [
+    77.0,
+    7.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_StepWell_Vav_Plaza",
+   "folder": "Landmarks",
+   "location": [
+    0.0,
+    32.0,
+    4.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    -60.0,
+    -20.0,
+    30.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    2.5,
+    2.5,
+    2.5
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_GreenWhite",
+   "folder": "Landmarks",
+   "location": [
+    -20.0,
+    -20.0,
+    30.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    2.5,
+    2.5,
+    2.5
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    25.0,
+    -20.0,
+    30.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    2.5,
+    2.5,
+    2.5
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_OrangePurple",
+   "folder": "Landmarks",
+   "location": [
+    55.0,
+    -20.0,
+    30.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    2.5,
+    2.5,
+    2.5
+   ]
+  }
+ ]
+}

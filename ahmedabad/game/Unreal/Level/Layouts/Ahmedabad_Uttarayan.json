@@ -1,0 +1,4746 @@
+{
+ "level": "UttarayanLevel",
+ "units": "metres, Blender axes (Z up, right-handed)",
+ "items": [
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Crossing_10m",
+   "folder": "Road",
+   "location": [
+    -23.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    -33.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    -43.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    -53.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    -63.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    -73.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    -83.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    -93.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    -103.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    -113.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    -123.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    -133.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    -143.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Junction",
+   "folder": "Road",
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Crossing_10m",
+   "folder": "Road",
+   "location": [
+    23.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    23.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    33.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    43.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    53.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    63.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    73.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    83.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    93.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    103.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    113.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    123.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Main_Straight_10m",
+   "folder": "Road",
+   "location": [
+    133.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    11.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    -11.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    21.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    -21.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    31.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    -31.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    41.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    -41.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    51.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    -51.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    61.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    -61.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    71.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    -71.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    81.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    -81.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    91.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Road_Cross_Straight_10m",
+   "folder": "Road",
+   "location": [
+    0.0,
+    -91.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_StreetLight_DoubleArm",
+   "folder": "Props",
+   "location": [
+    -145.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_StreetLight_DoubleArm",
+   "folder": "Props",
+   "location": [
+    -117.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_StreetLight_DoubleArm",
+   "folder": "Props",
+   "location": [
+    -89.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_StreetLight_DoubleArm",
+   "folder": "Props",
+   "location": [
+    -61.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_StreetLight_DoubleArm",
+   "folder": "Props",
+   "location": [
+    -33.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_StreetLight_DoubleArm",
+   "folder": "Props",
+   "location": [
+    31.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_StreetLight_DoubleArm",
+   "folder": "Props",
+   "location": [
+    59.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_StreetLight_DoubleArm",
+   "folder": "Props",
+   "location": [
+    87.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_StreetLight_DoubleArm",
+   "folder": "Props",
+   "location": [
+    115.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_StreetLight_DoubleArm",
+   "folder": "Props",
+   "location": [
+    143.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    -140.0,
+    -14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    -116.0,
+    -14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    -92.0,
+    -14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    -68.0,
+    -14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    -44.0,
+    -14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    -20.0,
+    -14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    28.0,
+    -14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    52.0,
+    -14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    76.0,
+    -14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    100.0,
+    -14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    124.0,
+    -14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    148.0,
+    -14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    -132.0,
+    14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    -108.0,
+    14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    -84.0,
+    14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    -60.0,
+    14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    -36.0,
+    14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    -12.0,
+    14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    36.0,
+    14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    60.0,
+    14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    84.0,
+    14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    108.0,
+    14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    132.0,
+    14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tree_Neem",
+   "folder": "Props",
+   "location": [
+    156.0,
+    14.600000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_TrafficSignal_Red",
+   "folder": "Props",
+   "location": [
+    -14.0,
+    -12.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_TrafficSignal_Red",
+   "folder": "Props",
+   "location": [
+    -14.0,
+    12.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_TrafficSignal_Red",
+   "folder": "Props",
+   "location": [
+    14.0,
+    12.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_TrafficSignal_Red",
+   "folder": "Props",
+   "location": [
+    14.0,
+    -12.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_TrafficSignal_Overhead_Red",
+   "folder": "Props",
+   "location": [
+    -14.0,
+    -13.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_A_Cream_5F",
+   "folder": "Buildings",
+   "location": [
+    -143.0,
+    -24.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_B_Peach_7F",
+   "folder": "Buildings",
+   "location": [
+    -126.5,
+    -25.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_C_PaleYellow_4F",
+   "folder": "Buildings",
+   "location": [
+    -111.0,
+    -23.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_D_BlueGrey_9F",
+   "folder": "Buildings",
+   "location": [
+    -94.5,
+    -25.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_E_White_6F",
+   "folder": "Buildings",
+   "location": [
+    -77.5,
+    -24.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_F_Terracotta_11F",
+   "folder": "Buildings",
+   "location": [
+    -61.0,
+    -26.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_A_Cream_5F",
+   "folder": "Buildings",
+   "location": [
+    -44.0,
+    -24.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_B_Peach_7F",
+   "folder": "Buildings",
+   "location": [
+    -27.5,
+    -25.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_C_PaleYellow_4F",
+   "folder": "Buildings",
+   "location": [
+    28.5,
+    -23.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_D_BlueGrey_9F",
+   "folder": "Buildings",
+   "location": [
+    45.0,
+    -25.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_E_White_6F",
+   "folder": "Buildings",
+   "location": [
+    62.0,
+    -24.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_F_Terracotta_11F",
+   "folder": "Buildings",
+   "location": [
+    78.5,
+    -26.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_A_Cream_5F",
+   "folder": "Buildings",
+   "location": [
+    95.5,
+    -24.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_B_Peach_7F",
+   "folder": "Buildings",
+   "location": [
+    112.0,
+    -25.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_C_PaleYellow_4F",
+   "folder": "Buildings",
+   "location": [
+    127.5,
+    -23.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_D_BlueGrey_9F",
+   "folder": "Buildings",
+   "location": [
+    144.0,
+    -25.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_D_BlueGrey_9F",
+   "folder": "Buildings",
+   "location": [
+    -141.0,
+    25.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_E_White_6F",
+   "folder": "Buildings",
+   "location": [
+    -124.0,
+    24.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_F_Terracotta_11F",
+   "folder": "Buildings",
+   "location": [
+    -107.5,
+    26.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_A_Cream_5F",
+   "folder": "Buildings",
+   "location": [
+    -90.5,
+    24.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_B_Peach_7F",
+   "folder": "Buildings",
+   "location": [
+    -74.0,
+    25.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_C_PaleYellow_4F",
+   "folder": "Buildings",
+   "location": [
+    -58.5,
+    23.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_D_BlueGrey_9F",
+   "folder": "Buildings",
+   "location": [
+    -42.0,
+    25.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_E_White_6F",
+   "folder": "Buildings",
+   "location": [
+    -25.0,
+    24.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_F_Terracotta_11F",
+   "folder": "Buildings",
+   "location": [
+    28.5,
+    26.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_A_Cream_5F",
+   "folder": "Buildings",
+   "location": [
+    45.5,
+    24.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_B_Peach_7F",
+   "folder": "Buildings",
+   "location": [
+    62.0,
+    25.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_C_PaleYellow_4F",
+   "folder": "Buildings",
+   "location": [
+    77.5,
+    23.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_D_BlueGrey_9F",
+   "folder": "Buildings",
+   "location": [
+    94.0,
+    25.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_E_White_6F",
+   "folder": "Buildings",
+   "location": [
+    111.0,
+    24.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_F_Terracotta_11F",
+   "folder": "Buildings",
+   "location": [
+    127.5,
+    26.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Building_A_Cream_5F",
+   "folder": "Buildings",
+   "location": [
+    144.5,
+    24.700000762939453,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Car_Hatchback",
+   "folder": "Vehicles",
+   "location": [
+    -31.0,
+    -2.75,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_AutoRickshaw",
+   "folder": "Vehicles",
+   "location": [
+    -30.399999618530273,
+    -6.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Car_Hatchback",
+   "folder": "Vehicles",
+   "location": [
+    -36.0,
+    -6.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_AutoRickshaw",
+   "folder": "Vehicles",
+   "location": [
+    -40.79999923706055,
+    -6.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bus_AMTS_Red",
+   "folder": "Vehicles",
+   "location": [
+    -41.79999923706055,
+    -2.75,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Car_Hatchback",
+   "folder": "Vehicles",
+   "location": [
+    -35.0,
+    2.75,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_AutoRickshaw",
+   "folder": "Vehicles",
+   "location": [
+    -10.0,
+    -9.75,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Scooter",
+   "folder": "Vehicles",
+   "location": [
+    -59.0,
+    -10.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Scooter",
+   "folder": "Vehicles",
+   "location": [
+    -57.70000076293945,
+    -10.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Scooter",
+   "folder": "Vehicles",
+   "location": [
+    -56.400001525878906,
+    -10.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Scooter",
+   "folder": "Vehicles",
+   "location": [
+    -55.099998474121094,
+    -10.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Scooter",
+   "folder": "Vehicles",
+   "location": [
+    -53.79999923706055,
+    -10.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Scooter",
+   "folder": "Vehicles",
+   "location": [
+    -52.5,
+    -10.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Scooter",
+   "folder": "Vehicles",
+   "location": [
+    -51.20000076293945,
+    -10.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Scooter",
+   "folder": "Vehicles",
+   "location": [
+    -49.900001525878906,
+    -10.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ChaiStall",
+   "folder": "StreetLife",
+   "location": [
+    -48.0,
+    -14.100000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PaniPuriCart",
+   "folder": "StreetLife",
+   "location": [
+    -40.0,
+    -13.100000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_VegetableThela",
+   "folder": "StreetLife",
+   "location": [
+    42.0,
+    13.199999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ChaiStall",
+   "folder": "StreetLife",
+   "location": [
+    70.0,
+    14.100000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_BusStopShelter",
+   "folder": "StreetLife",
+   "location": [
+    -70.0,
+    -13.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Cow_Zebu",
+   "folder": "StreetLife",
+   "location": [
+    -28.0,
+    -10.100000381469727,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.30000001192092896
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Cow_Zebu",
+   "folder": "StreetLife",
+   "location": [
+    55.0,
+    9.899999618530273,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    2.5999999046325684
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Cow_Zebu",
+   "folder": "StreetLife",
+   "location": [
+    -95.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5700000524520874
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Dog_Indie",
+   "folder": "StreetLife",
+   "location": [
+    -52.0,
+    -12.300000190734863,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.3999999761581421
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Dog_Indie",
+   "folder": "StreetLife",
+   "location": [
+    36.0,
+    13.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    2.200000047683716
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Hoarding_Billboard_1",
+   "folder": "StreetLife",
+   "location": [
+    -110.0,
+    -15.800000190734863,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Hoarding_Billboard_2",
+   "folder": "StreetLife",
+   "location": [
+    25.0,
+    15.800000190734863,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Hoarding_Billboard_3",
+   "folder": "StreetLife",
+   "location": [
+    95.0,
+    -15.800000190734863,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ElectricPole_Transformer",
+   "folder": "StreetLife",
+   "location": [
+    -140.0,
+    15.149999618530273,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ElectricPole_Transformer",
+   "folder": "StreetLife",
+   "location": [
+    -110.0,
+    15.149999618530273,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ElectricPole_Transformer",
+   "folder": "StreetLife",
+   "location": [
+    -80.0,
+    15.149999618530273,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ElectricPole_Transformer",
+   "folder": "StreetLife",
+   "location": [
+    -50.0,
+    15.149999618530273,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ElectricPole_Transformer",
+   "folder": "StreetLife",
+   "location": [
+    -20.0,
+    15.149999618530273,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ElectricPole_Transformer",
+   "folder": "StreetLife",
+   "location": [
+    10.0,
+    15.149999618530273,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ElectricPole_Transformer",
+   "folder": "StreetLife",
+   "location": [
+    40.0,
+    15.149999618530273,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ElectricPole_Transformer",
+   "folder": "StreetLife",
+   "location": [
+    70.0,
+    15.149999618530273,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ElectricPole_Transformer",
+   "folder": "StreetLife",
+   "location": [
+    100.0,
+    15.149999618530273,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ElectricPole_Transformer",
+   "folder": "StreetLife",
+   "location": [
+    130.0,
+    15.149999618530273,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PowerLines_Level",
+   "folder": "Level/Meshes",
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Car_Hatchback_Red",
+   "folder": "Vehicles",
+   "location": [
+    -50.0,
+    -6.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Car_Hatchback_Silver",
+   "folder": "Vehicles",
+   "location": [
+    -60.0,
+    2.75,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Car_Hatchback_Blue",
+   "folder": "Vehicles",
+   "location": [
+    -80.0,
+    -2.75,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Car_Hatchback_Black",
+   "folder": "Vehicles",
+   "location": [
+    60.0,
+    6.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_AutoRickshaw_BlackYellow",
+   "folder": "Vehicles",
+   "location": [
+    -50.0,
+    -6.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Motorcycle",
+   "folder": "Vehicles",
+   "location": [
+    -32.5,
+    -9.300000190734863,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Motorcycle",
+   "folder": "Vehicles",
+   "location": [
+    -35.0,
+    -9.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Motorcycle",
+   "folder": "Vehicles",
+   "location": [
+    -30.0,
+    7.75,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Motorcycle",
+   "folder": "Vehicles",
+   "location": [
+    -70.0,
+    9.899999618530273,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Tempo_ChhotaHathi",
+   "folder": "Vehicles",
+   "location": [
+    -120.0,
+    -6.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Truck_Decorated",
+   "folder": "Vehicles",
+   "location": [
+    80.0,
+    -9.75,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Bus_BRT_Generic",
+   "folder": "Vehicles",
+   "location": [
+    -1.2000000476837158,
+    40.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_BRT_MedianStation",
+   "folder": "StreetLife",
+   "location": [
+    -95.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_SpeedBreaker_LaneWidth",
+   "folder": "Road",
+   "location": [
+    -45.0,
+    -6.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Barricade_Police",
+   "folder": "Road",
+   "location": [
+    -25.0,
+    -10.699999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Barricade_Police",
+   "folder": "Road",
+   "location": [
+    -25.200000762939453,
+    -8.300000190734863,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707961320877075
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ManholeCover",
+   "folder": "Road",
+   "location": [
+    -35.0,
+    -6.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ManholeCover",
+   "folder": "Road",
+   "location": [
+    15.0,
+    6.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ManholeCover",
+   "folder": "Road",
+   "location": [
+    -75.0,
+    -2.75,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    -144.4270782470703,
+    -28.099388122558594,
+    60.2286376953125
+   ],
+   "rotation": [
+    0.22433748841285706,
+    -9.266631906257317e-11,
+    0.10980920493602753
+   ],
+   "scale": [
+    2.200000047683716,
+    2.200000047683716,
+    2.200000286102295
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    -142.0,
+    -24.700000762939453,
+    19.899999618530273
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    -145.7860870361328,
+    -23.28927993774414,
+    19.950000762939453
+   ],
+   "rotation": [
+    1.5707963705062866,
+    -0.0,
+    0.05293139070272446
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    -142.93763732910156,
+    -23.62759017944336,
+    19.950000762939453
+   ],
+   "rotation": [
+    1.5707966089248657,
+    3.036425155755751e-08,
+    -1.6088719367980957
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_GreenWhite",
+   "folder": "Landmarks",
+   "location": [
+    -130.57565307617188,
+    -17.134479522705078,
+    49.413978576660156
+   ],
+   "rotation": [
+    0.019517460837960243,
+    1.861410359182969e-09,
+    -1.3758258819580078
+   ],
+   "scale": [
+    2.1999998092651367,
+    2.1999998092651367,
+    2.200000047683716
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    -110.0,
+    -23.700000762939453,
+    16.80000114440918
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_GreenWhite",
+   "folder": "Landmarks",
+   "location": [
+    -108.73629760742188,
+    -22.800249099731445,
+    16.850000381469727
+   ],
+   "rotation": [
+    1.5707964897155762,
+    -0.0,
+    -1.2105157375335693
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    -108.8141860961914,
+    -21.467981338500977,
+    16.850000381469727
+   ],
+   "rotation": [
+    1.5707963705062866,
+    -3.553860494776018e-08,
+    -1.1351426839828491
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    -86.74934387207031,
+    -36.9469108581543,
+    55.53163146972656
+   ],
+   "rotation": [
+    0.13476619124412537,
+    8.495794290297454e-09,
+    -2.196275472640991
+   ],
+   "scale": [
+    2.200000047683716,
+    2.200000047683716,
+    2.1999998092651367
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    -76.5,
+    -24.700000762939453,
+    22.999998092651367
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_OrangePurple",
+   "folder": "Landmarks",
+   "location": [
+    -74.68492126464844,
+    -26.17055320739746,
+    23.049999237060547
+   ],
+   "rotation": [
+    1.5707963705062866,
+    -2.051704584005165e-08,
+    -0.46059879660606384
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    -74.95059204101562,
+    -26.054340362548828,
+    23.049999237060547
+   ],
+   "rotation": [
+    1.570796251296997,
+    -0.0,
+    0.6186837553977966
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_GreenWhite",
+   "folder": "Landmarks",
+   "location": [
+    -51.021968841552734,
+    -13.437795639038086,
+    45.469879150390625
+   ],
+   "rotation": [
+    0.05331890657544136,
+    -1.196810428538697e-10,
+    -2.917006492614746
+   ],
+   "scale": [
+    2.200000047683716,
+    2.200000047683716,
+    2.200000047683716
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    -43.0,
+    -24.700000762939453,
+    19.899999618530273
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    -41.863861083984375,
+    -21.932706832885742,
+    19.950000762939453
+   ],
+   "rotation": [
+    1.5707963705062866,
+    -0.0,
+    0.7193720936775208
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_GreenWhite",
+   "folder": "Landmarks",
+   "location": [
+    17.046918869018555,
+    -37.26213073730469,
+    69.96753692626953
+   ],
+   "rotation": [
+    0.009391969069838524,
+    -6.364690441351684e-10,
+    -2.539397716522217
+   ],
+   "scale": [
+    2.200000047683716,
+    2.1999998092651367,
+    2.200000047683716
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    29.5,
+    -23.700000762939453,
+    16.80000114440918
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    30.7784366607666,
+    -24.897451400756836,
+    16.850000381469727
+   ],
+   "rotation": [
+    1.570796251296997,
+    -3.714367480256442e-08,
+    2.157177686691284
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    25.78294563293457,
+    -22.209068298339844,
+    16.850000381469727
+   ],
+   "rotation": [
+    1.5707964897155762,
+    3.801434189654174e-08,
+    0.893065869808197
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_OrangePurple",
+   "folder": "Landmarks",
+   "location": [
+    76.41411590576172,
+    -23.375410079956055,
+    71.70368957519531
+   ],
+   "rotation": [
+    -0.23425781726837158,
+    1.8340629015511922e-09,
+    2.25525164604187
+   ],
+   "scale": [
+    2.200000047683716,
+    2.200000047683716,
+    2.200000047683716
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    63.0,
+    -24.700000762939453,
+    22.999998092651367
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    64.52525329589844,
+    -23.879301071166992,
+    23.049999237060547
+   ],
+   "rotation": [
+    1.5707963705062866,
+    8.939533557850154e-08,
+    1.570016622543335
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    102.15859985351562,
+    -11.700287818908691,
+    60.28570556640625
+   ],
+   "rotation": [
+    -0.25817206501960754,
+    -2.3989807362845283e-10,
+    -2.979306936264038
+   ],
+   "scale": [
+    2.200000047683716,
+    2.1999998092651367,
+    2.200000047683716
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    96.5,
+    -24.700000762939453,
+    19.899999618530273
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    93.57007598876953,
+    -24.81015396118164,
+    19.950000762939453
+   ],
+   "rotation": [
+    1.5707963705062866,
+    7.362537246535794e-10,
+    -3.0341899394989014
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    94.44793701171875,
+    -26.322126388549805,
+    19.950000762939453
+   ],
+   "rotation": [
+    1.5707963705062866,
+    -9.84278436533259e-10,
+    2.9160563945770264
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_OrangePurple",
+   "folder": "Landmarks",
+   "location": [
+    149.48974609375,
+    -28.23392105102539,
+    60.67979431152344
+   ],
+   "rotation": [
+    -0.18262732028961182,
+    -8.820877361870316e-10,
+    -2.1049625873565674
+   ],
+   "scale": [
+    2.200000047683716,
+    2.200000047683716,
+    2.200000286102295
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    128.5,
+    -23.700000762939453,
+    16.80000114440918
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    128.36068725585938,
+    -24.715713500976562,
+    16.850000381469727
+   ],
+   "rotation": [
+    1.5707966089248657,
+    1.7048229494776024e-10,
+    -0.49388155341148376
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_OrangePurple",
+   "folder": "Landmarks",
+   "location": [
+    -156.43389892578125,
+    25.727031707763672,
+    79.94799041748047
+   ],
+   "rotation": [
+    -0.0872192233800888,
+    -3.888643185234741e-09,
+    1.354373812675476
+   ],
+   "scale": [
+    2.200000047683716,
+    2.200000047683716,
+    2.200000047683716
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    -140.0,
+    25.700000762939453,
+    32.29999923706055
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    -139.97898864746094,
+    27.687822341918945,
+    32.349998474121094
+   ],
+   "rotation": [
+    1.5707963705062866,
+    -8.084306002409392e-10,
+    -3.122411012649536
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_OrangePurple",
+   "folder": "Landmarks",
+   "location": [
+    -117.87828826904297,
+    26.404457092285156,
+    83.47982788085938
+   ],
+   "rotation": [
+    0.05258801952004433,
+    8.554729702403563e-10,
+    0.40781429409980774
+   ],
+   "scale": [
+    2.200000047683716,
+    2.200000047683716,
+    2.200000047683716
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    -106.5,
+    26.700000762939453,
+    38.5
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_GreenWhite",
+   "folder": "Landmarks",
+   "location": [
+    -104.71086120605469,
+    29.158050537109375,
+    38.54999923706055
+   ],
+   "rotation": [
+    1.570796251296997,
+    3.550927019091432e-08,
+    -2.7895379066467285
+   ],
+   "scale": [
+    0.9999999403953552,
+    1.0,
+    0.9999999403953552
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_OrangePurple",
+   "folder": "Landmarks",
+   "location": [
+    -107.3724594116211,
+    27.400373458862305,
+    38.54999923706055
+   ],
+   "rotation": [
+    1.5707964897155762,
+    -0.0,
+    -2.1356496810913086
+   ],
+   "scale": [
+    0.9999999403953552,
+    1.0,
+    0.9999999403953552
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    -64.64775085449219,
+    37.89103698730469,
+    66.45489501953125
+   ],
+   "rotation": [
+    0.24911987781524658,
+    1.0724923171778755e-09,
+    -0.9214605093002319
+   ],
+   "scale": [
+    2.200000047683716,
+    2.200000047683716,
+    2.200000047683716
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    -73.0,
+    25.700000762939453,
+    26.099998474121094
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_OrangePurple",
+   "folder": "Landmarks",
+   "location": [
+    -71.79586791992188,
+    25.277563095092773,
+    26.149999618530273
+   ],
+   "rotation": [
+    1.5707964897155762,
+    -5.329213692562007e-08,
+    -1.7727631330490112
+   ],
+   "scale": [
+    0.9999999403953552,
+    1.0,
+    0.9999999403953552
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    -71.19641876220703,
+    24.530738830566406,
+    26.149999618530273
+   ],
+   "rotation": [
+    1.5707964897155762,
+    -3.173521889721087e-08,
+    1.7051210403442383
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_OrangePurple",
+   "folder": "Landmarks",
+   "location": [
+    -32.96792984008789,
+    6.517276763916016,
+    58.69475173950195
+   ],
+   "rotation": [
+    0.2828494906425476,
+    -8.837203857581244e-09,
+    -2.341261386871338
+   ],
+   "scale": [
+    2.200000047683716,
+    2.200000047683716,
+    2.200000047683716
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    -41.0,
+    25.700000762939453,
+    32.29999923706055
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    -42.86241149902344,
+    23.43894386291504,
+    32.349998474121094
+   ],
+   "rotation": [
+    1.5707964897155762,
+    3.6466111907884624e-08,
+    -2.091161012649536
+   ],
+   "scale": [
+    0.9999999403953552,
+    1.0,
+    0.9999999403953552
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_GreenWhite",
+   "folder": "Landmarks",
+   "location": [
+    11.775156021118164,
+    26.41248893737793,
+    71.42156219482422
+   ],
+   "rotation": [
+    -0.2445424348115921,
+    -1.0638220970804468e-08,
+    -0.8397825956344604
+   ],
+   "scale": [
+    2.200000047683716,
+    2.1999998092651367,
+    2.1999998092651367
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    29.5,
+    26.700000762939453,
+    38.5
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_GreenWhite",
+   "folder": "Landmarks",
+   "location": [
+    26.53793716430664,
+    26.25851821899414,
+    38.54999923706055
+   ],
+   "rotation": [
+    1.5707963705062866,
+    -6.166795074591391e-09,
+    0.14644770324230194
+   ],
+   "scale": [
+    0.9999999403953552,
+    1.0,
+    0.9999999403953552
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    28.5584774017334,
+    26.289945602416992,
+    38.54999923706055
+   ],
+   "rotation": [
+    1.5707963705062866,
+    3.4757217548531116e-08,
+    1.2023576498031616
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_RedYellow",
+   "folder": "Landmarks",
+   "location": [
+    83.93852996826172,
+    42.969764709472656,
+    53.41493225097656
+   ],
+   "rotation": [
+    0.24428124725818634,
+    -4.783462070889755e-09,
+    0.5448514819145203
+   ],
+   "scale": [
+    2.200000047683716,
+    2.200000047683716,
+    2.1999998092651367
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    63.0,
+    25.700000762939453,
+    26.099998474121094
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    61.919437408447266,
+    24.367231369018555,
+    26.149999618530273
+   ],
+   "rotation": [
+    1.5707963705062866,
+    -0.0,
+    -3.0568864345550537
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_GreenWhite",
+   "folder": "Landmarks",
+   "location": [
+    94.48779296875,
+    26.4324893951416,
+    73.92780303955078
+   ],
+   "rotation": [
+    -0.2810726761817932,
+    -1.8689201297661384e-09,
+    -2.303468942642212
+   ],
+   "scale": [
+    2.200000047683716,
+    2.200000047683716,
+    2.200000047683716
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    95.0,
+    25.700000762939453,
+    32.29999923706055
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_GreenWhite",
+   "folder": "Landmarks",
+   "location": [
+    95.97246551513672,
+    27.46160888671875,
+    32.349998474121094
+   ],
+   "rotation": [
+    1.5707963705062866,
+    -8.791721484158188e-08,
+    1.6642560958862305
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    105.12798309326172,
+    28.516050338745117,
+    65.19477081298828
+   ],
+   "rotation": [
+    0.08304114639759064,
+    -1.4357344202409195e-09,
+    -2.0506556034088135
+   ],
+   "scale": [
+    2.200000047683716,
+    2.1999998092651367,
+    2.200000047683716
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Firki_StringSpool",
+   "folder": "Landmarks",
+   "location": [
+    128.5,
+    26.700000762939453,
+    38.5
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_GreenWhite",
+   "folder": "Landmarks",
+   "location": [
+    125.18583679199219,
+    26.577016830444336,
+    38.54999923706055
+   ],
+   "rotation": [
+    1.5707963705062866,
+    3.415867766420888e-08,
+    -1.889901876449585
+   ],
+   "scale": [
+    0.9999999403953552,
+    1.0,
+    0.9999999403953552
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_OrangePurple",
+   "folder": "Landmarks",
+   "location": [
+    128.0440673828125,
+    24.27683448791504,
+    38.54999923706055
+   ],
+   "rotation": [
+    1.5707963705062866,
+    7.761321541011057e-08,
+    1.0079576969146729
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_OrangePurple",
+   "folder": "Landmarks",
+   "location": [
+    -110.0,
+    15.149999618530273,
+    7.599999904632568
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.30000001192092896
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_GreenWhite",
+   "folder": "Landmarks",
+   "location": [
+    -50.0,
+    15.149999618530273,
+    7.599999904632568
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.30000001192092896
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    10.0,
+    15.149999618530273,
+    7.599999904632568
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.30000001192092896
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    70.0,
+    15.149999618530273,
+    7.599999904632568
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.30000001192092896
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Kite_Patang_BluePink",
+   "folder": "Landmarks",
+   "location": [
+    130.0,
+    15.149999618530273,
+    7.599999904632568
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.30000001192092896
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_ManjaStrings_Level",
+   "folder": "Level/Meshes",
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

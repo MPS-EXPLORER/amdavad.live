@@ -1,0 +1,726 @@
+{
+ "level": "PolLevel",
+ "units": "metres, Blender axes (Z up, right-handed)",
+ "items": [
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolLane_StonePaving_10m",
+   "folder": "OldCity",
+   "location": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolLane_StonePaving_10m",
+   "folder": "OldCity",
+   "location": [
+    10.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolLane_StonePaving_10m",
+   "folder": "OldCity",
+   "location": [
+    20.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolLane_StonePaving_10m",
+   "folder": "OldCity",
+   "location": [
+    30.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolLane_StonePaving_10m",
+   "folder": "OldCity",
+   "location": [
+    40.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolLane_StonePaving_10m",
+   "folder": "OldCity",
+   "location": [
+    50.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolLane_StonePaving_10m",
+   "folder": "OldCity",
+   "location": [
+    60.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolGate_Darwaja",
+   "folder": "OldCity",
+   "location": [
+    1.5,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707964897155762
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_A_Indigo_3F",
+   "folder": "OldCity",
+   "location": [
+    6.5,
+    -8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_B_Ochre_2F",
+   "folder": "OldCity",
+   "location": [
+    11.300000190734863,
+    -8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_C_Pink_3F",
+   "folder": "OldCity",
+   "location": [
+    16.350000381469727,
+    -8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_A_Indigo_3F",
+   "folder": "OldCity",
+   "location": [
+    21.649999618530273,
+    -8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_B_Ochre_2F",
+   "folder": "OldCity",
+   "location": [
+    26.450000762939453,
+    -8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_C_Pink_3F",
+   "folder": "OldCity",
+   "location": [
+    46.650001525878906,
+    -8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_A_Indigo_3F",
+   "folder": "OldCity",
+   "location": [
+    51.95000076293945,
+    -8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_B_Ochre_2F",
+   "folder": "OldCity",
+   "location": [
+    56.75,
+    -8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_C_Pink_3F",
+   "folder": "OldCity",
+   "location": [
+    61.79999923706055,
+    -8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_A_Indigo_3F",
+   "folder": "OldCity",
+   "location": [
+    67.0999984741211,
+    -8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -3.141592502593994
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_B_Ochre_2F",
+   "folder": "OldCity",
+   "location": [
+    6.25,
+    8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_C_Pink_3F",
+   "folder": "OldCity",
+   "location": [
+    11.300000190734863,
+    8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_A_Indigo_3F",
+   "folder": "OldCity",
+   "location": [
+    16.600000381469727,
+    8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_B_Ochre_2F",
+   "folder": "OldCity",
+   "location": [
+    21.399999618530273,
+    8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_C_Pink_3F",
+   "folder": "OldCity",
+   "location": [
+    26.450000762939453,
+    8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_A_Indigo_3F",
+   "folder": "OldCity",
+   "location": [
+    46.900001525878906,
+    8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_B_Ochre_2F",
+   "folder": "OldCity",
+   "location": [
+    51.70000076293945,
+    8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_C_Pink_3F",
+   "folder": "OldCity",
+   "location": [
+    56.75,
+    8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_A_Indigo_3F",
+   "folder": "OldCity",
+   "location": [
+    62.04999923706055,
+    8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_PolHouse_B_Ochre_2F",
+   "folder": "OldCity",
+   "location": [
+    66.8499984741211,
+    8.449999809265137,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Chabutro_BirdFeeder",
+   "folder": "OldCity",
+   "location": [
+    36.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Temple_Small",
+   "folder": "OldCity",
+   "location": [
+    36.0,
+    7.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Cow_Zebu",
+   "folder": "StreetLife",
+   "location": [
+    24.0,
+    -0.800000011920929,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.3999999761581421
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Dog_Indie",
+   "folder": "StreetLife",
+   "location": [
+    46.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    2.5
+   ],
+   "scale": [
+    0.9999999403953552,
+    0.9999999403953552,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Scooter",
+   "folder": "Vehicles",
+   "location": [
+    52.0,
+    -1.600000023841858,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707964897155762
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Scooter",
+   "folder": "Vehicles",
+   "location": [
+    53.20000076293945,
+    -1.600000023841858,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707964897155762
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_Scooter",
+   "folder": "Vehicles",
+   "location": [
+    54.400001525878906,
+    -1.600000023841858,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    1.5707964897155762
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "type": "static_mesh",
+   "asset": "SM_VegetableThela",
+   "folder": "StreetLife",
+   "location": [
+    15.0,
+    1.2000000476837158,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.19999997317790985
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}
