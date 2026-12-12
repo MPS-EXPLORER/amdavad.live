@@ -5065,3 +5065,4 @@ if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent=
 else fetch('map/singarva.json').then(r=>{if(!r.ok)throw new Error('map file missing');return r.json()}).then(d=>{MAPV=d;$('#status').textContent='Loading the highways around Ahmedabad…';return Promise.all([fetch('map/region.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/riverfront.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/city.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('map/btypes.json').then(r=>r.ok?r.json():null).catch(()=>null)])}).then(([rd,rfd,cd,bt])=>{MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;$('#status').textContent='Loading the Blender models…';loadAssets(()=>loadPeople(()=>setTimeout(init,40)))}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
+<script src="/live/loader.js"></script>
