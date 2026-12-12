@@ -423,6 +423,17 @@ body.touch.walking #speedo,body.touch.walking #tHorn{display:none!important}
 .tBtns{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #fsBtn{display:none;border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:999px;padding:12px 18px;font-weight:700;font-size:15px;margin-top:6px}
 body.canfs #fsBtn{display:inline-flex}
+/* mobile home: short hook, options sheet that shows for 2 s then tucks away, long text folded into About (kept in the page for search) */
+#lede2{font-size:13.5px;line-height:1.45;max-width:46ch;margin:0;opacity:.92}
+#optBtn{border:1px solid var(--line);background:rgba(0,0,0,.35);border-radius:999px;padding:9px 14px;font-weight:700;font-size:13px;margin-top:2px;white-space:nowrap}
+#optSheet{position:fixed;z-index:21;right:max(16px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);width:min(400px,50vw);max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;
+  background:rgba(23,33,58,.94);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .35s,transform .35s}
+#optSheet.shut{opacity:0;pointer-events:none;transform:translate(24px,-50%)}
+#title.gone #optSheet{display:none}
+#optSheet .pick{flex-wrap:nowrap;gap:5px}#optSheet .pick span{width:44px;flex:none}#optSheet .chip{padding:5px 8px;font-size:12px;white-space:nowrap}
+body.touch #aboutG{margin-bottom:22px}
+#aboutG{font-size:12.5px;line-height:1.45;max-width:62ch}#aboutG>summary{cursor:pointer;opacity:.75;list-style-position:inside}
+#aboutG[open]{background:rgba(6,7,9,.6);border-radius:12px;padding:8px 10px}
 #bFs{display:none}body.canfs #bFs{display:flex}
 #iosHint{display:none;font-size:12.5px;line-height:1.45;color:#ffd9a8;max-width:52ch}
 body.ios:not(.standalone) #iosHint{display:block}
@@ -761,6 +772,18 @@ const IS_PHONE=isTouch&&Math.min(screen.width,screen.height)<600;
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const CAN_FS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 {const b=document.body.classList;if(isTouch)b.add('touch');if(IS_PHONE)b.add('phone');if(IS_IOS)b.add('ios');if(STANDALONE)b.add('standalone');if(CAN_FS&&isTouch)b.add('canfs')}
+if(isTouch){const q=s=>document.getElementById(s),w=document.querySelector('#title .tWrap'),btns=w.querySelector('.tBtns');
+  const hook=document.createElement('p');hook.id='lede2';hook.textContent="Explore real Ahmedabad as Inspector Rathod's young informer. Solve three crime cases, ride the city and earn your inaam.";
+  q('pickMode').before(hook);
+  const sh=document.createElement('div');sh.id='optSheet';['pickMode','pickWho','pickTime'].forEach(id=>sh.append(q(id)));q('title').append(sh);
+  const ob=document.createElement('button');ob.id='optBtn';btns.insertBefore(ob,q('fsBtn'));
+  const lab=()=>{ob.textContent='⚙ '+[...sh.querySelectorAll('.chip.on')].map(c=>c.textContent).join(' · ')};
+  let tm=0;const shut=()=>{sh.classList.add('shut');lab()},open=()=>{clearTimeout(tm);sh.classList.remove('shut');ob.textContent='⚙ Options'};
+  ob.onclick=()=>sh.classList.contains('shut')?open():shut();sh.addEventListener('click',()=>{clearTimeout(tm);tm=setTimeout(shut,2500)});
+  open();const mo=new MutationObserver(()=>{if(!q('go').disabled){mo.disconnect();tm=setTimeout(shut,3000)}});mo.observe(q('go'),{attributes:true}); // count from when the loading screen lifts
+  const ab=document.createElement('details');ab.id='aboutG';ab.innerHTML='<summary>About the game</summary>';
+  q('buildTag').textContent='NEW · Crime Branch story';
+  ab.append(w.querySelector('.eyebrow'),w.querySelector('.lede'),q('whatsNew'),w.querySelector('.tKeys'),w.querySelector('.keys'));w.append(ab)}
 function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 // full screen (Android and iPad); on a phone also lock the screen sideways. iPhone Safari has no full screen for pages: Add to Home Screen does it.
 function goFullscreen(on=true){const el=document.documentElement;
