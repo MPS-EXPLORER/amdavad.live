@@ -2654,7 +2654,7 @@ function updateAudio(dt){if(!AU.ctx)return;const t=AU.ctx.currentTime,spd=Math.a
 
 // ================= PLAYER =================
 function setMode(m,quiet){if(!MODES[m]||METRO.ride||BUSR.riding)return;if(modeHook(m,quiet))return;P.mode=m;for(const k of ['car','auto','scooter','bike','cycle'])models[k].visible=k===m;
-  models.human.root.visible=m!=='car';headSpot.visible=m!=='walk'&&m!=='cycle';headSpot.position.set(0,m==='auto'?.9:1,m==='auto'?1.2:m==='scooter'?.7:1.5);
+  {const nb=typeof HMP!=='undefined'&&HMP&&!P.act&&(m==='walk'||!!RIDE_MP[m]);models.human.root.visible=m!=='car'&&!nb;HMP&&(HMP.root.visible=nb)}   /* no one-frame flash of the old body when the mode changes */headSpot.visible=m!=='walk'&&m!=='cycle';headSpot.position.set(0,m==='auto'?.9:1,m==='auto'?1.2:m==='scooter'?.7:1.5);
   const mx2=MODES[m].max;const sp=Math.hypot(P.vx,P.vz);if(sp>mx2){P.vx*=mx2/sp;P.vz*=mx2/sp}
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   if(!quiet)toast(MODES[m].label+(m==='scooter'?' · Activa-style, the official vehicle of Ahmedabad':m==='auto'?' · Ahmedabad CNG rickshaw. H to honk, obviously':m==='walk'?' · Shift to run, Space to jump':m==='cycle'?' · H rings the bell':''))}
@@ -2719,10 +2719,11 @@ function updatePlayer(dt){
   const two=P.mode==='bike'||P.mode==='cycle'||P.mode==='scooter';
   P.lean=lerp(P.lean,two?P.steer*clamp(P.fs/12,0,1)*.42:-P.steer*clamp(P.fs/(P.mode==='auto'?12:30),0,1)*(P.mode==='auto'?.1:.05),damp(P.mode==='auto'?4:6,dt));body.rotation.z=P.lean;
   const W2=wheels[P.mode];if(W2)for(const w of W2){w.spin.rotation.x+=(w.dir||1)*P.fs*dt/w.r;if(w.front)w.piv.rotation.y=(w.base||0)-P.steer*(two?.25:.45)}
-  const H=models.human;if(HMP){const on=P.mode==='walk'&&!P.act;HMP.root.visible=on;H.root.visible=!on&&P.mode!=='car'}   /* the new body only while walking, idling or running */
+  const H=models.human;if(HMP){const on=!P.act&&(P.mode==='walk'||!!RIDE_MP[P.mode]);HMP.root.visible=on;H.root.visible=!on&&P.mode!=='car'}   /* the new body only while walking, idling or running */
   // an action is pinned where it started: if something else moved Raju (restart, travel, reset), it is over
   if(P.act&&P.act.ax!==undefined&&Math.hypot(P.x-P.act.ax,P.z-P.act.az)>(P.act.k==='fall'?3:.6)){P.act=null;clipStop()}
   if(P.act&&P.mode==='walk'){const a=P.act;clipTick(dt);if(P.act===a){P.vx=P.vz=0;P.h=a.ah}}
+  else if(heroSeat(dt)){}
   else if(heroRide()){if(P.mode==='cycle'){clipPlay('Bicycle_Ride',{loop:true});const rps=P.fs*2.1/(2*Math.PI);clipTick(dt,rps*2);if(models.cycleCrank&&ACT.action)models.cycleCrank.rotation.x=-ACT.action.time*Math.PI}
     else{clipPlay('Motorbike_Ride',{loop:true});clipTick(dt);
       // the ride clip leaves Raju's left arm raised in the air (it is like that in the live build too);
@@ -4698,30 +4699,58 @@ function buildPeds(){POLYS=MAPV.roads.map(polyOf);const lanes=POLYS.filter(p=>['
     for(let i=0;i<N;i++){let r=rnd()*tot,pl=paths[0];for(const p of paths){r-=p.L;if(r<=0){pl=p;break}}if(rnd()<.3)pl=pick(proms);   /* about a third stroll the promenade */const g=rnd()<.45?'woman':'man';
       PED.push({pl,g,y:pl.y,mat:pick(PMATS[g]),s:rr(0,pl.L),dir:rnd()<.5?-1:1,v:rr(.7,1.4),off:(pl.prom?rr(-2,2):(pl.side+rr(0,.9))*(rnd()<.5?-1:1)),sc:rr(.92,1.04)*(g==='woman'?.95:1),ph:rr(0,6),stop:0,x:0,z:0,hd:0,d2:1e9,rig:null})}}
   for(let i=0;i<(IS_PHONE?10:20);i++){const g=i%5<2?'woman':'man';const H=crowdRig(g);H.g=g;H.ped=null;H.root.visible=false;scene.add(H.root);RIGS.push(H)}
-  if(!IS_PHONE&&window.NPC)mpfbCrowd();
+  if(!isTouch&&window.NPC)mpfbCrowd();   /* phones and tablets keep the light kit people: no 50 MB download */
   for(const g of ['man','woman']){const m=new T.MeshStandardMaterial({map:PMATS[g][0].map,roughness:.82});pedFar[g]=inst(PEOPLE_GEO[g],m,PED.length,{cast:false,layer:1});pedFar[g].count=0}}
 /* The new MakeHuman (MPFB) characters, loaded in the background (about 50 MB): once ready they take over the passers-by.
    Until then, and on phones, the kit people keep walking. The story's own people (Kanu kaka, Popat, Seth...) never use these. */
-let MPLIB=null,HMP=null,HMPK='';
+var MPLIB=null,HMP=null,HMPK='';   /* var: setMode reads HMP before this line has run */
+/* each playable character gets its own fixed look (role picks the clothes, seed the face, hair and outfit); Boy and Girl also take PC.scale and PC.head */
+const PC_LOOK={gents:{role:'casual',seed:11},ladies:{role:'evening',seed:7},boy:{role:'student',seed:23},girl:{role:'student',seed:31}};
 function mpfbCrowd(){NPC.load({female:'characters_vehicles_web/mpfb_female.glb',male:'characters_vehicles_web/mpfb_male.glb'}).then(lib=>{MPLIB=lib;
-  for(const r of RIGS){const m=lib.create({sex:r.g==='woman'?'female':'male'});m.root.visible=false;scene.add(m.root);r.mp=m}}).catch(e=>console.warn('new characters failed, keeping the kit people',e))}
+  const n={man:0,woman:0};for(const r of RIGS){if(n[r.g]++>=4)continue;const m=lib.create({sex:r.g==='woman'?'female':'male'});m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});m.root.visible=false;scene.add(m.root);r.mp=m}   /* only the 8 nearest walkers are new characters (each one is heavy to draw); no shadows from them */}).catch(e=>console.warn('new characters failed, keeping the kit people',e))}
 /* The hero on foot is a new character too: idle, walk and run only. Every other action (sitting, fighting, falling, riding, the bicycle and
    motorbike clips) still plays on the old body, which is swapped in for that moment. Ladies and Girl get the female body, Gents and Boy the male one. */
 function heroMp(){if(!MPLIB)return null;const sex=PC.g==='woman'||PC.g==='girl'?'female':'male',k=sex+PC.key;
-  if(!HMP||HMPK!==k){if(HMP){body.remove(HMP.root);HMP.dispose()}HMP=MPLIB.create({sex,role:'casual',seed:sex==='male'?11:7});HMP.ai=false;body.add(HMP.root);HMPK=k}return HMP}
+  if(!HMP||HMPK!==k){if(HMP){body.remove(HMP.root);HMP.dispose()}const L=PC_LOOK[PC.key]||PC_LOOK.gents;HMP=MPLIB.create({sex,role:L.role,seed:L.seed});HMP.ai=false;if(PC.head!==1){const hb=HMP.byName.head;if(hb)hb.scale.setScalar(PC.head)}body.add(HMP.root);HMPK=k}return HMP}
 /* returns true when the new body is the one drawn this frame; sp is the ground speed in m/s */
-function heroNew(dt,sp,talk){const m=P.mode==='walk'&&!P.act?heroMp():null;
+/* riding on the new body: clip, and where the seat surface is in the player's frame (the seated clips put the pelvis on the origin).
+   Heights are the old rider's hip heights less ~8 cm. The car hides the rider, as before. */
+const RIDE_MP={bike:['Ride',.70,-.03],scooter:['Ride',.78,-.06],auto:['Ride',.73,.02],cycle:['Pedal',.74,-.15]};   /* the seated clips hold the pelvis 22 cm above the origin: these put it at the old rider's hip height */
+/* the clips key the head bone's scale, so the child head size goes on after every update */
+function heroHead(m){if(PC.head!==1&&m.byName.head)m.byName.head.scale.setScalar(PC.head)}
+/* hands on the grips: the two-bone IK from characters_vehicles_web/vehicle.js (made for these skeletons). The character faces +Z, so its left hand
+   (hand_l) takes the grip on +x. The elbow is pulled out, down and back, as vehicle.js does. */
+const _hA=new T.Vector3(),_hB=new T.Vector3(),_hC=new T.Vector3(),_hD=new T.Vector3(),_hP=new T.Vector3(),_hK=new T.Vector3(),_hT=new T.Vector3();
+const _hq=new T.Quaternion(),_hwq=new T.Quaternion(),_hpq=new T.Quaternion(),_hInv=new T.Matrix4();
+function mpAim(bone,from,to){if(from.lengthSq()<1e-10||to.lengthSq()<1e-10)return;_hq.setFromUnitVectors(from.normalize(),to.normalize());
+  bone.getWorldQuaternion(_hwq);bone.parent.getWorldQuaternion(_hpq);bone.quaternion.copy(_hpq.invert().multiply(_hq).multiply(_hwq));bone.updateMatrixWorld(true)}
+function mpTwoBone(A,B,C,target,pole){A.getWorldPosition(_hA);B.getWorldPosition(_hB);C.getWorldPosition(_hC);const la=_hA.distanceTo(_hB),lb=_hB.distanceTo(_hC);
+  _hD.subVectors(target,_hA);let dist=_hD.length();if(dist<1e-5)return;_hD.multiplyScalar(1/dist);dist=clamp(dist,Math.abs(la-lb)+1e-3,(la+lb)*.999);
+  _hP.subVectors(pole,_hA);_hP.addScaledVector(_hD,-_hP.dot(_hD));if(_hP.lengthSq()<1e-8)_hP.set(0,1,0).addScaledVector(_hD,-_hD.y);_hP.normalize();
+  const cA=clamp((la*la+dist*dist-lb*lb)/(2*la*dist),-1,1),sA=Math.sqrt(1-cA*cA);_hK.copy(_hA).addScaledVector(_hD,la*cA).addScaledVector(_hP,la*sA);
+  mpAim(A,_hB.clone().sub(_hA),_hK.clone().sub(_hA));B.getWorldPosition(_hB);C.getWorldPosition(_hC);mpAim(B,_hC.clone().sub(_hB),_hA.clone().addScaledVector(_hD,dist).sub(_hB))}
+function heroHands(m){const G2=GRIPS[P.mode],veh=models[P.mode],b=m.byName;if(!G2||!veh||!b.hand_l||!b.hand_r)return;player.updateMatrixWorld(true);_hInv.copy(veh.matrixWorld).invert();
+  for(const [sd,gi,sx] of [['l',1,1],['r',0,-1]]){const g=G2[gi],A=b['upperarm_'+sd];veh.localToWorld(_hT.set(g[0],g[1],g[2]));
+    const pole=A.getWorldPosition(new T.Vector3()).applyMatrix4(_hInv).add(new T.Vector3(sx*.6,-.5,-.3)).applyMatrix4(veh.matrixWorld);
+    mpTwoBone(A,b['lowerarm_'+sd],b['hand_'+sd],_hT.clone(),pole)}}
+function heroSeat(dt){const R=RIDE_MP[P.mode],m=R&&!P.act?heroMp():null;if(!m)return false;
+  m.root.position.set(0,R[1],R[2]);m.root.scale.setScalar(PC.scale*m.scale);m.play(R[0],.2);
+  if(R[0]==='Pedal'){P.ph+=P.fs*dt*2.1;if(models.cycleCrank)models.cycleCrank.rotation.x=P.ph;const a=m.cur,d=a.getClip().duration;a.time=(((P.ph/(2*Math.PI))%1)+1)%1*d;m.mixer.update(0);heroHead(m)}   /* legs follow the crank */
+  else m.mixer.update(dt);heroHead(m);heroHands(m);
+  return true}
+function heroNew(dt,sp,talk){if(P.mode!=='walk'&&RIDE_MP[P.mode]&&!P.act&&MPLIB){const ok=heroSeat(dt);if(HMP)HMP.root.visible=ok;models.human.root.visible=!ok;return ok}   /* riding during a cutscene */
+  const m=P.mode==='walk'&&!P.act?heroMp():null;
   models.human.root.visible=!m&&P.mode!=='car';if(HMP)HMP.root.visible=!!m;if(!m)return false;
-  m.root.scale.setScalar(PC.scale*m.scale);const cs=m.clipSpeed;
-  if(talk)m.play('Talk',.25);else if(sp<.25)m.play('Idle',.25);else if(sp<2.4)m.play('Walk',.2,clamp(sp/cs.Walk,.5,2.2));else m.play('Run',.2,clamp(sp/cs.Run,.6,2.2));
-  m.mixer.update(dt);if(!P.gait)P.gait={ph:0,w:0};const a=m.cur;if(a&&(m.curName==='Walk'||m.curName==='Run'))P.gait.ph=(a.time/a.getClip().duration)%1;   /* footstep sounds follow the clip */
+  m.root.position.set(0,0,0);m.root.scale.setScalar(PC.scale*m.scale);const cs=m.clipSpeed;
+  if(talk)m.play('Talk',.25);else if(sp<.25)m.play('Idle',.25);else if(sp<(m.curName==='Run'?2.1:2.6))m.play('Walk',.2,clamp(sp/cs.Walk,.5,2.2));else m.play('Run',.2,clamp(sp/cs.Run,.6,2.2));
+  m.mixer.update(dt);heroHead(m);if(!P.gait)P.gait={ph:0,w:0};const a=m.cur;if(a&&(m.curName==='Walk'||m.curName==='Run'))P.gait.ph=(a.time/a.getClip().duration)%1;   /* footstep sounds follow the clip */
   return true}
 function drawPeds(dt){const cx=camera.position.x,cz=camera.position.z;pedT-=dt;
   if(pedT<0){pedT=.4;for(const p of PED)p.d2=(p.x-cx)**2+(p.z-cz)**2;
     const cap={man:0,woman:0};for(const r of RIGS)cap[r.g]++;const want=new Set();
     for(const p of PED.filter(p=>p.d2<100*100).sort((a,b)=>a.d2-b.d2))if(cap[p.g]>0){cap[p.g]--;want.add(p)}
     for(const r of RIGS)if(r.ped&&!want.has(r.ped)){r.ped.rig=null;r.ped=null;r.root.visible=false;if(r.mp)r.mp.root.visible=false}
-    for(const p of want)if(!p.rig){const r=RIGS.find(r=>!r.ped&&r.g===p.g);if(r){r.ped=p;p.rig=r;if(!r.kit)r.mesh.material=p.mat;r.root.visible=true}}}
+    for(const p of want)if(!p.rig){const r=RIGS.find(r=>!r.ped&&r.g===p.g&&r.mp)||RIGS.find(r=>!r.ped&&r.g===p.g);if(r){r.ped=p;p.rig=r;if(!r.kit)r.mesh.material=p.mat;r.root.visible=true}}}
   const k={man:0,woman:0};
   for(const p of PED){if(p.rig){const H=p.rig;if(H.mp){const m=H.mp;H.root.visible=false;m.root.visible=true;m.root.position.set(p.x,p.y||0,p.z);m.root.rotation.y=p.hd;m.root.scale.setScalar(p.sc*m.scale);
         if(p.stop>0)m.play('Idle');else m.play('Walk',.3,clamp(p.v/m.clipSpeed.Walk,.5,1.5),true);m.mixer.update(dt);continue}
