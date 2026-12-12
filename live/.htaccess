@@ -1,0 +1,4 @@
+<IfModule mod_expires.c>
+  ExpiresByType text/javascript "access plus 0 seconds"
+  ExpiresByType application/javascript "access plus 0 seconds"
+</IfModule>
