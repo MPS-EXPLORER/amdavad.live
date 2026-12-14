@@ -13,7 +13,8 @@ upload everything here and the game opens at the address you upload it to.
 ```
 index.html             the entire game: markup, styles and code in one file
 assets/singarva/       Blender models (.glb) and textures
-cars/                  the drivable cars, as JSON meshes (generic names: see Credits below)
+assets/env/            the environment kit: trees, buildings' facades, street lamps, traffic lights,
+                         lake water, sky and weather (env.js, weather.js; see its README.txt)
 vendor/three/          three.js r147 (MIT), served with the game so it needs no CDN
 map/                   OpenStreetMap-derived data
   city.json              67,707 Ahmedabad building footprints, roads, metro, stations
@@ -88,13 +89,19 @@ Open the address in a browser. That is the whole deployment.
 - The game runs inside one `(function(){ 'use strict'; … })()`, so nothing is exposed
   on `window`. To inspect it from a console or a headless browser, add a hook just
   before the closing `})();`.
+- The environment kit (`assets/env/`) dresses the whole map: every tree, building facade, street lamp, traffic light, the lake water, the
+  sky and the weather (O key, or Menu → Weather). It is original work made by code for this game (see its `CREDITS.txt`). Open the game
+  with `?nokit` to see it without the kit. The old low-poly neem trees (`assets/city/props/tree_neem*.glb`) are gone.
 - Map data is © OpenStreetMap contributors, ODbL.
 - Building outlines west of Paldi that OpenStreetMap lacks are from Microsoft Global ML Building Footprints, ODbL.
-- The auto rickshaw (`characters_vehicles_web/vehicle_auto.glb`) is "Auto Rickshaw" by ramaswamy1984 (BlendSwap), CC BY-SA 3.0, modified. Its line in the game's Credits must stay. The other vehicles in that folder are CC0 (see its `CREDITS.txt`).
+- The auto rickshaw (`characters_vehicles_web/vehicle_auto.glb`) is "Auto Rickshaw" by ramaswamy1984 (BlendSwap), CC BY-SA 3.0, modified. Its line in the game's Credits must stay. The other everyday vehicles in that folder are CC0 (see its `CREDITS.txt`).
+- The MakeHuman (MPFB) people, CC0: `characters_vehicles_web/mpfb_male.glb` and `mpfb_female.glb` carry the full wardrobe of the BlendSwap characters pack plus the game's seated poses (Sit, Drive, Ride, Pedal). Desktop walkers near the camera each get their own look from it. Phones load only the hero's body, from the smaller `mpfb_*_lite.glb` copies with fewer clothes.
+- The seven sports cars in the Najikk Garage (`characters_vehicles_web/vehicle_chiron|aventador|ferrari|porsche|audi|bmw|mustang.glb`) are BlendSwap models, CC BY 3.0 or CC0, each credited in Menu → Credits. Three of them (Chiron, Aventador, BMW M4) are marked by BlendSwap "fan art, no commercial use": if the game ever earns money, set `FANART=false` in `index.html` and they and their credit lines go. In the game they go by their real names (Bugatti Chiron, Ferrari 458 Italia and so on), and the models carry the makers' badges: both are the makers' trademarks, used here only to name and show the cars.
+
+- Traffic models from BlendSwap (`characters_vehicles_web/vehicle_citybus|lorry|pickup|police|impala|taurus|jeep.glb`): CC BY or CC0, each credited in Menu → Credits and in that folder's `CREDITS.txt`. The CC BY credit lines must stay. The city bus replaces the old Karosa bus close up and far away (the Karosa file still loads as the placeholder until the new model arrives).
 
 ## Credits still to add before publishing
 
-The six sports cars in `cars/` and the city bus (`assets/singarva/karosa.glb`, from BlendSwap) are
-third-party models. Their in-game names are now generic, but their authors and licences are not yet
-in the game's Credits (Menu → Credits). Add each model's source and licence there, or replace the
+The city bus (`assets/singarva/karosa.glb`, from BlendSwap) is a third-party model. Its in-game name is
+generic, but its author and licence are not yet in the game's Credits (Menu → Credits). Add its source and licence there, or replace the
 model, before the game is published. Check the models' textures for maker badges too.

@@ -90,21 +90,119 @@ const DEFS = {
     seats: [{pose: 'Pedal', pos: [0, 0.92, -0.04], driver: true, grips: 'steer', gripL: [0.40, 1.01, 0.30], gripR: [-0.40, 1.01, 0.30],
              feet: {pedals: true}}],
     door: [0.75, -0.1]},
+  // ---------------------------------------------------------------- famous cars: left-hand drive, so the driver sits on +X.
+  // Seats fitted for the tallest NPC (scale 1.04 with hair): heads clear the roof lining by 2.5 cm and drivers' wrists
+  // reach the rim; low roofs mean sitting down into the cushions (pos.y below the cushion top) more than leaning back.
+  chiron: {name: 'Bugatti Chiron', kind: 'car', vmax: 58, accel: 9.5, brake: 11, steer: 0.55, mass: 2.0, engine: [30, 2.2],
+    wrist: 0.08, gloss: 0.28,
+    paint: ['#3aa6dd', '#c8102e', '#e8e8e8', '#f2b600', '#0f3d8a', '#5b6066'],
+    seats: [
+      {pose: 'Drive', pos: [0.42, 0.17, 0.3], recline: 0.06, driver: true, grips: 'wheel', feet: {floor: 0.17, fwd: 0.62, w: 0.11}},
+      {pose: 'Sit', pos: [-0.42, 0.17, 0.1], recline: 0.06, feet: {floor: 0.17, fwd: 0.75, w: 0.11}}],
+    door: [1.35, 0.1],
+    steeringWheel: {pos: [0.43, 0.825, 0.66], axis: [0, 0.45, -0.893], r: 0.18}},
+  aventador: {name: 'Lamborghini Aventador', kind: 'car', vmax: 55, accel: 9, brake: 11, steer: 0.55, mass: 1.7, engine: [28, 2.4],
+    wrist: 0.08, gloss: 0.28,
+    paint: ['#7fbf2a', '#f2a900', '#d22d1e', '#1c1c1e', '#e9e9e9', '#2a5fb0'],
+    seats: [
+      {pose: 'Drive', pos: [0.4, 0.17, 0.18], recline: 0.1, driver: true, grips: 'wheel', feet: {floor: 0.20, fwd: 0.65, w: 0.11}},
+      {pose: 'Sit', pos: [-0.4, 0.15, 0.055], recline: 0.06, feet: {floor: 0.20, fwd: 0.72, w: 0.11}}],
+    door: [1.35, 0.1],
+    interior: {wheel: {c: [0.40, 0.70, 0.55], axis: [0, 0.45, -0.893], r: 0.17}}},
+  ferrari: {name: 'Ferrari 458 Italia', kind: 'car', vmax: 52, accel: 8.5, brake: 11, steer: 0.56, mass: 1.5, engine: [34, 2.6],
+    wrist: 0.08, gloss: 0.28,
+    paint: ['#d0141d', '#f6c500', '#ececec', '#1b1b1d', '#1f3c88', '#9aa0a6'],
+    seats: [
+      {pose: 'Drive', pos: [0.36, 0.26, 0.17], recline: 0.06, driver: true, grips: 'wheel', feet: {floor: 0.36, fwd: 0.58, w: 0.11}},
+      {pose: 'Sit', pos: [-0.36, 0.24, -0.005], recline: 0.06, feet: {floor: 0.36, fwd: 0.7, w: 0.11}}],
+    door: [1.3, 0.0]},
+  porsche: {name: 'Porsche 911 GT3', kind: 'car', vmax: 50, accel: 8, brake: 11.5, steer: 0.57, mass: 1.4, engine: [38, 2.8],
+    wrist: 0.08, gloss: 0.28,
+    paint: ['#eeeeee', '#c4161c', '#f2c200', '#1f3f7a', '#a8acb0', '#1c1c1e'],
+    seats: [
+      {pose: 'Drive', pos: [0.445, 0.3, -0.225], recline: 0.06, driver: true, grips: 'wheel', feet: {floor: 0.16, fwd: 0.785, w: 0.11}},
+      {pose: 'Sit', pos: [-0.43, 0.3, -0.225], recline: 0.06, feet: {floor: 0.16, fwd: 0.725, w: 0.11}}],
+    door: [1.3, -0.1]},
+  mustang: {name: '1968 Ford Mustang GT', kind: 'car', vmax: 40, accel: 5.5, brake: 8, steer: 0.6, mass: 1.5, engine: [26, 2.6],
+    wrist: 0.08, gloss: 0.28,
+    paint: ['#34452f', '#b3121b', '#1b1d22', '#e9e4d6', '#2b4f8c', '#c9a227'],
+    seats: [
+      {pose: 'Drive', pos: [0.41, 0.3, -0.15], recline: 0.06, driver: true, grips: 'wheel', feet: {floor: 0.29, fwd: 0.72, w: 0.11}},
+      {pose: 'Sit', pos: [-0.41, 0.28, -0.15], recline: 0.06, feet: {floor: 0.29, fwd: 0.62, w: 0.11}},
+      {pose: 'Sit', pos: [0.36, 0.26, -0.85], recline: 0.06, feet: {floor: 0.28, fwd: 0.43, w: 0.1}},
+      {pose: 'Sit', pos: [-0.36, 0.26, -0.85], recline: 0.06, feet: {floor: 0.28, fwd: 0.43, w: 0.1}}],
+    door: [1.2, -0.2]},
+  bmw: {name: 'BMW M4', kind: 'car', vmax: 48, accel: 7.5, brake: 10.5, steer: 0.57, mass: 1.6, engine: [32, 2.8],
+    wrist: 0.08, gloss: 0.28,
+    paint: ['#f2f2f2', '#1e5bb8', '#d9b300', '#1c1c1e', '#8a8f96', '#b01e23'],
+    seats: [
+      {pose: 'Drive', pos: [0.4, 0.25, 0.1], recline: 0.1, driver: true, grips: 'wheel', feet: {floor: 0.16, fwd: 0.65, w: 0.11}},
+      {pose: 'Sit', pos: [-0.4, 0.29, 0], recline: 0.34, feet: {floor: 0.16, fwd: 0.68, w: 0.11}},
+      {pose: 'Sit', pos: [0.36, 0.25, -0.78], recline: 0.06, feet: {floor: 0.17, fwd: 0.4, w: 0.1}},
+      {pose: 'Sit', pos: [-0.36, 0.25, -0.805], recline: 0.06, feet: {floor: 0.17, fwd: 0.425, w: 0.1}}],
+    door: [1.2, -0.1],
+    interior: {wheel: {c: [0.40, 0.80, 0.48], axis: [0, 0.5, -0.866], r: 0.18}}},
+  audi: {name: 'Audi R8', kind: 'car', vmax: 50, accel: 8, brake: 11, steer: 0.56, mass: 1.6, engine: [30, 2.6],
+    wrist: 0.08, gloss: 0.28,
+    paint: ['#f0f0f0', '#b31b1b', '#1c1c1e', '#3d5a80', '#9aa0a6', '#e3b505'],
+    seats: [
+      {pose: 'Drive', pos: [0.38, 0.28, 0.125], recline: 0.06, driver: true, grips: 'wheel', feet: {floor: 0.16, fwd: 0.655, w: 0.11}},
+      {pose: 'Sit', pos: [-0.38, 0.26, 0], recline: 0.06, feet: {floor: 0.16, fwd: 0.72, w: 0.11}}],
+    door: [1.3, 0.0],
+    // the source is a bare shell: cabin floor, bucket seats, dash, wheel and the wall to the engine bay
+    interior: {floor: [0.78, 0.16, -0.7, 1.05], seats: [[0.38, 0.28, 0.125, 0.5, 0.06], [-0.38, 0.26, 0.0, 0.5, 0.06]],
+               dash: [0, 0.70, 0.88, 1.5, 0.24, 0.36], boxes: [[0, 0.62, -0.62, 1.56, 0.92, 0.05], [0, 0.32, 0.25, 0.24, 0.3, 1.0]],
+               wheel: {c: [0.38, 0.78, 0.52], axis: [0, 0.5, -0.866], r: 0.18}}},
 };
 
 /* ---------------------------------------------------------------- loading */
-function loadOne(key, url, onProgress) {
+function loadOne(key, url, opts = {}) {
   return new Promise((res, rej) => new T.GLTFLoader().load(url, gl => {
-    const root = gl.scene.children.find(o => o.userData && o.userData.veh) || gl.scene;
+    const root = gl.scene.children.find(o => o.userData && o.userData.veh) ||
+                 gl.scene.children.find(o => /^vehicle_/.test(o.name)) || gl.scene;
     let meta = root.userData.veh; meta = typeof meta === 'string' ? JSON.parse(meta) : (meta || {});
-    res(prepTemplate(key, root, meta));
-  }, e => onProgress && onProgress(key, e.loaded, e.total), rej));
+    if (!meta.wheels) meta = Object.assign(metaFromNodes(root), meta);
+    res(prepTemplate(key, root, meta, opts));
+  }, e => opts.onProgress && opts.onProgress(key, e.loaded, e.total), rej));
+}
+
+// A plain File > Export > glTF from Blender leaves out custom properties (the "veh" extras), so measure the same
+// numbers from the model: wheel_<slot> pivots and their tyre radius, the steering_wheel pivot, its axis (local +Y)
+// and rim radius, and the overall size.
+function metaFromNodes(root) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert(), meta = {wheels: {}}, local = new T.Matrix4(), p = V3();
+  const boxIn = (frame, obj) => {     // bounding box of obj's meshes in frame's local space
+    const b = new T.Box3(), fi = frame.matrixWorld.clone().invert();
+    obj.traverse(o => {
+      if (!o.isMesh) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      b.union(o.geometry.boundingBox.clone().applyMatrix4(local.multiplyMatrices(fi, o.matrixWorld)));
+    });
+    return b;
+  };
+  root.traverse(o => {
+    const m = /^wheel_([A-Z]+)$/.exec(o.name); if (!m) return;
+    const b = boxIn(root, o.getObjectByName('spin_' + m[1]) || o);
+    meta.wheels[m[1]] = {pos: o.getWorldPosition(V3()).applyMatrix4(inv).toArray(), r: +(Math.max(b.max.y - b.min.y, b.max.z - b.min.z) / 2).toFixed(4)};
+  });
+  const sw = root.getObjectByName('steering_wheel');
+  if (sw) {
+    const q = new T.Quaternion();
+    new T.Matrix4().multiplyMatrices(inv, sw.matrixWorld).decompose(V3(), q, V3());
+    const b = boxIn(sw, sw);
+    meta.steering_wheel = {pos: sw.getWorldPosition(p).applyMatrix4(inv).toArray(), axis: V3(0, 1, 0).applyQuaternion(q).toArray(),
+                           r: +(Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2).toFixed(4)};
+  }
+  const b = boxIn(root, root);
+  meta.size = b.getSize(V3()).toArray(); meta.bbox = {min: b.min.toArray(), max: b.max.toArray()};
+  return meta;
 }
 
 async function load(keys = Object.keys(DEFS), opts = {}) {
   const base = opts.base || '';
   const list = Array.isArray(keys) ? keys.map(k => [k, base + 'vehicle_' + k + '.glb']) : Object.entries(keys);
-  const ts = await Promise.all(list.map(([k, u]) => loadOne(k, u, opts.onProgress)));
+  const ts = await Promise.all(list.map(([k, u]) => loadOne(k, u, opts)));
   const lib = {templates: {}, DEFS};
   ts.forEach(t => { lib.templates[t.key] = t; });
   lib.keys = ts.map(t => t.key);
@@ -119,14 +217,20 @@ function stdMat(name, color, o = {}) {
 }
 function box(w, h, d, x, y, z, mat) { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; }
 // a seat: cushion with its top at y, the sitter's pelvis at z, and a slightly reclined backrest behind
-function seatMesh(x, y, z, w, mat) {
+function seatMesh(x, y, z, w, mat, recline) {
   const g = new T.Group();
   g.add(box(w, 0.12, 0.48, x, y - 0.06, z + 0.12, mat));
-  const back = box(w, 0.6, 0.1, x, y + 0.3, z - 0.2, mat); back.rotation.x = -0.18; g.add(back);
+  if (recline === undefined) { const back = box(w, 0.6, 0.1, x, y + 0.3, z - 0.2, mat); back.rotation.x = -0.18; g.add(back); }
+  else {
+    // a bucket seat leaning back with its sitter: the backrest hinges at the rear of the cushion
+    const a = recline + 0.08, back = box(w, 0.7, 0.1, x, y + 0.35 * Math.cos(a), z - 0.2 - 0.35 * Math.sin(a), mat);
+    back.rotation.x = -a; g.add(back);
+  }
   return g;
 }
 
-function prepTemplate(key, root, meta) {
+// opts.envMap: an environment texture (PMREM) for the vehicles' paint, chrome and glass to reflect
+function prepTemplate(key, root, meta, opts = {}) {
   const def = DEFS[key] || {name: key, kind: meta.kind || 'car', seats: [], vmax: 15, accel: 3, brake: 6, steer: 0.6, mass: 1, door: [-1.2, 0]};
   root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.set(1, 1, 1); root.updateMatrixWorld(true);
   const byName = {}; root.traverse(o => { if (o.name) byName[o.name] = o; });
@@ -140,21 +244,32 @@ function prepTemplate(key, root, meta) {
         m.roughness = 0.05; m.metalness = 0.2; o.castShadow = false;
       } else if (/^lamp_front/.test(m.name)) { m.emissive = new T.Color(0xfff3d6); m.emissiveIntensity = 0.35; }
       else if (/^lamp_rear/.test(m.name)) { m.emissive = new T.Color(0x8a0d0d); m.emissiveIntensity = 0.4; }
+      else if (def.gloss && /^paint/.test(m.name)) m.roughness = Math.min(m.roughness, def.gloss);   // showroom paint
     }
   });
   // chassis: everything that pitches and rolls on the springs; the wheels stay outside it
   const chassis = new T.Group(); chassis.name = 'chassis';
   root.add(chassis);
   for (const n of ['body', 'steer', 'steering_wheel']) if (byName[n]) chassis.attach(byName[n]);
+  // where the source's steering wheel object is not just the rim (column, stalks threw its axis off), re-pivot it
+  // about the rim's real centre and axis so it turns true and the hands find the rim
+  if (def.steeringWheel && byName.steering_wheel) {
+    const sw = def.steeringWheel, mesh = byName.steering_wheel, piv = new T.Group();
+    piv.name = 'steering_wheel'; mesh.name = 'steering_wheel_mesh';
+    piv.position.set(...sw.pos); piv.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(...sw.axis).normalize());
+    chassis.add(piv); root.updateMatrixWorld(true); piv.attach(mesh);
+    byName.steering_wheel = piv; meta.steering_wheel = {pos: sw.pos, axis: sw.axis, r: sw.r};
+  }
   const wheelNames = Object.keys(byName).filter(n => /^wheel_/.test(n));
   // ---- interiors the source models lack
   const it = def.interior || {};
   const cloth = stdMat('veh_seat', 0x2a2522, {rough: 0.85}), plastic = stdMat('veh_plastic', 0x1c1c1e, {rough: 0.55});
   const metal = stdMat('veh_metal', 0x3a3b3e, {rough: 0.4, metal: 0.6});
   if (it.floor) { const [hw, y, z0, z1] = it.floor; chassis.add(box(hw * 2, 0.04, z1 - z0, 0, y - 0.02, (z0 + z1) / 2, plastic)); }
-  for (const [x, y, z, w] of it.seats || []) chassis.add(seatMesh(x, y, z, w, cloth));
+  for (const [x, y, z, w, rec] of it.seats || []) chassis.add(seatMesh(x, y, z, w, cloth, rec));
   if (it.rows && def.rows) for (const z of def.rows.z) for (const x of def.rows.x) chassis.add(seatMesh(x, def.rows.y, z, 0.42, cloth));
   if (it.dash) { const [x, y, z, w, h, d] = it.dash; chassis.add(box(w, h, d, x, y, z, plastic)); }
+  for (const [x, y, z, w, h, d] of it.boxes || []) chassis.add(box(w, h, d, x, y, z, plastic));
   if (it.wheel && !byName.steering_wheel) {
     const {c, axis, r} = it.wheel;
     const sw = new T.Group(); sw.name = 'steering_wheel';
@@ -180,6 +295,10 @@ function prepTemplate(key, root, meta) {
     bar.traverse(o => { if (o.isMesh) o.castShadow = true; });
     chassis.add(bar); byName.steer_bar = bar;
   }
+  if (opts.envMap) root.traverse(o => {
+    if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material])
+      if (m && m.isMeshStandardMaterial) { m.envMap = opts.envMap; m.envMapIntensity = opts.envMapIntensity ?? 1; }
+  });
   root.updateMatrixWorld(true);
   // ---- seats, grips, feet: empties parented to whatever moves them
   const seats = def.seats.map((s, i) => ({...s, i}));
@@ -187,14 +306,17 @@ function prepTemplate(key, root, meta) {
     seats.push({pose: 'Sit', pos: [x, def.rows.y, z], i: seats.length, feet: {floor: def.rows.floor, fwd: 0.44, w: 0.1}});
   const anchor = (parent, p, name) => { const o = new T.Object3D(); o.name = name; o.position.copy(parent.worldToLocal(V3(...p))); parent.add(o); return o; };
   for (const s of seats) {
-    const a = new T.Object3D(); a.name = 'seat_' + s.i; a.position.set(...s.pos); a.rotation.y = s.yaw || 0; chassis.add(a);
+    // recline tips the sitter back about the seat point (after the yaw), the hip joint staying on the cushion
+    const a = new T.Object3D(); a.name = 'seat_' + s.i; a.position.set(...s.pos); a.rotation.set(-(s.recline || 0), s.yaw || 0, 0, 'YXZ');
+    chassis.add(a);
     let gl = s.gripL, gr = s.gripR, gparent = chassis;
     if (s.grips === 'steer') gparent = byName.steer_bar || byName.steer || chassis;
     if (s.grips === 'wheel' && meta.steering_wheel) {
       // ten-to-two on the rim
       const sw = meta.steering_wheel, c = V3(...sw.pos), n = V3(...sw.axis).normalize();
       const up = V3(0, 1, 0).addScaledVector(n, -n.y).normalize(), side = V3().crossVectors(n, up).normalize();
-      const r = sw.r * 0.97, gp = sx => c.clone().addScaledVector(side, sx * r * 0.87).addScaledVector(up, r * 0.48);
+      // def.wrist: the IK puts the wrist on the target, so aim it that far short of the rim, towards the driver
+      const r = sw.r * 0.97, gp = sx => c.clone().addScaledVector(side, sx * r * 0.87).addScaledVector(up, r * 0.48).addScaledVector(n, def.wrist || 0);
       const pa = gp(1), pb = gp(-1);
       [gl, gr] = pa.x > pb.x ? [pa.toArray(), pb.toArray()] : [pb.toArray(), pa.toArray()];
       gparent = byName.steering_wheel || chassis;
@@ -292,7 +414,11 @@ class Vehicle {
       const arr = Array.isArray(o.material);
       (arr ? o.material : [o.material]).forEach((mm, i) => {
         if (!mm || !/^paint/.test(mm.name)) return;
-        if (!m) { m = mm.clone(); m.color.set(hex); t.paints.set(hex, m); }
+        if (!m) {
+          m = mm.clone(); m.color.set(hex);
+          if (this.def.gloss) m.color.convertSRGBToLinear();   // the palette is sRGB hex: as linear it washes red out to pink
+          t.paints.set(hex, m);
+        }
         if (arr) o.material[i] = m; else o.material = m;
       });
     });
@@ -303,11 +429,26 @@ class Vehicle {
   freeSeats() { return this.seats.filter(s => !s.npc && !s.def.driver); }
   occupants() { return this.seats.filter(s => s.npc).map(s => s.npc); }
   // ---- people
+  // a driver slides the seat forward until the wheel is in reach (shorter people have shorter arms); at most 15 cm
+  fitSeat(s, i, npc) {
+    s.anchor.position.fromArray(s.def.pos);
+    this.group.updateMatrixWorld(true);
+    const b = npc.byName, w = n => b[n].getWorldPosition(V3());
+    if (!b.upperarm_l || !b.lowerarm_l || !b.hand_l) return;
+    const arm = w('upperarm_l').distanceTo(w('lowerarm_l')) + w('lowerarm_l').distanceTo(w('hand_l'));
+    let need = 0;
+    for (const [side, sfx] of [['L', '_l'], ['R', '_r']]) {
+      const g = this.n['grip_' + i + '_' + side];
+      if (g && b['upperarm' + sfx]) need = Math.max(need, w('upperarm' + sfx).distanceTo(g.getWorldPosition(V3())) - 0.94 * arm);
+    }
+    if (need > 0) { s.anchor.position.z += Math.min(0.15, need * 1.25); s.anchor.updateMatrixWorld(true); }
+  }
   seat(npc, i) {
     const s = this.seats[i]; if (!s || s.npc) return false;
     s.npc = npc; npc.vehicle = this; npc.seatIndex = i;
     s.anchor.add(npc.root); npc.root.position.set(0, 0, 0); npc.root.rotation.set(0, 0, 0); npc.yaw = 0;
     npc.play(s.def.pose, 0); npc.mixer.update(0.01);
+    if (s.def.grips === 'wheel') this.fitSeat(s, i, npc);
     const b = npc.byName, sfx = {L: '_l', R: '_r'}, pedals = s.def.feet && s.def.feet.pedals;
     s.ik = [];
     for (const side of ['L', 'R']) {

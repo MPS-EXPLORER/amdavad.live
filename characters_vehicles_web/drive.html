@@ -22,8 +22,8 @@ input[type=range]{width:100%}
 <div id="panel">
   <h1>Drive</h1>
   <div class="btns"><button id="asM">Play as man</button><button id="asF">Play as woman</button></div>
-  <label>Traffic · <span id="tval">14</span> vehicles</label>
-  <input id="traffic" type="range" min="0" max="26" value="14">
+  <label>Traffic · <span id="tval">16</span> vehicles</label>
+  <input id="traffic" type="range" min="0" max="33" value="16">
   <label>People in the plaza · <span id="pval">14</span></label>
   <input id="crowdN" type="range" min="0" max="30" value="14">
   <div id="keys">
@@ -40,6 +40,7 @@ input[type=range]{width:100%}
 <div id="load">loading people and vehicles…</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
 <script src="npc.js"></script>
 <script src="vehicle.js"></script>
 <script>
@@ -64,7 +65,7 @@ const fillL = new T.DirectionalLight(0xdfe8ff, 0.4); fillL.position.set(10, 8, -
 
 // ---------------------------------------------------------------- the town: plaza, roundabout, four roads, outer ring
 const RING_IN = [19, 27], LANE_IN = 23, RING_OUT = [66, 74], LANE_OUT = 70, LANE_OFF = 2.0, ROAD_HW = 4.5;
-const LOT = {x0: 20, x1: 47, z0: 20, z1: 37};
+const LOT = {x0: 20, x1: 47, z0: 20, z1: 45};
 const aniso = r.capabilities.getMaxAnisotropy();
 function canvasTex(w, h, draw, rep) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
@@ -125,6 +126,10 @@ const lot = flat(new T.PlaneGeometry(LOT.x1 - LOT.x0, LOT.z1 - LOT.z0), lotMat, 
 lot.position.set((LOT.x0 + LOT.x1) / 2, 0.008, (LOT.z0 + LOT.z1) / 2);
 for (const x of [21.6, 24.3, 27, 30.3, 34, 37.9, 42, 46.4]) {
   const m = new T.Mesh(new T.PlaneGeometry(0.12, 8.6), paint); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.02, 29.5); sc.add(m);
+}
+// second row: the famous cars
+for (let i = 0; i <= 7; i++) {
+  const m = new T.Mesh(new T.PlaneGeometry(0.12, 5.4), paint); m.rotation.x = -Math.PI / 2; m.position.set(21 + i * 3.1, 0.02, 41.6); sc.add(m);
 }
 // fountain and trees in the plaza
 const stone = new T.MeshStandardMaterial({color: 0xb8ae9e, roughness: 0.85});
@@ -229,18 +234,25 @@ function loopRoute(world, i) {
 // ---------------------------------------------------------------- people, vehicles, player
 const MIX = ['auto', 'scooter', 'taxi', 'auto', 'bus', 'scooter', 'suv', 'auto', 'tempo', 'scooter', 'taxi', 'auto', 'bicycle', 'suv',
              'auto', 'scooter', 'taxi', 'tempo', 'auto', 'scooter', 'suv', 'bus', 'auto', 'taxi', 'scooter', 'auto'];
-const PASS = {auto: [0, 3], taxi: [0, 2], scooter: [0, 1], suv: [0, 2], bus: [4, 10], tempo: [1, 3], bicycle: [0, 0]};
+const PASS = {auto: [0, 3], taxi: [0, 2], scooter: [0, 1], suv: [0, 2], bus: [4, 10], tempo: [1, 3], bicycle: [0, 0],
+              chiron: [0, 1], aventador: [0, 1], ferrari: [0, 1], porsche: [0, 1], mustang: [0, 3], bmw: [0, 3], audi: [0, 1]};
 const PARK = [['scooter', 23], ['bicycle', 25.6], ['auto', 28.6], ['tempo', 32.1], ['taxi', 35.9], ['suv', 39.9], ['bus', 44.2]];
+const CARS = ['chiron', 'aventador', 'ferrari', 'porsche', 'mustang', 'bmw', 'audi'];
+// every few slots of the traffic mix, one of the famous cars
+CARS.forEach((k, i) => MIX.splice(3 + i * 4, 0, k));
 let people, cars, crowd, world, player, routes = [], traffic = [];
 const D = window.D = {};
 const prog = {};
 const onProgress = (k, a, b) => { prog[k] = [a, b || a || 1]; const v = Object.values(prog); status(`loading ${Math.round(v.reduce((s, x) => s + x[0], 0) / v.reduce((s, x) => s + x[1], 0) * 100)} %`); };
-Promise.all([NPC.load({female: 'mpfb_female.glb', male: 'mpfb_male.glb'}, {onProgress}), VEH.load(undefined, {onProgress})]).then(([p, c]) => {
+const pmrem = new T.PMREMGenerator(r), envMap = pmrem.fromScene(new T.RoomEnvironment(), 0.04).texture;
+Promise.all([NPC.load({female: 'mpfb_female.glb', male: 'mpfb_male.glb'}, {onProgress}),
+             VEH.load(undefined, {onProgress, envMap, envMapIntensity: 0.7})]).then(([p, c]) => {
   people = p; cars = c;
   crowd = people.crowd({scene: sc, area: {x: 0, z: 0, radius: 15.5}, obstacles: plazaObst});
   world = cars.world({scene: sc, people, crowd, colliders});
   for (let i = 0; i < 4; i++) routes.push(loopRoute(world, i));
   for (const [k, x] of PARK) world.spawn(k, {x, z: 29.5, yaw: Math.PI});
+  CARS.forEach((k, i) => world.spawn(k, {x: 22.55 + i * 3.1, z: 41.6, yaw: Math.PI}));
   player = world.player({camera: cam, dom: r.domElement, sex: 'male', seed: 11, x: 32.1, z: 23.2, yaw: 0});
   setTraffic(+$('traffic').value); crowd.spawn(+$('crowdN').value);
   Object.assign(D, {people, cars, crowd, world, player, routes, traffic, cam, sc, r});
