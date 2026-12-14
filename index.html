@@ -897,7 +897,7 @@ body.homeOn #title{visibility:hidden}
 #home h1{margin:0;font-weight:800;letter-spacing:-.045em;text-shadow:0 2px 28px rgba(5,7,10,.45)}
 #home .hm-info{position:absolute;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
 #home .hm-mono{font:11px/14px var(--mono);letter-spacing:.16em}
-#home .hm-tag{color:#ffb43a}
+#home .hm-tag{color:#ffb43a}#home .hm-tag:after{content:var(--live,'')}   /* the live player count, set by live/loader.js */
 #home .hm-head{font-weight:600}
 #home .hm-lede{margin:4px 0 0;max-width:300px;font-size:14px;line-height:19px;color:rgba(246,239,227,.82)}
 #home .hm-osm{font:11px/14px var(--mono);color:rgba(246,239,227,.66)}
@@ -1010,7 +1010,7 @@ body.homeOn #title{visibility:hidden}
       CHEV_R='<svg aria-hidden="true" width="10" height="16" viewBox="0 0 10 16"><path d="M2 2 L8 8 L2 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   var tag=(document.getElementById('buildTag')||{}).textContent||'',tp=tag.split('·').map(function(s){return s.trim()}),
-      tagTop=tp.slice(0,2).join(' · ').toUpperCase()||'NEW BUILD',head=tp.slice(2).join(' · ')||'Crime Branch story, now with voices';
+      head=tp.slice(2).join(' · ')||'Crime Branch story, now with voices';
   var key,el={},shown=0,ready=false,note=0,noteAt=Date.now(),err=false;
   function chips(id){return Array.prototype.slice.call(document.querySelectorAll('#'+id+' .chip'))}
   function cur(id){var c=chips(id);for(var i=0;i<c.length;i++)if(c[i].classList.contains('on'))return i;return 0}
@@ -1028,7 +1028,7 @@ body.homeOn #title{visibility:hidden}
     var f=v.first;h+='<div class="hm-lb hm-first" data-s="s5" style="left:'+f[0]+'px;top:'+f[1]+'px"><span class="hm-ring" aria-hidden="true"></span><span class="hm-dot" aria-hidden="true"></span><span class="s" aria-hidden="true" style="top:'+(-f[2])+'px;height:'+f[2]+'px;background:linear-gradient(rgba(255,159,28,0),#ff9f1c)"></span><span class="t" style="left:10px;top:'+(-f[2]-6)+'px">FIRST STOP · RIVERFRONT</span></div>';
     h+='</div></div><div class="hm-top" aria-hidden="true"></div>';
     h+='<div class="hm-name">'+(k==='d'?'<div style="display:flex;align-items:baseline;gap:16px"><span class="hm-gu" lang="gu">અમદાવાદ · એક દિવસ</span><span class="hm-co">23.0245° N, 72.6908° E</span></div>':'<span class="hm-gu" lang="gu">અમદાવાદ · એક દિવસ</span>')+'<h1>Ahmedabad</h1></div>';
-    h+='<div class="hm-info"><span class="hm-mono hm-tag">'+esc(tagTop)+'</span><span class="hm-head">'+esc(head)+'</span><p class="hm-lede">Four seasons of cases, one city. First the case, then the jalebi.</p><span class="hm-osm">Map data © OpenStreetMap contributors</span>'+
+    h+='<div class="hm-info"><span class="hm-mono hm-tag"></span><span class="hm-head">'+esc(head)+'</span><p class="hm-lede">Four seasons of cases, one city. First the case, then the jalebi.</p><span class="hm-osm">Map data © OpenStreetMap contributors</span>'+
        '<div class="hm-links"><button class="hm-link" data-a="new" aria-expanded="false">WHAT\'S NEW</button>'+(document.body.classList.contains('canfs')?'<button class="hm-link" data-a="fs">FULL SCREEN</button>':'')+'</div></div>';
     h+='<div class="hm-bar"><span class="hm-prog" aria-hidden="true"></span>'+[24,36,72,86].map(function(x){return '<span class="hm-tick" aria-hidden="true" style="left:'+x+'%"></span>'}).join('')+'<div class="hm-slot"></div></div>';
     home.innerHTML=h;
