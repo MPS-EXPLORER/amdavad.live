@@ -895,6 +895,12 @@ body.homeOn #title{visibility:hidden}
 #home .hm-step{display:flex;align-items:baseline;flex:none}
 #home .hm-no{font:600 13px var(--mono);color:#ff9f1c}#home .hm-no i{font-style:normal;color:rgba(246,239,227,.6)}
 #home .hm-what{font-weight:600;white-space:nowrap}
+#home .hm-roll{display:block;height:54px;overflow:hidden}
+#home .hm-roll ol{list-style:none;margin:0;padding:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#home .hm-roll li{height:18px;line-height:18px;opacity:0;filter:blur(3px);transition:opacity .6s,filter .6s}
+#home .hm-roll li.near{opacity:.4;filter:blur(1.2px)}
+#home .hm-roll li.on{opacity:1;filter:none;transition:none}   /* sharp at once: a fade from blur stalls while the phone is busy building */
+#home .hm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #home .hm-sep{width:1px;flex:none;background:rgba(255,244,228,.16)}
 #home .hm-note{flex:1;min-width:0;display:flex;flex-direction:column;animation:hmNote .6s ease both}
 #home .hm-note b{font:400 11px/14px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#ff9f1c}
@@ -948,12 +954,12 @@ body.homeOn #title{visibility:hidden}
   var V={
     d:{W:1280,H:720,org:'624px 248px',img:'d',dot:7,river:[702,555],
        lb:[['s2',508,512,16,'ELLIS BRIDGE','l'],['s2',849,500,16,'ATAL BRIDGE','r'],['s2',187,531,16,'NEHRU BRIDGE','l'],['s3',325,473,18,'SIDI SAIYYED NI JALI','l'],['s3',497,406,20,'MANEK CHOWK','l'],['s3',1018,330,22,'KANKARIA LAKE','c'],['s4',554,332,20,'KALUPUR','c']],
-       first:[668,522,40],mv:[['t',ROUTE_D,'52s linear infinite',82],['t',ROUTE_D,'52s linear -26s infinite reverse',82],['c','M33 690 L183 527','9s ease-out infinite',88],['c','M183 527 L33 690','11s ease-in -4s infinite',90],['c','M475 658 L502 508','8s ease-out -2s infinite',92],['c','M487 509 L457 659','10s ease-in -6s infinite',94],['c','M1368 676 L1214 500','10s ease-out -5s infinite',96]],
-       steps:['Tracing 9,623 streets','Raising 8 bridges over the Sabarmati','Lighting 105,589 buildings','Running the metro through 33 stations','Waking the neighbours']},
+       first:[668,522,40],mv:[['t',ROUTE_D,'52s linear infinite',82],['t',ROUTE_D,'52s linear -26s infinite reverse',82],['c','M33 690 L183 527','9s ease-out infinite',88],['c','M183 527 L33 690','11s ease-in -4s infinite',90],['c','M475 658 L502 508','8s ease-out -2s infinite',92],['c','M487 509 L457 659','10s ease-in -6s infinite',94],['c','M1368 676 L1214 500','10s ease-out -5s infinite',96]]},
     p:{W:844,H:390,org:'422px 127px',img:'p',dot:5,river:[461,280],
        lb:[['s2',365,264,16,'ELLIS BRIDGE','l'],['s2',546,256,10,'ATAL BRIDGE','l'],['s3',357,208,14,'MANEK CHOWK','l'],['s3',622,168,14,'KANKARIA LAKE','c'],['s4',386,169,14,'KALUPUR','c']],
-       first:[452,268,26],mv:[['t',ROUTE_P,'52s linear infinite',82],['t',ROUTE_P,'52s linear -26s infinite reverse',82],['c','M120 353 L196 270','9s ease-out infinite',88],['c','M196 270 L120 353','11s ease-in -4s infinite',90],['c','M346 336 L359 260','8s ease-out -2s infinite',92],['c','M352 260 L336 337','10s ease-in -6s infinite',94],['c','M801 345 L723 256','10s ease-out -5s infinite',96]],
-       steps:['Tracing 9,623 streets','Raising 8 bridges','Lighting 105,589 buildings','Running the metro','Waking the neighbours']}};
+       first:[452,268,26],mv:[['t',ROUTE_P,'52s linear infinite',82],['t',ROUTE_P,'52s linear -26s infinite reverse',82],['c','M120 353 L196 270','9s ease-out infinite',88],['c','M196 270 L120 353','11s ease-in -4s infinite',90],['c','M346 336 L359 260','8s ease-out -2s infinite',92],['c','M352 260 L336 337','10s ease-in -6s infinite',94],['c','M801 345 L723 256','10s ease-out -5s infinite',96]]}};
+  /* the rolling lines: one per loading stage, in the order the game reports them */
+  var TICK=[[/^$/,'Making Amdavad just for you…'],[/Downloading/,'Fetching every street…'],[/Getting things/,'Unpacking the old pols…'],[/people of/,'Inviting the Amdavadis…'],[/Building the city/,'Laying a lakh buildings…'],[/traffic/,'Autos honking, chai boiling…'],[/Drawing the map/,'Drawing your map…'],[/landmarks/,'Raising Atal Bridge…'],[/graphics/,'Polishing every pixel…'],[/^\uFFFF/,'Kem cho! Ready to play 🙏']],msgAt=0;
   var NOTES=[['City note','Ahmedabad was founded in 1411 on the east bank of the Sabarmati.'],['City note',"In 2017 the walled city became India's first UNESCO World Heritage City."],
     ['City note','The Dandi March set out from Sabarmati Ashram on 12 March 1930.'],['City note','Kankaria Lake was completed in 1451. The island in the middle is Nagina Wadi.']].concat(touch?
     [['Controls','The stick is on the left, the buttons on the right.']]:[['Controls','W A S D to walk. Shift to run. E to use. P for photo mode.'],['Controls','Keys 1 to 6 switch your ride. T moves the time of day, O changes the weather.']]);
@@ -1004,9 +1010,12 @@ body.homeOn #title{visibility:hidden}
     if(mode==='ready'){el.slot.querySelector('.hm-cta').onclick=function(){if(!go.disabled)go.click()};
       el.slot.querySelectorAll('.hm-sel').forEach(function(s){s.querySelectorAll('.hm-chev').forEach(function(b){b.onclick=function(){var c=chips(s.dataset.g),n=c.length;if(!n)return;c[(cur(s.dataset.g)+(+b.dataset.d)+n)%n].click()}})})}
     else el.slot.querySelector('.hm-retry').onclick=function(){location.reload()}}
-  function loadRow(stage,pct){var v=V[key];
-    if(el.mode!=='load'){el.mode='load';el.slot.innerHTML='<div class="hm-row"><div class="hm-step"><span class="hm-no"></span><span class="hm-what" aria-live="polite"></span></div><span class="hm-sep" aria-hidden="true"></span><div class="hm-noteBox" style="flex:1;min-width:0"></div><span class="hm-pct"></span></div>';el.lastNote=-1;el.lastStage=0}
-    var r=el.slot;if(el.lastStage!==stage){el.lastStage=stage;r.querySelector('.hm-no').innerHTML='0'+stage+'<i>/05</i>';r.querySelector('.hm-what').textContent=v.steps[stage-1]}
+  function loadRow(stage,pct){
+    if(el.mode!=='load'){el.mode='load';el.slot.innerHTML='<div class="hm-row"><div class="hm-step"><span class="hm-no"></span><span class="hm-what"><span class="hm-roll" aria-hidden="true"><ol>'+TICK.map(function(k){return '<li>'+k[1]+'</li>'}).join('')+'</ol></span><span class="hm-sr" aria-live="polite"></span></span></div><span class="hm-sep" aria-hidden="true"></span><div class="hm-noteBox" style="flex:1;min-width:0"></div><span class="hm-pct"></span></div>';el.lastNote=-1;el.lastStage=0;el.lastMsg=-1}
+    var r=el.slot;if(el.lastStage!==stage){el.lastStage=stage;r.querySelector('.hm-no').innerHTML='0'+stage+'<i>/05</i>'}
+    var t=st?st.textContent||'':'';for(var k=msgAt+1;k<TICK.length-1;k++)if(TICK[k][0].test(t))msgAt=k;if(pct>=95)msgAt=TICK.length-1;
+    if(el.lastMsg!==msgAt){el.lastMsg=msgAt;r.querySelector('.hm-roll ol').style.transform='translateY('+(18-18*msgAt)+'px)';r.querySelector('.hm-sr').textContent=TICK[msgAt][1];
+      r.querySelectorAll('.hm-roll li').forEach(function(li,i){li.classList.toggle('on',i===msgAt);li.classList.toggle('near',Math.abs(i-msgAt)===1)})}
     if(el.lastNote!==note){el.lastNote=note;var n=NOTES[note%NOTES.length];r.querySelector('.hm-noteBox').innerHTML='<div class="hm-note"><b>'+n[0]+'</b><span>'+esc(n[1])+'</span></div>'}
     r.querySelector('.hm-pct').textContent=Math.floor(pct)+'%'}
   function render(force){var v=V[key],pct=ready?100:Math.floor(shown),H=v.H,TEND=v.H*99/720;
