@@ -7,4 +7,13 @@
   var a=document.createElement("a");a.href="/privacy.html";a.textContent="Privacy";
   a.style.cssText="position:fixed;left:8px;bottom:6px;z-index:99998;font:11px system-ui,sans-serif;color:#fff;opacity:.55;text-decoration:none";
   document.body.appendChild(a);
+  /* how many are playing now (real count from count.php); stays hidden if the server does not answer */
+  var st=document.createElement("style");
+  st.textContent="#liveN{position:fixed;left:58px;bottom:6px;z-index:99998;font:600 11px system-ui,sans-serif;color:#fff;background:rgba(8,10,14,.6);padding:2px 8px;border-radius:999px;pointer-events:none;white-space:nowrap}#liveN:before{content:'';display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#3ddc84}#liveN[hidden]{display:none}body.homeOn #liveN{left:50%;transform:translateX(-50%);top:4px;bottom:auto}";
+  var n=document.createElement("div");n.id="liveN";n.hidden=true;
+  document.head.appendChild(st);document.body.appendChild(n);
+  function count(){if(document.hidden)return;
+    fetch("/live/count.php",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+      n.hidden=!(d.n>0);n.textContent=d.n+" playing now"}).catch(function(){n.hidden=true})}
+  setTimeout(count,3000);setInterval(count,20000);   /* first ask after this visitor's own first heartbeat */
 })();
