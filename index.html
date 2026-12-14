@@ -194,9 +194,25 @@ body.touch.drvWheel:not(.walking):not(.metro) #wheel{display:block;position:abso
 #wGear button{width:30px;height:24px;border-radius:7px;align-items:center;font:700 12px var(--mono);letter-spacing:0;background:none;color:rgba(246,239,227,.55)}
 #wGear button.on{background:#ff9f1c;color:#1b1205}#wGear button[data-g="R"].on{background:#e63946;color:#fff}
 @media (max-height:380px){body.touch.drvWheel:not(.walking):not(.metro) #wheel{width:136px;height:136px}#wBrake{width:70px;height:64px}#wGas{width:52px;height:104px}#wGear button{height:21px}}
+#tMove{display:none}
+@media (orientation:portrait){
+  body.touch:not(.metro) #tMove{display:block;position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(178px + env(safe-area-inset-bottom,0px));padding:9px 14px;border:0;border-radius:999px;font:600 12px var(--mono);color:var(--paper);background:rgba(12,14,19,.7);box-shadow:inset 0 0 0 1.5px rgba(255,244,228,.3);pointer-events:auto}
+  body.touch.drvWheel.walkWheel.walking:not(.metro) #joy{display:none}
+  body.touch.drvWheel.walkWheel.walking:not(.metro) #wPed{display:flex;position:absolute;gap:10px;align-items:flex-end;pointer-events:auto}
+  body.touch.drvWheel.walkWheel.walking:not(.metro) #wGear{display:none}
+  body.touch.drvWheel.walkWheel.walking:not(.metro) #wheel{display:block;position:absolute;pointer-events:auto;touch-action:none}
+  /* pedals bottom-left, wheel bottom-right, the button column above the wheel */
+  body.touch.drvWheel:not(.walking):not(.metro) #wPed,body.touch.drvWheel.walkWheel:not(.metro) #wPed{left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(52px + env(safe-area-inset-bottom,0px));gap:8px}
+  body.touch.drvWheel:not(.walking):not(.metro) #wheel,body.touch.drvWheel.walkWheel:not(.metro) #wheel{right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(52px + env(safe-area-inset-bottom,0px));width:132px;height:132px}
+  body.touch.drvWheel:not(.walking):not(.metro) #wBrake,body.touch.drvWheel.walkWheel:not(.metro) #wBrake{width:62px;height:64px}
+  body.touch.drvWheel:not(.walking):not(.metro) #wGas,body.touch.drvWheel.walkWheel:not(.metro) #wGas{width:50px;height:104px}
+  body.touch.drvWheel:not(.walking):not(.metro) #speedo{bottom:calc(196px + env(safe-area-inset-bottom,0px))}
+  body.touch.drvWheel:not(.walking):not(.metro) #tbtns,body.touch.drvWheel.walkWheel:not(.metro) #tbtns{bottom:calc(196px + env(safe-area-inset-bottom,0px))}
+}
 /* helicopter on a phone: the stick flies it (forward, back, turn); Up and Down, held, climb and descend, with the height between them;
    the big corner button lands it by itself. No wheel, pedals, gears, horn or speedometer in the air. */
 #hpad{display:none}
+#modes button[data-mode="heli"]{display:none!important}   /* helicopter off for now */
 body.touch.heli #wPed,body.touch.heli #wheel,body.touch.heli #dpad,body.touch.heli #dRt,body.touch.heli #tHorn,body.touch.heli #speedo{display:none!important}
 body.touch.heli #joy{display:block!important}
 body.touch.heli #hpad{display:flex;flex-direction:column;align-items:center;gap:calc(6px*var(--k));position:absolute;right:calc(var(--cr) + 80px*var(--k) + 14px + env(safe-area-inset-right,0px));bottom:calc(var(--cb) + env(safe-area-inset-bottom,0px));pointer-events:none}
@@ -728,6 +744,7 @@ body.ios:not(.standalone) #iosHint{display:block}
 
 <div id="touch" hidden>
   <div id="joy"><div id="knob"></div></div>
+  <button id="tMove">Wheel</button>
   <div id="dpad"><button id="dU" aria-label="Forward">▲</button><button id="dL" aria-label="Steer left">◀</button><button id="dR" aria-label="Steer right">▶</button><button id="dV" aria-label="Reverse">▼</button></div><div id="dRt"><button id="dB" aria-label="Brake">BRAKE</button><button id="dG" aria-label="Accelerate">GAS</button></div>
   <div id="wPed"><button id="wBrake" aria-label="Brake"><i></i><span>BRAKE</span></button><button id="wGas" aria-label="Accelerate"><i></i><span>GAS</span></button><div id="wGear" role="radiogroup" aria-label="Gear"><button data-g="P" aria-label="Park">P</button><button data-g="R" aria-label="Reverse">R</button><button data-g="N" aria-label="Neutral">N</button><button data-g="D" aria-label="Drive" class="on">D</button></div></div>
   <div id="wheel" aria-label="Steering wheel: drag round to steer"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="whRim" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#3a3d44"/><stop offset="1" stop-color="#15171b"/></radialGradient><radialGradient id="whHub" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#4a4e57"/><stop offset="1" stop-color="#1b1d22"/></radialGradient></defs><circle cx="100" cy="100" r="86" fill="none" stroke="url(#whRim)" stroke-width="22"/><circle cx="100" cy="100" r="96" fill="none" stroke="rgba(255,244,228,.18)" stroke-width="1.5"/><circle cx="100" cy="100" r="76" fill="none" stroke="rgba(255,244,228,.10)" stroke-width="1.5"/><rect x="95" y="3" width="10" height="22" rx="2" fill="#ff9f1c"/><path d="M22 108 L72 100 L100 128 L128 100 L178 108 L178 92 L128 84 L100 72 L72 84 L22 92Z" fill="#24272d" stroke="rgba(255,244,228,.16)" stroke-width="1.2"/><path d="M90 128 L100 186 L110 128Z" fill="#24272d" stroke="rgba(255,244,228,.16)" stroke-width="1.2"/><circle cx="100" cy="100" r="30" fill="url(#whHub)" stroke="rgba(255,244,228,.22)" stroke-width="1.5"/><circle cx="100" cy="100" r="12" fill="none" stroke="#ff9f1c" stroke-width="2.5"/></svg></div>
@@ -939,6 +956,31 @@ body.homeOn #title{visibility:hidden}
 #home.hm-p .hm-sel{width:150px}#home.hm-p .hm-chev{width:36px}#home.hm-p .hm-sel span{font-size:15px}
 #home.hm-p .hm-cta{height:48px;padding:0 22px;font-size:16px}#home.hm-p .hm-cta kbd{display:none}
 @media (max-width:700px){#home.hm-p .hm-sel{width:118px}#home.hm-p .hm-chev{width:28px}#home.hm-p .hm-info{width:200px}#home.hm-p .hm-head{display:none}}
+/* phone: keep the bar clear of the notch and of the Privacy link in the corner */
+#home.hm-p .hm-row{left:calc(64px + env(safe-area-inset-left,0px));right:calc(16px + env(safe-area-inset-right,0px))}
+/* phone held upright: title and details stacked at the top; the bar grows upward and holds full-width rows */
+@media (orientation:portrait){
+  #home.hm-p .hm-top{height:250px}
+  #home.hm-p .hm-name{left:20px;right:20px;top:calc(16px + env(safe-area-inset-top,0px))}
+  #home.hm-p h1{font-size:clamp(44px,14vw,66px)}
+  #home.hm-p .hm-info{left:20px;right:20px;width:auto;top:calc(104px + env(safe-area-inset-top,0px));align-items:flex-start;text-align:left}
+  #home.hm-p .hm-head{display:block;font-size:15px;line-height:20px}
+  #home.hm-p .hm-panel{left:16px;right:16px;top:210px;width:auto;max-height:calc(100% - 480px);min-height:180px}
+  #home.hm-p .hm-bar{height:auto;padding:14px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+  #home.hm-p .hm-row{position:static;display:grid;grid-template-columns:1fr auto;gap:10px 12px}
+  #home.hm-p .hm-sep{display:none}
+  #home.hm-p .hm-step{grid-area:1/1;align-items:center}
+  #home.hm-p .hm-noteBox{grid-area:2/1/3/3;min-height:48px}
+  #home.hm-p .hm-note span{font-size:13px;line-height:17px}
+  #home.hm-p .hm-pct{grid-area:1/2;width:auto;align-self:center;font-size:15px}
+  #home.hm-p .hm-row.rd{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  #home.hm-p .hm-row.rd>span{display:none}
+  #home.hm-p .hm-sel{width:auto;flex-direction:row;align-items:center;border-bottom:1px solid rgba(255,244,228,.12)}
+  #home.hm-p .hm-sel>b{width:56px;text-align:left}
+  #home.hm-p .hm-sel>div{flex:1}
+  #home.hm-p .hm-chev{width:44px}
+  #home.hm-p .hm-cta{justify-content:center;height:54px;margin-top:6px;font-size:18px}
+}
 @media (prefers-reduced-motion:reduce){#home .hm-kb,#home .hm-mv,#home .hm-cta,#home .hm-ring{animation:none}}
 </style>
 <div id="home" role="dialog" aria-label="Ahmedabad: loading and start"></div>
@@ -972,8 +1014,9 @@ body.homeOn #title{visibility:hidden}
   var key,el={},shown=0,ready=false,note=0,noteAt=Date.now(),err=false;
   function chips(id){return Array.prototype.slice.call(document.querySelectorAll('#'+id+' .chip'))}
   function cur(id){var c=chips(id);for(var i=0;i<c.length;i++)if(c[i].classList.contains('on'))return i;return 0}
+  V.t=V.d;   /* upright phone: the wide art crops sharper than the small landscape art blown up to the screen's height */
   function build(k){key=k;var v=V[k],I='assets/ui/home/'+v.img+'-',h='';
-    home.className='hm-'+k+(home.classList.contains('gone')?' gone':'');
+    home.className='hm-'+(k==='d'?'d':'p')+(home.classList.contains('gone')?' gone':'');
     h+='<div class="hm-st" style="width:'+v.W+'px;height:'+v.H+'px"><div class="hm-kb" style="transform-origin:'+v.org+'">';
     h+='<img src="'+I+'base.webp" alt="Ahmedabad at night, seen from above the west bank of the Sabarmati looking east, drawn from the game\'s own map">';
     ['l1','l2','l3','l4'].forEach(function(n){h+='<div class="hm-soft" data-w="'+n+'"><img src="'+I+n+'.webp" alt=""></div>'});
@@ -1000,7 +1043,7 @@ body.homeOn #title{visibility:hidden}
     home.append(p);b.setAttribute('aria-expanded','true')}
   /* the artboard covers the screen, as a photo would, so the labels stay on their streets */
   function fit(){var v=V[key],w=innerWidth,h=innerHeight,s=Math.max(w/v.W,h/v.H);el.st.style.transform='translate('+((w-v.W*s)/2)+'px,'+((h-v.H*s)/2)+'px) scale('+s+')'}
-  function variant(){return innerWidth<=900||innerHeight<=500?'p':'d'}
+  function variant(){return innerWidth<=900&&innerHeight>innerWidth?'t':innerWidth<=900||innerHeight<=500?'p':'d'}
   function selHTML(g){var c=chips(g[1]),i=cur(g[1]);return '<div class="hm-sel" data-g="'+g[1]+'"><b>'+g[0]+'</b><div><button class="hm-chev" data-d="-1" aria-label="Previous '+g[2]+' option">'+CHEV_L+'</button><span>'+esc(c[i]?c[i].textContent:'')+'</span><button class="hm-chev" data-d="1" aria-label="Next '+g[2]+' option">'+CHEV_R+'</button></div></div>'}
   function setRow(mode){if(el.mode===mode&&mode!=='load')return;el.mode=mode;var h;
     if(mode==='ready'){h='<div class="hm-row rd">'+GROUPS.map(selHTML).join('')+'<span aria-hidden="true" style="flex:1"></span><button class="hm-cta"><span>Start the story</span><kbd>ENTER</kbd></button></div>'}
@@ -1104,7 +1147,7 @@ function isFullscreen(){return !!(document.fullscreenElement||document.webkitFul
 function goFullscreen(on=true){const el=document.documentElement;
   if(!on){const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex&&isFullscreen())ex.call(document);return}
   const rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq||isFullscreen())return;
-  try{Promise.resolve(rq.call(el,{navigationUI:'hide'})).then(()=>{if(IS_PHONE&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(()=>{})}catch(e){}}
+  try{Promise.resolve(rq.call(el,{navigationUI:'hide'})).then(()=>{if(IS_PHONE&&!document.body.classList.contains('portraitKeep')&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(()=>{})}catch(e){}}
 // keep pinch and double-tap from zooming or scrolling the page (iPhone ignores user-scalable=no)
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
@@ -3421,7 +3464,7 @@ function updatePlayer(dt){
   const m=MODES[P.mode];
   if(P.state==='splash'){P.stT-=dt;P.y-=dt*.8;if(P.stT<0)resetToSafe();return}
   let ix=0,iy=0;if(keys.KeyW||keys.ArrowUp)iy+=1;if(keys.KeyS||keys.ArrowDown)iy-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;
-  if(TOUCH.on){ix+=TOUCH.x;iy-=TOUCH.y}if(P.mode!=='walk'){ix+=DRV.r-DRV.l+DRV.w;iy+=Math.max(DRV.g,DRV.u)-DRV.v;if(DRV.pg)iy+=DRV.gear==='D'?1:DRV.gear==='R'?-1:0}ix=clamp(ix,-1,1);iy=clamp(iy,-1,1);
+  if(TOUCH.on){ix+=TOUCH.x;iy-=TOUCH.y}if(P.mode!=='walk'){ix+=DRV.r-DRV.l+DRV.w;iy+=Math.max(DRV.g,DRV.u)-DRV.v;if(DRV.pg)iy+=DRV.gear==='D'?1:DRV.gear==='R'?-1:0}if(P.mode==='walk'&&!BOAT.on){CAM.yaw-=DRV.w*2.2*dt;if(DRV.w)CAM.lastMouse=G.time;iy+=(DRV.pg?1:0)-(DRV.pb?1:0)}ix=clamp(ix,-1,1);iy=clamp(iy,-1,1);
   if(bmOpen||G.garageOpen||G.cardOpen||G.photo){ix=iy=0;jumpPressed=false}
   if(P.act&&P.mode!=='walk'){P.act=null;clipStop()}
   if(P.act){if(P.act.k==='sit'&&(ix||iy||jumpPressed))standUp();ix=iy=0;jumpPressed=false}
@@ -3449,7 +3492,7 @@ function updatePlayer(dt){
     if(P.slip>4&&P.mode==='car'&&rnd()<.6)for(const s of [-1,1])splashP.emit(P.x-fx*1.4+lx*s*.8,P.y+.2,P.z-fz*1.4+lz*s*.8,rr(-1,1),rr(.5,1.5),rr(-1,1),.25,.24,.23,1.2,-.4);
   }else{
     const y=CAM.yaw,fx=Math.sin(y),fz=Math.cos(y),rx=-Math.cos(y),rz=Math.sin(y);
-    let mx2=fx*iy+rx*ix,mz=fz*iy+rz*ix;const ml=Math.hypot(mx2,mz);const run=keys.ShiftLeft||keys.ShiftRight||(TOUCH.on&&Math.hypot(TOUCH.x,TOUCH.y)>.9);
+    let mx2=fx*iy+rx*ix,mz=fz*iy+rz*ix;const ml=Math.hypot(mx2,mz);const run=keys.ShiftLeft||keys.ShiftRight||DRV.pg||(TOUCH.on&&Math.hypot(TOUCH.x,TOUCH.y)>.9);
     let sp=0;if(ml>.05){mx2/=ml;mz/=ml;sp=(run?(G.time<(G.boostT||0)?7.0:6.0):2.0)*Math.min(1,ml);P.h=angLerp(P.h,Math.atan2(mx2,mz),damp(10,dt))}
     const k=damp(P.onGround?10:1.5,dt);P.vx=lerp(P.vx,mx2*sp,k);P.vz=lerp(P.vz,mz*sp,k);P.fs=Math.hypot(P.vx,P.vz);
     if(jumpPressed&&P.onGround){P.vy=6.2;P.onGround=false}
@@ -3599,7 +3642,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(METRO
   {const modal=bmOpen?'map':G.garageOpen?'garage':'';if(modal&&!(e.code==='Escape'||e.code==='KeyM'||(modal==='map'&&e.code==='Tab')||(modal==='garage'&&e.code==='KeyG'))){if(e.code==='Tab')e.preventDefault();return}}
   if(e.code==='KeyP')photoMode(true);
   if(e.code==='Space')jumpPressed=true;
-  const map={Digit1:'car',Digit2:'bike',Digit3:'cycle',Digit4:'walk',Digit5:'auto',Digit6:'scooter',Digit7:'heli'};if(map[e.code]&&!BOAT.on&&!BUSR.riding)setMode(map[e.code]);
+  const map={Digit1:'car',Digit2:'bike',Digit3:'cycle',Digit4:'walk',Digit5:'auto',Digit6:'scooter'};if(map[e.code]&&!BOAT.on&&!BUSR.riding)setMode(map[e.code]);
   if(e.code==='KeyC')cycleCam();if(e.code==='KeyG')toggleGarage();if(e.code==='KeyE')useNearby();if(e.code==='KeyJ')fightMove(false);if(e.code==='KeyK')fightMove(true);if((e.code==='Enter'||e.code==='NumpadEnter')&&!e.repeat)enterExit();if(e.code==='Tab'){e.preventDefault();openBigMap()}if(e.code==='Escape'){if(bmOpen)openBigMap(false);else if(G.garageOpen)toggleGarage(false);else pausePanel(true)}if(e.code==='KeyT')nextTime();if(e.code==='KeyH')horn();if(e.code==='KeyM')toggleSound();if(e.code==='KeyR'){resetToSafe();toast('Back on solid ground')}
   if(e.code==='KeyL'){G.lapse=!G.lapse;toast(G.lapse?'Timelapse on: one hour every four seconds':'Timelapse off')}
   if(e.code==='KeyO')nextWeather();
@@ -3873,6 +3916,12 @@ if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
   for(const [id,k] of [['hUp','u'],['hDn','d']]){const b=$('#'+id),on=v=>e=>{HELI[k]=v;b.classList.toggle('dn',!!v);if(v)try{b.setPointerCapture(e.pointerId)}catch(err){}};b.addEventListener('pointerdown',on(1));for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,on(0))}
   for(const [id,k] of [['dL','l'],['dR','r'],['dU','u'],['dV','v'],['dG','g'],['dB','b']]){const b=$('#'+id),on=v=>e=>{DRV[k]=v;b.classList.toggle('dn',!!v);if(v)try{b.setPointerCapture(e.pointerId)}catch(err){}};b.addEventListener('pointerdown',on(1));for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,on(0))}
   const drvSet=v=>{let m=v;try{if(m)localStorage.setItem('drvLay2',m);else m=localStorage.getItem('drvLay2')||'wheel'}catch(err){m=m||'wheel'}document.body.classList.toggle('drvBtns',m==='buttons');document.body.classList.toggle('drvWheel',m==='wheel');const pb=$('#pDrv');if(pb){pb.textContent='Driving: '+m;pb.hidden=false}};drvSet();
+  /* upright phone: one button swaps between the stick and the wheel, on foot and driving */
+  {const b=document.body.classList,tm=$('#tMove'),wheelOn=()=>b.contains('drvWheel')&&(!b.contains('walking')||b.contains('walkWheel')),
+     label=()=>{const t=wheelOn()?'Use stick':'Use wheel';if(tm.textContent!==t)tm.textContent=t};
+   try{b.toggle('walkWheel',localStorage.getItem('walkWheel')==='1')}catch(err){}
+   tm.addEventListener('click',()=>{const on=!wheelOn();b.toggle('walkWheel',on);try{localStorage.setItem('walkWheel',on?'1':'0')}catch(err){}drvSet(on?'wheel':'stick')});
+   new MutationObserver(label).observe(document.body,{attributes:true,attributeFilter:['class']});label()}
   /* wheel layout: drag the wheel round (up to 1.4 turns of the hand either way); let go and it springs back to centre */
   {const wh=$('#wheel'),svg=wh.querySelector('svg'),MAX=2.4;let wid=null,last=0,rot=0;
    const ang=e=>{const r=wh.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
@@ -3892,7 +3941,7 @@ if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
   $('#tCam').addEventListener('pointerdown',cycleCam);
   // two fingers on the screen (not the stick) pinch the camera in and out, like the mouse wheel
   const pts=new Map();let pinch=null;const pd=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
-  let lt=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(jid===null&&!G.scene&&zoneHit(e)){startAt(e);return}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){pinch={d:pd(),z:CAM.zoom};lt=null;return}lt={x:e.clientX,y:e.clientY,id:e.pointerId}});
+  let lt=null;canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(jid===null&&!G.scene&&joy.offsetParent&&zoneHit(e)){startAt(e);return}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){pinch={d:pd(),z:CAM.zoom};lt=null;return}lt={x:e.clientX,y:e.clientY,id:e.pointerId}});
   canvas.addEventListener('pointermove',e=>{if(e.pointerId===jid){mv(e);return}const q=pts.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY}if(pinch&&pts.size>=2){CAM.zoom=clamp(pinch.z*pinch.d/pd(),.6,2.4);return}if(lt&&e.pointerId===lt.id){const dx=e.clientX-lt.x,dy=e.clientY-lt.y;lt.x=e.clientX;lt.y=e.clientY;CAM.lastMouse=G.time;if(P.mode==='walk')CAM.yaw-=dx*.006;else CAM.off-=dx*.006;CAM.pitch=clamp(CAM.pitch+dy*.003,-.15,1.1)}});
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(e.pointerId===jid)end();else if(lt&&e.pointerId===lt.id)lt=null};canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up)}
 // title pickers
@@ -3937,7 +3986,7 @@ document.querySelectorAll('#pickCar .chip').forEach(b=>b.onclick=()=>{document.q
   startMode='car';document.querySelectorAll('#pickMode .chip').forEach(c=>c.classList.toggle('on',c.dataset.v==='car'));selectCar(startCar,true)});
 $('#go').onclick=start;
 $('#sub').addEventListener('pointerdown',()=>{if(G.scene)nextLine()});$('#sub').style.pointerEvents='auto';
-$('#fsBtn').onclick=()=>goFullscreen();$('#bFs').onclick=()=>goFullscreen(!isFullscreen());$('#rotOk').onclick=()=>{clearInterval(rotT);document.body.classList.add('portraitOk')};
+$('#fsBtn').onclick=()=>goFullscreen();$('#bFs').onclick=()=>goFullscreen(!isFullscreen());$('#rotOk').onclick=()=>{clearInterval(rotT);document.body.classList.add('portraitOk','portraitKeep')};
 /* portrait choice expires after 5 s: the button goes and the game waits in landscape (browsers allow rotating only after a tap, so the player turns the phone) */
 let rotN=3,rotT=null;$('#rotLand').onclick=()=>{clearInterval(rotT);goFullscreen();document.body.classList.add('portraitOk')};   /* full screen turns it sideways where the phone allows; never leave the player stuck here */if(IS_PHONE&&matchMedia('(orientation:portrait)').matches){const rb=$('#rotLand'),t0=Date.now(),rl=()=>rb.textContent='Play in landscape ('+rotN+')';rl();rotT=setInterval(()=>{rotN=Math.max(0,3-Math.floor((Date.now()-t0)/1000));if(rotN>0)return rl();clearInterval(rotT);rb.click()},250)}
 function start(){if(G.phase==='play')return;initAudio();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();if(IS_PHONE&&CAN_FS)goFullscreen();if(IS_PHONE&&quality==='high')setQuality('low');
