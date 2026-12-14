@@ -64,16 +64,59 @@ paint / glass / lamps, textures packed, sizes set to real-world scale (from Blen
                        This modified model is shared under the same CC BY-SA 3.0 licence. Keep this credit
                        wherever the game shows its credits.
 
+Famous cars (vehicle_*.glb, from BlendSwap). All seven were changed from the originals: polygon count
+reduced, wheels and steering wheel split into moving parts, materials converted to glTF with recolourable
+paint, sizes set to real-world scale, exported to glTF.
+  vehicle_chiron.glb     "Bugatti Chiron with Interior" by Mikel007 (BlendSwap 18280,
+                         blendswap.com/blends/view/85713), Creative Commons Attribution 3.0.
+                         Marked FAN ART by BlendSwap: NO COMMERCIAL USE under any circumstance.
+  vehicle_aventador.glb  "Lamborghini Aventador (For games)" by shadewar (BlendSwap 16710,
+                         blendswap.com/blends/view/82620), Creative Commons Attribution 3.0.
+                         Marked FAN ART by BlendSwap: NO COMMERCIAL USE under any circumstance.
+  vehicle_ferrari.glb    "Ferrari 458 Italia" by RainerS (BlendSwap 5151, blendswap.com/blends/view/42810),
+                         Creative Commons Attribution 3.0.
+  vehicle_porsche.glb    "Porsche GT3 2013" by blend2cap (BlendSwap 11182, blendswap.com/blends/view/71575),
+                         Creative Commons Attribution 3.0. The author also thanks Neubi3D (seats),
+                         fuzzypeachapple (brakes) and danilius (tyres).
+  vehicle_mustang.glb    "1968 Mustang GT Fastback" by Tryder (BlendSwap 16609,
+                         blendswap.com/blends/view/82339), CC0.
+  vehicle_bmw.glb        "BMW M4" by CuRvEmAsTeR (BlendSwap 16463, blendswap.com/blends/view/81957),
+                         Creative Commons Attribution 3.0.
+                         Marked FAN ART by BlendSwap: NO COMMERCIAL USE under any circumstance.
+  vehicle_audi.glb       "Audi R8" by sentinel_ (BlendSwap 2170, blendswap.com/blends/view/3766), CC0
+                         (tyre by Andrew Price).
+  Attribution 3.0 licence text: https://creativecommons.org/licenses/by/3.0/
+  Show these credits wherever the game shows its credits.
+  Bugatti, Lamborghini, Ferrari, Porsche, Ford, Mustang, BMW and Audi, and their badges and logos, are
+  trademarks of their owners. These fan-made models are not made or endorsed by the car makers; check the
+  trademark side before using the brand names or badges in a published game.
+
 How a game uses them (vehicle.js does all of this; drive.html is a working demo):
   - Each GLB has one root "vehicle_<key>" facing +Z, origin on the ground midway between the axles,
-    +X is the vehicle's left. Its extras "veh" give wheel slots, radii, the steering axis and size.
+    +X is the vehicle's left. vehicle.js measures the wheel slots, radii, steering axis and size from the
+    model, so a plain File > Export > glTF Binary from the matching .blend loads as it is (blend_files/README.txt).
   - wheel_<slot> (F, R, FL, FR, RL, RR): car front wheels turn about Y here. spin_<slot> under it rolls
     about X: spin.rotation.x += speed * dt / radius.
   - steer (scooter, bicycle, auto, tempo): turn about its local +Y for the handlebar; the front wheel is inside it.
-  - steering_wheel (SUV): turn about its local +Y. The taxi, bus and tempo get a steering wheel or
-    handlebar, cabin floor and seats from vehicle.js (the source models have none).
+  - steering_wheel (SUV and the famous cars): turn about its local +Y. vehicle.js re-pivots the Chiron's
+    wheel onto its rim centre (DEFS.chiron.steeringWheel). The taxi, bus and tempo get a steering wheel or
+    handlebar, cabin floor and seats from vehicle.js (the source models have none); so do the parts the
+    Aventador, BMW and Audi models lack (DEFS.<key>.interior).
   - Materials named paint* can be recoloured; glass* is see-through.
-  - Seats, grips and foot rests for each vehicle are in vehicle.js (DEFS).
+  - Seats, grips and foot rests for each vehicle are in vehicle.js (DEFS). The famous cars' seats are fitted so the
+    tallest people clear the roof; a driver whose arms are short slides the seat forward (up to 15 cm)
+    until the hands reach the wheel. drive.html gives the cars studio reflections (RoomEnvironment envMap).
+  - vehicle_porsche.glb: body and wheels decimated in Blender for the game (155k to 67k triangles, 11.7 MB to 5.9 MB);
+    the other cars are 25k-80k. vehicle_audi.glb and vehicle_bmw.glb: materials the export left empty were filled in (by part name).
 
 Traffic in drive.html keeps left (India): roundabouts run clockwise, slower traffic yields where it joins a
 ring, and vehicles go round anything parked in their lane.
+
+Traffic (converted for the game: fewer polygons, merged materials, white paint tinted in game, real-world size):
+  vehicle_citybus.glb  "City Bus" by hjmediastudios (BlendSwap 5741), CC BY
+  vehicle_lorry.glb    "DAF XF 105 - Truck" by Kartoffelphantom (BlendSwap 17233), CC BY
+  vehicle_pickup.glb   "Chevrolet Pickup Truck" by Artie61 (BlendSwap 22268), CC0
+  vehicle_police.glb   "Crown Victoria Police Interceptor 2011 2.0" by MAC2001 (BlendSwap 20961), CC BY
+  vehicle_impala.glb   "Chevrolet Impala 2009 Sedan" by MAC2001 (BlendSwap 21269), CC BY
+  vehicle_taurus.glb   "Ford Taurus SHO 2010" by MAC2001 (BlendSwap 21302), CC BY
+  vehicle_jeep.glb     "Jeep Cherokee with rig" by koumis (BlendSwap 25471), CC0

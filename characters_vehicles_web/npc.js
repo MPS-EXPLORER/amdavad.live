@@ -222,6 +222,7 @@ async function load(urls = {female: 'mpfb_female.glb', male: 'mpfb_male.glb'}, o
   lib.sexes = sexes;
   lib.makeLook = (sex, role, rand, o) => makeLook(lib, sex, role, rand || Math.random, o);
   lib.create = (o = {}) => create(lib, o);
+  lib.dress = (npc, look) => dress(npc, look);   // re-dress an NPC you already have (the game reuses a few bodies for many walkers)
   lib.crowd = (o = {}) => makeCrowd(lib, o);
   return lib;
 }
