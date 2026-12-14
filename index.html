@@ -62,6 +62,12 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 @keyframes atalRp{0%{opacity:0;transform:translateX(-14px)}50%{opacity:.45}100%{opacity:0;transform:translateX(14px)}}
 .bootRow{display:flex;gap:12px;font-family:var(--mono);font-size:12px;color:var(--teal)}
 .bootRow b{font-weight:600;color:var(--paper)}
+#bootTick{height:72px;overflow:hidden;width:min(92vw,440px);text-align:center;-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+#bootTick ol{list-style:none;margin:0;padding:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#bootTick li{height:24px;line-height:24px;font-size:14px;color:var(--paper);opacity:0;filter:blur(3px);transition:opacity .6s,filter .6s,color .6s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bootTick li.near{opacity:.45;filter:blur(1.2px)}
+#bootTick li.on{opacity:1;filter:none;font-weight:700;transition:color .6s}   /* sharp at once: a fade from blur stalls while the phone is busy building */
+#bootTick li.last.on{color:var(--kite,#ff9f1c)}
 .bootEye{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--saffron)}
 #bootRetry{margin-top:6px;background:var(--saffron);color:#1b1205;border:0;border-radius:999px;padding:10px 22px;font-weight:800}
 #boot.err .bootRow{color:var(--kite)}
@@ -746,6 +752,7 @@ body.ios:not(.standalone) #iosHint{display:block}
   </svg>
   <div class="bootEye">Ahmedabad · One Day</div>
   <div class="bootRow"><b id="bootPct">0%</b><span id="bootMsg" hidden></span></div>
+  <div id="bootTick" aria-live="polite"><ol></ol></div>
   <button id="bootRetry" hidden onclick="location.reload()">Reload</button>
 </div>
 <script>
@@ -770,14 +777,19 @@ body.ios:not(.standalone) #iosHint{display:block}
     sparks.forEach(function(e){e.setAttribute('cx',X(p));e.setAttribute('cy',dk(p));e.style.opacity=w>=100?0:1});
     pans.forEach(function(e){e.classList.toggle('on',p>=+e.dataset.t||w>=100)})}
   draw(0);
+  /* the rolling lines: one per loading stage, in the order the game reports them */
+  var TICK=[[/^$/,'Making Amdavad just for you…'],[/Downloading/,'Fetching every street…'],[/Getting things/,'Unpacking the old pols…'],[/people of/,'Inviting the Amdavadis…'],[/Building the city/,'Laying a lakh buildings…'],[/traffic/,'Autos honking, chai boiling…'],[/Drawing the map/,'Drawing your map…'],[/landmarks/,'Raising Atal Bridge…'],[/graphics/,'Polishing every pixel…'],[/^\uFFFF/,'Kem cho! Ready to play 🙏']],
+      tol=document.querySelector('#bootTick ol'),tli=TICK.map(function(k,i){var li=document.createElement('li');li.textContent=k[1];if(i===TICK.length-1)li.className='last';tol.appendChild(li);return li}),tAt=-1;
+  function tickTo(i){if(i<=tAt)return;tAt=i;tol.style.transform='translateY('+(24-24*i)+'px)';tli.forEach(function(li,k){li.classList.toggle('on',k===i);li.classList.toggle('near',Math.abs(k-i)===1)})}
+  tickTo(0);
   function sync(){
-    var t=st.textContent||'';msg.textContent=t;
+    var t=st.textContent||'';msg.textContent=t;for(var k=1;k<TICK.length-1;k++)if(TICK[k][0].test(t))tickTo(k);
     if(/^Could not/.test(t)){boot.classList.add('err');document.getElementById('bootRetry').hidden=false}
     if(fin)return;if(bar.classList.contains('done')||!go.disabled){fin=1;mo.disconnect();(function end(){if(shown<99.9)return requestAnimationFrame(end);
       setTimeout(function(){boot.classList.add('out');go.classList.add('ready');setTimeout(function(){boot.remove()},800)},500)})()}   /* hold the finished bridge a moment */
   }
   var shown=0,fin=0,lt=performance.now(),t00=lt;   /* t00: creeps to 15% over the first 6 s while the 3D engine downloads, so the screen never sits at 0% */(function tick(){var now=performance.now(),dt=Math.min(.25,(now-lt)/1000);lt=now;var w=fin?100:Math.max(parseFloat(bar.firstChild.style.width)||0,Math.min(15,(now-t00)/400));if(shown<w){shown=Math.min(w,shown+Math.max(12*dt,(w-shown)*Math.min(1,4*dt)));   /* by time, not frames: a slow device still catches up in about a second */
-      draw(shown);pct.textContent=shown.toFixed(1)+'%'}if(shown<100)requestAnimationFrame(tick)})();
+      draw(shown);pct.textContent=shown.toFixed(1)+'%';if(shown>=95)tickTo(TICK.length-1)}if(shown<100)requestAnimationFrame(tick)})();
   var mo=new MutationObserver(sync);
   mo.observe(st,{childList:true,characterData:true,subtree:true});
   mo.observe(bar,{attributes:true,subtree:true,attributeFilter:['style','class']});
