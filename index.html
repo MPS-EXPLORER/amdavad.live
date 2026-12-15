@@ -370,6 +370,8 @@ body.photo #hud>*:not(#photoHint):not(#photoBar),body.photo #touch{visibility:hi
 body.touch #photoHint{bottom:calc(70px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;max-width:calc(100vw - 24px)}
 #cash{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));top:calc(198px + env(safe-area-inset-top,0px));padding:7px 14px;font:800 20px/1 var(--mono);color:#7ee08a;letter-spacing:.02em}
 #cash .rs{color:#b9f5c1;margin-right:3px;font-weight:700}
+/* the Case / Marker distance sits under the money box and the player count, so nothing hides it */
+#cash #wpInfo{position:absolute;right:0;top:calc(100% + 32px);font-weight:400;letter-spacing:0;white-space:nowrap}#cash #wpInfo:not([hidden])~#cashFx{margin-top:64px}
 #cashFx{position:absolute;right:8px;top:100%;margin-top:4px;font:800 16px/1 var(--mono);opacity:0;pointer-events:none;white-space:nowrap}
 #cashFx.up{color:#7ee08a;animation:cashUp 1.6s ease-out}#cashFx.down{color:#ff6b6b;animation:cashUp 1.6s ease-out}
 @keyframes cashUp{0%{opacity:0;transform:translateY(-6px)}15%{opacity:1}100%{opacity:0;transform:translateY(18px)}}
@@ -652,8 +654,7 @@ body.ios:not(.standalone) #iosHint{display:block}
     <div><b>P</b> photo mode · find the 12 lost <b>patang</b> · <b>F</b> frame-rate meter</div>
   </div>
   <div id="mapWrap" title="Open the full map (Tab)"><canvas id="map" width="340" height="340" aria-label="Minimap"></canvas></div>
-  <div id="wpInfo" class="panel" hidden></div>
-  <div id="navBox" class="panel" hidden><svg id="navArrow" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L32 18 H24 V36 H16 V18 H8 Z" fill="#22d3c5"/></svg><div><div id="navDist"></div><div id="navTxt"></div><div id="navLeft"></div></div></div>
+    <div id="navBox" class="panel" hidden><svg id="navArrow" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L32 18 H24 V36 H16 V18 H8 Z" fill="#22d3c5"/></svg><div><div id="navDist"></div><div id="navTxt"></div><div id="navLeft"></div></div></div>
   <div id="bigmap" hidden role="dialog" aria-label="Map of Ahmedabad">
     <aside id="bmRail" aria-label="Today's plan and places to go">
       <header class="bmHead"><div class="bmCity"><span class="guj" lang="gu">અમદાવાદ</span><span>Ahmedabad</span></div><p id="bmHere"></p></header>
@@ -699,7 +700,7 @@ body.ios:not(.standalone) #iosHint{display:block}
   </div>
   <div id="reveal"><div class="r0"></div><div class="r1"></div><div class="r2"></div></div>
   <div id="toast" class="panel"></div>
-  <div id="cash" class="panel" title="Rupees earned from missions and auto fares"><span class="rs">₹</span><span id="cashN">0</span><div id="cashFx"></div></div>
+  <div id="cash" class="panel" title="Rupees earned from missions and auto fares"><span class="rs">₹</span><span id="cashN">0</span><div id="wpInfo" class="panel" hidden></div><div id="cashFx"></div></div>
   <div id="job" class="panel" hidden></div>
   <div id="fps" class="panel" hidden></div>
   <div id="heat" class="panel" hidden title="Traffic police: lose them or stop for the challan"><span>🚨</span><i></i><i></i><i></i></div>
