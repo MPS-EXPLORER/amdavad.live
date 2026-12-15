@@ -5,4 +5,8 @@ header('Content-Type: application/json'); header('Cache-Control: no-store');
 require __DIR__ . '/db.php';
 $s = $db->prepare("select count(distinct sid) from events where site in ('amdavad.life','www.amdavad.life') and ts>?");
 $s->execute([microtime(true) - 15]);
-echo json_encode(['n' => (int)$s->fetchColumn()]);
+$n = (int)$s->fetchColumn();
+// visitors counted in the last 30 days (event.php keeps that long); the page adds the 500 from before the tracker
+$m = $db->prepare("select count(distinct sid) from events where site in ('amdavad.life','www.amdavad.life') and ts>?");
+$m->execute([time() - 30 * 86400]);
+echo json_encode(['n' => $n, 'm' => (int)$m->fetchColumn()]);
