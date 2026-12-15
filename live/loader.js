@@ -9,14 +9,17 @@
   document.body.appendChild(a);
   /* how many are playing now (real count from count.php); stays hidden if the server does not answer */
   var st=document.createElement("style");
-  st.textContent="#liveN{position:absolute;right:0;top:100%;margin-top:6px;font:600 11px/18px system-ui,sans-serif;letter-spacing:0;color:#fff;background:rgba(8,10,14,.6);padding:2px 8px;border-radius:999px;pointer-events:none;white-space:nowrap}#liveN:before{content:'';display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#3ddc84}#liveN[hidden]{display:none}#liveN:not([hidden])~#cashFx{margin-top:32px}body.homeOn #liveN{display:none}";
+  st.textContent="#liveN{position:absolute;right:0;top:100%;margin-top:6px;font:600 11px/16px system-ui,sans-serif;letter-spacing:0;color:#fff;background:rgba(8,10,14,.6);padding:3px 9px;border-radius:12px;pointer-events:none;white-space:pre;text-align:right}#liveN:not([hidden])~#cashFx{margin-top:52px}body.homeOn #liveN{display:none}#home .hm-tag{white-space:pre}";
   var n=document.createElement("div");n.id="liveN";n.hidden=true;
   /* top right, inside the money box so it follows that box on every screen size */
   var cash=document.getElementById("cash");document.head.appendChild(st);
   if(cash)cash.insertBefore(n,document.getElementById("cashFx"));else document.body.appendChild(n);
+  /* PLAYED is the owner's figure for visits from before the tracker existed; only the second line is live */
+  var PLAYED="500+ have played";
+  function show(c){var live=c>0?"● "+c+" playing now":"";n.hidden=false;n.textContent=PLAYED+(live&&"\n"+live);
+    document.documentElement.style.setProperty("--live",'"'+PLAYED+(live&&"\\A "+live)+'"')}   /* the home screen shows it where the date was */
   function count(){if(document.hidden)return;
-    fetch("/live/count.php",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
-      n.hidden=!(d.n>0);n.textContent=d.n+" playing now";
-      document.documentElement.style.setProperty("--live",d.n>0?'"●  '+n.textContent+'"':'""')   /* the home screen shows it where the date was */}).catch(function(){n.hidden=true})}
+    fetch("/live/count.php",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){show(d.n)}).catch(function(){show(0)})}
+  show(0);
   setTimeout(count,3000);setInterval(count,20000);   /* first ask after this visitor's own first heartbeat */
 })();
