@@ -3191,7 +3191,7 @@ function poseRide(H,seatY,seatZ,lean,crank){H.rideT=G.time;H.rideVeh=null;
 
 const player=new T.Group(),body=new T.Group();player.add(body);
 const models={},wheels={};
-let headSpot;
+let headSpot,headBeam;
 // ================= CONTACT (BLOB) SHADOWS =================
 // There was no ambient occlusion anywhere in the project - no aoMap on any material, no SSAO
 // pass - so people, vehicles and props met the ground at a hard unshaded seam and read as
@@ -3315,6 +3315,9 @@ function buildPlayer(){
   models.human=makeHuman({shirt:'#d9d2c4',pants:'#26365e'});body.add(models.human.root);actInit(models.human);
   body.traverse(o=>{if(o.isMesh)o.castShadow=true});
   headSpot=new T.SpotLight(0xffe8c0,0,55,.5,.9,1.2);headSpot.position.set(0,.7,1.8);headSpot.target.position.set(0,-.3,16);   /* low beam: from the bumper, narrower, aimed down the road */player.add(headSpot,headSpot.target);RFLIGHTS.push(headSpot,headSpot.target);
+  /* the lit patch of road ahead, drawn on the ground in front of the vehicle: dark asphalt shows little of a spot light, this always shows */
+  headBeam=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:C('#ffe2a8'),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-12}));
+  headBeam.scale.set(6.5,1,17);headBeam.position.set(0,.09,10.5);headBeam.renderOrder=3;player.add(headBeam);
   scene.add(player);
 
 }
@@ -3403,7 +3406,7 @@ function applyTime(h,force){
   lampHeads.material.color.setRGB(lerp(.55,7,n2),lerp(.55,4.6,n2),lerp(.55,2.4,n2));lampPools.material.opacity=Math.min(1,n2*1.25);
   for(const m of glowMats)m.color.setScalar(.8+n2*5);for(const g of tintGlows)g.m.color.copy(g.b).multiplyScalar(.8+n2*5);
   if(ledMat)ledMat.uniforms.uI.value=n2*3.2;if(fabricGlow)fabricGlow.material.opacity=n2*.9;
-  headSpot.intensity=n2*6;for(const m of busDecalMats)m.emissiveIntensity=.7+n2*3;
+  headSpot.intensity=n2*8;headBeam.material.opacity=n2*.62;for(const m of busDecalMats)m.emissiveIntensity=.7+n2*3;
   G.sunI=sun.intensity;G.hemiI=hemi.intensity;G.fogD=scene.fog.density;if(KIT.sky)KIT.sky.set({sunDir,hour:h});if(KIT.on)ENV.lamps(n2>.35,7);   // bright enough for the bloom to catch the lanterns
   const hh=Math.floor(((h%24)+24)%24),mm=Math.floor(((h%1)+1)%1*60);$('#clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
 }
@@ -3465,7 +3468,7 @@ function suspTick(dt,W2){const on=(P.mode==='car'||P.mode==='auto')&&P.state==='
 // ================= PLAYER =================
 function setMode(m,quiet){if(!MODES[m]||METRO.ride||BUSR.riding)return;if(modeHook(m,quiet))return;
   if(P.mode==='heli'&&m!=='heli'&&!P.onGround&&!quiet){toast(document.body.classList.contains('touch')?'Land first: tap Land, or hold Down':'Land first: hold Shift');return}P.mode=m;kitRide(m);for(const k of ['car','auto','scooter','bike','cycle','heli'])models[k].visible=k===m;
-  {const nb=typeof HMP!=='undefined'&&HMP&&!P.act&&(m==='walk'||!!RIDE_MP[m]);models.human.root.visible=m!=='car'&&m!=='heli'&&!nb;HMP&&(HMP.root.visible=nb)}   /* no one-frame flash of the old body when the mode changes */headSpot.visible=m!=='walk'&&m!=='cycle';headSpot.position.set(0,m==='auto'?.9:m==='car'?.7:1,m==='auto'?1.2:m==='scooter'?.7:m==='car'?1.8:1.5);
+  {const nb=typeof HMP!=='undefined'&&HMP&&!P.act&&(m==='walk'||!!RIDE_MP[m]);models.human.root.visible=m!=='car'&&m!=='heli'&&!nb;HMP&&(HMP.root.visible=nb)}   /* no one-frame flash of the old body when the mode changes */headSpot.visible=headBeam.visible=m!=='walk'&&m!=='cycle';headSpot.position.set(0,m==='auto'?.9:m==='car'?.7:1,m==='auto'?1.2:m==='scooter'?.7:m==='car'?1.8:1.5);
   const mx2=MODES[m].max;const sp=Math.hypot(P.vx,P.vz);if(sp>mx2){P.vx*=mx2/sp;P.vz*=mx2/sp}
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   if(!quiet)toast(MODES[m].label+(m==='scooter'?' · Activa-style, the official vehicle of Ahmedabad':m==='auto'?' · Ahmedabad CNG rickshaw. H to honk, obviously':m==='walk'?' · Shift to run, Space to jump':m==='heli'?' · Space up, Shift down':m==='cycle'?' · H rings the bell':''))}
