@@ -1225,11 +1225,16 @@ function rfSlice(root){root.updateMatrixWorld(true);const bb=new T.Box3(),v=new 
     if(src.groups.length)for(const q of ng)ge.addGroup(...q);ge.userData.sliced=true;ge.computeBoundingSphere();o.geometry=ge})}
 /* draw one frame with the camera and the sun's shadow box moved onto the curve, then put them back */
 const _rfP=new T.Vector3(),_rfQ=new T.Quaternion(),_rfT=new T.Vector3();
+/* The riverfront is drawn bent (shader), but a light's position is not: a light stands on the straight layout and so lit a spot up to
+   400 m from where its vehicle or lamp is drawn. Lights listed here are moved by the bend at their own position for each frame. */
+const RFLIGHTS=[],_lw=new T.Vector3(),_lq=new T.Quaternion();
+function rfShiftLights(sign){for(const l of RFLIGHTS){if(!l.parent)continue;l.getWorldPosition(_lw);const b=rfBend(_lw.x,_lw.z)*sign;if(!b)continue;
+  l.parent.getWorldQuaternion(_lq).invert();l.position.add(_lw.set(b,0,0).applyQuaternion(_lq))}}
 function rfRender(dt){const b=rfBend(camera.position.x,camera.position.z);if(!b)return composer.render(dt);
   _rfP.copy(camera.position);_rfQ.copy(camera.quaternion);camera.getWorldDirection(_rfT).multiplyScalar(20).add(_rfP);
   _rfT.x+=rfBend(_rfT.x,_rfT.z);camera.position.x+=b;camera.lookAt(_rfT);camera.updateMatrixWorld();
   const sb=rfBend(sun.target.position.x,sun.target.position.z);sun.position.x+=sb;sun.target.position.x+=sb;sun.target.updateMatrixWorld();
-  composer.render(dt);
+  rfShiftLights(1);composer.render(dt);rfShiftLights(-1);
   camera.position.copy(_rfP);camera.quaternion.copy(_rfQ);camera.updateMatrixWorld();sun.position.x-=sb;sun.target.position.x-=sb}
 
 scene.fog=new T.FogExp2(0x8a8f96,0.00105);
@@ -3309,7 +3314,7 @@ function buildPlayer(){
   if(hasClipFile('Motorbike_Ride')){const hb=heroVehicle(models.bike,'Motorbike',.3);if(hb)wheels.bike=hb.W2}
   models.human=makeHuman({shirt:'#d9d2c4',pants:'#26365e'});body.add(models.human.root);actInit(models.human);
   body.traverse(o=>{if(o.isMesh)o.castShadow=true});
-  headSpot=new T.SpotLight(0xfff1d6,0,60,.4,.7,1.3);headSpot.position.set(0,.7,1.8);headSpot.target.position.set(0,-.3,16);   /* low beam: from the bumper, narrower, aimed down the road */player.add(headSpot,headSpot.target);
+  headSpot=new T.SpotLight(0xffe8c0,0,55,.5,.9,1.2);headSpot.position.set(0,.7,1.8);headSpot.target.position.set(0,-.3,16);   /* low beam: from the bumper, narrower, aimed down the road */player.add(headSpot,headSpot.target);RFLIGHTS.push(headSpot,headSpot.target);
   scene.add(player);
 
 }
@@ -3398,7 +3403,7 @@ function applyTime(h,force){
   lampHeads.material.color.setRGB(lerp(.55,7,n2),lerp(.55,4.6,n2),lerp(.55,2.4,n2));lampPools.material.opacity=Math.min(1,n2*1.25);
   for(const m of glowMats)m.color.setScalar(.8+n2*5);for(const g of tintGlows)g.m.color.copy(g.b).multiplyScalar(.8+n2*5);
   if(ledMat)ledMat.uniforms.uI.value=n2*3.2;if(fabricGlow)fabricGlow.material.opacity=n2*.9;
-  headSpot.intensity=n2*5;for(const m of busDecalMats)m.emissiveIntensity=.7+n2*3;
+  headSpot.intensity=n2*6;for(const m of busDecalMats)m.emissiveIntensity=.7+n2*3;
   G.sunI=sun.intensity;G.hemiI=hemi.intensity;G.fogD=scene.fog.density;if(KIT.sky)KIT.sky.set({sunDir,hour:h});if(KIT.on)ENV.lamps(n2>.35,7);   // bright enough for the bloom to catch the lanterns
   const hh=Math.floor(((h%24)+24)%24),mm=Math.floor(((h%1)+1)%1*60);$('#clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
 }
@@ -4419,12 +4424,12 @@ function buildFloods(){
     c.x=(c.x*c.n+x)/(c.n+1);c.z=(c.z*c.n+z)/(c.n+1);c.n++;
     for(const sg of [j[2],j[3]]){const L=Math.hypot(sg[2]-sg[0],sg[3]-sg[1])||1,w=R[sg[4]][0];c.w=Math.max(c.w,w);c.ds.push([(sg[2]-sg[0])/L,(sg[3]-sg[1])/L,w])}}
   const F=[],taken=new Map();
-  for(const c of cl.sort((a,b)=>b.w-a.w)){if(c.w<6)continue;const tk=Math.floor(c.x/45)+','+Math.floor(c.z/45);
-    if([-1,0,1].some(du=>[-1,0,1].some(dv=>(taken.get((Math.floor(c.x/45)+du)+','+(Math.floor(c.z/45)+dv))||[]).some(q=>Math.hypot(q[0]-c.x,q[1]-c.z)<45))))continue;
+  for(const c of cl.sort((a,b)=>b.w-a.w)){if(c.w<5)continue;const tk=Math.floor(c.x/45)+','+Math.floor(c.z/45);
+    if([-1,0,1].some(du=>[-1,0,1].some(dv=>(taken.get((Math.floor(c.x/45)+du)+','+(Math.floor(c.z/45)+dv))||[]).some(q=>Math.hypot(q[0]-c.x,q[1]-c.z)<38))))continue;
     const A=c.ds[0];let Bd=c.ds.find(d=>Math.abs(d[0]*A[1]-d[1]*A[0])>.35);if(!Bd)Bd=[-A[1],A[0],A[2]];
     let at=null;
-    for(let k=0;k<3&&!at;k++)for(const [sa,sb] of [[1,1],[-1,1],[1,-1],[-1,-1]]){
-      const x=c.x+sa*A[0]*(Bd[2]/2+2.4+k*2.5)+sb*Bd[0]*(A[2]/2+2.4+k*2.5),z=c.z+sa*A[1]*(Bd[2]/2+2.4+k*2.5)+sb*Bd[1]*(A[2]/2+2.4+k*2.5);
+    for(let k=0;k<5&&!at;k++)for(const [sa,sb] of [[1,1],[-1,1],[1,-1],[-1,-1]]){
+      const x=c.x+sa*A[0]*(Bd[2]/2+2.4+k*2)+sb*Bd[0]*(A[2]/2+2.4+k*2),z=c.z+sa*A[1]*(Bd[2]/2+2.4+k*2)+sb*Bd[1]*(A[2]/2+2.4+k*2);
       if(!bad(x,z)){at=[x,z];break}}
     if(!at)continue;let a=taken.get(tk);if(!a)taken.set(tk,a=[]);a.push([c.x,c.z]);
     const dx=c.x-at[0],dz=c.z-at[1],L=Math.hypot(dx,dz)||1;F.push({x:at[0],z:at[1],cx:c.x,cz:c.z,ax:dx/L*2.6,az:dz/L*2.6,h:c.w>=15?13:11,r:c.w>=15?26:21})}
@@ -4440,8 +4445,8 @@ function buildFloods(){
   const lp=[],fh=[],SRC=[];
   for(const l of LAMPS){const x=l.x+(l.ax||0),y=(l.y===undefined?0:l.y)+(l.h||8)-.05,z=l.z+(l.az||0);lp.push(x,y,z);SRC.push(x,y,z)}
   for(const f of F){const x=f.x+f.ax,y=Y+f.h-.15,z=f.z+f.az;fh.push(x,y,z);SRC.push(x,y,z)}
-  const hl=halo(lp,IS_PHONE?3.2:2.6),hf=halo(fh,9);
-  const NLN=IS_PHONE?0:4,lights=[];for(let i=0;i<NLN;i++){const L=new T.PointLight(0xffc88a,0,34,1.5);L.position.set(0,-50,0);scene.add(L);lights.push(L)}
+  const hl=halo(lp,IS_PHONE?5:4.2),hf=halo(fh,14);
+  const NLN=IS_PHONE?0:4,lights=[];for(let i=0;i<NLN;i++){const L=new T.PointLight(0xffc88a,0,34,1.5);L.position.set(0,-50,0);scene.add(L);lights.push(L);RFLIGHTS.push(L)}
   let n2=0,t=0;
   FLD={n:nF,F,
     night(k){n2=k;hm.material.color.setRGB(lerp(.5,9,k),lerp(.5,6,k),lerp(.5,3,k));fp.material.opacity=Math.min(.85,k*1.2);hl.material.opacity=Math.min(.85,k*1.2);hf.material.opacity=Math.min(1,k*1.3);for(const L of lights)L.intensity=k*2.4},
@@ -7671,7 +7676,7 @@ async function init(){
     if(/[?&]debug/.test(location.search))window.SG={SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
-      SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
+      rfBend,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
       get PRX(){return PRX},get quality(){return quality},GFX,setQuality,applyGfx,onResize,get MPLIB(){return MPLIB},NPCS,bloom,sun,setAA,fxaaPass,COPS,CH,GARAGE,selectCar,carCache,setMode,toggleGarage,paintCar,get carIdx(){return carIdx},get wheels(){return wheels}};
     requestAnimationFrame(frame);
   }catch(err){console.error(err);$('#status').textContent='Could not build Ahmedabad: '+err.message}
