@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
-<link rel="preload" href="map/singarva.json" as="fetch" crossorigin><link rel="preload" href="map/region.json" as="fetch" crossorigin><link rel="preload" href="map/riverfront.json" as="fetch" crossorigin><link rel="preload" href="map/city.json" as="fetch" crossorigin><link rel="preload" href="map/narol.json" as="fetch" crossorigin><link rel="preload" href="map/btypes.json" as="fetch" crossorigin>
+<link rel="preload" href="map/singarva.json" as="fetch" crossorigin><link rel="preload" href="map/region.json" as="fetch" crossorigin><link rel="preload" href="map/riverfront.json" as="fetch" crossorigin><link rel="preload" href="map/city.json" as="fetch" crossorigin><link rel="preload" href="map/narol.json" as="fetch" crossorigin><link rel="preload" href="map/sabarmati.json" as="fetch" crossorigin><link rel="preload" href="map/btypes.json" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Ahmedabad: one day as an 18-year-old, from the Sabarmati Riverfront to a village on the city's eastern edge. A free 3D game that runs in your browser, on computers, Android phones and iPhones.">
 <meta name="theme-color" content="#07080a">
@@ -812,10 +812,13 @@ body.ios:not(.standalone) #iosHint{display:block}
     <div class="eyebrow">Ahmedabad · 23.0245° N, 72.6908° E</div>
     <h1>Ahmedabad</h1>
     <div class="guj">અમદાવાદ · એક દિવસ</div>
-    <div id="buildTag" style="font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:#ffb43a;margin:.5em 0 .1em">NEW BUILD · 13 Dec 2026 · Three new seasons, and houses to buy</div>
+    <div id="buildTag" style="font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:#ffb43a;margin:.5em 0 .1em">NEW BUILD · 17 Dec 2026 · Season 5 Teen Dhande, a smartphone, and Sabarmati</div>
     <details id="whatsNew" style="margin:.2em 0 .9em;font-size:13px;line-height:1.45;max-width:36em;color:inherit">
       <summary style="cursor:pointer;color:#ffb43a;font-weight:600">What's new in this build</summary>
       <ul style="margin:.5em 0 0;padding-left:1.2em">
+        <li><b>Season 5 · Teen Dhande:</b> three new cases across the city, from CG Road and Maninagar to Narol and Chandkheda. Stolen phones, highway truck loot and a fake-brand factory, with rewards up to ₹15 lakh</li>
+        <li><b>Buy a smartphone:</b> ₹25,000 at Relief Road Mobile Bazaar. Once you own one, the Inspector and your khabris brief you by phone, wherever you are</li>
+        <li><b>Sabarmati and Chandkheda</b> now have real streets and buildings, and Narol has its own area</li>
         <li><b>Three new seasons:</b> Hawala Kaka, Wardi ka Daag and the Uttarayan Heist. 17 long missions with a checkpoint at every step: gang bikes that ram you, night stakeouts, timed deliveries, and rewards from ₹2 lakh to ₹10 lakh a case</li>
         <li><b>Buy, rent and invest:</b> look for FOR SALE and TO LET boards in the village and the city. Houses from ₹20 lakh to a ₹4 crore villa, bank loans with a daily EMI, tenants who pay you rent, and shares in shops. Pause → <b>Property</b> keeps the accounts</li>
         <li><b>Crime Branch story:</b> the game opens at the Crime Branch station in Jamalpur. Three levels, nine missions (talk, photograph, tail, chase), and the police pay a reward when each case is closed: ₹15,000, ₹30,000 and ₹50,000</li>
@@ -2514,7 +2517,7 @@ function updateNearby(){nearUse=null;const pr=$('#prompt');
   if(P.mode==='walk'){const v=nearParked();if(v)nearUse={k:'vehicle',v,key:'Enter',txt:'get back in · '+MODES[v.mode].label}}
   else if(Math.abs(P.fs)<1.2&&!aloft()&&G.phase==='play')nearUse={k:'exit',key:'Enter',txt:'get out and walk'};
   {const st=marketStall();if(st)nearUse={k:'food',item:'dish',st,price:st.price,key:'E',txt:'buy '+st.name+' · ₹'+st.price}}
-  {const sh=shopNear();if(sh){const d=SHOP_DO[sh.c];nearUse={k:'shop',p:sh,key:'E',txt:d.txt+(d.price?' · ₹'+d.price.toLocaleString('en-IN'):' · '+sh.t)}}}
+  {const sh=shopNear();if(sh){const d=sh.phone?phoneDo():SHOP_DO[sh.c];nearUse={k:'shop',p:sh,key:'E',txt:d.txt+(d.price?' · ₹'+d.price.toLocaleString('en-IN'):' · '+sh.t)}}}
   {const bb=busToBoard();if(bb)nearUse={k:'bus',b:bb,key:'E',txt:'board the bus to '+bb.r.stops[(bb.next+1)%bb.r.stops.length].name+' · ₹'+bb.r.fare}}
   // the stall's counter reaches 4.5 m, further than talking (3.2 m): while someone there has a mission waiting, E talks to them
   if(P.mode==='walk'&&G.phase==='play'&&!nearUse){if(TEA&&Math.hypot(P.x-TEA.x,P.z-TEA.z)<4.5){const tk=canTalk(7.5);nearUse=tk?{k:'talk',t:tk,key:'E',txt:'talk to '+tk.m.who}:{k:'food',item:'chai',price:10,key:'E',txt:'buy cutting chai · ₹10'}}
@@ -5257,11 +5260,11 @@ function cityInBox(x,z,pad=0){const b=CITYD&&CITYD.bbox;if(!b)return false;if(x>
   if(CITYD.boxes)for(const q of CITYD.boxes)if(x>q[0]-pad&&x<q[2]+pad&&z>q[1]-pad&&z<q[3]+pad)return true;return false}   /* the city's own box, and the areas added beside it (Narol) */
 /* Narol (map/narol.json): its OpenStreetMap streets and outlines, with houses, old gam houses and godowns laid along those streets. It joins the city's lists,
    so it is built, mapped and driven like any other part of the city; its trees replace the region's, which the city's box clears */
-let NAROL=null;
-function narolMerge(n){if(!n||!n.b||!CITYD)return;NAROL=n;const b0=CITYD.b.length;
+let NAROL=null,SABAR=null;   /* Sabarmati and Chandkheda (map/sabarmati.json) are built the same way */
+function areaMerge(n){if(!n||!n.b||!CITYD)return null;const b0=CITYD.b.length;
   if(BTYPE){BTYPE.t=(typeof BTYPE.t==='string'?BTYPE.t.split(''):BTYPE.t).concat(n.t);BTYPE.n=BTYPE.n||{};for(const k in n.n)BTYPE.n[b0+(+k)]=n.n[k]}
   for(const b of n.b)CITYD.b.push(b);if(CITYD.w)for(let i=0;i<n.r.length;i++)CITYD.w.push(0);for(const r of n.r)CITYD.r.push(r);
-  CITYD.boxes=(CITYD.boxes||[]).concat([n.box])}
+  CITYD.boxes=(CITYD.boxes||[]).concat([n.box]);return n}
 // facade textures: one repeat = 2 window bays x 2 floors (7 m x 6.4 m), drawn light so each building's wall colour tints it
 function cityFacade(style){const S=256,c=mk(S,S),g=c.getContext('2d');g.fillStyle='#f4f1ea';g.fillRect(0,0,S,S);
   g.fillStyle='rgba(0,0,0,.05)';for(let i=0;i<90;i++)g.fillRect(Math.random()*S,Math.random()*S,6+Math.random()*30,1+Math.random()*3);   // weathering
@@ -6115,6 +6118,11 @@ function bmRail(){bmRows=[];const tl=$('#bmToday'),pl=$('#bmPlaces'),hn=((G.hour
   bmCatsRail();bmRailTick()}
 // ---------- shops the map shows get a real counter in the city: an awning, a lit sign, and something to do (E) ----------
 const SHOPS={on:[],t:0,mats:{},geo:null};
+/* The smartphone: bought once at Relief Road Mobile Bazaar. With it Inspector Vikram, Constable Popat and the khabris (Bullet Bablu, Chhotu)
+   brief you by phone, wherever you are, instead of making you ride to them. Meetings with anyone else stay face to face */
+const PHONEKEY='amd_phone_v1',PHONE_PRICE=25000,PHONE_SHOP={x:-10446,z:-365};
+function phoneOwned(){try{return localStorage.getItem(PHONEKEY)==='1'}catch(e){return false}}
+function phoneDo(){return phoneOwned()?SHOP_DO.mobile:{txt:'buy a smartphone',price:PHONE_PRICE}}
 const SHOP_DO={gold:{txt:'buy a 1 g gold coin',price:6500,msg:'One gram of 24 carat gold, sealed in its card. Mummy will be proud.'},
   salon:{txt:'get a haircut',price:150,msg:'Fresh fade, a dab of oil, a slap of aftershave. Looking sharp.'},
   mobile:{txt:'recharge your phone',price:199,msg:'Recharged: 28 days, 2 GB a day. Data is back.'},
@@ -6124,7 +6132,7 @@ const SHOP_DO={gold:{txt:'buy a 1 g gold coin',price:6500,msg:'One gram of 24 ca
 function shopSign(p){const key=p.c+'|'+p.t;if(SHOPS.mats[key])return SHOPS.mats[key];const ct=BM_CATS[p.c],W2=512,H=176,cv=mk(W2,H),g=cv.getContext('2d');
   g.fillStyle=ct.col;g.fillRect(0,0,W2,H);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(0,H-22,W2,22);g.fillStyle='#fff';g.beginPath();g.arc(88,H/2-6,58,0,7);g.fill();
   if(!ct.p)ct.p=new Path2D(ct.d);g.save();g.translate(88-42,H/2-6-42);g.scale(3.5,3.5);g.fillStyle=ct.col;g.fill(ct.p,'evenodd');g.restore();
-  const nm=p.t.replace(/ · car showroom$/,''),sub=p.c==='cars'?'Car showroom · કાર શોરૂમ':ct.guj;g.fillStyle='#fff';g.textBaseline='middle';
+  const nm=p.t.replace(/ · car showroom$/,''),sub=p.c==='cars'?'Car showroom · કાર શોરૂમ':p.phone?p.g:ct.guj;g.fillStyle='#fff';g.textBaseline='middle';
   let fs=52;g.font=`800 ${fs}px "Bricolage Grotesque",system-ui,sans-serif`;while(g.measureText(nm).width>340&&fs>26){fs-=2;g.font=`800 ${fs}px "Bricolage Grotesque",system-ui,sans-serif`}g.fillText(nm,164,H/2-24);
   g.font='600 34px "Anek Gujarati","Nirmala UI",sans-serif';g.globalAlpha=.92;g.fillText(sub,164,H/2+28);
   const tx=new T.CanvasTexture(cv);tx.anisotropy=4;if('colorSpace' in tx)tx.colorSpace=T.SRGBColorSpace;else tx.encoding=T.sRGBEncoding;
@@ -6140,11 +6148,15 @@ function shopBuild(p){const ct=BM_CATS[p.c],sp=freeSpot(p.x,p.z),x=sp[0],z=sp[1]
   grp.position.set(x,y,z);grp.rotation.y=ry;scene.add(grp);p.st=grp;SHOPS.on.push(p)}
 function updateShops(dt){SHOPS.t-=dt;if(SHOPS.t>0||G.phase!=='play'||!BMSTAT&&!CITYD)return;SHOPS.t=.6;if(!BMSTAT)BMSTAT=bmStatic();
   for(let i=SHOPS.on.length-1;i>=0;i--){const p=SHOPS.on[i];if(Math.hypot(p.x-P.x,p.z-P.z)>190){scene.remove(p.st);p.st.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose()});p.st=null;SHOPS.on.splice(i,1)}}
-  if(SHOPS.on.length>=10)return;let best=null,bd=130;for(const p of BMSTAT){if(!p.shop||p.st)continue;const d=Math.abs(p.x-P.x)+Math.abs(p.z-P.z);if(d<bd){bd=d;best=p}}
+  let best=null,bd=130;for(const p of BMSTAT){if(!p.shop||p.st)continue;const d=Math.abs(p.x-P.x)+Math.abs(p.z-P.z)-(p.phone?1e3:0);if(d<bd&&(p.phone?d+1e3<130:true)){bd=d;best=p}}   /* the phone shop on Relief Road always gets its counter, however busy the bazaar */
+  if(SHOPS.on.length>=10&&!(best&&best.phone))return;
   if(best){cityBuildAround(best.x,best.z);shopBuild(best)}}
 // stand at the counter's front (or under a pump's canopy) and E does the shop's thing
 function shopNear(){if(P.mode!=='walk'||G.phase!=='play')return null;for(const p of SHOPS.on){const fx=p.x+Math.sin(p.ry)*(p.c==='petrol'?0:1.9),fz=p.z+Math.cos(p.ry)*(p.c==='petrol'?0:1.9);if(Math.hypot(P.x-fx,P.z-fz)<(p.c==='petrol'?4:2.6))return p}return null}
-function shopUse(p){const d=SHOP_DO[p.c];if(p.c==='cars'){const g=BMSTAT.find(q=>q.c==='cars'&&!q.shop);if(g){toast('Test drives start at Najikk Garage · taking you there');setTimeout(()=>travelTo({name:'Najikk Garage',x:g.x,z:g.z}),900)}else toast('Test drives are booked out today');return}
+function shopUse(p){if(p.phone&&!phoneOwned()){if((G.money||0)<PHONE_PRICE){toast('A smartphone is ₹25,000 · earn it with missions or auto fares');return}
+    addMoney(-PHONE_PRICE);try{localStorage.setItem(PHONEKEY,'1')}catch(e){}if(AU.ctx){const t=AU.ctx.currentTime;bell(1568,t,.06);bell(2093,t+.14,.06)}
+    toast('📱 Smartphone bought · −₹25,000. Inspector Vikram and your khabris will call you now: no more rides to Crime Branch for a briefing');return}
+  const d=SHOP_DO[p.c];if(p.c==='cars'){const g=BMSTAT.find(q=>q.c==='cars'&&!q.shop);if(g){toast('Test drives start at Najikk Garage · taking you there');setTimeout(()=>travelTo({name:'Najikk Garage',x:g.x,z:g.z}),900)}else toast('Test drives are booked out today');return}
   if((G.money||0)<d.price){toast('Not enough rupees · earn some with missions or auto fares');return}addMoney(-d.price);toast(d.msg+' · −₹'+d.price.toLocaleString('en-IN'))}
 const bmSvg=c=>{const q=BM_CATS[c];return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${q.col}"/><path d="${q.d}" fill="#fff" fill-rule="evenodd" transform="translate(4.6 4.6) scale(.617)"/></svg>`};
 function bmCatsRail(){const all=bmPoiList(),box=$('#bmCats'),nr=$('#bmNear');box.innerHTML='';nr.innerHTML='';const cnt={},near={};
@@ -6203,6 +6215,7 @@ function bmIcon(c,u,big){const key=c+'|'+u+'|'+(big?1:0);let cv=BMIC.get(key);if
 // fixed places, gathered once: metro, buses, food, showroom, temples, and from the city's building types (OpenStreetMap)
 // hospitals, clinics and petrol pumps. Unnamed shop buildings in the markets become gold shops, salons, mobile shops and farsan counters.
 function bmStatic(){const L=[],add=(c,x,z,t,g)=>{if(isFinite(x)&&isFinite(z))L.push({c,x,z,t,g:g||BM_CATS[c].guj})};
+  L.push({c:'mobile',x:PHONE_SHOP.x,z:PHONE_SHOP.z,t:'Relief Road Mobile Bazaar',g:'રિલીફ રોડ મોબાઇલ બજાર',shop:1,phone:1});   /* the one shop that sells the smartphone */
   for(const st of METRO.stations)add('metro',st.x,st.z,(st.name||'Metro')+' metro');
   for(const st of BUSR.stops)add('amts',st.x,st.z,st.name+' bus stop');
   if(RF)BRT_ST.forEach((z,i)=>add('brts',RFX+BRT_X+7,RFZ+z,(['Wadaj','Usmanpura','Ellisbridge','Paldi'][i]||'Janmarg')+' BRTS'));
@@ -6379,7 +6392,7 @@ const inRF=(x,z,m=0)=>RF&&Math.abs(x-RFX)<1120+m&&Math.abs(z-RFZ)<RF.ZL+80+m;
 function prepRegion(){W.XMAX=MAPR.bounds[0]-150;W.ZMAX=MAPR.bounds[1]-150;
   W.XMIN=Math.min(-W.XMAX,CITYD?CITYD.bbox[0]+400:0);MAPR.west=150-W.XMIN;   /* the west edge: 400 m short of where the city data ends (that last strip is scenery); MAPR.west is bounds[0]'s twin for that side */
   if(CITYD){const inC=(x,z)=>cityInBox(x,z,30);MAPR.buildings=MAPR.buildings.filter(b=>!inC(b[0],b[1]));MAPR.trees=MAPR.trees.filter(t=>!inC(t[0],t[1]));if(MAPR.fields)MAPR.fields=MAPR.fields.filter(f=>!inC(f[0],f[1]))}   /* the real city replaces them */
-  if(NAROL&&NAROL.trees)for(const t of NAROL.trees)MAPR.trees.push(t);
+  for(const A of [NAROL,SABAR])if(A&&A.trees)for(const t of A.trees)MAPR.trees.push(t);
   if(RF){// the riverfront brings its own streets, buildings and river: clear the highway-map versions underneath it
     MAPR.buildings=MAPR.buildings.filter(b=>!inRF(b[0],b[1],30));MAPR.trees=MAPR.trees.filter(t=>!inRF(t[0],t[1],10));if(MAPR.fields)MAPR.fields=MAPR.fields.filter(f=>!inRF(f[0],f[1],40));
     MAPR.water=joinRiver(MAPR.water);
@@ -7177,7 +7190,7 @@ function stFix(a){if(!a||!a.lazy||a.fixed||Math.hypot(P.x-a.x,P.z-a.z)>240)retur
   if(a.npc&&NP[a.npc]){const n=NP[a.npc];n.home=a;if(!n.riding)stHome(n)}
   if(a.set&&SA[a.set])SA[a.set].position.set(a.x+1.5,sp[2],a.z-1.1);
   if(a.also)a.also();if(WP.story&&SY.wpA===a){setWaypoint(a.x,a.z);WP.story=true}}
-function stGuide(l){if(WP.story)clearWaypoint();SY.wpA=null;const a=l.a||(l.k==='tail'?l.from:null);if(!a||l.k==='chase'||!NAV.nodes)return;
+function stGuide(l){if(WP.story)clearWaypoint();SY.wpA=null;if(stByPhone(l))return;const a=l.a||(l.k==='tail'?l.from:null);if(!a||l.k==='chase'||!NAV.nodes)return;
   if(Math.hypot(P.x-a.x,P.z-a.z)>170){setWaypoint(a.x,a.z);WP.story=true;SY.wpA=a}}
 function legNow(){const m=MISS[SY.i];return m?m.legs[SY.leg]:null}
 function legStart(){const m=MISS[SY.i];if(!m){SY.phase='done';return}const l=m.legs[SY.leg];SY.phase='run';SY.callT=1.2;SY.duty=false;
@@ -7211,6 +7224,11 @@ function storyFail(why){if(SY.phase!=='run')return;SY.phase='fail';SY.fails++;SY
   setTimeout(()=>{const f=$('#fadeOv');f.classList.add('on');
     setTimeout(()=>{runnerStop(true);goonStop();stakeStop();const s=SY.ps;if(s){if(METRO.ride)metroEnd();if(BUSR.riding)busEnd();if(P.mode!==s.mode)setMode(s.mode,true);Object.assign(P,{x:s.x,y:s.y,z:s.z,h:s.h,vx:0,vz:0,vy:0,fs:0,state:'ok'});CAM.yaw=P.h;cityBuildAround(P.x,P.z);updateLOD(true)}
       f.classList.remove('on');legStart()},320)},2300)}
+// with the smartphone, a briefing from the Inspector, Popat or a khabri comes as a call: no ride to them. Only when everyone in the scene is one of those
+const PH_OK=new Set(['Inspector Vikram','Constable Popat','Raju','Bullet Bablu','Chhotu']);
+function stByPhone(l){return !!l&&l.k==='talk'&&!l.inPerson&&l.lines.every(a=>PH_OK.has(a[0]))&&phoneOwned()}
+function stPhoneTalk(l){if(AU.ctx){const t=AU.ctx.currentTime;bell(1568,t,.05);bell(1568,t+.18,.05)}
+  SY.phase='scene';stScene(l.lines.map(a=>a[0]==='Raju'?a:['📞 '+a[0],a[1],a[2]]),{},()=>{SY.phase='run';legDone()})}
 // talk to someone, or the call / confrontation that starts by itself
 function stTalk(l){const n=l.who?NP[l.who]:null;if(l.k==='call'&&!n&&AU.ctx){const t=AU.ctx.currentTime;bell(1568,t,.05);bell(1568,t+.18,.05)}
   if(n&&P.mode!=='walk'&&Math.abs(P.fs)>1){P.vx=P.vz=0;P.fs=0}
@@ -7221,11 +7239,11 @@ function stPhoto(q,l){q.got=true;if(q.mesh)q.mesh.visible=false;
   const left=l.list.filter(k=>!k.got).length;if(l.list.length>1)toast((l.shot||'Photo')+' '+(l.list.length-left)+' of '+l.list.length+(l.shot?'':' saved'));if(!left)legDone()}
 // E (or a tap on the prompt): what the current leg lets you do here
 function storyUse(){if(!SY.ok||SY.phase!=='run'||G.scene||G.phase!=='play'||METRO.ride||BUSR.riding||BOAT.on)return null;const l=legNow();if(!l||Math.abs(P.fs)>2.5)return null;
-  if(l.k==='talk'){const n=NP[l.who],x=n.root.position.x,z=n.root.position.z;if(n.root.visible&&Math.hypot(P.x-x,P.z-z)<(P.mode==='walk'?3.4:5.5))return {k:'story',key:'E',txt:'talk to '+SNAME[l.who],l}}
+  if(l.k==='talk'&&!stByPhone(l)){const n=NP[l.who],x=n.root.position.x,z=n.root.position.z;if(n.root.visible&&Math.hypot(P.x-x,P.z-z)<(P.mode==='walk'?3.4:5.5))return {k:'story',key:'E',txt:'talk to '+SNAME[l.who],l}}
   else if(l.k==='photos'){for(const q of l.list)if(!q.got&&Math.hypot(P.x-q.x,P.z-q.z)<l.r)return {k:'story',key:'E',txt:l.use,l,q}}
   return null}
 function storyDo(u){if(u.q)stPhoto(u.q,u.l);else stTalk(u.l)}
-function storyTarget(){if(!SY.ok||SY.phase!=='run'||G.scene)return null;const l=legNow();if(!l)return null;if(RUN.on)return {x:RUN.x,z:RUN.z};return l.a?{x:l.a.x,z:l.a.z}:null}
+function storyTarget(){if(!SY.ok||SY.phase!=='run'||G.scene)return null;const l=legNow();if(!l||stByPhone(l))return null;if(RUN.on)return {x:RUN.x,z:RUN.z};return l.a?{x:l.a.x,z:l.a.z}:null}
 
 function updateStory(dt){if(!SY.ok||G.phase!=='play')return;
   if(G.scene||SY.phase!=='run'){stHud(dt);return}
@@ -7233,7 +7251,9 @@ function updateStory(dt){if(!SY.ok||G.phase!=='play')return;
   stFix(l.a);if(l.list)for(const q of l.list)stFix(q);
   if(GO.on&&GO.l===l){goonUpdate(dt);if(SY.phase!=='run'){stHud(dt);return}}
   if(l.time&&(l.k!=='photos'||l.list.some(q=>q.got)||near(l.a,30))){SY.left-=dt;if(SY.left<=0){storyFail(l.late||'Too slow');return}}
-  if(l.k==='go'){if(near(l.a,l.r))legDone()}
+  if(stByPhone(l)){if(free){SY.callT-=dt;if(SY.callT<=0&&!P.act&&P.onGround!==false)stPhoneTalk(l)}}
+  else if(l.k==='phone'){if(phoneOwned()){toast('📱 You have a smartphone. Briefings come by phone now');legDone();return}}
+  else if(l.k==='go'){if(near(l.a,l.r))legDone()}
   else if(l.k==='call'){if(free&&(!l.a||near(l.a,l.r||14))){SY.callT-=dt;if(SY.callT<=0&&!P.act&&P.onGround!==false)stTalk(l)}}
   else if(l.k==='items'||l.k==='photos'){let best=null,bd=1e9,left=0;for(const q of l.list){if(q.got)continue;left++;const d=Math.hypot(P.x-q.x,P.z-q.z);if(d<bd){bd=d;best=q}
       if(q.mesh&&q.mesh.userData.spin){const s=q.mesh.userData.spin;s.rotation.y+=dt*1.6;s.position.y=s.userData.y+Math.sin(G.time*2.4+q.x)*.08}}
@@ -7252,6 +7272,7 @@ function stHud(dt){SY.hudT-=dt;if(SY.hudT>0)return;SY.hudT=.2;const e=$('#obj'),
   if(!m||SY.phase==='done'||SY.phase==='card'||SY.phase==='intro'||SY.phase==='idle'){if(!e.hidden)e.hidden=true;return}
   const l=m.legs[SY.leg];let tx=l.txt||'',bar=-1,hot=false;
   if(l.k==='call'&&!l.a)tx='Incoming call…';
+  else if(stByPhone(l))tx='📞 '+(SNAME[l.who]||'Your khabri')+' is calling…';
   if(l.list){const got=l.list.filter(q=>q.got).length;tx+=' · '+got+' / '+l.list.length}
   if(RUN.on){if(l.k==='tail'){if(RUN.state==='wait')tx=RUN.d<55&&l.veh!=='foot'?(l.waitTxt||'Get a ride, the tempo is about to leave'):l.txt0;else{bar=RUN.sus;hot=RUN.sus>.55||RUN.lostT>1;tx+=' · '+(RUN.d<l.close?'TOO CLOSE!':RUN.d>l.far*.75?'you are losing it!':'good distance')}}
     else{bar=clamp(RUN.near/l.hold,0,1);tx+=l.quick&&RUN.armed&&RUN.d<l.rad?(RUN.tire<30?' · ON HIS TAIL, wear him down!':' · ON HIS TAIL, hold it!'):' · '+Math.round(RUN.d)+' m'+(l.quick&&RUN.near>.3?' · stay closer':'')}}
@@ -7269,7 +7290,8 @@ function stHud(dt){SY.hudT-=dt;if(SY.hudT>0)return;SY.hudT=.2;const e=$('#obj'),
 
 // ---------- the runner: a bike, a car, a tempo or a man on foot that follows the road graph ----------
 const RUN={on:false,l:null,veh:null,rig:null,mark:null,pts:null,cum:null,L:0,s:0,v:0,x:0,z:0,h:0,d:0,near:0,sus:0,lostT:0,farT:0,tire:0,state:'',cache:{}};
-function runnerPath(l){let pts;
+function runnerPath(l){let pts;if(!l.path&&l.city){const r=cityRoute(l.from,l.to);if(r)l.path=r}   /* season 5: along the city's own streets */
+  
   if(l.path)pts=l.path.map(p=>[p.x,p.z]);
   else{const N=NAV.nodes,a=navNearest(l.from.x,l.from.z),b=navNearest(l.to.x,l.to.z),r=a>=0&&b>=0?navPath(a,b):null;pts=[];if(r)for(const i of r.ids)pts.push([N.X[i],N.Z[i]]);pts.push([l.to.x,l.to.z]);
     if(Math.hypot(pts[0][0]-l.from.x,pts[0][1]-l.from.z)<170)pts.unshift([l.from.x,l.from.z])}   // he cuts across the open ground to the nearest road
@@ -7663,7 +7685,140 @@ function buildSeasons(){
     {k:'chase',quick:true,who:'maya',veh:'car',give:'bike',from:LD,to:PLN,speed:29,far:250,rad:11,hold:7,fest:120,goons:{n:3,speed:27,hits:5,dist:48},txt:'Chase Maya Didi · stop her before Paldi',lost:'Maya Didi vanished across the river',
       caught:[['Maya Didi','Firki ko pakda, ab mujhe? Ek hi ghar se do-do?'],['Raju','Family package hai, Didi. Crime Branch ki taraf se.'],['Maya Didi','Agle saal Uttarayan phir aayegi, khabri.'],['Raju','Aur khabri number one bhi yahin milega. Chhat pe.']]},
     T0('insp','Report to Inspector Vikram at Crime Branch',[['Inspector Vikram','Manek Chowk ka ek tola sona nahi gaya. Maya Didi andar. Shehar ne patang udayi, aur kisi ko pata bhi nahi chala.'],
-      ['ACP Anand','Crime Branch ki taraf se das lakh ka inaam. Aur ye: wardi nahi, par tumhara apna ID card.'],['Constable Popat','Sir, ab toh jalebi?'],['Inspector Vikram','Aaj undhiyu aur jalebi, dono. Meri taraf se.'],['Raju','Kai po che, sahab!'],['Constable Popat','Lapet!']])],{end:true,cast:['acp']})}
+      ['ACP Anand','Crime Branch ki taraf se das lakh ka inaam. Aur ye: wardi nahi, par tumhara apna ID card.'],['Constable Popat','Sir, ab toh jalebi?'],['Inspector Vikram','Aaj undhiyu aur jalebi, dono. Meri taraf se.'],['Raju','Kai po che, sahab!'],['Constable Popat','Lapet!']])],{end:true,cast:['acp']});
+  buildSeason5(A,Lz,off,T0,CALL,M,marks)}
+// ===== Season 5 · Teen Dhande (levels 12–14) =====
+// Three rackets, all over the city, none in the old walled city where the first four seasons played:
+//   Level 12 · Mobile Mafia   phones snatched on CG Road, sold in Maninagar, stocked in a house in Narol gam
+//   Level 13 · Highway Loot   trucks robbed at Narol Circle on NH8, the cargo hidden in the Narol godowns, sold from a Chandkheda yard
+//   Level 14 · Nakli Maal     fake brands in the Kankaria East market and on CG Road, packed in Sabarmati, made in Chandkheda
+// It opens at Relief Road Mobile Bazaar: a khabri needs a smartphone. Once you own one, the Inspector, Popat and the khabris brief you by phone.
+// Chases and tails here run on the city's own streets (cityRoute), which the main-road graph does not reach.
+const CROUTE={g:null};
+function cityRouteGraph(){if(CROUTE.g)return CROUTE.g;const id=new Map(),X=[],Z=[],adj=[],key=(x,z)=>Math.round(x*2)*1000003+Math.round(z*2),S=[];
+  const node=(x,z)=>{const k=key(x,z);let i=id.get(k);if(i===undefined){i=X.length;id.set(k,i);X.push(x);Z.push(z);adj.push([])}return i};
+  const vnode=(x,z)=>{X.push(x);Z.push(z);adj.push([]);return X.length-1};
+  const link=(u,v)=>{if(u===v)return;const L=Math.hypot(X[v]-X[u],Z[v]-Z[u])+.5;adj[u].push([v,L]);adj[v].push([u,L])};
+  const line=(pts,r)=>{let p=-1;for(const q of pts){const n=node(q[0],q[1]);if(p>=0&&p!==n){link(p,n);S.push([p,n,r])}p=n}};
+  if(CITYD)CITYD.r.forEach((r,i)=>{if(r[0]<3)line(cityPts(r),i)});   /* no service lanes: they end in yards */
+  if(MAPR)[MAPR.roads,MAPR.fly||[]].forEach((L,f)=>L.forEach((r,i)=>{const p=[];for(let j=2;j<r.length-1;j+=2)p.push([r[j],r[j+1]]);line(p,-1-i-f*1e6)}));   /* the flyovers too: NH8 over Narol */
+  // streets that cross with no shared corner (two surveys, a highway over a lane) get a crossing; a street that stops short of another is run on to it
+  const C=40,SG2=new Map(),ck=(i,j)=>i*100003+j;
+  S.forEach((sg,k)=>{const [a,b]=sg,x0=Math.floor((Math.min(X[a],X[b])-25)/C),x1=Math.floor((Math.max(X[a],X[b])+25)/C),z0=Math.floor((Math.min(Z[a],Z[b])-25)/C),z1=Math.floor((Math.max(Z[a],Z[b])+25)/C);
+    for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const q=ck(i,j);let l=SG2.get(q);if(!l)SG2.set(q,l=[]);l.push(k)}});
+  const done=new Set();
+  for(const l of SG2.values())for(let m=0;m<l.length;m++)for(let n=m+1;n<l.length;n++){const A=S[l[m]],B=S[l[n]];if(A[2]===B[2])continue;const pk=l[m]*1048576+l[n];if(done.has(pk))continue;done.add(pk);
+    const ax=X[A[0]],az=Z[A[0]],bx=X[A[1]],bz=Z[A[1]],cx=X[B[0]],cz=Z[B[0]],dx=X[B[1]],dz=Z[B[1]],r1x=bx-ax,r1z=bz-az,r2x=dx-cx,r2z=dz-cz,den=r1x*r2z-r1z*r2x;
+    if(Math.abs(den)<1e-9)continue;const t=((cx-ax)*r2z-(cz-az)*r2x)/den,u=((cx-ax)*r1z-(cz-az)*r1x)/den;
+    if(t<-.02||t>1.02||u<-.02||u>1.02)continue;const v=vnode(ax+r1x*t,az+r1z*t);link(v,A[0]);link(v,A[1]);link(v,B[0]);link(v,B[1])}
+  const NG=new Map();for(let i=0;i<X.length;i++){const k=ck(Math.floor(X[i]/C),Math.floor(Z[i]/C));let q=NG.get(k);if(!q)NG.set(k,q=[]);q.push(i)}
+  const deg=adj.map(a=>a.length);
+  for(let i=0;i<deg.length;i++){if(deg[i]!==1)continue;let best=null,bd=26;const cx=Math.floor(X[i]/C),cz=Math.floor(Z[i]/C);
+    for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(const k of SG2.get(ck(cx+a,cz+c))||[]){const sg=S[k];if(sg[0]===i||sg[1]===i)continue;const ax=X[sg[0]],az=Z[sg[0]],ex=X[sg[1]]-ax,ez=Z[sg[1]]-az,L2=ex*ex+ez*ez||1e-9,
+      t=clamp(((X[i]-ax)*ex+(Z[i]-az)*ez)/L2,0,1),px=ax+ex*t,pz=az+ez*t,d=Math.hypot(X[i]-px,Z[i]-pz);if(d<bd&&d>.01){bd=d;best=[sg,px,pz]}}
+    if(best){const v=vnode(best[1],best[2]);link(v,best[0][0]);link(v,best[0][1]);link(v,i)}}
+  const G2=new Map();for(let i=0;i<X.length;i++){const k=Math.floor(X[i]/25)*100003+Math.floor(Z[i]/25);let q=G2.get(k);if(!q)G2.set(k,q=[]);q.push(i)}
+  const comp=new Int32Array(X.length).fill(-1),csz=[];for(let i=0;i<X.length;i++){if(comp[i]>=0)continue;const c=csz.length;let n=0;const st=[i];comp[i]=c;while(st.length){const u=st.pop();n++;for(const [v] of adj[u])if(comp[v]<0){comp[v]=c;st.push(v)}}csz.push(n)}
+  return CROUTE.g={X,Z,adj,G2,comp,csz}}   /* comp: which piece of the network a corner is on; a chase never starts on a stray island of a few streets */
+function cityRoute(a,b){const g=cityRouteGraph(),{X,Z,adj}=g,near=p=>{let best=-1,bd=1e9;for(let r=1;r<=24&&best<0;r++){const cx=Math.floor(p.x/25),cz=Math.floor(p.z/25);
+      for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)for(const n of g.G2.get((cx+i)*100003+cz+j)||[]){if(g.csz[g.comp[n]]<3000)continue;const d=Math.hypot(X[n]-p.x,Z[n]-p.z);if(d<bd){bd=d;best=n}}}return best};
+  const s=near(a),t=near(b);if(s<0||t<0)return null;
+  const D=new Map([[s,0]]),prev=new Map(),H=[[Math.hypot(X[s]-X[t],Z[s]-Z[t]),s]],done=new Set();   /* A* on a small heap */
+  const push=e=>{H.push(e);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
+  const pop=()=>{const top=H[0],last=H.pop();if(H.length){H[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<H.length&&H[l][0]<H[m][0])m=l;if(r<H.length&&H[r][0]<H[m][0])m=r;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return top};
+  let n=0;while(H.length&&n++<900000){const [,u]=pop();if(u===t)break;if(done.has(u))continue;done.add(u);const du=D.get(u);
+    for(const [v,L] of adj[u]){const nd=du+L;if(nd<(D.has(v)?D.get(v):1e18)){D.set(v,nd);prev.set(v,u);push([nd+Math.hypot(X[v]-X[t],Z[v]-Z[t]),v])}}}
+  if(!D.has(t))return null;const out=[];for(let u=t;u!==undefined;u=prev.get(u))out.push({x:X[u],z:Z[u]});out.reverse();if(Math.hypot(out[0].x-a.x,out[0].z-a.z)<40)out.unshift({x:a.x,z:a.z});const e=out[out.length-1];if(Math.hypot(e.x-b.x,e.z-b.z)<40)out.push({x:b.x,z:b.z});return out}   /* never through a block to reach a point off the street */
+
+function buildSeason5(A,Lz,off,T0,CALL,M,marks){
+  SEAS[5]=['Teen Dhande','ત્રણ ધંધા'];LV[11].fin=1;
+  Object.assign(LV,{
+    12:{sn:5,name:'Mobile Mafia',guj:'મોબાઇલ માફિયા',who:'Pappu Mobile',crime:'Chori ke phone',reward:1100000,file:'Four hundred stolen phones found in a Narol gam house'},
+    13:{sn:5,name:'Highway Loot',guj:'હાઇવે લૂંટ',who:'Tiger',crime:'Truck loot on NH8',reward:1200000,file:'The Narol Circle truck gang is behind bars'},
+    14:{sn:5,fin:1,name:'Nakli Maal',guj:'નકલી માલ',who:'Gulab Seth',crime:'Nakli brand factory',reward:1500000,file:'The fake-brand factory in Chandkheda is sealed'}});
+  Object.assign(SNAME,{chiku:'Chiku',pappu:'Pappu Mobile',tiger:'Tiger',gulab:'Gulab Seth'});
+  // places: real streets in Navrangpura, Maninagar, Kankaria East, Narol, Sabarmati and Chandkheda
+  const CGA={x:-14300,z:-1650},ELL={x:-13057,z:-320},MNA={x:-8645,z:3005},NGD={x:-9600,z:8340},NRC={x:-10312,z:6700},NIG={x:-10800,z:7000},
+    CHY={x:-9300,z:-8600},SBM={x:-10300,z:-6700},SBE={x:-9300,z:-6000},CGS={x:-14250,z:-1150},ISN={x:-9100,z:4800},NRL={x:-10489,z:6807},SBW={x:-10450,z:-6450},CHF={x:-9550,z:-8250};
+  Object.assign(A,{phoneShop:Lz(PHONE_SHOP.x,PHONE_SHOP.z),cg:Lz(CGA.x,CGA.z),pappu:Lz(-8660,2965,{npc:'pappu'}),ngd:Lz(NGD.x,NGD.z),nrc:Lz(NRC.x,NRC.z),nig:Lz(NIG.x,NIG.z),
+    chy:Lz(CHY.x,CHY.z,{npc:'tiger'}),kem:Lz(-8560,1150),cgs:Lz(CGS.x,CGS.z),sbw:Lz(SBW.x,SBW.z),chf:Lz(CHF.x,CHF.z,{npc:'gulab'}),sbe:Lz(SBE.x,SBE.z)});
+  A.ngdPh=marks(A.ngd,[[5,-3],[-4,5],[2,7]]);
+  A.nrcPh=marks(A.nrc,[[6,2],[-5,4]]);
+  A.cargo=marks(A.nig,[[9,-6],[-11,5],[7,12],[-8,-13]],['Cargo seal 1: a ripped customs tag','Cargo seal 2: "SURAT TEXTILE" on a bale','A ledger page: "Chandkheda · Tuesday"','Cargo seal 4: forty cartons of tyres, no bill']);
+  A.fakes=marks(A.kem,[[-14,6],[12,-9],[20,8]],['"Adidaas" shoes · the spelling gives it away','A shampoo bottle that is 90% water','A cricket bat stamped "made in Chandkheda"']);
+  A.cgsPh=marks(A.cgs,[[4,3],[-5,2]]);
+  A.sbwPh=marks(A.sbw,[[5,-3],[-4,5],[2,7]]);
+  const nP=(id,a,o)=>{stNpc(id,a,o);if(!NP[id])throw new Error('story person missing: '+id)};
+  nP('chiku',CGA,{g:'man',look:{top:'#e65100',bottom:'#22262a',shoes:'#111',hair:'#0d0b09'}});
+  nP('pappu',A.pappu,{g:'man',kit:'npc_man_office',look:{top:'#3949ab',bottom:'#2b2b33'},sc:1.03});
+  nP('tiger',A.chy,{g:'man',look:{top:'#5d4037',bottom:'#1c1c1e',hair:'#0d0b09'},sc:1.08});
+  nP('gulab',A.chf,{g:'man',kit:'npc_man_kurta',look:{top:'#f8bbd0',bottom:'#f4f1ea'},sc:1.05});
+
+  // ----- Level 12 · Mobile Mafia -----
+  M(12,1,'Naya Phone','નવો ફોન',120000,[
+    T0('insp','Talk to Inspector Vikram',[['Inspector Vikram','Raju, shehar bada ho gaya hai. CG Road se Narol tak. Har baar yahan bhaagte aaoge toh chor nikal jayega.'],
+      ['Inspector Vikram','Relief Road jao. Ek smartphone lo. Khabar ab phone pe aayegi, tumhe yahan aane ki zaroorat nahi.'],['Constable Popat','Aur mera number save karna: "Popat Sir". Sir lagana zaroori hai.']]),
+    {k:'phone',a:A.phoneShop,txt:'Buy a smartphone at Relief Road Mobile Bazaar · ₹25,000'},
+    CALL([['📞 Bullet Bablu','Raju bhai! Naya phone? Badhai! Ab kaam ki baat: CG Road pe bike wala phone chhinta hai. Naam Chiku. Orange shirt.'],
+      ['Raju','Kahan milega?'],['📞 Bullet Bablu','Commerce Six Roads ke paas. Abhi wahin ghoom raha hai. Jaldi!']]),
+    {k:'go',a:A.cg,r:40,give:'bike',txt:'Ride to CG Road, Navrangpura · near Commerce Six Roads'},
+    {k:'chase',city:true,quick:true,who:'chiku',veh:'bike',give:'bike',from:CGA,to:ELL,speed:23,far:200,rad:9,hold:6,txt:'Chase Chiku the snatcher',lost:'Chiku got away into the traffic',
+      caught:[['Chiku','Bhai bhai! Phone wapas le lo! Main toh sirf uthata hoon, bechta Pappu hai!'],['Raju','Pappu kaun?'],['Chiku','Pappu Mobile. Maninagar. Second-hand dukaan. Bill bhi nakli banata hai!']]},
+    CALL([['Raju','Sahab, Chiku pakda. Phone Maninagar mein Pappu Mobile ko jaate hain.'],['📞 Inspector Vikram','Dekha? Phone se do minute mein khabar aa gayi. Kal Maninagar jao. Grahak ban ke.']])],{cast:['chiku'],hour:16});
+  M(12,2,'Pappu Mobile','પપ્પુ મોબાઇલ',140000,[
+    {k:'go',a:A.pappu,r:24,txt:'Go to Pappu Mobile in Maninagar'},
+    T0('pappu','Pretend to buy a phone from Pappu',[['Pappu Mobile','Aao aao! iPhone, Samsung, sab hai. Bill ke saath. Bill bhi... bilkul asli.'],['Raju','Purana model chahiye. Sasta. Bahut saare.'],
+      ['Pappu Mobile','Bahut saare? Hmm. Maal godown mein hai. Mera tempo shaam ko jaata hai. Peeche aa jaana... nahi, ruko. Tum kaun ho?'],['Raju','Grahak, seth. Sirf grahak.']]),
+    {k:'tail',city:true,veh:'auto',from:MNA,to:ISN,speed:15,close:13,far:95,txt0:"Find Pappu's tempo outside his shop",txt:"Tail Pappu's tempo · south towards Narol",seen:'Pappu saw you behind him',lost:'You lost the tempo',
+      tell:"There is Pappu's tempo. Get a ride and follow it",goTxt:'The tempo is leaving. Follow it to Narol, keep your distance',waitTxt:'Get a ride, the tempo is about to leave'},
+    CALL([['📞 Bullet Bablu','Raju bhai, tempo Isanpur mein ruka, phir Narol gam ki taraf mud gaya. Ek purana ghar hai, talav ke paas nahi, gam ke andar.'],['Raju','Peeche nahi jaata. Seedha wahan pahunchta hoon.']]),
+    {k:'go',a:A.ngd,r:60,txt:'Go to the house in Narol gam'},
+    {k:'stake',a:A.ngd,r:14,hold:24,txt:'Watch the house in Narol gam',seen:"Pappu's watchman saw you",done:'They are unloading boxes. Photograph them!'},
+    {k:'photos',list:A.ngdPh,r:3.4,time:55,late:'The boxes went inside',goons:{n:2,foot:true,speed:5.2,hits:4},use:'photograph the phone boxes',txt:'Photograph the boxes of stolen phones'},
+    {k:'lose',give:'bike',far:130,hold:6,goons:{n:3,speed:25,hits:4},txt:"Pappu's boys are on bikes · lose them"},
+    T0('insp','Report to Inspector Vikram',[['Raju','Sahab, Narol gam ke ek ghar mein chaar sau phone. Photo bhej di.'],['Inspector Vikram','Mil gayi. Team raste mein hai. Gyarah lakh ka inaam, Raju.'],
+      ['Constable Popat','Sir, un phones mein mera purana phone bhi hai kya? Usme jalebi wale ka number tha.']])],{end:true,cast:['pappu'],hour:17});
+
+  // ----- Level 13 · Highway Loot -----
+  M(13,1,'Narol Circle','નારોલ સર્કલ',150000,[
+    T0('insp','Talk to Inspector Vikram',[['Inspector Vikram','NH8 pe raat ko truck loot rahe hain. Narol Circle ke flyover ke neeche. Driver ko utaar ke truck le jaate hain.'],
+      ['Inspector Vikram','Aaj raat wahan raho. Dekho, photo lo, aur maal kahan jaata hai pata karo.'],['Constable Popat','Raat ka kaam hai. Chai thermos mein le jaana.']]),
+    {k:'go',a:A.nrc,r:45,hour:22,txt:'Go to Narol Circle, under the NH8 flyover'},
+    {k:'stake',a:A.nrc,r:15,hold:26,txt:'Watch the trucks under the flyover',seen:'The loot gang saw you',done:'They have stopped a truck. Photograph the number plates!'},
+    {k:'photos',list:A.nrcPh,r:3.4,time:45,late:'The trucks drove off',goons:{n:2,foot:true,speed:5.3,hits:4},use:'photograph the number plate',txt:'Photograph the two trucks'},
+    {k:'tail',city:true,veh:'car',from:NRL,to:NIG,speed:14,close:14,far:100,txt0:'The loot car is parked down the road towards the estate',txt:'Tail the loot car into the industrial estate',seen:'The loot car spotted you',lost:'You lost the loot car',
+      tell:'There is the loot car. Get a ride and follow it',goTxt:'Follow the loot car, keep your distance',waitTxt:'Get a ride, the loot car is about to leave'},
+    CALL([['Raju','Sahab, maal Narol ke godown mein utra hai. Shutter number nahi dikh raha, par jagah pakki.'],['📞 Inspector Vikram','Subah tak ruko mat. Kal din mein andar jao, jab gang so raha ho.']])],{hour:21});
+  M(13,2,'Godown se Chandkheda','ગોડાઉનથી ચાંદખેડા',170000,[
+    {k:'go',a:A.nig,r:40,hour:11,txt:'Go to the godown in the Narol industrial estate'},
+    {k:'items',list:A.cargo,time:110,late:'The gang came back and cleared the godown',goons:{n:2,foot:true,speed:5.1,hits:4},say:'Evidence',txt:'Find the four pieces of evidence in the godown yard'},
+    CALL([['📞 Bullet Bablu','Raju bhai, wo ledger page... Chandkheda ka yard hai, Koteshwar ke paas. Wahan Tiger naam ka aadmi maal bechta hai.'],['Raju','Tiger?'],['📞 Bullet Bablu','Asli naam koi nahi jaanta. Bas itna ki wo kabhi pakda nahi gaya.']]),
+    {k:'go',a:A.chy,r:30,txt:'Go to the yard in Chandkheda, north of Sabarmati (far: the metro to Motera is quickest)'},
+    {k:'chase',city:true,quick:true,who:'tiger',veh:'car',give:'bike',from:CHY,to:SBM,speed:27,far:240,rad:11,hold:7,goons:{n:2,speed:25,hits:5,dist:50},txt:'Tiger is running · stop him before Sabarmati',lost:'Tiger got away',
+      caught:[['Tiger','Pehli baar koi pakad paaya. Naam kya hai tera?'],['Raju','Khabri number one. Phone pe milta hoon.']]},
+    T0('insp','Report to Inspector Vikram',[['Inspector Vikram','Tiger pakda gaya. Barah lakh ka inaam. Transport walon ne mithai bheji hai.'],['Constable Popat','Sir, mithai ka dabba bada hai. Main sambhaal leta hoon.'],['Inspector Vikram','Popat.']])],{end:true,cast:['tiger@4'],hour:10});
+
+  // ----- Level 14 · Nakli Maal -----
+  M(14,1,'Kankaria East','કાંકરિયા ઈસ્ટ',180000,[
+    CALL([['📞 Chhotu','Raju bhai, Chhotu! Kankaria East ke bazaar mein "Adidaas" ke joote bik rahe hain. Do "a" ke saath!'],['Raju','Nakli maal?'],['📞 Chhotu','Aur shampoo, aur bat. Sab sasta. Sab nakli. Jaake dekho.']]),
+    {k:'go',a:A.kem,r:40,txt:'Go to the market at Kankaria East'},
+    {k:'items',list:A.fakes,time:100,late:'The stalls packed up',say:'Fake found',txt:'Find three fake products in the market'},
+    CALL([['📞 Inspector Vikram','Bat pe likha hai "made in Chandkheda". Par bechne wala CG Road ki ek dukaan bhi hai. Pehle wahan dekho.']]),
+    {k:'go',a:A.cgs,r:30,txt:'Go to the shop on CG Road, Navrangpura'},
+    {k:'photos',list:A.cgsPh,r:3.4,time:50,late:'The shopkeeper pulled the shutter down',use:'photograph the fake boxes',txt:'Photograph the fake boxes in the shop'}],{hour:12});
+  M(14,2,'Factory','ફેક્ટરી',200000,[
+    CALL([['📞 Constable Popat','Raju, CG Road wali dukaan ka van number mil gaya. Wo roz Sabarmati jaata hai. Abhi wahan railway crossing ke paas khada hai.'],['Raju','Nikalta hoon. Number bhejo.'],['📞 Constable Popat','Bhej diya. Aur haan, "Popat Sir" save kiya na?']]),
+    {k:'go',a:A.sbe,r:40,txt:'Go to Sabarmati, east of the railway (far north: the metro to Sabarmati is quickest)'},
+    {k:'tail',city:true,veh:'car',from:SBE,to:SBW,speed:13,close:14,far:105,txt0:'The delivery van is parked by the crossing',txt:'Tail the van to its shed',seen:'The van driver saw you',lost:'You lost the van',
+      tell:'There is the delivery van. Get a ride and follow it',goTxt:'The van is leaving. Follow it, keep your distance',waitTxt:'Get a ride, the van is about to leave'},
+    {k:'stake',a:A.sbw,r:14,hold:24,txt:'Watch the packing shed in Sabarmati',seen:'The packers saw you',done:'Gulab Seth is here. Photograph the boxes!'},
+    {k:'photos',list:A.sbwPh,r:3.4,time:55,late:'The boxes were loaded',goons:{n:3,foot:true,speed:5.3,hits:4},use:'photograph the packing',txt:'Photograph the fake brands being packed'},
+    {k:'chase',city:true,quick:true,who:'gulab',veh:'car',give:'bike',from:SBW,to:CHF,speed:28,far:250,rad:11,hold:7,goons:{n:2,speed:25,hits:6,dist:52},txt:'Gulab Seth is fleeing to his factory · stop him',lost:'Gulab Seth reached the factory and shut the gate',
+      caught:[['Gulab Seth','Nakli? Beta, sab kuch nakli hai. Joota, shampoo, duniya...'],['Raju','Haathkadi asli hai, seth.']]},
+    T0('insp','Report to Inspector Vikram',[['Inspector Vikram','Chandkheda ki factory seal. Teen dhande, teen gang, poora shehar. Pandrah lakh ka inaam.'],['Raju','Aur sab phone pe, sahab. Ek baar bhi Crime Branch nahi aana pada.'],
+      ['Inspector Vikram','Toh ab aa jao. Chai pe.'],['Constable Popat','Aur jalebi pe!']]),
+  ],{end:true,cast:['gulab'],hour:15});
+}
 
 // ================= PROPERTY · GHAR, DUKAAN, BANK LOAN =================
 // Houses, flats, bungalows and shop shares stand all over the village and the city, each behind a FOR SALE / TO LET board that
@@ -7898,7 +8053,7 @@ function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw 
       parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(need)throw e;return null})}
 if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){lpBar(.5+.25*i/Math.max(1,n))}};
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
-else Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json'),fetchJSON('map/narol.json')]).then(([sv,rd,rfd,cd,bt,nr])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;narolMerge(nr);$('#status').textContent='Getting things ready…';lpBar(.5);loadAssets(()=>{$('#status').textContent='Loading the people of Ahmedabad…';lpBar(.76);loadPeople(()=>{lpBar(.8);setTimeout(init,40)})})}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
+else Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json'),fetchJSON('map/narol.json'),fetchJSON('map/sabarmati.json')]).then(([sv,rd,rfd,cd,bt,nr,sb])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;NAROL=areaMerge(nr);SABAR=areaMerge(sb);$('#status').textContent='Getting things ready…';lpBar(.5);loadAssets(()=>{$('#status').textContent='Loading the people of Ahmedabad…';lpBar(.76);loadPeople(()=>{lpBar(.8);setTimeout(init,40)})})}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
 <script src="/live/loader.js"></script>
