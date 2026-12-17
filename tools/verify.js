@@ -14,7 +14,7 @@ const C=[ // [component, file, [text that must exist]]
  ['About / contact / legal links, SEO','index.html',['id="legalNav"','application/ld+json','rel="canonical"']],
  ['Compressed models (meshopt decoder + loader wrapper)','index.html',['vendor/meshopt_decoder.js','setMeshoptDecoder(MeshoptDecoder)']],
  ['Opening story cannot be skipped','index.html',['introLock','SY.introT=G.time']],
- ['Opening briefing plays while loading','index.html',['function brief()','SY.briefed','#brief{','assets/ui/story.mp4']],
+ ['Opening briefing plays while loading','index.html',['function brief()','#brief{','INTRO_A_FULL']],
  ['Site files for agents','robots.txt',['Sitemap:']],
 ];
 let bad=0;for(const [name,file,need] of C){let t='';try{t=R(file)}catch(e){}

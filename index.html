@@ -7068,7 +7068,7 @@ function stNpc(id,a,o){const n=makeNpc(Object.assign({x:a.x,z:a.z,name:SNAME[id]
   n.home=a;n.g=n.g||o.g;n.root.visible=false;NP[id]=n;return n}
 
 // ---------- the script ----------
-const INTRO_A=[
+const INTRO_A_FULL=[
   ['Ek kaalpanik kahani','A work of fiction · every name, character and event in this story is made up',{est:1,mute:true,dur:4.2}],
   ['Ahmedabad Crime Branch','Gaekwad Haveli, Jamalpur · subah saadhe saat baje',{est:1,mute:true,dur:5.2}],
   ['Constable Popat','Sir! Garam fafda-jalebi. Aur saath mein... teen garam case.'],
@@ -7081,13 +7081,15 @@ const INTRO_A=[
   ['Inspector Vikram','Teen case. Ek hafta. Hamein aisa aadmi chahiye jo Amdavad ki har gali, har pol jaanta ho.',{push:1}],
   ['Constable Popat','Sir... ek ladka hai. Raju. Kitli se lekar Manek Chowk tak, sabko jaanta hai.'],
   ['Inspector Vikram','Bulao usse.']];
-const INTRO_B=[
+const INTRO_B_FULL=[
   ['Raju','Aapne bulaya, sahab? Maine kuch nahi kiya, kasam se!'],
   ['Inspector Vikram','Daro mat. Aaj se tum Crime Branch ke khabri ho. Khabri number one.'],
   ['Constable Popat','Pagaar nahi hai. Par har case pe police ki taraf se inaam milega. Aur jalebi.'],
   ['Inspector Vikram','Pehla case: Bullet Gang. Atal Bridge ke paas Chhotu ki kitli hai. Woh sab dekhta hai.'],
   ['Inspector Vikram','Jao, poochho. Aur Raju... kisi ko pata na chale ki tum hamare aadmi ho.']];
 
+/* the opening is kept short: who they are, why Raju, and the first case (every line keeps its recorded voice) */
+const INTRO_A=[0,1,2,4,9,10,11].map(i=>INTRO_A_FULL[i]),INTRO_B=[0,1,3].map(i=>INTRO_B_FULL[i]);
 function buildMissionsCB(){
   const A=SA,T0=(who,txt,lines)=>({k:'talk',who,a:NP[who].home,txt,lines});
   const mission=(lvl,n,title,guj,pay,legs,o)=>MISS.push(Object.assign({lvl,n,title,guj,pay,legs},o||{}));
@@ -8104,20 +8106,19 @@ function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw 
     if(!r.body||!r.body.getReader)return r.json();const rd=r.body.getReader(),parts=[];let len=0;
     const pump=()=>rd.read().then(({done,value})=>{if(done){const all=new Uint8Array(len);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(all))}
       parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(need)throw e;return null})}
-/* FIRST VISIT: the recorded 3D opening story (assets/ui/story.mp4, cut from the game's own intro) plays the moment the page opens, while the city downloads behind it.
+/* OPENING: a slow zoom into the city at night while the world downloads (no text, no bar), then the game starts by itself into the 3D story, while the city downloads behind it.
    It cannot be skipped (no keys, no clicks; a tap only turns the sound on). When it ends and the game is ready, the game starts by itself
    and the 3D story carries on with Raju (INTRO_B). Returning players, and ?debug / ?nobrief, get the normal home screen. */
 let BRIEF_ON=false;
 function brief(){if(/[?&](debug|nobrief)/.test(location.search))return;   /* every visit opens with the story */
-  BRIEF_ON=true;SY.briefed=true;const el=document.createElement('div');el.id='brief';
-  el.innerHTML='<video class="sv" src="assets/ui/story.mp4" playsinline preload="auto"></video><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button></div>';
-  document.body.appendChild(el);const v=el.querySelector('video');let ended=false;v.addEventListener('playing',()=>{if(!v.muted){const b=el.querySelector('.snd');if(b)b.remove()}});
-  const unlock=()=>{const b=el.querySelector('.snd');if(b)b.remove();if(!v.muted)return;v.muted=false;const p=v.play();if(p&&p.catch)p.catch(()=>{})};
+  BRIEF_ON=true;const port=matchMedia('(orientation:portrait)').matches,el=document.createElement('div');el.id='brief';
+  el.innerHTML='<img class="bg" alt="" src="assets/ui/home/'+(port?'p':'d')+'-golden.webp"><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button></div>';
+  document.body.appendChild(el);
+  const unlock=()=>{const b=el.querySelector('.snd');if(b)b.remove();try{initAudio();if(AU.ctx)AU.ctx.resume();const a=new Audio();a.muted=true;a.play().catch(()=>{})}catch(e){}};
   el.addEventListener('pointerdown',e=>{e.preventDefault();unlock()});
-  addEventListener('keydown',e=>{if(!BRIEF_ON)return;e.stopImmediatePropagation();e.preventDefault();unlock()},true);   /* no key reaches the game: nothing can skip it */
-  v.addEventListener('ended',()=>{ended=true});v.addEventListener('error',()=>{ended=true});   /* no video: just wait for the game */
-  {const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{})})}   /* with sound; a browser that refuses sound before a tap plays it silent until the first tap */
-  const tick=setInterval(()=>{if(ended&&!$('#go').disabled){clearInterval(tick);BRIEF_ON=false;$('#go').click();el.classList.add('out');setTimeout(()=>el.remove(),900)}},300)}   /* the last frame holds until the game is ready */
+  addEventListener('keydown',e=>{if(!BRIEF_ON)return;e.stopImmediatePropagation();e.preventDefault();unlock()},true);
+  /* as soon as the city is built the game starts by itself and the 3D story plays (it cannot be skipped) while the rest loads */
+  const tick=setInterval(()=>{if(!$('#go').disabled){clearInterval(tick);BRIEF_ON=false;$('#go').click();el.classList.add('out');setTimeout(()=>el.remove(),900)}},250)}
 brief();
 if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){lpBar(.5+.25*i/Math.max(1,n))}};
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
