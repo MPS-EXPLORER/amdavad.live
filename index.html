@@ -3505,6 +3505,9 @@ function initAudio(){if(AU.ctx)return;try{const ctx=new (window.AudioContext||wi
   const o1=ctx.createOscillator();o1.type='sawtooth';const o2=ctx.createOscillator();o2.type='square';const g2=ctx.createGain();g2.gain.value=.45;
   o1.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(eg);eg.connect(master);o1.start();o2.start();AU.eng={g:eg,lp,o1,o2};
   const loopN=(buf,type,f,q,gain)=>{const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;const fl=ctx.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=ctx.createGain();g.gain.value=gain;s.connect(fl);fl.connect(g);g.connect(master);s.start();return {g,fl}};
+  /* real engine loops (CC0, assets/sfx), pitch follows speed; the synthesised engine stays until they load and for the helicopter */
+  AU.sfx={};AU.sg=ctx.createGain();AU.sg.gain.value=0;AU.sg.connect(master);
+  for(const [k,u] of [['car','engine_car.wav'],['auto','engine_auto.wav'],['bike','engine_bike.wav'],['scooter','engine_scooter.mp3']])fetch('assets/sfx/'+u).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).then(buf=>{AU.sfx[k]=buf}).catch(e=>console.warn('engine sound',k,e));
   AU.wind=loopN(nb,'bandpass',700,.6,0);AU.scr=loopN(nb,'bandpass',2600,6,0);AU.amb=loopN(bb,'lowpass',520,.5,.09);
  }catch(e){AU.ctx=null}}
 function tone(type,f,t0,dur,gain,dest,lpF){const ctx=AU.ctx,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(gain,t0+.015);g.gain.setValueAtTime(gain,t0+dur*.8);g.gain.linearRampToValueAtTime(0,t0+dur);
@@ -3528,6 +3531,10 @@ function updateAudio(dt){if(!AU.ctx)return;const t=AU.ctx.currentTime,spd=Math.a
     else if(m==='car'){f=36+r*52+gi*4;gain=.05+.06*thr;cut=420+r*800+thr*600}else{f=52+r*95+gi*5;gain=.045+.065*thr;cut=700+r*1300+thr*700}}
   if(m==='heli'){f=48+6*Math.sin(t*70);gain=P.onGround?.03:.09;cut=420+180*Math.sin(t*70)}
   if(G.phase!=='play')gain=0;
+  const SB=m!=='heli'&&AU.sfx&&AU.sfx[m];   /* shortcut: only 4 recorded loops (car, auto, bike, scooter); pitch from the old synth number f */
+  if(SB){if(AU.sk!==m){try{AU.ss&&AU.ss.stop()}catch(e){}const s=AU.ctx.createBufferSource();s.buffer=SB;s.loop=true;s.connect(AU.sg);s.start();AU.ss=s;AU.sk=m}
+    AU.ss.playbackRate.setTargetAtTime(Math.min(2.6,Math.max(.6,f/({car:56,auto:30,bike:62,scooter:66}[m]))),t,.06);AU.sg.gain.setTargetAtTime(gain*2.2,t,.1);gain=0}
+  else{if(AU.sk){try{AU.ss.stop()}catch(e){}AU.sk=null}AU.sg.gain.setTargetAtTime(0,t,.1)}
   AU.eng.o1.frequency.setTargetAtTime(f,t,.06);AU.eng.o2.frequency.setTargetAtTime(f*.5,t,.06);AU.eng.lp.frequency.setTargetAtTime(cut,t,.08);AU.eng.g.gain.setTargetAtTime(gain,t,.1);
   const sp=Math.hypot(P.vx,P.vz);AU.wind.g.gain.setTargetAtTime(G.phase==='play'?Math.min(.16,sp*sp*.00009):0,t,.2);AU.wind.fl.frequency.setTargetAtTime(400+sp*25,t,.2);
   AU.scr.g.gain.setTargetAtTime(P.slip&&G.phase==='play'?Math.min(.1,(P.slip-3)*.02):0,t,.05);
@@ -7896,7 +7903,7 @@ async function init(){
     if(/[?&]debug/.test(location.search))window.SG={NAROL,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
-      rfBend,reveal,headSpot,headBeam,applyTime,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
+      rfBend,reveal,AU,headSpot,headBeam,applyTime,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
       get PRX(){return PRX},get quality(){return quality},GFX,setQuality,applyGfx,onResize,get MPLIB(){return MPLIB},NPCS,bloom,sun,setAA,fxaaPass,COPS,CH,GARAGE,selectCar,carCache,setMode,toggleGarage,paintCar,get carIdx(){return carIdx},get wheels(){return wheels}};
     requestAnimationFrame(frame);
   }catch(err){console.error(err);$('#status').textContent='Could not build Ahmedabad: '+err.message}
