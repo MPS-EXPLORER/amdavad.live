@@ -8108,16 +8108,15 @@ function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw 
    It cannot be skipped (no keys, no clicks; a tap only turns the sound on). When it ends and the game is ready, the game starts by itself
    and the 3D story carries on with Raju (INTRO_B). Returning players, and ?debug / ?nobrief, get the normal home screen. */
 let BRIEF_ON=false;
-function brief(){let first=true;try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');first=!(d&&d.intro)}catch(e){}
-  if(!first||/[?&](debug|nobrief)/.test(location.search))return;
+function brief(){if(/[?&](debug|nobrief)/.test(location.search))return;   /* every visit opens with the story */
   BRIEF_ON=true;SY.briefed=true;const el=document.createElement('div');el.id='brief';
-  el.innerHTML='<video class="sv" src="assets/ui/story.mp4" autoplay muted playsinline preload="auto"></video><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button></div>';
-  document.body.appendChild(el);const v=el.querySelector('video');let ended=false;
-  const unlock=()=>{const b=el.querySelector('.snd');if(b)b.remove();v.muted=false;const p=v.play();if(p&&p.catch)p.catch(()=>{})};
+  el.innerHTML='<video class="sv" src="assets/ui/story.mp4" playsinline preload="auto"></video><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button></div>';
+  document.body.appendChild(el);const v=el.querySelector('video');let ended=false;v.addEventListener('playing',()=>{if(!v.muted){const b=el.querySelector('.snd');if(b)b.remove()}});
+  const unlock=()=>{const b=el.querySelector('.snd');if(b)b.remove();if(!v.muted)return;v.muted=false;const p=v.play();if(p&&p.catch)p.catch(()=>{})};
   el.addEventListener('pointerdown',e=>{e.preventDefault();unlock()});
   addEventListener('keydown',e=>{if(!BRIEF_ON)return;e.stopImmediatePropagation();e.preventDefault();unlock()},true);   /* no key reaches the game: nothing can skip it */
   v.addEventListener('ended',()=>{ended=true});v.addEventListener('error',()=>{ended=true});   /* no video: just wait for the game */
-  {const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+  {const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{})})}   /* with sound; a browser that refuses sound before a tap plays it silent until the first tap */
   const tick=setInterval(()=>{if(ended&&!$('#go').disabled){clearInterval(tick);BRIEF_ON=false;$('#go').click();el.classList.add('out');setTimeout(()=>el.remove(),900)}},300)}   /* the last frame holds until the game is ready */
 brief();
 if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){lpBar(.5+.25*i/Math.max(1,n))}};
