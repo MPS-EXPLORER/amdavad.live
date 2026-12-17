@@ -140,13 +140,7 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #reveal.on{opacity:1;transform:none}
 #mres{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 20px;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s ease;background:radial-gradient(ellipse at center,rgba(5,7,10,.7),rgba(5,7,10,.92));z-index:30;text-shadow:0 4px 30px rgba(0,0,0,.6)}
 #mres.on{opacity:1}
-body.bgLock #subHint,body.bgLock #subSkip,body.bgLock.touch #sub::after{display:none}
-#swL{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:99990;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 18px 12px;border-radius:16px;background:rgba(8,10,14,.78);color:#f6efe3;font:600 13px system-ui,sans-serif;pointer-events:none;box-shadow:0 6px 30px rgba(0,0,0,.45)}
-#swL[hidden]{display:none}
-#swL .swRoad{position:relative;width:190px;height:30px;overflow:hidden;border-bottom:3px dashed rgba(246,239,227,.5)}
-#swL .swRoad i{position:absolute;bottom:0;left:0;font-size:24px;font-style:normal;animation:swDrive 1.5s ease-in-out infinite}
-@keyframes swDrive{0%{transform:translateX(-30px) scale(.5);opacity:0}25%{opacity:1}100%{transform:translateX(150px) scale(1.15);opacity:1}}
-@media(prefers-reduced-motion:reduce){#swL .swRoad i{animation:none;left:80px}}
+body.bgLock #subHint,body.bgLock #subSkip,body.bgLock.touch #sub::after,body.introLock #subHint,body.introLock #subSkip,body.introLock.touch #sub::after{display:none}
 #mres .m0{font-size:clamp(54px,9vw,96px);line-height:1}
 #mres .m1{font-size:clamp(30px,5.4vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1}
 #mres.ok .m0,#mres.ok .m1{color:#3ddc84}#mres.bad .m0,#mres.bad .m1{color:var(--kite)}
@@ -1164,6 +1158,15 @@ body.homeOn #title{visibility:hidden}
 <script src="vendor/three/examples/js/objects/Water.js"></script>
 <script src="vendor/three/examples/js/utils/BufferGeometryUtils.js"></script>
 <script src="vendor/three/examples/js/loaders/GLTFLoader.js"></script>
+<script src="vendor/meshopt_decoder.js"></script>
+<script>/* The .glb models are compressed (meshopt geometry, webp textures up to 1024 px: about 55 MB down to 24 MB). Every GLTFLoader gets the
+   decoder, and the packed vertex data is turned back into plain floats after loading, because the game edits and merges geometry by hand. */
+(function(){const G0=THREE.GLTFLoader;if(!G0||!window.MeshoptDecoder)return;
+  const deq=a=>{if(a.array instanceof Float32Array&&!a.isInterleavedBufferAttribute)return a;const n=a.count,s=a.itemSize,f=new Float32Array(n*s);
+    for(let i=0;i<n;i++)for(let c=0;c<s;c++)f[i*s+c]=c===0?a.getX(i):c===1?a.getY(i):c===2?a.getZ(i):a.getW(i);return new THREE.BufferAttribute(f,s)};
+  THREE.GLTFLoader=class extends G0{constructor(m){super(m);this.setMeshoptDecoder(MeshoptDecoder)}
+    parse(d,p,ok,err){return super.parse(d,p,g=>{if(g.scene)g.scene.traverse(o=>{const ge=o.geometry;if(!ge||ge.userData.deq)return;ge.userData.deq=1;
+      for(const k in ge.attributes)if(k!=='skinIndex')ge.setAttribute(k,deq(ge.attributes[k]));for(const k in ge.morphAttributes)ge.morphAttributes[k]=ge.morphAttributes[k].map(deq)});ok(g)},err)}}})();</script>
 <script src="assets/env/env.js"></script>
 <script src="assets/env/weather.js"></script>
 <script src="vendor/three/examples/js/shaders/CopyShader.js"></script>
@@ -2081,11 +2084,8 @@ function bgWarm(){if(!BG.on){BG.on=true;bgNext()}}
 /* on Start: if the story intro is about to play, the player listens while the queue finishes; otherwise finish it now */
 function bgStart(){if(BG.done)return;if(SY.ok&&!SY.intro&&SY.i===0){lockSkip(true);setTimeout(()=>lockSkip(false),30000);bgWarm()}
   else{BG.on=true;while(BG.i<BGSTEPS.length)try{BGSTEPS[BG.i++]()}catch(e){console.warn('startup step',e)}BG.done=true}}
-function canSkip(){return !G.bgLock}
-function lockSkip(on){G.bgLock=on;document.body.classList.toggle("bgLock",on);swNote(on)}
-/* the little loader: a vehicle driving along a road */
-const SWICON={car:'🚗',bike:'🏍️',cycle:'🚲',auto:'🛺',scooter:'🛵',walk:'🚶',heli:'🚁'};
-function swNote(on,icon,text){const e=$('#swL');if(!e)return;if(on){$('#swI').textContent=icon||'🚗';$('#swT').textContent=text||'Listen to the story · getting the city ready…'}e.hidden=!on}
+function canSkip(){return !G.bgLock&&!(SY.phase==='intro'&&G.time-(SY.introT||0)<150)}   /* the opening story is always heard in full (a 150 s limit so a fault cannot trap the player) */
+function lockSkip(on){G.bgLock=on;document.body.classList.toggle("bgLock",on)}
 function upgradeTraffic(){
   for(const kd in TRHI){if(!trM[kd]||!TR.some(t=>t.kind===kd)||!HIGLB[TRHI[kd].f])continue;try{hiTraffic(kd,TRHI[kd],HIGLB[TRHI[kd].f])}catch(e){console.warn('traffic model',kd,e)}}}
 function hiTraffic(kd,H,root){const n=TR.filter(t=>t.kind===kd).length;root.updateMatrixWorld(true);const by=new Map(),bb=new T.Box3();
@@ -3589,10 +3589,7 @@ function suspTick(dt,W2){const on=(P.mode==='car'||P.mode==='auto')&&P.state==='
   for(const w of W2){const o=w.spin;if(!o||!o.parent)continue;o.getWorldPosition(_sv1);_sv3.copy(_sv1);body.worldToLocal(_sv3);
     const dy=SUS.h-_sv3.z*SUS.p+_sv3.x*SUS.r;_sv2.copy(_sv1);_sv2.y-=dy;o.parent.worldToLocal(_sv1);o.parent.worldToLocal(_sv2);o.position.add(_sv2.sub(_sv1))}}
 // ================= PLAYER =================
-const MODE_SEEN={};   /* the first time you switch to a ride the model and shaders are set up: show the loader for that moment */
-function setMode(m,quiet){if(quiet||G.phase!=='play'||MODE_SEEN[m]||!MODES[m]||METRO.ride||BUSR.riding){MODE_SEEN[m]=1;return setMode0(m,quiet)}
-  MODE_SEEN[m]=1;swNote(true,SWICON[m],'Getting the '+(MODES[m].label||m).toLowerCase()+' ready…');requestAnimationFrame(()=>requestAnimationFrame(()=>{try{setMode0(m,quiet)}finally{swNote(false)}}))}
-function setMode0(m,quiet){if(!MODES[m]||METRO.ride||BUSR.riding)return;if(modeHook(m,quiet))return;
+function setMode(m,quiet){if(!MODES[m]||METRO.ride||BUSR.riding)return;if(modeHook(m,quiet))return;
   if(P.mode==='heli'&&m!=='heli'&&!P.onGround&&!quiet){toast(document.body.classList.contains('touch')?'Land first: tap Land, or hold Down':'Land first: hold Shift');return}P.mode=m;kitRide(m);for(const k of ['car','auto','scooter','bike','cycle','heli'])models[k].visible=k===m;
   {const nb=typeof HMP!=='undefined'&&HMP&&!P.act&&(m==='walk'||!!RIDE_MP[m]);models.human.root.visible=m!=='car'&&m!=='heli'&&!nb;HMP&&(HMP.root.visible=nb)}   /* no one-frame flash of the old body when the mode changes */headSpot.visible=headBeam.visible=m!=='walk'&&m!=='cycle';headSpot.position.set(0,m==='auto'?.9:m==='car'?.7:1,m==='auto'?1.2:m==='scooter'?.7:m==='car'?1.8:1.5);
   const mx2=MODES[m].max;const sp=Math.hypot(P.vx,P.vz);if(sp>mx2){P.vx*=mx2/sp;P.vz*=mx2/sp}
@@ -7214,12 +7211,12 @@ function storyBegin(){if(!SY.ok){setTimeout(greet,900);return}
   cityBuildAround(P.x,P.z);stCast();
   if(SY.phase==='done'){setTimeout(()=>reveal('Crime Branch · ક્રાઇમ બ્રાન્ચ','All cases closed','Free roam · Amdavad is yours'),900);return}
   const m=MISS[SY.i];setTimeout(()=>reveal('Crime Branch · ક્રાઇમ બ્રાન્ચ','Level '+m.lvl+' · '+LV[m.lvl].name,LV[m.lvl].guj),900);legStart()}
-function storyIntro(){SY.phase='intro';const f=$('#fadeOv');f.classList.add('on');
+function storyIntro(){SY.phase='intro';SY.introT=G.time;document.body.classList.add('introLock');const f=$('#fadeOv');f.classList.add('on');
   setTimeout(()=>{if(P.mode!=='walk')setMode('walk',true);const q=RL(238,727);Object.assign(P,{x:q.x,y:0,z:q.z,h:Math.PI/2,vx:0,vz:0,vy:0,fs:0});player.position.set(P.x,P.y,P.z);player.visible=false;
     stCast();const I=NP.insp,Cn=NP.popat;stHome(I);stHome(Cn);I.face=[Cn.root.position.x,Cn.root.position.z];Cn.face=[I.root.position.x,I.root.position.z];
     cityBuildAround(P.x,P.z);updateLOD(true);f.classList.remove('on');
     stScene(INTRO_A,{noRaju:true,pair:[I,Cn]},()=>{I.face=Cn.face=null;const r=SA.rajuIn;Object.assign(P,{x:r.x,z:r.z,y:0,h:Math.PI/2});player.position.set(P.x,0,P.z);player.rotation.y=P.h;player.visible=true;
-      stScene(INTRO_B,{npc:I},()=>{SY.intro=true;SY.leg=1;stSave();P.safe={x:P.x,y:P.y,z:P.z,h:P.h};reveal('Level 1 · Bullet Gang','Pehli Khabar','પહેલી ખબર');legStart()})})},430)}
+      stScene(INTRO_B,{npc:I},()=>{SY.intro=true;document.body.classList.remove('introLock');SY.leg=1;stSave();P.safe={x:P.x,y:P.y,z:P.z,h:P.h};reveal('Level 1 · Bullet Gang','Pehli Khabar','પહેલી ખબર');legStart()})})},430)}
 function storyReset(){if(!SY.ok)return false;runnerStop(true);goonStop();stakeStop();SY.psL=null;SY.ps=null;for(const k in NP)NP[k].gone=false;SY.i=0;SY.leg=0;SY.intro=false;SY.fails=0;SY.phase='idle';SY.duty=false;stSave();cbWanted();
   for(const m of MISS)for(const l of m.legs)if(l.list)for(const q of l.list){q.got=false;if(q.mesh)q.mesh.visible=false}
   $('#obj').hidden=true;if(WP.story)clearWaypoint();storyIntro();return true}
@@ -8100,7 +8097,6 @@ if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent=
 else Promise.all([Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json'),fetchJSON('map/narol.json'),fetchJSON('map/sabarmati.json')]),new Promise(r=>loadAssets(r)),new Promise(r=>loadPeople(r))]).then(([[sv,rd,rfd,cd,bt,nr,sb]])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;NAROL=areaMerge(nr);SABAR=areaMerge(sb);$('#status').textContent='Getting things ready…';lpBar(.8);setTimeout(init,40)}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
-<div id="swL" hidden role="status"><div class="swRoad"><i id="swI">🚗</i></div><span id="swT"></span></div>
 <nav id="legalNav" aria-label="About and legal"><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></nav>
 <style>#legalNav{position:fixed;left:8px;bottom:6px;z-index:99998;font:11px system-ui,sans-serif}#legalNav a{color:#fff;opacity:.55;text-decoration:none;margin-right:10px}@media(pointer:coarse){#legalNav a:not(:last-child){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}}</style>
 <script src="/live/loader.js"></script>
