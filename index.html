@@ -112,6 +112,13 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #clock{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600}
 #reveal{position:fixed;left:0;right:0;top:13%;text-align:center;pointer-events:none;opacity:0;transition:opacity .9s ease,transform .9s ease;transform:translateY(8px);text-shadow:0 4px 30px rgba(0,0,0,.6)}
 #reveal.on{opacity:1;transform:none}
+#mres{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 20px;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s ease;background:radial-gradient(ellipse at center,rgba(5,7,10,.7),rgba(5,7,10,.92));z-index:30;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+#mres.on{opacity:1}
+#mres .m0{font-size:clamp(54px,9vw,96px);line-height:1}
+#mres .m1{font-size:clamp(30px,5.4vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1}
+#mres.ok .m0,#mres.ok .m1{color:#3ddc84}#mres.bad .m0,#mres.bad .m1{color:var(--kite)}
+#mres .m2{font-size:clamp(18px,2.6vw,30px);font-weight:700}
+#mres .m3{font-family:var(--guj);font-size:clamp(16px,2.2vw,24px);opacity:.85}
 #reveal .r0{font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--saffron)}
 #reveal .r1{font-size:clamp(30px,4.6vw,60px);font-weight:800;letter-spacing:-.035em;line-height:1}
 #reveal .r2{font-family:var(--guj);font-size:clamp(20px,2.6vw,30px);font-weight:700;opacity:.9}
@@ -266,7 +273,7 @@ body.touch.walking #prompt{animation:promptPulse 1.6s ease-out infinite}
   #help{display:none}
   .keys{display:none}
 }
-@media (prefers-reduced-motion:reduce){#title,#reveal,#toast,#help{transition:none}}
+@media (prefers-reduced-motion:reduce){#title,#reveal,#mres,#toast,#help{transition:none}}
 
 #tasks{position:fixed;left:calc(20px + env(safe-area-inset-left,0px));top:calc(84px + env(safe-area-inset-top,0px));width:min(300px,calc(100vw - 40px));padding:12px 14px;font-size:13px;line-height:1.45}
 #tasks .tHead{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--saffron);margin-bottom:6px}
@@ -721,6 +728,7 @@ body.ios:not(.standalone) #iosHint{display:block}
     <button id="bFs" title="Full screen"><kbd>⛶</kbd><span>Full screen</span></button>
   </div>
   <div id="reveal"><div class="r0"></div><div class="r1"></div><div class="r2"></div></div>
+  <div id="mres"><div class="m0"></div><div class="m1"></div><div class="m2"></div><div class="m3"></div></div>
   <div id="toast" class="panel"></div>
   <div id="cash" class="panel" title="Rupees earned from missions and auto fares"><span class="rs">₹</span><span id="cashN">0</span><div id="wpInfo" class="panel" hidden></div><div id="cashFx"></div></div>
   <div id="job" class="panel" hidden></div>
@@ -2021,7 +2029,8 @@ const TRHI={car:{f:'taxi',drop:/^(taxi head|lamp_front)/,d:[[.35,-.04],[.16,.9,.
 const HILOD2=(IS_PHONE?40:95)**2,TRLS={},ONE3=[1,1,1];
 /* the detailed traffic models are fetched with the other assets before the game starts (loadAssets), so traffic is built with them at once:
    it used to start with the simple ones and swap them in a moment later, which showed as a pop and a stutter */
-const HIGLB={};
+const HIGLB={};   /* f -> model; false if it failed. Fetched after the game is ready (loadHiTraffic); a vehicle kind is not drawn until its model is here, so nothing swaps on screen */
+function loadHiTraffic(){const L=new T.GLTFLoader();for(const f of new Set(Object.values(TRHI).map(h=>h.f)))L.load('characters_vehicles_web/vehicle_'+f+'.glb',g=>{HIGLB[f]=g.scene;for(const kd in TRHI)if(TRHI[kd].f===f&&trM[kd]&&TR.some(t=>t.kind===kd)){try{hiTraffic(kd,TRHI[kd],g.scene)}catch(e){console.warn('traffic model',kd,e)}}},undefined,e=>{console.warn('traffic model failed',f,e);HIGLB[f]=false})}
 function upgradeTraffic(){
   for(const kd in TRHI){if(!trM[kd]||!TR.some(t=>t.kind===kd)||!HIGLB[TRHI[kd].f])continue;try{hiTraffic(kd,TRHI[kd],HIGLB[TRHI[kd].f])}catch(e){console.warn('traffic model',kd,e)}}}
 function hiTraffic(kd,H,root){const n=TR.filter(t=>t.kind===kd).length;root.updateMatrixWorld(true);const by=new Map(),bb=new T.Box3();
@@ -2636,7 +2645,7 @@ function updateWorld(dt){const t=G.time;updateLandmarks(dt);zooTick();updateCity
     else{tr.s=clamp(tr.s+tr.v*tr.dir*dt,0,tr.pl.L);const toEnd=tr.dir>0?tr.pl.L-tr.s:tr.s,nx=tr.nx;
       if(nx){if(toEnd<=Math.min(nx.d0,tr.pl.L/2))startJunction(tr)}else if(toEnd<=Math.min(UTR[tr.kind]||5,tr.pl.L/2))startUturn(tr)}
     const ddx=x-ccx,ddz=z-ccz,dd2=ddx*ddx+ddz*ddz;
-    if(dd2<TDRAW2&&inView(ddx,ddz,Math.sqrt(dd2),tr.len)){const far=dd2>HILOD2&&!!trM[tr.kind+'Lo'],vk=far?tr.kind+'Lo':tr.kind,rk=tr.kind+(far?'RLo':'R'),s=far&&TRLS[tr.kind]||ONE3;
+    if(dd2<TDRAW2&&(!TRHI[tr.kind]||HIGLB[TRHI[tr.kind].f]!==undefined)&&inView(ddx,ddz,Math.sqrt(dd2),tr.len)){const far=dd2>HILOD2&&!!trM[tr.kind+'Lo'],vk=far?tr.kind+'Lo':tr.kind,rk=tr.kind+(far?'RLo':'R'),s=far&&TRLS[tr.kind]||ONE3;
       const k=TK[vk]++;for(const m of trM[vk]){setI(m,k,x,0,z,ry,s[0],s[1],s[2]);if(m.instanceColor)m.setColorAt(k,tr.col)}
       const R=trM[rk];if(R&&(!far||tr.kind==='scoot'||tr.kind==='auto')){const j=TK[rk]++;for(const m of R)setI(m,j,x,0,z,ry,s[0],s[1],s[2]);if(R.tint){R[0].setColorAt(j,tr.shirt);R[1].setColorAt(j,tr.skin)}}}
     if(G.phase==='play'&&P.state==='ok'&&P.y<2.5&&Math.abs(lv)<tr.len/2+3&&Math.abs(lu)<hw+3)hitVehicle(x,z,fx,fz,hw,tr.len/2,tr.v)}
@@ -2789,7 +2798,6 @@ function loadAssets(done){WINTEX=new T.TextureLoader().load('assets/singarva/tex
   n+=1;loadKit(fin);   // the environment kit: trees, lamps, signals, buildings, water, sky and weather (ENVIRONMENT KIT below)
   // kit vehicles face +X; the game's vehicles face +Z
   n+=VEHKIT.length;for(const k of VEHKIT)L.load('assets/city/veh/'+k+'.glb',g=>{g.scene.rotation.y=-Math.PI/2;prepAsset(k,g.scene);fin()},undefined,e=>{console.warn('asset failed',k,e);fin()});
-  {const fs=[...new Set(Object.values(TRHI).map(h=>h.f))];n+=fs.length;for(const f of fs)L.load('characters_vehicles_web/vehicle_'+f+'.glb',g=>{HIGLB[f]=g.scene;fin()},undefined,e=>{console.warn('traffic model failed',f,e);fin()})}   // the detailed traffic vehicles, ready before traffic is built
   n+=CITYKIT.length;for(const k of CITYKIT)L.load('assets/city/'+k[0]+'.glb',g=>{prepAsset(k[0],g.scene);fin()},undefined,e=>{console.warn('asset failed',k[0],e);fin()});
   for(const a of ANAMES)L.load('assets/singarva/'+a+'.glb',g=>{prepAsset(a,g.scene);fin()},undefined,e=>{console.warn('asset failed',a,e);fin()})}
 // Ahmedabad kit buildings (ahmedabad/game/Unreal/Buildings, converted to GLB): [name, floors]; the riverfront city picks one per building by height
@@ -3681,7 +3689,9 @@ function updateCamera(dt){
 }
 
 let revealTO=0,toastTO=0;
-function reveal(a,b,c){if(G.scene)return;const r=$('#reveal');r.querySelector('.r0').textContent=a;r.querySelector('.r1').textContent=b;r.querySelector('.r2').textContent=c;r.classList.add('on');clearTimeout(revealTO);revealTO=setTimeout(()=>r.classList.remove('on'),3200)}
+let mresTO;   /* the full-screen result for a mission that was passed or failed (reveal() still draws every other banner) */
+function mres(ok,b,c){const r=$('#mres');r.className=ok?'ok on':'bad on';r.children[0].textContent=ok?'\u2714':'\u2716';r.children[1].textContent=ok?'Mission completed':'Mission failed';r.children[2].textContent=b||'';r.children[3].textContent=c||'';clearTimeout(mresTO);mresTO=setTimeout(()=>r.classList.remove('on'),3200)}
+function reveal(a,b,c){if(G.scene)return;if(a==='Mission passed'||a==='Mission failed')return mres(a==='Mission passed',b,c);const r=$('#reveal');r.querySelector('.r0').textContent=a;r.querySelector('.r1').textContent=b;r.querySelector('.r2').textContent=c;r.classList.add('on');clearTimeout(revealTO);revealTO=setTimeout(()=>r.classList.remove('on'),3200)}
 function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('on'),2600)}
 let TSHOTS=null;function titleShots(){if(TSHOTS)return TSHOTS;const s=[];   /* [from, to, look at], world metres */
   if(RF){const R=(x,y,z)=>{const p=RL(x,z);return [p.x,y,p.z]},az=831.3;
@@ -7844,11 +7854,11 @@ async function init(){
       if(rfLightsToggle){const on=(G.night||0)>.02;rfLightsToggle(!on);renderer.compile(scene,camera);rfLightsToggle(on)}   /* the lamp lights' shaders for both day and night, so dusk does not stall */
       {const q=camera.quaternion.clone(),ps=camera.position.clone();camera.position.set(sx,sy+2,sz);for(let k=0;k<4;k++){camera.rotation.set(0,k*1.5708,0);camera.updateMatrixWorld();renderer.render(scene,camera)}camera.position.copy(ps);camera.quaternion.copy(q);camera.updateMatrixWorld()}   /* draw once from 4 sides so the GPU takes the city's meshes and textures now, not in the first frame after Start */
     }catch(e){console.warn('shader warm-up',e)}lpBar(1);
-    $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);   /* built while the home screen waits; Start only resumes it */
+    $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(loadHiTraffic,200);   /* built while the home screen waits; Start only resumes it */
     if(/[?&]debug/.test(location.search))window.SG={STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
-      rfBend,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
+      rfBend,reveal,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
       get PRX(){return PRX},get quality(){return quality},GFX,setQuality,applyGfx,onResize,get MPLIB(){return MPLIB},NPCS,bloom,sun,setAA,fxaaPass,COPS,CH,GARAGE,selectCar,carCache,setMode,toggleGarage,paintCar,get carIdx(){return carIdx},get wheels(){return wheels}};
     requestAnimationFrame(frame);
   }catch(err){console.error(err);$('#status').textContent='Could not build Ahmedabad: '+err.message}
@@ -7862,7 +7872,7 @@ function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw 
       parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(need)throw e;return null})}
 if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){lpBar(.5+.25*i/Math.max(1,n))}};
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
-else Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json')]).then(([sv,rd,rfd,cd,bt])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;$('#status').textContent='Getting things ready…';lpBar(.5);loadAssets(()=>{$('#status').textContent='Loading the people of Ahmedabad…';lpBar(.76);loadPeople(()=>{lpBar(.8);setTimeout(init,40)})})}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
+else Promise.all([Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json')]),new Promise(r=>loadAssets(r)),new Promise(r=>loadPeople(r))]).then(([[sv,rd,rfd,cd,bt]])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;$('#status').textContent='Getting things ready…';lpBar(.8);setTimeout(init,40)}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
 <script src="/live/loader.js"></script>
