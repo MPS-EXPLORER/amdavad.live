@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
-<link rel="preload" href="map/singarva.json" as="fetch" crossorigin><link rel="preload" href="map/region.json" as="fetch" crossorigin><link rel="preload" href="map/riverfront.json" as="fetch" crossorigin><link rel="preload" href="map/city.json" as="fetch" crossorigin><link rel="preload" href="map/btypes.json" as="fetch" crossorigin>
+<link rel="preload" href="map/singarva.json" as="fetch" crossorigin><link rel="preload" href="map/region.json" as="fetch" crossorigin><link rel="preload" href="map/riverfront.json" as="fetch" crossorigin><link rel="preload" href="map/city.json" as="fetch" crossorigin><link rel="preload" href="map/narol.json" as="fetch" crossorigin><link rel="preload" href="map/btypes.json" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Ahmedabad: one day as an 18-year-old, from the Sabarmati Riverfront to a village on the city's eastern edge. A free 3D game that runs in your browser, on computers, Android phones and iPhones.">
 <meta name="theme-color" content="#07080a">
@@ -13,6 +13,30 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Ahmedabad · One Day</title>
+<script>
+/* Bot guard. People play this game; scripts and automated browsers do not. On the real site (never on a local test server):
+   - an automated browser (navigator.webdriver, headless Chrome, PhantomJS, Selenium/Nightmare marks, crawler and script user agents) is stopped before the game loads;
+   - a page that receives input made by a script (key, mouse and touch events with isTrusted false) is stopped at the third such event.
+   Stopped = a full-screen notice, every input swallowed, the live player count not told, and the same browser kept out for an hour. */
+(function(){
+  var h=location.hostname,local=location.protocol==="file:"||h==="localhost"||h==="127.0.0.1"||h==="[::1]"||h==="::1"||/\.localhost$/.test(h);
+  if(local)return;
+  var KEY="amd_bot_until",ua=navigator.userAgent||"",d=document.documentElement;
+  function block(why){if(window.__BOT)return;window.__BOT=why;try{localStorage.setItem(KEY,String(Date.now()+3600e3))}catch(e){}
+    var stop=function(e){e.stopImmediatePropagation();e.preventDefault()};
+    ["keydown","keyup","keypress","pointerdown","pointerup","pointermove","mousedown","mouseup","click","touchstart","touchmove","touchend","wheel","contextmenu"].forEach(function(t){window.addEventListener(t,stop,{capture:true,passive:false})});
+    var show=function(){if(document.getElementById("botWall"))return;var w=document.createElement("div");w.id="botWall";
+      w.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#07080a;color:#f3efe6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:16px/1.5 system-ui,sans-serif";
+      w.innerHTML="<div><div style=\"font-size:44px\">\uD83E\uDD16\u26D4</div><h1 style=\"font-size:22px;margin:10px 0\">Automated play is not allowed</h1><p style=\"opacity:.75;max-width:420px;margin:0 auto\">This game is for people. Close any bot, script or automation tool, then come back in an hour.</p></div>";
+      document.body.appendChild(w);document.querySelectorAll("canvas").forEach(function(c){c.style.visibility="hidden"})};
+    if(document.body)show();else document.addEventListener("DOMContentLoaded",show)}
+  try{if(+localStorage.getItem(KEY)>Date.now()){block("recent")}}catch(e){}
+  var auto=navigator.webdriver===true||/HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|\b(bot|crawler|spider|scraper|curl|wget|python|node-fetch|axios|go-http)\b/i.test(ua)
+    ||!!(window._phantom||window.callPhantom||window.__nightmare||window.domAutomation||window.domAutomationController||window.__selenium_unwrapped||window.__webdriver_evaluate||d.getAttribute("webdriver")||d.getAttribute("selenium")||d.getAttribute("driver"));
+  if(auto)block("automation");
+  var fake=0;["keydown","pointerdown","mousedown","touchstart","click"].forEach(function(t){window.addEventListener(t,function(e){if(!e.isTrusted&&++fake>=3)block("synthetic input")},true)});
+})();
+</script>
 <script>
   // Replace G-XXXXXXXXXX with the real Measurement ID. The guard below means the placeholder
   // version loads nothing and throws no console errors, so this is safe to ship as-is.
@@ -2540,6 +2564,7 @@ function locate(){const x=P.x,z=P.z;
   const cr=MAPV.pois.find(p=>p.k==='cricket');if(cr&&Math.hypot(x-cr.x,z-cr.z)<55)return ['Balaji Cricket Academy','Singarva','બાલાજી ક્રિકેટ એકેડેમી','cricket'];
   for(const r of POLYS)if(r.k==='tru'){for(let i=0;i<r.pts.length;i++)if(Math.hypot(r.pts[i][0]-x,r.pts[i][1]-z)<16)return ['Zalod–Ahmedabad Highway','NH 47','ઝાલોદ–અમદાવાદ હાઇવે','hwy']}
   if(Math.hypot(x+10120,z-680)<70)return ['Raipur Darwaja','Old city gate · Khadia','રાયપુર દરવાજા','raipur'];
+  if(NAROL){if(Math.hypot(x-NAROL.circle[0],z-NAROL.circle[1])<140)return ['Narol Circle','NH8 flyover · Narol','નારોલ સર્કલ','narolc'];if(x>NAROL.box[0]&&x<-10350&&z>NAROL.box[1]&&z<7900)return ['Narol','Industrial estate · godowns','નારોલ','narolind'];if(Math.hypot(x-NAROL.gam[0],z-NAROL.gam[1])<330)return ['Narol gam','Old village · Narol','નારોલ ગામ','narolg']}
   {const lm=landmarkAt(x,z);if(lm)return lm}
   if(RF&&Math.abs(x-RFX)<RF.W.XMAX&&Math.abs(z-RFZ)<RF.W.ZMAX)return RF.locate(x,z,P.y);
   const rg=regionLocate(x,z);if(rg)return rg;
@@ -2715,7 +2740,8 @@ function kitStyle(h,east,glass,seed){if(glass)return 'glass';const r=seed%7;
   if(h>30)return east?'flats':(r<3?'office':r<5?'glass':'flats');if(h>16)return r<5?'flats':'mixed';
   if(h>7)return east?(r<3?'old':r<5?'mixed':'shops'):(r<4?'mixed':'flats');return east?(r<4?'old':'shops'):(r<4?'house':'shops')}
 // the streamed city's buildings, by their OpenStreetMap type (offices, markets, schools...) and their old wall style
-function kitTileStyle(b,bs){const t=b.ty,h=b.h;if(bs.s===2)return 'glass';if(t==='O'||t==='T'||t==='L'||t==='H'||t==='h')return h>18?'office':'shops';
+const GODOWN_TINT=['#a9b1b6','#9aa6ad','#b8b2a2','#8f9ea8','#c2bcae','#a3a89c'];   /* godowns: cement grey, faded blue, dusty cream */
+function kitTileStyle(b,bs){const t=b.ty,h=b.h;if(t==='G'){if(typeof ENV!=='undefined'&&ENV.styles&&!ENV.styles.godown)ENV.styles.godown={fac:['fac_plain'],side:'fac_plain',gf:['gf_shops','gf_shops_b'],fh:3.6,bw:4.5,gh:4.8,sw:5.5,parapet:.5,ptint:'#8b9299'};return 'godown'}   /* one tall floor of shutters */if(bs.s===2)return 'glass';if(t==='O'||t==='T'||t==='L'||t==='H'||t==='h')return h>18?'office':'shops';
   if(t==='M'||t==='F'||t==='N')return 'shops';if(t==='S'||t==='C')return 'brick';if(bs.s===1)return 'old';if(h>16)return 'flats';return h<=7?(bs.s===3?'old':'house'):'mixed'}
 // Street lamps: [{x, y, z, h, ax, az}] (ax, az = the arm, if any) as the kit's lamps, in parent's coordinates. Each arm is cut to the
 // kit lamp's, so the caller's pool of light lands under the kit's lantern.
@@ -5161,7 +5187,15 @@ function btSign(s){
   const hgt=s.w*96/512,m=new T.Mesh(new T.PlaneGeometry(s.w,hgt),new T.MeshBasicMaterial({map:tx,toneMapped:false}));
   m.position.set(s.x,s.y,s.z);m.rotation.y=s.ry;m.layers.set(1);return m}
 const RF_GROUND_X=1130,RF_GROUND_Z=3660,CSEG=new Map(),CITY={T:400,tiles:new Map(),queue:[],mats:null,t:0,built:0};
-function cityInBox(x,z,pad=0){const b=CITYD&&CITYD.bbox;return !!b&&x>b[0]-pad&&x<b[2]+pad&&z>b[1]-pad&&z<b[3]+pad}
+function cityInBox(x,z,pad=0){const b=CITYD&&CITYD.bbox;if(!b)return false;if(x>b[0]-pad&&x<b[2]+pad&&z>b[1]-pad&&z<b[3]+pad)return true;
+  if(CITYD.boxes)for(const q of CITYD.boxes)if(x>q[0]-pad&&x<q[2]+pad&&z>q[1]-pad&&z<q[3]+pad)return true;return false}   /* the city's own box, and the areas added beside it (Narol) */
+/* Narol (map/narol.json): its OpenStreetMap streets and outlines, with houses, old gam houses and godowns laid along those streets. It joins the city's lists,
+   so it is built, mapped and driven like any other part of the city; its trees replace the region's, which the city's box clears */
+let NAROL=null;
+function narolMerge(n){if(!n||!n.b||!CITYD)return;NAROL=n;const b0=CITYD.b.length;
+  if(BTYPE){BTYPE.t=(typeof BTYPE.t==='string'?BTYPE.t.split(''):BTYPE.t).concat(n.t);BTYPE.n=BTYPE.n||{};for(const k in n.n)BTYPE.n[b0+(+k)]=n.n[k]}
+  for(const b of n.b)CITYD.b.push(b);if(CITYD.w)for(let i=0;i<n.r.length;i++)CITYD.w.push(0);for(const r of n.r)CITYD.r.push(r);
+  CITYD.boxes=(CITYD.boxes||[]).concat([n.box])}
 // facade textures: one repeat = 2 window bays x 2 floors (7 m x 6.4 m), drawn light so each building's wall colour tints it
 function cityFacade(style){const S=256,c=mk(S,S),g=c.getContext('2d');g.fillStyle='#f4f1ea';g.fillRect(0,0,S,S);
   g.fillStyle='rgba(0,0,0,.05)';for(let i=0;i<90;i++)g.fillRect(Math.random()*S,Math.random()*S,6+Math.random()*30,1+Math.random()*3);   // weathering
@@ -5304,7 +5338,7 @@ function* cityTileGen(t){const M=cityMats(),g=new T.Group(),rnd=mulberry(t.k.len
     walls=[[],[],[],[]].map(()=>({p:[],n:[],u:[],c:[]})),roof={p:[],n:[],c:[]},prop={p:[],n:[],c:[]},signs=[],tanks=[],col=new T.Color(),KB=KIT.on?new ENV.Batch('buildings'):null;let nb=0;
   scene.add(g);t.g=g;
   for(const b of t.b){if((++nb&15)===0&&performance.now()>CITY.dl)yield;const P=b.pts,n=P.length,h=b.h,bs=bstyle(b,rnd),tint=col.set(bs.c),W=walls[bs.s];
-    if(KB)ENV.dress(KB,P,{height:h,style:kitTileStyle(b,bs),tint:bs.s===2?null:bs.c,tanks:false});else{   // the environment kit dresses the footprint; else the old textured box
+    if(KB)ENV.dress(KB,P,{height:h,style:kitTileStyle(b,bs),tint:bs.s===2?null:b.ty==='G'?GODOWN_TINT[(Math.abs(Math.round(b.cx*7+b.cz*13)))%GODOWN_TINT.length]:bs.c,tanks:false});else{   // the environment kit dresses the footprint; else the old textured box
     let run=0,ar=0;for(let i=0;i<n;i++){const a=P[i],q=P[(i+1)%n];ar+=a[0]*q[1]-q[0]*a[1]}const ws=ar>0?1:-1;
     for(let i=0;i<n;i++){const a=P[i],q=P[(i+1)%n],dx=q[0]-a[0],dz=q[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)continue;
       const nx=dz/L*ws,nz=-dx/L*ws;   /* counter-clockwise (area > 0): outside is to the right of each edge */
@@ -6063,6 +6097,7 @@ function mapLabels(){const L=[];if(ES.ok)for(const e of ES.list)if(ES.found[e.id
     else if(p.k==='chowk')L.push({x:p.x,z:p.z,t:'Gam Chowk',g:'ગામ ચોક',c:'#e9e6df'});
     else if(p.k==='cricket')L.push({x:p.x,z:p.z,t:'Balaji Cricket Academy',g:'ક્રિકેટ',c:'#7bd389'})}
   for(const p of PONDS){let cx=0,cz=0;p.forEach(q=>{cx+=q[0];cz+=q[1]});L.push({x:cx/p.length,z:cz/p.length,t:'Singarva Talav',g:'તળાવ',c:'#6fc3df'})}
+  if(NAROL)L.push({x:NAROL.circle[0],z:NAROL.circle[1],t:'Narol Circle',g:'નારોલ સર્કલ',c:'#e9e6df',place:1},{x:-10700,z:6950,t:'Narol industrial estate',g:'નારોલ ઔદ્યોગિક વસાહત',c:'#e9e6df'},{x:-9733,z:7067,t:'Narol Talav',g:'નારોલ તળાવ',c:'#6fc3df'});
   if(TEA)L.push({x:TEA.x,z:TEA.z,t:'Cha ni kitli',g:'ચા',c:'#ffd23f',cat:1});
   for(const st of BUSR.stops)L.push({x:st.x,z:st.z,t:st.name+' bus stop',g:'બસ',c:'#6fb6ff',bus:1,cat:1});
   if(MKT.stalls.length)L.push({x:CHOWK.x,z:CHOWK.z+16,t:'Khau galli',g:'ખાઉ ગલી',c:'#ff9f1c'});
@@ -6278,6 +6313,7 @@ const inRF=(x,z,m=0)=>RF&&Math.abs(x-RFX)<1120+m&&Math.abs(z-RFZ)<RF.ZL+80+m;
 function prepRegion(){W.XMAX=MAPR.bounds[0]-150;W.ZMAX=MAPR.bounds[1]-150;
   W.XMIN=Math.min(-W.XMAX,CITYD?CITYD.bbox[0]+400:0);MAPR.west=150-W.XMIN;   /* the west edge: 400 m short of where the city data ends (that last strip is scenery); MAPR.west is bounds[0]'s twin for that side */
   if(CITYD){const inC=(x,z)=>cityInBox(x,z,30);MAPR.buildings=MAPR.buildings.filter(b=>!inC(b[0],b[1]));MAPR.trees=MAPR.trees.filter(t=>!inC(t[0],t[1]));if(MAPR.fields)MAPR.fields=MAPR.fields.filter(f=>!inC(f[0],f[1]))}   /* the real city replaces them */
+  if(NAROL&&NAROL.trees)for(const t of NAROL.trees)MAPR.trees.push(t);
   if(RF){// the riverfront brings its own streets, buildings and river: clear the highway-map versions underneath it
     MAPR.buildings=MAPR.buildings.filter(b=>!inRF(b[0],b[1],30));MAPR.trees=MAPR.trees.filter(t=>!inRF(t[0],t[1],10));if(MAPR.fields)MAPR.fields=MAPR.fields.filter(f=>!inRF(f[0],f[1],40));
     MAPR.water=joinRiver(MAPR.water);
@@ -7775,7 +7811,7 @@ async function init(){
     applyGfx(false);   /* the saved Graphics settings */
     await step(.98,'Getting the graphics ready…');try{renderer.compile(scene,camera)}catch(e){console.warn('shader warm-up',e)}lpBar(1);
     $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}
-    if(/[?&]debug/.test(location.search))window.SG={STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
+    if(/[?&]debug/.test(location.search))window.SG={NAROL,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
       SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
@@ -7792,7 +7828,7 @@ function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw 
       parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(need)throw e;return null})}
 if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){lpBar(.5+.25*i/Math.max(1,n))}};
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
-else Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json')]).then(([sv,rd,rfd,cd,bt])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;$('#status').textContent='Getting things ready…';lpBar(.5);loadAssets(()=>{$('#status').textContent='Loading the people of Ahmedabad…';lpBar(.76);loadPeople(()=>{lpBar(.8);setTimeout(init,40)})})}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
+else Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json'),fetchJSON('map/narol.json')]).then(([sv,rd,rfd,cd,bt,nr])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;narolMerge(nr);$('#status').textContent='Getting things ready…';lpBar(.5);loadAssets(()=>{$('#status').textContent='Loading the people of Ahmedabad…';lpBar(.76);loadPeople(()=>{lpBar(.8);setTimeout(init,40)})})}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
 <script src="/live/loader.js"></script>
