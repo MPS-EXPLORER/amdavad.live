@@ -23,7 +23,7 @@
 (function(){
   var h=location.hostname,local=location.protocol==="file:"||h==="localhost"||h==="127.0.0.1"||h==="[::1]"||h==="::1"||/\.localhost$/.test(h);
   if(local)return;
-  var KEY="amd_bot_until",ua=navigator.userAgent||"",d=document.documentElement;
+  var KEY="amd_bot_until2",ua=navigator.userAgent||"",d=document.documentElement;
   function block(why){if(window.__BOT)return;window.__BOT=why;try{localStorage.setItem(KEY,String(Date.now()+3600e3))}catch(e){}
     var stop=function(e){e.stopImmediatePropagation();e.preventDefault()};
     ["keydown","keyup","keypress","pointerdown","pointerup","pointermove","mousedown","mouseup","click","touchstart","touchmove","touchend","wheel","contextmenu"].forEach(function(t){window.addEventListener(t,stop,{capture:true,passive:false})});
@@ -36,7 +36,7 @@
   var auto=navigator.webdriver===true||/HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|\b(bot|crawler|spider|scraper|curl|wget|python|node-fetch|axios|go-http)\b/i.test(ua)
     ||!!(window._phantom||window.callPhantom||window.__nightmare||window.domAutomation||window.domAutomationController||window.__selenium_unwrapped||window.__webdriver_evaluate||d.getAttribute("webdriver")||d.getAttribute("selenium")||d.getAttribute("driver"));
   if(auto)block("automation");
-  var fake=0;["keydown","pointerdown","mousedown","touchstart","click"].forEach(function(t){window.addEventListener(t,function(e){if(!e.isTrusted&&++fake>=3)block("synthetic input")},true)});
+  /* no check on script-made input: the game itself makes clicks (home chevrons, Start), so fast human clicking was blocked */
 })();
 </script>
 <script>
