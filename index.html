@@ -140,6 +140,18 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #reveal.on{opacity:1;transform:none}
 #mres{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 20px;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s ease;background:radial-gradient(ellipse at center,rgba(5,7,10,.7),rgba(5,7,10,.92));z-index:30;text-shadow:0 4px 30px rgba(0,0,0,.6)}
 #mres.on{opacity:1}
+#brief{position:fixed;inset:0;z-index:200;background:#05070a;color:#f6efe3;display:flex;align-items:center;justify-content:center;padding:0 7vw;font-family:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;transition:opacity .8s ease;user-select:none;-webkit-user-select:none}
+#brief.out{opacity:0;pointer-events:none}
+#brief .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32}
+#brief .bx{position:relative;max-width:900px;text-align:center}
+#brief .who{font:600 13px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--saffron);margin-bottom:14px;min-height:13px}
+#brief .line{font-size:clamp(22px,3.6vw,44px);font-weight:700;line-height:1.2;letter-spacing:-.02em;text-shadow:0 4px 30px rgba(0,0,0,.7)}
+#brief.in .bx{animation:brIn .6s ease}@keyframes brIn{from{transform:translateY(8px)}to{transform:none}}
+#brief .ft{position:absolute;left:0;right:0;bottom:28px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#brief .snd{font:600 13px system-ui,sans-serif;color:#05070a;background:#ff9f1c;border:0;border-radius:20px;padding:8px 16px;cursor:pointer}
+#brief .pb{width:min(320px,70vw);height:3px;background:rgba(246,239,227,.2);border-radius:2px;overflow:hidden}#brief .pb i{display:block;height:100%;width:0;background:#ff9f1c;transition:width .3s}
+#brief .pt{font:11px var(--mono);opacity:.7}
+@media(prefers-reduced-motion:reduce){#brief.in .bx{animation:none}}
 body.bgLock #subHint,body.bgLock #subSkip,body.bgLock.touch #sub::after,body.introLock #subHint,body.introLock #subSkip,body.introLock.touch #sub::after{display:none}
 #mres .m0{font-size:clamp(54px,9vw,96px);line-height:1}
 #mres .m1{font-size:clamp(30px,5.4vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1}
@@ -7215,7 +7227,7 @@ function storyIntro(){SY.phase='intro';SY.introT=G.time;document.body.classList.
   setTimeout(()=>{if(P.mode!=='walk')setMode('walk',true);const q=RL(238,727);Object.assign(P,{x:q.x,y:0,z:q.z,h:Math.PI/2,vx:0,vz:0,vy:0,fs:0});player.position.set(P.x,P.y,P.z);player.visible=false;
     stCast();const I=NP.insp,Cn=NP.popat;stHome(I);stHome(Cn);I.face=[Cn.root.position.x,Cn.root.position.z];Cn.face=[I.root.position.x,I.root.position.z];
     cityBuildAround(P.x,P.z);updateLOD(true);f.classList.remove('on');
-    stScene(INTRO_A,{noRaju:true,pair:[I,Cn]},()=>{I.face=Cn.face=null;const r=SA.rajuIn;Object.assign(P,{x:r.x,z:r.z,y:0,h:Math.PI/2});player.position.set(P.x,0,P.z);player.rotation.y=P.h;player.visible=true;
+    (SY.briefed?(a,o,f)=>f():stScene)(INTRO_A,{noRaju:true,pair:[I,Cn]},()=>{   /* already heard on the opening screen */I.face=Cn.face=null;const r=SA.rajuIn;Object.assign(P,{x:r.x,z:r.z,y:0,h:Math.PI/2});player.position.set(P.x,0,P.z);player.rotation.y=P.h;player.visible=true;
       stScene(INTRO_B,{npc:I},()=>{SY.intro=true;document.body.classList.remove('introLock');SY.leg=1;stSave();P.safe={x:P.x,y:P.y,z:P.z,h:P.h};reveal('Level 1 · Bullet Gang','Pehli Khabar','પહેલી ખબર');legStart()})})},430)}
 function storyReset(){if(!SY.ok)return false;runnerStop(true);goonStop();stakeStop();SY.psL=null;SY.ps=null;for(const k in NP)NP[k].gone=false;SY.i=0;SY.leg=0;SY.intro=false;SY.fails=0;SY.phase='idle';SY.duty=false;stSave();cbWanted();
   for(const m of MISS)for(const l of m.legs)if(l.list)for(const q of l.list){q.got=false;if(q.mesh)q.mesh.visible=false}
@@ -8086,12 +8098,36 @@ async function init(){
   }catch(err){console.error(err);$('#status').textContent='Could not build Ahmedabad: '+err.message}
 }
 // Loading shows how far it has got: megabytes of map data (the files stream in), then the models one by one.
-const LP={got:0,tot:0,files:0,done:0},lpBar=f=>{const b=$('#loadBar');if(b)b.firstChild.style.width=(Math.min(1,f)*100).toFixed(1)+'%'};
+let LPF=0;const LP={got:0,tot:0,files:0,done:0},lpBar=f=>{LPF=Math.max(LPF,Math.min(1,f));const b=$('#loadBar');if(b)b.firstChild.style.width=(Math.min(1,f)*100).toFixed(1)+'%'};
 const lpShow=()=>{$('#status').textContent='Downloading the map · '+(LP.got/1e6).toFixed(1)+(LP.tot>=LP.got?' of '+(LP.tot/1e6).toFixed(1):'')+' MB';lpBar(.5*LP.got/Math.max(LP.tot,LP.got,9.3e6))};   /* the server compresses the map, so no size is reported: 9.3 MB is what map/*.json add up to */   /* a compressed download reports a smaller size than it delivers: then no total */
 function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw new Error('map file missing');return null}const n=+r.headers.get('content-length')||0;LP.tot+=n;
     if(!r.body||!r.body.getReader)return r.json();const rd=r.body.getReader(),parts=[];let len=0;
     const pump=()=>rd.read().then(({done,value})=>{if(done){const all=new Uint8Array(len);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(all))}
       parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(need)throw e;return null})}
+/* FIRST VISIT: the opening briefing (Popat and Vikram, INTRO_A) plays the moment the page opens, while the city downloads behind it.
+   It cannot be skipped (no keys, no clicks; a tap only turns the sound on). When it ends and the game is ready, the game starts by itself
+   and the 3D story carries on with Raju (INTRO_B). Returning players, and ?debug / ?nobrief, get the normal home screen. */
+let BRIEF_ON=false;
+function brief(){let first=true;try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');first=!(d&&d.intro)}catch(e){}
+  if(!first||/[?&](debug|nobrief)/.test(location.search))return;
+  BRIEF_ON=true;SY.briefed=true;const port=matchMedia('(orientation:portrait)').matches,el=document.createElement('div');el.id='brief';
+  el.innerHTML='<img class="bg" alt="" src="assets/ui/home/'+(port?'p':'d')+'-golden.webp"><div class="bx"><div class="who"></div><div class="line"></div></div><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button><div class="pb"><i></i></div><div class="pt"></div></div>';
+  document.body.appendChild(el);const W=el.querySelector('.who'),Ln=el.querySelector('.line'),bar=el.querySelector('.pb i'),pt=el.querySelector('.pt');
+  let snd=false,cur=null,au=null,i=0,linesDone=false;
+  const play=k=>{try{if(au)au.pause();au=cbEl(k);au.currentTime=0;const p=au.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+  const unlock=()=>{if(snd)return;snd=true;const b=el.querySelector('.snd');if(b)b.remove();try{initAudio();if(AU.ctx)AU.ctx.resume()}catch(e){}
+    const k=cur&&!(cur[2]&&cur[2].mute)&&cbKey(cur[0],cur[1]);if(k)play(k)};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();unlock()});
+  addEventListener('keydown',e=>{if(!BRIEF_ON)return;e.stopImmediatePropagation();e.preventDefault();unlock()},true);   /* no key reaches the game: nothing can skip it */
+  const next=()=>{if(i>=INTRO_A.length){linesDone=true;W.textContent='';Ln.textContent='';return}cur=INTRO_A[i++];const o=cur[2]||{};
+    W.textContent=cur[0];Ln.textContent=cur[1];el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
+    const k=!o.mute&&cbKey(cur[0],cur[1]);let d=o.dur||1.8+cur[1].length*.055;if(k){d=Math.max(d,CBV[k]+.6);if(snd)play(k)}setTimeout(next,d*1000)};
+  const tick=setInterval(()=>{const ready=!$('#go').disabled;bar.style.width=(ready?100:Math.round(LPF*100))+'%';
+    pt.textContent=ready?(linesDone?'Starting…':'Ahmedabad is ready'):'Loading Ahmedabad · '+Math.round(LPF*100)+'%';
+    if(linesDone&&!ready&&!Ln.textContent){W.textContent='';Ln.textContent='Getting Ahmedabad ready…'}
+    if(linesDone&&ready){clearInterval(tick);BRIEF_ON=false;if(au)au.pause();$('#go').click();el.classList.add('out');setTimeout(()=>el.remove(),900)}},300);
+  next()}
+brief();
 if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){lpBar(.5+.25*i/Math.max(1,n))}};
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
 else Promise.all([Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json'),fetchJSON('map/narol.json'),fetchJSON('map/sabarmati.json')]),new Promise(r=>loadAssets(r)),new Promise(r=>loadPeople(r))]).then(([[sv,rd,rfd,cd,bt,nr,sb]])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;NAROL=areaMerge(nr);SABAR=areaMerge(sb);$('#status').textContent='Getting things ready…';lpBar(.8);setTimeout(init,40)}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
