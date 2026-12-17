@@ -10,7 +10,7 @@ const C=[ // [component, file, [text that must exist]]
  ['Start-up warm-up behind the home screen','index.html',['rfLightsToggle','BGSTEPS','function bgWarmSide','function canSkip','id="swL"']],
  ['Live player count badge','live/loader.js',['liveN','count.php']],
  ['Visitor tracker + bot blocking','live/loader.js',['window.__BOT','tracker.js']],
- ['Narol area','index.html',['narolMerge','map/narol.json']],
+ ['Narol area','index.html',['areaMerge','map/narol.json','map/sabarmati.json']],
  ['About / contact / legal links, SEO','index.html',['id="legalNav"','application/ld+json','rel="canonical"']],
  ['Site files for agents','robots.txt',['Sitemap:']],
 ];
