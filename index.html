@@ -414,6 +414,8 @@ body.photo #hud>*:not(#photoHint):not(#photoBar),body.photo #touch{visibility:hi
 body.touch #photoHint{bottom:calc(70px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;max-width:calc(100vw - 24px)}
 #cash{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));top:calc(198px + env(safe-area-inset-top,0px));padding:7px 14px;font:800 20px/1 var(--mono);color:#7ee08a;letter-spacing:.02em}
 #cash .rs{color:#b9f5c1;margin-right:3px;font-weight:700}
+/* the Case / Marker distance sits under the money box and the player count, so nothing hides it */
+#cash #wpInfo{position:absolute;right:0;top:calc(100% + 32px);font-weight:400;letter-spacing:0;white-space:nowrap}#cash #wpInfo:not([hidden])~#cashFx{margin-top:64px}
 #cashFx{position:absolute;right:8px;top:100%;margin-top:4px;font:800 16px/1 var(--mono);opacity:0;pointer-events:none;white-space:nowrap}
 #cashFx.up{color:#7ee08a;animation:cashUp 1.6s ease-out}#cashFx.down{color:#ff6b6b;animation:cashUp 1.6s ease-out}
 @keyframes cashUp{0%{opacity:0;transform:translateY(-6px)}15%{opacity:1}100%{opacity:0;transform:translateY(18px)}}
@@ -696,8 +698,7 @@ body.ios:not(.standalone) #iosHint{display:block}
     <div><b>P</b> photo mode · find the 12 lost <b>patang</b> · <b>F</b> frame-rate meter</div>
   </div>
   <div id="mapWrap" title="Open the full map (Tab)"><canvas id="map" width="340" height="340" aria-label="Minimap"></canvas></div>
-  <div id="wpInfo" class="panel" hidden></div>
-  <div id="navBox" class="panel" hidden><svg id="navArrow" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L32 18 H24 V36 H16 V18 H8 Z" fill="#22d3c5"/></svg><div><div id="navDist"></div><div id="navTxt"></div><div id="navLeft"></div></div></div>
+    <div id="navBox" class="panel" hidden><svg id="navArrow" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L32 18 H24 V36 H16 V18 H8 Z" fill="#22d3c5"/></svg><div><div id="navDist"></div><div id="navTxt"></div><div id="navLeft"></div></div></div>
   <div id="bigmap" hidden role="dialog" aria-label="Map of Ahmedabad">
     <aside id="bmRail" aria-label="Today's plan and places to go">
       <header class="bmHead"><div class="bmCity"><span class="guj" lang="gu">અમદાવાદ</span><span>Ahmedabad</span></div><p id="bmHere"></p></header>
@@ -745,7 +746,7 @@ body.ios:not(.standalone) #iosHint{display:block}
   </div>
   <div id="reveal"><div class="r0"></div><div class="r1"></div><div class="r2"></div></div>
   <div id="toast" class="panel"></div>
-  <div id="cash" class="panel" title="Rupees earned from missions and auto fares"><span class="rs">₹</span><span id="cashN">0</span><div id="cashFx"></div></div>
+  <div id="cash" class="panel" title="Rupees earned from missions and auto fares"><span class="rs">₹</span><span id="cashN">0</span><div id="wpInfo" class="panel" hidden></div><div id="cashFx"></div></div>
   <div id="job" class="panel" hidden></div>
   <div id="fps" class="panel" hidden></div>
   <div id="heat" class="panel" hidden title="Traffic police: lose them or stop for the challan"><span>🚨</span><i></i><i></i><i></i></div>
@@ -1271,11 +1272,17 @@ function rfSlice(root){root.updateMatrixWorld(true);const bb=new T.Box3(),v=new 
     if(src.groups.length)for(const q of ng)ge.addGroup(...q);ge.userData.sliced=true;ge.computeBoundingSphere();o.geometry=ge})}
 /* draw one frame with the camera and the sun's shadow box moved onto the curve, then put them back */
 const _rfP=new T.Vector3(),_rfQ=new T.Quaternion(),_rfT=new T.Vector3();
+/* The riverfront is drawn bent (shader), but a light's position is not: a light stands on the straight layout and so lit a spot up to
+   400 m from where its vehicle or lamp is drawn. Lights listed here are moved by the bend at their own position for each frame. */
+let rfLightsToggle=null;
+const RFLIGHTS=[],_lw=new T.Vector3(),_lq=new T.Quaternion();
+function rfShiftLights(sign){for(const l of RFLIGHTS){if(!l.parent)continue;l.getWorldPosition(_lw);const b=rfBend(_lw.x,_lw.z)*sign;if(!b)continue;
+  l.parent.getWorldQuaternion(_lq).invert();l.position.add(_lw.set(b,0,0).applyQuaternion(_lq))}}
 function rfRender(dt){const b=rfBend(camera.position.x,camera.position.z);if(!b)return composer.render(dt);
   _rfP.copy(camera.position);_rfQ.copy(camera.quaternion);camera.getWorldDirection(_rfT).multiplyScalar(20).add(_rfP);
   _rfT.x+=rfBend(_rfT.x,_rfT.z);camera.position.x+=b;camera.lookAt(_rfT);camera.updateMatrixWorld();
   const sb=rfBend(sun.target.position.x,sun.target.position.z);sun.position.x+=sb;sun.target.position.x+=sb;sun.target.updateMatrixWorld();
-  composer.render(dt);
+  rfShiftLights(1);composer.render(dt);rfShiftLights(-1);
   camera.position.copy(_rfP);camera.quaternion.copy(_rfQ);camera.updateMatrixWorld();sun.position.x-=sb;sun.target.position.x-=sb}
 
 scene.fog=new T.FogExp2(0x8a8f96,0.00105);
@@ -1948,9 +1955,9 @@ function buildPoles(){const wires=[];
       acc=(acc-L)%34;if(acc<0)acc+=34}}
   const pole=new T.CylinderGeometry(.09,.14,1,6).translate(0,.5,0);const pm=inst(pole,std('#9a958b',.9),LAMPS.length,{cast:true,layer:1});
   lampHeads=inst(new T.BoxGeometry(.5,.12,.22),new T.MeshBasicMaterial({color:0x888888}),LAMPS.length,{receive:false});
-  lampPools=inst(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:C('#ffb36b'),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}),LAMPS.length,{receive:false,layer:1});
+  lampPools=inst(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:C('#ffbf70'),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}),LAMPS.length,{receive:false,layer:1});
   const am=inst(new T.BoxGeometry(1,.06,.06).translate(.5,0,0),std('#6f6b64',.7),LAMPS.length,{layer:1});
-  LAMPS.forEach((l,i)=>{setI(pm,i,l.x,0,l.z,0,1,8,1);const ang=Math.atan2(-l.az,l.ax);setI(am,i,l.x,6.6,l.z,ang,1.4,1,1);setI(lampHeads,i,l.x+l.ax,6.55,l.z+l.az,ang,1,1,1);setI(lampPools,i,l.x+l.ax,.06,l.z+l.az,0,14,1,14)});
+  LAMPS.forEach((l,i)=>{setI(pm,i,l.x,0,l.z,0,1,8,1);const ang=Math.atan2(-l.az,l.ax);setI(am,i,l.x,6.6,l.z,ang,1.4,1,1);setI(lampHeads,i,l.x+l.ax,6.55,l.z+l.az,ang,1,1,1);setI(lampPools,i,l.x+l.ax,.06,l.z+l.az,0,16,1,16)});
   const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute(wires,3));const wl=new T.LineSegments(wg,new T.LineBasicMaterial({color:0x222222,transparent:true,opacity:.55}));wl.frustumCulled=false;wl.layers.set(1);scene.add(wl)}
 function blobGeo(){let g=new T.IcosahedronGeometry(1,IS_PHONE?0:1);g.deleteAttribute('normal');g.deleteAttribute('uv');g=T.BufferGeometryUtils.mergeVertices(g);
   const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const n=1+.16*Math.sin(x*3.1+y*2.3)+.12*Math.sin(z*4.2-x*1.7)+.1*Math.sin(y*5.3+z*2.9);p.setXYZ(i,x*n,y*n*.82,z*n)}g.computeVertexNormals();return g}
@@ -2036,8 +2043,11 @@ const TRHI={car:{f:'taxi',drop:/^(taxi head|lamp_front)/,d:[[.35,-.04],[.16,.9,.
   jeep:{f:'jeep',d:[[.68,-.05],[.17,1.1,.4],[.45,.85],.37]},
   lorry:{f:'lorry',d:[[1.85,6.95],[.22,2.3,7.45],[1.45,7.8],.62]}};   /* the five cars, the city bus and the lorry: BlendSwap models (credits in Menu) */
 const HILOD2=(IS_PHONE?40:95)**2,TRLS={},ONE3=[1,1,1];
-function upgradeTraffic(){if(!T.GLTFLoader)return;const L=new T.GLTFLoader();
-  for(const kd in TRHI){if(!trM[kd]||!TR.some(t=>t.kind===kd))continue;L.load('characters_vehicles_web/vehicle_'+TRHI[kd].f+'.glb',g=>{try{hiTraffic(kd,TRHI[kd],g.scene)}catch(e){console.warn('traffic model',kd,e)}},undefined,e=>console.warn('traffic model failed',kd,e))}}
+/* the detailed traffic models are fetched with the other assets before the game starts (loadAssets), so traffic is built with them at once:
+   it used to start with the simple ones and swap them in a moment later, which showed as a pop and a stutter */
+const HIGLB={};
+function upgradeTraffic(){
+  for(const kd in TRHI){if(!trM[kd]||!TR.some(t=>t.kind===kd)||!HIGLB[TRHI[kd].f])continue;try{hiTraffic(kd,TRHI[kd],HIGLB[TRHI[kd].f])}catch(e){console.warn('traffic model',kd,e)}}}
 function hiTraffic(kd,H,root){const n=TR.filter(t=>t.kind===kd).length;root.updateMatrixWorld(true);const by=new Map(),bb=new T.Box3();
   root.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(H.drop&&H.drop.test(m.name||''))return;const g=o.geometry.clone().applyMatrix4(o.matrixWorld);
     for(const k of Object.keys(g.attributes))if(k!=='position'&&k!=='normal'&&!(k==='uv'&&m.map))g.deleteAttribute(k);
@@ -2096,7 +2106,7 @@ function buildTraffic(){const hw=POLYS.filter(p=>p.k==='tru'&&p.L>60),inner=POLY
       SH=['#f1ece2','#3a86ff','#e63946','#ff9f1c','#2a3a66','#6a994e','#d4a373','#ffffff','#9b2226','#457b9d'].map(C);
     trM.busR=[inst(crowdGeo([{seat:[1.83,5.72],bar:[.17,2.27,6.2],foot:[1.36,6.3],x:.9,shirt:C('#e8dcc0'),skin:C(SKINS[0])},
       ...PS.map(([x,z],i)=>({seat:[1.86,z-.02],bar:[.2,2.06,z+.38],foot:[1.36,z+.5],x,shirt:SH[i],skin:C(SKINS[(i*5)%SKINS.length])}))]),VC,counts.bus,{cast:true,layer:1})]}
-  setTimeout(upgradeTraffic,600)}
+  upgradeTraffic()}
   // each vehicle keeps its own colours: every frame only the vehicles in view are packed into the first slots of their batch,
   // and a batch's painted parts take the vehicle's paint, its riders their shirt and skin
 
@@ -2805,6 +2815,7 @@ function loadAssets(done){WINTEX=new T.TextureLoader().load('assets/singarva/tex
   n+=1;loadKit(fin);   // the environment kit: trees, lamps, signals, buildings, water, sky and weather (ENVIRONMENT KIT below)
   // kit vehicles face +X; the game's vehicles face +Z
   n+=VEHKIT.length;for(const k of VEHKIT)L.load('assets/city/veh/'+k+'.glb',g=>{g.scene.rotation.y=-Math.PI/2;prepAsset(k,g.scene);fin()},undefined,e=>{console.warn('asset failed',k,e);fin()});
+  {const fs=[...new Set(Object.values(TRHI).map(h=>h.f))];n+=fs.length;for(const f of fs)L.load('characters_vehicles_web/vehicle_'+f+'.glb',g=>{HIGLB[f]=g.scene;fin()},undefined,e=>{console.warn('traffic model failed',f,e);fin()})}   // the detailed traffic vehicles, ready before traffic is built
   n+=CITYKIT.length;for(const k of CITYKIT)L.load('assets/city/'+k[0]+'.glb',g=>{prepAsset(k[0],g.scene);fin()},undefined,e=>{console.warn('asset failed',k[0],e);fin()});
   for(const a of ANAMES)L.load('assets/singarva/'+a+'.glb',g=>{prepAsset(a,g.scene);fin()},undefined,e=>{console.warn('asset failed',a,e);fin()})}
 // Ahmedabad kit buildings (ahmedabad/game/Unreal/Buildings, converted to GLB): [name, floors]; the riverfront city picks one per building by height
@@ -2925,8 +2936,8 @@ function buildPoles(){const wires=[];
   const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute(wires,3));const wl=new T.LineSegments(wg,new T.LineBasicMaterial({color:0x222222,transparent:true,opacity:.55}));wl.frustumCulled=false;wl.layers.set(1);scene.add(wl);
   placeAsset('pole',LAMPS.map(l=>({x:l.x,z:l.z,ry:Math.atan2(l.ax,l.az)})),{layer:1,lodR:IS_PHONE?160:500});
   lampHeads=inst(new T.BoxGeometry(.1,.1,.1),new T.MeshBasicMaterial({color:0x888888}),0,{receive:false});
-  lampPools=inst(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:C('#ffb36b'),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}),LAMPS.length,{receive:false,layer:1});
-  LAMPS.forEach((l,i)=>setI(lampPools,i,l.x+l.ax,.06,l.z+l.az,0,14,1,14))}
+  lampPools=inst(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:C('#ffbf70'),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}),LAMPS.length,{receive:false,layer:1});
+  LAMPS.forEach((l,i)=>setI(lampPools,i,l.x+l.ax,.06,l.z+l.az,0,16,1,16))}
 
 // talav with sloped stone-pitched banks, brick walking track and parapet (Google Maps photos)
 function buildGround(){
@@ -3232,7 +3243,7 @@ function poseRide(H,seatY,seatZ,lean,crank){H.rideT=G.time;H.rideVeh=null;
 
 const player=new T.Group(),body=new T.Group();player.add(body);
 const models={},wheels={};
-let headSpot;
+let headSpot,headBeam;
 // ================= CONTACT (BLOB) SHADOWS =================
 // There was no ambient occlusion anywhere in the project - no aoMap on any material, no SSAO
 // pass - so people, vehicles and props met the ground at a hard unshaded seam and read as
@@ -3355,7 +3366,10 @@ function buildPlayer(){
   if(hasClipFile('Motorbike_Ride')){const hb=heroVehicle(models.bike,'Motorbike',.3);if(hb)wheels.bike=hb.W2}
   models.human=makeHuman({shirt:'#d9d2c4',pants:'#26365e'});body.add(models.human.root);actInit(models.human);
   body.traverse(o=>{if(o.isMesh)o.castShadow=true});
-  headSpot=new T.SpotLight(0xfff1d6,0,70,.55,.6,1.2);headSpot.position.set(0,1,1.5);headSpot.target.position.set(0,0,20);player.add(headSpot,headSpot.target);
+  headSpot=new T.SpotLight(0xffe8c0,0,55,.5,.9,1.2);headSpot.position.set(0,.7,1.8);headSpot.target.position.set(0,-.3,16);   /* low beam: from the bumper, narrower, aimed down the road */player.add(headSpot,headSpot.target);RFLIGHTS.push(headSpot,headSpot.target);
+  /* the lit patch of road ahead, drawn on the ground in front of the vehicle: dark asphalt shows little of a spot light, this always shows */
+  headBeam=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:C('#ffe2a8'),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-12}));
+  headBeam.scale.set(6.5,1,17);headBeam.position.set(0,.09,10.5);headBeam.renderOrder=3;player.add(headBeam);
   scene.add(player);
 
 }
@@ -3443,14 +3457,14 @@ function applyTime(h,force){
   // was lerp(3.4,4.2) with hemi at 1.0 - together they pushed midday surfaces past 2.5 in
   // linear, where ACES clamps, so the promenade, the sky and Raju's shirt all landed on white
   sun.color.copy(sc);sun.intensity=sstep(-.04,.07,e)*lerp(2.9,3.9,gold);
-  moon.intensity=.32*night;
-  hemi.color.setRGB(lerp(.55,.85,gold),lerp(.65,.62,gold),lerp(.8,.55,gold)).lerp(new T.Color(.1,.12,.22),night);
+  moon.intensity=.58*night;
+  hemi.color.setRGB(lerp(.55,.85,gold),lerp(.65,.62,gold),lerp(.8,.55,gold)).lerp(new T.Color(.17,.2,.36),night);
   hemi.groundColor.setRGB(.36,.3,.24).lerp(new T.Color(.12,.07,.04),night);
-  hemi.intensity=lerp(lerp(.8,.52,gold),.20,night);  // was 1.0/.6/.42 - less flat fill by day, real darkness at night
+  hemi.intensity=lerp(lerp(.8,.52,gold),.36,night);  // was 1.0/.6/.42 - less flat fill by day, real darkness at night
   water.material.uniforms.sunColor.value.copy(sc).multiplyScalar(sstep(-.03,.1,e));
   water.material.uniforms.sunDirection.value.copy(sunDir);water.material.uniforms.waterAmb.value=lerp(1,.1,night);
   // exposure used to RISE to .9 at night, which lifted the village into flat grey-brown dusk
-  GU.uExposure.value=lerp(.44,.78,night);GU.uLift.value=lerp(.022,.004,night);
+  GU.uExposure.value=lerp(.44,.92,night);GU.uLift.value=lerp(.022,.004,night);
   bloom.threshold=lerp(BLOOM_THRESH_DAY,BLOOM_THRESH_NIGHT,night);  // so lamps and windows actually glow after dark
   GU.uTint.value.set(lerp(lerp(1,1.04,gold),.86,night),lerp(1,.95,night),lerp(lerp(1,.96,gold),1.14,night));
   bUni.uNight.value=sstep(.05,-.12,e);
@@ -3463,10 +3477,10 @@ function applyTime(h,force){
   if(force||settled||(Math.abs(h-G.envHour)>.25&&G.time-G.envT>(moving?2:.6))){const n=pmrem.fromScene(skyScene,0,.1,100);if(envRT)envRT.dispose();envRT=n;scene.environment=n.texture;G.envHour=h;G.envT=G.time}
   stars.material.opacity=night*.95;moonSpr.visible=night>.05;moonSpr.material.opacity=night;
   const n2=bUni.uNight.value;if(RF)RF.night(n2,sc,e);
-  lampHeads.material.color.setRGB(lerp(.55,7,n2),lerp(.55,4.6,n2),lerp(.55,2.4,n2));lampPools.material.opacity=n2*.85;
+  lampHeads.material.color.setRGB(lerp(.55,7,n2),lerp(.55,4.6,n2),lerp(.55,2.4,n2));lampPools.material.opacity=Math.min(1,n2*1.25);lampPools.visible=n2>.02;
   for(const m of glowMats)m.color.setScalar(.8+n2*5);for(const g of tintGlows)g.m.color.copy(g.b).multiplyScalar(.8+n2*5);
   if(ledMat)ledMat.uniforms.uI.value=n2*3.2;if(fabricGlow)fabricGlow.material.opacity=n2*.9;
-  headSpot.intensity=n2*4;for(const m of busDecalMats)m.emissiveIntensity=.7+n2*3;
+  headSpot.intensity=n2*8;headBeam.material.opacity=n2*.62;for(const m of busDecalMats)m.emissiveIntensity=.7+n2*3;
   G.sunI=sun.intensity;G.hemiI=hemi.intensity;G.fogD=scene.fog.density;if(KIT.sky)KIT.sky.set({sunDir,hour:h});if(KIT.on)ENV.lamps(n2>.35,7);   // bright enough for the bloom to catch the lanterns
   const hh=Math.floor(((h%24)+24)%24),mm=Math.floor(((h%1)+1)%1*60);$('#clock').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
 }
@@ -3531,7 +3545,7 @@ function suspTick(dt,W2){const on=(P.mode==='car'||P.mode==='auto')&&P.state==='
 // ================= PLAYER =================
 function setMode(m,quiet){if(!MODES[m]||METRO.ride||BUSR.riding)return;if(modeHook(m,quiet))return;
   if(P.mode==='heli'&&m!=='heli'&&!P.onGround&&!quiet){toast(document.body.classList.contains('touch')?'Land first: tap Land, or hold Down':'Land first: hold Shift');return}P.mode=m;kitRide(m);for(const k of ['car','auto','scooter','bike','cycle','heli'])models[k].visible=k===m;
-  {const nb=typeof HMP!=='undefined'&&HMP&&!P.act&&(m==='walk'||!!RIDE_MP[m]);models.human.root.visible=m!=='car'&&m!=='heli'&&!nb;HMP&&(HMP.root.visible=nb)}   /* no one-frame flash of the old body when the mode changes */headSpot.visible=m!=='walk'&&m!=='cycle';headSpot.position.set(0,m==='auto'?.9:1,m==='auto'?1.2:m==='scooter'?.7:1.5);
+  {const nb=typeof HMP!=='undefined'&&HMP&&!P.act&&(m==='walk'||!!RIDE_MP[m]);models.human.root.visible=m!=='car'&&m!=='heli'&&!nb;HMP&&(HMP.root.visible=nb)}   /* no one-frame flash of the old body when the mode changes */headSpot.visible=headBeam.visible=m!=='walk'&&m!=='cycle';headSpot.position.set(0,m==='auto'?.9:m==='car'?.7:1,m==='auto'?1.2:m==='scooter'?.7:m==='car'?1.8:1.5);
   const mx2=MODES[m].max;const sp=Math.hypot(P.vx,P.vz);if(sp>mx2){P.vx*=mx2/sp;P.vz*=mx2/sp}
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   if(!quiet)toast(MODES[m].label+(m==='scooter'?' · Activa-style, the official vehicle of Ahmedabad':m==='auto'?' · Ahmedabad CNG rickshaw. H to honk, obviously':m==='walk'?' · Shift to run, Space to jump':m==='heli'?' · Space up, Shift down':m==='cycle'?' · H rings the bell':''))}
@@ -4225,7 +4239,7 @@ function railBlock(ox,oz,nx,nz,y){
 const BLD=[],GLS=[],LAMPS=[],TREES_N=[],TREES_F=[],POSTS=[],SPECIAL=[];
 const streetsZ=[];
 const B=new Builder();  // static props merged (concrete/steel etc)
-let lampHeads=null,lampPools=null;
+let lampHeads=null,lampPools=null,FLD=null;
 
 function buildGround(){
   const tileT=tex(pavingCanvas(),[26/8,ZLEN/8]);
@@ -4358,7 +4372,7 @@ function buildCityData(){
     if(rnd()<(E_?.1:.2))continue;const w=E_?rr(8,13):rr(12,24),dp=E_?rr(8,12):rr(12,22),cx=s*(ax+w/2),cz=z+dp/2,x0=cx-w/2,x1=cx+w/2,z0=cz-dp/2,z1=cz+dp/2;
     if(x1>BRT_X-9&&x0<BRT_X+9)continue;if(cx<0&&wHit(x0,x1,z0,z1))continue;let zh=false;for(const k in ZONES){const Z=ZONES[k];if(x1>Z.x0&&x0<Z.x1&&z1>Z.z0&&z0<Z.z1)zh=true}if(zh)continue;
     if(BRIDGES.some(b=>Math.abs(cz-b.z)<b.w/2+dp/2+4)&&Math.abs(cx)<270)continue;
-    if(!free(x0,x1,z0,z1))continue;
+    if(!free(x0,x1,z0,z1)||metroBox(cx+RFX,cz+RFZ,w,dp,0))continue;   /* these filler blocks were never tested against the metro */
     const h=Math.max(2,Math.round((s<0?rr(10,30):rr(6.6,14))/3.3))*3.3,pal=s<0?WEST:EAST,col=C(pick(pal)).multiplyScalar(rr(.88,1.05));
     const o={x0,x1,z0,z1,top:W.CITY_Y+h,h,col,cx,cz,w,d:dp,ry:0,c:1,s:0,hw:w/2,hd:dp/2};BLD.push(o);addCol(o);const mg=E_?1.5:3;mark(x0-mg,x1+mg,z0-mg,z1+mg);nFill++;
     for(let k=0;k<1+(rnd()*2|0);k++)tanks.push([rr(x0+1.5,x1-1.5),W.CITY_Y+h,rr(z0+1.5,z1-1.5)])}}
@@ -4398,7 +4412,7 @@ function buildCity(){if(MAPDATA){buildCityData();return}
           const ins=rr(.8,3),bx0=ra+ins,bx1=rb-ins,bz0=z+ins,bz1=z+len-ins;z+=len;
           if(bx1-bx0<5||bz1-bz0<5)continue;
           const X0=s>0?bx0:-bx1,X1=s>0?bx1:-bx0;
-          if(zoneHit(X0,X1,bz0,bz1)||rnd()<.05)continue;
+          if(zoneHit(X0,X1,bz0,bz1)||rnd()<.05||metroBox((X0+X1)/2+RFX,(bz0+bz1)/2+RFZ,X1-X0,bz1-bz0,0))continue;
           let h;const row=bi*nr+r;
           if(s<0)h=row<2?(rnd()<.12?rr(42,85):rr(14,36)):row<6?(rnd()<.1?rr(40,78):rr(12,32)):rr(9,26);
           else h=row<2?(rnd()<.16?rr(33,66):rr(12,30)):rr(7,21);
@@ -4473,7 +4487,7 @@ function rfRoadHit(x,z,skip,m){const G=30,gk=(u,v)=>u*100003+v;
 function streetLamps(){const R=MAPDATA.roads,G=30,gk=(x,z)=>Math.floor(x/G)*100003+Math.floor(z/G),bg=new Map(),put=(M,k,v)=>{let a=M.get(k);if(!a)M.set(k,a=[]);a.push(v)};
   for(const b of [...BLD,...GLS])for(let u=Math.floor(b.x0/G);u<=Math.floor(b.x1/G);u++)for(let v=Math.floor(b.z0/G);v<=Math.floor(b.z1/G);v++)put(bg,u*100003+v,b);
   const inB=(x,z)=>(bg.get(gk(x,z))||[]).some(b=>{const dx=x-b.cx,dz=z-b.cz;return Math.abs(dx*b.c-dz*b.s)<b.hw+.8&&Math.abs(dx*b.s+dz*b.c)<b.hd+.8});
-  const bad=(x,z,ri)=>{if(Math.abs(x)<rdX(x,z)+16||Math.abs(x-BRT_X)<10||(x<0&&wHit(x-1,x+1,z-1,z+1))||metroBox(x+RFX,z+RFZ,1.2,1.2,0)||inB(x,z))return true;
+  const bad=(x,z,ri)=>{if(Math.abs(x)<rdX(x,z)+16||Math.abs(x-BRT_X)<10||(x<0&&wHit(x-1,x+1,z-1,z+1))||metroBox(x+RFX,z+RFZ,1.2,1.2,0)||inB(x,z)||rfRoadHit(x,z,-1,-1.2))return true;   /* the last: deeper than the kerb in any street, even its own folded back over itself */
     for(const k in ZONES){const Z=ZONES[k];if(x>Z.x0-2&&x<Z.x1+2&&z>Z.z0-2&&z<Z.z1+2)return true}
     return rfRoadHit(x,z,ri,2)};
   let side=1,n=0;
@@ -4483,6 +4497,58 @@ function streetLamps(){const R=MAPDATA.roads,G=30,gk=(x,z)=>Math.floor(x/G)*1000
         LAMPS.push({x,y:W.CITY_Y,z,h,ax:-nx*sd*2.4,az:-nz*sd*2.4,pool:w>=12?10:8});n++}}
       acc=(acc-L)%sp;if(acc<0)acc+=sp}});
   return n}
+// Night light. (1) A big flood-light mast beside every junction of the main streets, set at a corner outside the carriageway and
+// leaning its lamp over the crossing. (2) A glow round every street-lamp head, so a lamp reads as lit from far away. (3) A few real
+// point lights that follow the player to the nearest lamps, so the cars, walls and people near a lamp are lit too, not only the ground.
+function buildFloods(){
+  const R=MAPDATA.roads,S=[];R.forEach((r,ri)=>{for(let i=1;i<r.length-2;i+=2)S.push([r[i],r[i+1],r[i+2],r[i+3],ri])});
+  const {JX}=roadLevels(S,R.map(r=>r[0]));
+  const G=30,bg=new Map();
+  for(const b of [...BLD,...GLS])for(let u=Math.floor(b.x0/G);u<=Math.floor(b.x1/G);u++)for(let v=Math.floor(b.z0/G);v<=Math.floor(b.z1/G);v++){const k=u*100003+v;let a=bg.get(k);if(!a)bg.set(k,a=[]);a.push(b)}
+  const inB=(x,z)=>(bg.get(Math.floor(x/G)*100003+Math.floor(z/G))||[]).some(b=>{const dx=x-b.cx,dz=z-b.cz;return Math.abs(dx*b.c-dz*b.s)<b.hw+1.5&&Math.abs(dx*b.s+dz*b.c)<b.hd+1.5});
+  const bad=(x,z)=>{if(Math.abs(x)<rdX(x,z)+16||Math.abs(x-BRT_X)<12||(x<0&&wHit(x-1,x+1,z-1,z+1))||metroBox(x+RFX,z+RFZ,2,2,0)||inB(x,z)||rfRoadHit(x,z,-1,2.2))return true;
+    if(BRIDGES.some(b=>Math.abs(z-b.z)<b.w/2+8)&&Math.abs(x)<280)return true;
+    for(const k in ZONES){const Z=ZONES[k];if(x>Z.x0-3&&x<Z.x1+3&&z>Z.z0-3&&z<Z.z1+3)return true}return false};
+  // the joins: crossings and T-joins of different streets within 14 m of each other are one junction
+  const cl=[],cg=new Map();
+  for(const j of JX){const x=j[0],z=j[1];let c=null;
+    for(let du=-1;du<=1&&!c;du++)for(let dv=-1;dv<=1&&!c;dv++)for(const q of cg.get((Math.floor(x/16)+du)+','+(Math.floor(z/16)+dv))||[])if(Math.hypot(q.x-x,q.z-z)<14){c=q;break}
+    if(!c){c={x,z,n:0,w:0,ds:[]};cl.push(c);const k=Math.floor(x/16)+','+Math.floor(z/16);let a=cg.get(k);if(!a)cg.set(k,a=[]);a.push(c)}
+    c.x=(c.x*c.n+x)/(c.n+1);c.z=(c.z*c.n+z)/(c.n+1);c.n++;
+    for(const sg of [j[2],j[3]]){const L=Math.hypot(sg[2]-sg[0],sg[3]-sg[1])||1,w=R[sg[4]][0];c.w=Math.max(c.w,w);c.ds.push([(sg[2]-sg[0])/L,(sg[3]-sg[1])/L,w])}}
+  const F=[],taken=new Map();
+  for(const c of cl.sort((a,b)=>b.w-a.w)){if(c.w<5)continue;const tk=Math.floor(c.x/45)+','+Math.floor(c.z/45);
+    if([-1,0,1].some(du=>[-1,0,1].some(dv=>(taken.get((Math.floor(c.x/45)+du)+','+(Math.floor(c.z/45)+dv))||[]).some(q=>Math.hypot(q[0]-c.x,q[1]-c.z)<38))))continue;
+    const A=c.ds[0];let Bd=c.ds.find(d=>Math.abs(d[0]*A[1]-d[1]*A[0])>.35);if(!Bd)Bd=[-A[1],A[0],A[2]];
+    let at=null;
+    for(let k=0;k<5&&!at;k++)for(const [sa,sb] of [[1,1],[-1,1],[1,-1],[-1,-1]]){
+      const x=c.x+sa*A[0]*(Bd[2]/2+2.4+k*2)+sb*Bd[0]*(A[2]/2+2.4+k*2),z=c.z+sa*A[1]*(Bd[2]/2+2.4+k*2)+sb*Bd[1]*(A[2]/2+2.4+k*2);
+      if(!bad(x,z)){at=[x,z];break}}
+    if(!at)continue;let a=taken.get(tk);if(!a)taken.set(tk,a=[]);a.push([c.x,c.z]);
+    const dx=c.x-at[0],dz=c.z-at[1],L=Math.hypot(dx,dz)||1;F.push({x:at[0],z:at[1],cx:c.x,cz:c.z,ax:dx/L*2.6,az:dz/L*2.6,h:c.w>=15?13:11,r:c.w>=15?26:21})}
+  const Y=W.CITY_Y,nF=F.length;
+  const pm=inst(new T.CylinderGeometry(.13,.22,1,8).translate(0,.5,0),std('#4a4e53',.5,.6),nF,{cast:true});
+  const am=inst(new T.BoxGeometry(1,.14,.14).translate(.5,0,0),std('#4a4e53',.5,.6),nF);
+  const hm=inst(new T.BoxGeometry(2.4,.2,.9),new T.MeshBasicMaterial({color:0x888888}),nF,{receive:false});
+  const fp=inst(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:C('#ffbf70'),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}),nF,{receive:false,layer:1});
+  F.forEach((f,i)=>{const ang=Math.atan2(-f.az,f.ax);setI(pm,i,f.x,Y,f.z,0,1,f.h,1);setI(am,i,f.x,Y+f.h,f.z,ang,2.6,1,1);setI(hm,i,f.x+f.ax,Y+f.h-.1,f.z+f.az,ang,1,1,1);setI(fp,i,f.cx,Y+.09,f.cz,0,f.r*2,1,f.r*2)});
+  // the glow round every lamp head (the street lamps and the masts), one cheap point cloud each
+  const halo=(pts,size)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));
+    const o=new T.Points(g,new T.PointsMaterial({map:glowTex,color:C('#ffc27a'),size,sizeAttenuation:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));o.frustumCulled=false;scene.add(o);return o};
+  const lp=[],fh=[],SRC=[];
+  for(const l of LAMPS){const x=l.x+(l.ax||0),y=(l.y===undefined?0:l.y)+(l.h||8)-.05,z=l.z+(l.az||0);lp.push(x,y,z);SRC.push(x,y,z)}
+  for(const f of F){const x=f.x+f.ax,y=Y+f.h-.15,z=f.z+f.az;fh.push(x,y,z);SRC.push(x,y,z)}
+  const hl=halo(lp,IS_PHONE?5:4.2),hf=halo(fh,14);
+  const NLN=IS_PHONE?0:4,lights=[];for(let i=0;i<NLN;i++){const L=new T.PointLight(0xffc88a,0,34,1.5);L.position.set(0,-50,0);scene.add(L);lights.push(L);RFLIGHTS.push(L)}
+  let n2=0,t=0;
+  rfLightsToggle=on=>{for(const L of lights)L.visible=on};
+  FLD={n:nF,F,
+    night(k){n2=k;const on=k>.02;if(fp.visible!==on){fp.visible=hl.visible=hf.visible=on;for(const L of lights)L.visible=on}hm.material.color.setRGB(lerp(.5,9,k),lerp(.5,6,k),lerp(.5,3,k));fp.material.opacity=Math.min(.85,k*1.2);hl.material.opacity=Math.min(.85,k*1.2);hf.material.opacity=Math.min(1,k*1.3);for(const L of lights)L.intensity=k*2.4},
+    tick(dt){if(!lights.length||n2<.02||(t-=dt)>0)return;t=.3;const px=LP.x,pz=LP.z,best=[];
+      for(let i=0;i<SRC.length;i+=3){const dx=SRC[i]-px,dz=SRC[i+2]-pz,d=dx*dx+dz*dz;if(d>1600)continue;
+        if(best.length<lights.length||d<best[best.length-1][0]){best.push([d,i]);best.sort((a,b)=>a[0]-b[0]);if(best.length>lights.length)best.pop()}}
+      lights.forEach((L,k)=>{const b=best[k];if(b)L.position.set(SRC[b[1]],SRC[b[1]+1]-.4,SRC[b[1]+2]);else L.position.y=-50})}};
+}
 function buildLamps(){
   for(const s of [-1,1]){
     for(let z=-W.ZMAX-200;z<W.ZMAX+200;z+=28){if(BRIDGES.some(b=>Math.abs(z-b.z-bOff(b,s*111.6))<b.w/2+2))continue;LAMPS.push({x:s*111.6,y:W.PROM_Y,z,h:4.6,ax:0,az:0,pool:6})}
@@ -4497,12 +4563,12 @@ function buildLamps(){
   const arms=LAMPS.filter(l=>l.ax||l.az);
   const am=inst(new T.BoxGeometry(1,.08,.08).translate(.5,0,0),std('#5c6064',.5,.6),arms.length);
   lampHeads=inst(new T.CylinderGeometry(.42,.3,.14,14),new T.MeshBasicMaterial({color:0x888888}),LAMPS.length,{receive:false});
-  lampPools=inst(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:C('#ffb36b'),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}),LAMPS.length,{receive:false,layer:1});
+  lampPools=inst(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:C('#ffbf70'),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}),LAMPS.length,{receive:false,layer:1});
   let ai=0;
   LAMPS.forEach((l,i)=>{setI(pm,i,l.x,l.y,l.z,0,1,l.h,1);
     if(l.ax||l.az){const len=Math.hypot(l.ax,l.az),ang=Math.atan2(-l.az,l.ax);setI(am,ai++,l.x,l.y+l.h,l.z,ang,len,1,1)}
     setI(lampHeads,i,l.x+l.ax,l.y+l.h-.05,l.z+l.az,l.az?Math.PI/2:0,1,1,1);
-    setI(lampPools,i,l.x+l.ax,l.y+.08,l.z+l.az,0,l.pool*2,1,l.pool*2)});
+    setI(lampPools,i,l.x+l.ax,l.y+.08,l.z+l.az,0,l.pool*2.2,1,l.pool*2.2)});
   if(kl){pm.visible=am.visible=lampHeads.visible=false}
   const posts=inst(new T.BoxGeometry(.07,1,.07).translate(0,.5,0),std('#9aa1a3',.45,.6),POSTS.length,{layer:1});
   POSTS.forEach((p,i)=>setI(posts,i,p[0],p[1],p[2],0,1,p[3],1));
@@ -4791,7 +4857,7 @@ function locate(x,z,y){const ax=Math.abs(x),side=x<0?'West bank':'East bank',ar=
     return [inst(bd.geo('b'),VC,n,{cast:true}),inst(gg.geo('g'),glowMat(),n,{receive:false}),inst(dc.geo,dc.mat,n,{receive:false})]}
   const LP={x:0,y:0,z:0};
   applyMapData(RFD);
-  buildGround();buildCity();buildTrees();buildLamps();buildBridges();buildLandmarks();buildBRT();buildShowroom();
+  buildGround();buildCity();buildTrees();buildLamps();buildFloods();buildBridges();buildLandmarks();buildBRT();buildShowroom();if(/[?&]debug/.test(location.search))window.RFL={LAMPS,BLD,GLS,rfRoadHit,metroBox,MAPDATA,BRT_X,RFX,RFZ,get FLD(){return FLD}};
   {const add=(k,mat)=>{const m=B.mesh(k,mat);if(m)scene.add(m)};
     add('conc',VC);add('stone',VC);add('roof',VC);add('wood',VC);add('steel',VCM);add('dark',VC);add('glowE',glowMat());
     const fc=mk(128,128),fg=fc.getContext('2d');fg.strokeStyle='#d9dee0';fg.lineWidth=3;for(let i=0;i<=128;i+=16){fg.beginPath();fg.moveTo(i,0);fg.lineTo(i,128);fg.moveTo(0,i);fg.lineTo(128,i);fg.stroke()}
@@ -4801,7 +4867,7 @@ function locate(x,z,y){const ax=Math.abs(x),side=x<0?'West bank':'East bank',ar=
   buildBoatsPlane();(function wait(){if(G.phase==='play')setTimeout(loadShowroom,IS_PHONE?15000:4000);else setTimeout(wait,1000)})();   /* the six cars (10 MB) wait until the game is running */
   const ZL=ZLEN/2;
   function inBlock(lx,lz,m=0){return Math.abs(lx)<1600+m&&Math.abs(lz)<ZL+600+m}
-  function update(dt){LP.x=P.x-RFX;LP.y=P.y-RFY;LP.z=P.z-RFZ;const cx=camera.position.x-RFX,cz=camera.position.z-RFZ;
+  function update(dt){LP.x=P.x-RFX;LP.y=P.y-RFY;LP.z=P.z-RFZ;if(FLD)FLD.tick(dt);const cx=camera.position.x-RFX,cz=camera.position.z-RFZ;
     for(const s of SHOW)if(s.spin&&s.obj.visible){s.ang+=dt*.2;s.tt.rotation.y=s.ang}
     const far=Math.max(Math.abs(cx)-1600,Math.abs(cz)-ZL)>3500;scene.visible=!far;rwater.visible=!far;if(far)return;
     rwater.material.uniforms.time.value+=dt*.6;if(ledMat)ledMat.uniforms.uTime.value=G.time;
@@ -4814,7 +4880,7 @@ function locate(x,z,y){const ax=Math.abs(x),side=x<0?'West bank':'East bank',ar=
     const pp=planeCurve.getPointAt(u%1),pn=planeCurve.getPointAt((u+.002)%1);plane.position.copy(pp);if(u===0)plane.position.y+=Math.sin(t*1.5)*.06;
     const prevH=plane.userData.h||0;plane.lookAt(pn.x+RFX,pn.y+RFY,pn.z+RFZ);const hh=Math.atan2(pn.x-pp.x,pn.z-pp.z);const dh=angLerp(0,hh-prevH,1);plane.userData.h=hh;
     plane.userData.roll=lerp(plane.userData.roll||0,clamp(-dh*40,-.6,.6),damp(2,dt));plane.rotateZ(plane.userData.roll);prop.rotation.z+=dt*(u>0?60:(tt>25?20:0))}
-  function night(n2,sc,e){if(lampHeads)lampHeads.material.color.setRGB(lerp(.55,7,n2),lerp(.55,4.6,n2),lerp(.55,2.4,n2));if(lampPools)lampPools.material.opacity=n2*.85;
+  function night(n2,sc,e){if(FLD)FLD.night(n2);if(lampHeads)lampHeads.material.color.setRGB(lerp(.55,7,n2),lerp(.55,4.6,n2),lerp(.55,2.4,n2));if(lampPools)lampPools.material.opacity=Math.min(1,n2*1.25);lampPools.visible=n2>.02;
     const u=rwater.material.uniforms;u.sunColor.value.copy(sc).multiplyScalar(sstep(-.03,.1,e));u.sunDirection.value.copy(sunDir);u.waterAmb.value=lerp(1,.1,n2)}
   function showNear(){let best=6,ns=null;const cx=camera.position.x-RFX,cz=camera.position.z-RFZ,R2=(IS_PHONE?180:450)**2;
     for(const s of SHOW){if(!s.obj)continue;const driving=P.mode==='car'&&carIdx===s.i;s.obj.visible=!driving&&(cx-s.x)**2+(cz-s.z)**2<R2;if(s.col)s.col.off=driving;   // 15-25 parts a car: not drawn from far off
@@ -5234,7 +5300,7 @@ const CITY_WALL=[['#f2efe6','#efe3c8','#f3e9b8','#f0d9d2','#d9e6ef','#dde9d6','#
 function metroBox(cx,cz,w,d,rot){
   if(!METRO.lines.length)return false;
   const c=Math.cos(rot||0),s=Math.sin(rot||0),hw=w/2,hd=d/2,Q=[];
-  for(const uv of [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]])Q.push([cx+uv[0]*c-uv[1]*s,cz+uv[0]*s+uv[1]*c]);
+  for(const uv of [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]])Q.push([cx+uv[0]*c+uv[1]*s,cz-uv[0]*s+uv[1]*c]);   /* the way a building is turned (rotation.y = rot), as the tanks and inB use it; this was the mirror turn, so a turned building was tested in the wrong place */
   return metroBlocks(Q)}
 function metroBlocks(P){if(!METRO.lines.length)return false;const G2=50;
   if(!METRO.grid){METRO.grid=new Map();for(const ln of METRO.lines)for(let i=0;i<ln.xs.length;i++){if(metroDeckY(ln,ln.cum[i])<-4.5)continue;const k=Math.floor(ln.xs[i]/G2)*100003+Math.floor(ln.zs[i]/G2);if(!METRO.grid.has(k))METRO.grid.set(k,[]);METRO.grid.get(k).push(ln.xs[i],ln.zs[i])}}
@@ -6650,7 +6716,7 @@ const COPS=[];
 function copMark(H,o){if(H&&!H.cop){H.cop=Object.assign({rank:0,seed:3+COPS.length*7},o||{});COPS.push(H)}return H}
 // the suit's cloth re-dyed: every pixel keeps its light and shade, so the folds, seams, pockets and buttons stay
 function copDye(mat,rgb,pw){const mm=mat.clone(),im=mat.map&&mat.map.image;mm.name='police_khaki';if(!im){mm.color.setRGB(rgb[0]/255,rgb[1]/255,rgb[2]/255).convertSRGBToLinear();return mm}
-  const w=im.width,h=im.height,c=mk(w,h),g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,w,h),a=d.data;
+  const sc=Math.min(1,1024/Math.max(im.width,im.height)),w=Math.round(im.width*sc),h=Math.round(im.height*sc),c=mk(w,h),g=c.getContext('2d');g.drawImage(im,0,0,w,h);const d=g.getImageData(0,0,w,h),a=d.data;
   // each pixel is lit against the average of its own neighbourhood (a small blurred copy), so a dark trouser and a light shirt come out the same khaki
   const sm=mk(48,48);sm.getContext('2d').drawImage(im,0,0,48,48);const bl=mk(w,h),bg=bl.getContext('2d');bg.imageSmoothingEnabled=true;bg.drawImage(sm,0,0,w,h);const q=bg.getImageData(0,0,w,h).data;
   for(let i=0;i<a.length;i+=4){const l=a[i]*.299+a[i+1]*.587+a[i+2]*.114,m=Math.max(10,q[i]*.299+q[i+1]*.587+q[i+2]*.114),f=clamp(Math.pow(l/m,pw),.62,1.3);a[i]=Math.min(255,rgb[0]*f);a[i+1]=Math.min(255,rgb[1]*f);a[i+2]=Math.min(255,rgb[2]*f)}
@@ -7809,12 +7875,16 @@ async function init(){
     // build every material's shader now (renderer.compile covers hidden objects too), so nothing stalls play the first time it shows
     if(IS_PHONE&&quality==='high')setQuality('low');
     applyGfx(false);   /* the saved Graphics settings */
-    await step(.98,'Getting the graphics ready…');try{renderer.compile(scene,camera)}catch(e){console.warn('shader warm-up',e)}lpBar(1);
-    $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}
+    await step(.98,'Getting the graphics ready…');try{rfSlice(scene);   /* the city's long meshes are cut for the river bend here, not in the click on Start */
+      renderer.compile(scene,camera);
+      if(rfLightsToggle){const on=(G.night||0)>.02;rfLightsToggle(!on);renderer.compile(scene,camera);rfLightsToggle(on)}   /* the lamp lights' shaders for both day and night, so dusk does not stall */
+      {const q=camera.quaternion.clone(),ps=camera.position.clone();camera.position.set(sx,sy+2,sz);for(let k=0;k<4;k++){camera.rotation.set(0,k*1.5708,0);camera.updateMatrixWorld();renderer.render(scene,camera)}camera.position.copy(ps);camera.quaternion.copy(q);camera.updateMatrixWorld()}   /* draw once from 4 sides so the GPU takes the city's meshes and textures now, not in the first frame after Start */
+    }catch(e){console.warn('shader warm-up',e)}lpBar(1);
+    $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);   /* built while the home screen waits; Start only resumes it */
     if(/[?&]debug/.test(location.search))window.SG={NAROL,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
-      SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
+      rfBend,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
       get PRX(){return PRX},get quality(){return quality},GFX,setQuality,applyGfx,onResize,get MPLIB(){return MPLIB},NPCS,bloom,sun,setAA,fxaaPass,COPS,CH,GARAGE,selectCar,carCache,setMode,toggleGarage,paintCar,get carIdx(){return carIdx},get wheels(){return wheels}};
     requestAnimationFrame(frame);
   }catch(err){console.error(err);$('#status').textContent='Could not build Ahmedabad: '+err.message}
