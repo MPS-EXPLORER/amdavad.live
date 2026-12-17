@@ -142,6 +142,13 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #mres.on{opacity:1}
 #brief{position:fixed;inset:0;z-index:200;background:#05070a;color:#f6efe3;display:flex;align-items:center;justify-content:center;padding:0 7vw;font-family:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;transition:opacity .8s ease;user-select:none;-webkit-user-select:none}
 #brief.out{opacity:0;pointer-events:none}
+#brief img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#brief .z1{transform-origin:50% 47%;animation:bz1 4.6s cubic-bezier(.4,0,.6,1) forwards}
+#brief .z2{transform-origin:50% 50%;animation:bz2 4.2s cubic-bezier(.4,0,.6,1) 3.6s forwards}
+#brief .z3{transform-origin:50% 52%;animation:bz3 30s cubic-bezier(.2,0,.2,1) 7.2s forwards}
+@keyframes bz1{0%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.9)}}
+@keyframes bz2{0%{opacity:0;transform:scale(1)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:scale(1.55)}}
+@keyframes bz3{0%{opacity:0;transform:scale(1.15)}4%{opacity:1}100%{opacity:1;transform:scale(1)}}
 #brief .sv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 #brief .bg{animation:brZoom 9s cubic-bezier(.3,0,.2,1) forwards;transform-origin:50% 55%}
 @keyframes brZoom{from{transform:scale(1);opacity:.9}45%{opacity:.75}to{transform:scale(2.2);opacity:.3}}
@@ -151,7 +158,7 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #brief.in .bx{animation:brIn .6s ease}@keyframes brIn{from{transform:translateY(8px)}to{transform:none}}
 #brief .ft{position:absolute;right:16px;top:16px;display:flex}
 #brief .snd{font:600 13px system-ui,sans-serif;color:#05070a;background:#ff9f1c;border:0;border-radius:20px;padding:8px 16px;cursor:pointer}
-@media(prefers-reduced-motion:reduce){#brief.in .bx,#brief .bg{animation:none}}
+@media(prefers-reduced-motion:reduce){#brief.in .bx,#brief .bg,#brief img{animation:none}#brief .z3{opacity:1}}
 body.bgLock #subHint,body.bgLock #subSkip,body.bgLock.touch #sub::after,body.introLock #subHint,body.introLock #subSkip,body.introLock.touch #sub::after{display:none}
 #mres .m0{font-size:clamp(54px,9vw,96px);line-height:1}
 #mres .m1{font-size:clamp(30px,5.4vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1}
@@ -3725,7 +3732,7 @@ function splash(){ST.splash++;P.state='splash';P.stT=1.8;for(let i=0;i<220;i++){
 // ================= CAMERA =================
 // scratch vectors for the camera (it ran every frame making new ones)
 const _CT=new T.Vector3(),_CD=new T.Vector3(),_CV=new T.Vector3();
-function updateCamera(dt){
+function updateCamera(dt){if(G.fixCam){const f=G.fixCam;camera.position.set(f[0],f[1],f[2]);camera.lookAt(f[3],f[4],f[5]);camera.fov=f[6]||50;camera.updateProjectionMatrix();return}   /* debug only: a fixed camera for stills */
   const m=MODES[P.mode],sp=Math.hypot(P.vx,P.vz);
   if(G.phase==='title'){const sh=titleShots();if(sh.length){const D=8,k=Math.floor(G.time/D)%sh.length,f=(G.time%D)/D,e=f*f*(3-2*f),[a,b,l]=sh[k];   /* home screen: a slow loop past the city's sights, one shot each 8 s */
       CAM.pos.set(a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e);CAM.look.set(l[0],l[1],l[2]);const fd=$('#tourFade');if(fd)fd.style.opacity=f<.06||f>.94?1:0}
@@ -8094,7 +8101,7 @@ async function init(){
     if(/[?&]debug/.test(location.search))window.SG={NAROL,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
-      rfBend,reveal,AU,headSpot,headBeam,applyTime,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
+      rfBend,reveal,AU,get camera(){return camera},headSpot,headBeam,applyTime,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
       get PRX(){return PRX},get quality(){return quality},GFX,setQuality,applyGfx,onResize,get MPLIB(){return MPLIB},NPCS,bloom,sun,setAA,fxaaPass,COPS,CH,GARAGE,selectCar,carCache,setMode,toggleGarage,paintCar,get carIdx(){return carIdx},get wheels(){return wheels}};
     requestAnimationFrame(frame);
   }catch(err){console.error(err);$('#status').textContent='Could not build Ahmedabad: '+err.message}
@@ -8106,13 +8113,13 @@ function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw 
     if(!r.body||!r.body.getReader)return r.json();const rd=r.body.getReader(),parts=[];let len=0;
     const pump=()=>rd.read().then(({done,value})=>{if(done){const all=new Uint8Array(len);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(all))}
       parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(need)throw e;return null})}
-/* OPENING: a slow zoom into the city at night while the world downloads (no text, no bar), then the game starts by itself into the 3D story, while the city downloads behind it.
+/* OPENING: stills rendered from the game (assets/ui/home/cb_*.webp) zoom from the riverfront into the Crime Branch while the world downloads (no text, no bar), then the game starts by itself into the 3D story, while the city downloads behind it.
    It cannot be skipped (no keys, no clicks; a tap only turns the sound on). When it ends and the game is ready, the game starts by itself
    and the 3D story carries on with Raju (INTRO_B). Returning players, and ?debug / ?nobrief, get the normal home screen. */
 let BRIEF_ON=false;
 function brief(){if(/[?&](debug|nobrief)/.test(location.search))return;   /* every visit opens with the story */
   BRIEF_ON=true;const port=matchMedia('(orientation:portrait)').matches,el=document.createElement('div');el.id='brief';
-  el.innerHTML='<img class="bg" alt="" src="assets/ui/home/'+(port?'p':'d')+'-golden.webp"><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button></div>';
+  el.innerHTML='<img class="z1" alt="" src="assets/ui/home/cb_wide.webp"><img class="z2" alt="" src="assets/ui/home/cb_mid.webp"><img class="z3" alt="" src="assets/ui/home/cb_close.webp"><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button></div>';
   document.body.appendChild(el);
   const unlock=()=>{const b=el.querySelector('.snd');if(b)b.remove();try{initAudio();if(AU.ctx)AU.ctx.resume();const a=new Audio();a.muted=true;a.play().catch(()=>{})}catch(e){}};
   el.addEventListener('pointerdown',e=>{e.preventDefault();unlock()});
