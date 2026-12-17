@@ -105,3 +105,12 @@ Open the address in a browser. That is the whole deployment.
 The city bus (`assets/singarva/karosa.glb`, from BlendSwap) is a third-party model. Its in-game name is
 generic, but its author and licence are not yet in the game's Credits (Menu → Credits). Add its source and licence there, or replace the
 model, before the game is published. Check the models' textures for maker badges too.
+
+## Working together (so merges do not lose anyone's work)
+
+1. Before you start: `git pull origin main` into your branch, then work.
+2. After every pull or merge: run `node tools/verify.js`. It checks that each component (night lights, staged loading,
+   mission result screen, Narol, tracker, ...) is still in the code, and names the one that was dropped.
+3. If you change or replace a component that someone else owns, add a one-line comment at the top of it
+   (`/* CHANGED by <name> <date>: <what, why> */`) and tell them. Add your own component to the list in `tools/verify.js`.
+4. If a merge conflicts, keep both sides: the two usually touched the same line for different reasons.

@@ -3,7 +3,7 @@
    heartbeat (one each 5 s) failed there with a console error, and test runs are not visits anyway. */
 (function(){
   var h=location.hostname,local=location.protocol==="file:"||h==="localhost"||h==="127.0.0.1"||h==="[::1]"||h==="::1"||/\.localhost$/.test(h);
-  if(!local){var s=document.createElement("script");s.src="/live/tracker.js";s.dataset.consent="granted";document.head.appendChild(s)}
+  if(!local&&!window.__BOT){var s=document.createElement("script");s.src="/live/tracker.js";s.dataset.consent="granted";document.head.appendChild(s)}
   if(!document.getElementById("legalNav")){var a=document.createElement("a");a.href="/privacy.html";a.textContent="Privacy";
   a.style.cssText="position:fixed;left:8px;bottom:6px;z-index:99998;font:11px system-ui,sans-serif;color:#fff;opacity:.55;text-decoration:none";
   document.body.appendChild(a);}
@@ -18,7 +18,7 @@
   var BASE=500,EYE="\uD83D\uDC41";
   function show(m){var t=EYE+" "+(m>0?BASE+m:BASE+"+");n.hidden=false;n.textContent=t;
     document.documentElement.style.setProperty("--live",'"'+t+'"')}   /* the home screen shows it where the date was */
-  function count(){if(document.hidden)return;
+  function count(){if(document.hidden||window.__BOT)return;
     fetch("/live/count.php",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){show(d.m)}).catch(function(){show(0)})}
   show(0);
   setTimeout(count,3000);setInterval(count,20000);   /* first ask after this visitor's own first heartbeat */

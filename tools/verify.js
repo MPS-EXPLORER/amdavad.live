@@ -1,0 +1,20 @@
+// Run after every pull or merge:  node tools/verify.js
+// A merge can silently drop someone's work. Each component below has a few lines that must still be in the code;
+// if one is gone, this names the component so its author can look. When you add a feature, add it here too.
+const fs=require('fs'),R=f=>fs.readFileSync(f,'utf8');
+const C=[ // [component, file, [text that must exist]]
+ ['Night street lights, flood masts, headlights','index.html',['function buildFloods','rfShiftLights','headBeam','RFLIGHTS.push(headSpot']],
+ ['Metro keeps buildings off the track','index.html',['metroBox(cx+RFX,cz+RFZ,w,dp,0)']],
+ ['Staged loading (maps + assets + people together, detailed traffic later)','index.html',['function loadHiTraffic','new Promise(r=>loadAssets(r))','setTimeout(loadHiTraffic']],
+ ['Mission completed / failed screen','index.html',['id="mres"','function mres(','Mission completed']],
+ ['Start-up warm-up behind the home screen','index.html',['rfLightsToggle','draw once from 4 sides']],
+ ['Live player count badge','live/loader.js',['liveN','count.php']],
+ ['Visitor tracker + bot blocking','live/loader.js',['window.__BOT','tracker.js']],
+ ['Narol area','index.html',['narolMerge','map/narol.json']],
+ ['About / contact / legal links, SEO','index.html',['id="legalNav"','application/ld+json','rel="canonical"']],
+ ['Site files for agents','robots.txt',['Sitemap:']],
+];
+let bad=0;for(const [name,file,need] of C){let t='';try{t=R(file)}catch(e){}
+  const miss=need.filter(n=>!t.includes(n));if(miss.length){bad++;console.log('MISSING  '+name+'  ('+file+'): '+miss.join(' | '))}}
+if(/^(<<<<<<<|>>>>>>>) /m.test(R('index.html')+R('live/loader.js'))){bad++;console.log('MISSING  unresolved merge markers (<<<<<<< / >>>>>>>) are still in the code')}
+console.log(bad?bad+' problem(s): ask the author of each component above before you go on.':'OK: every listed component is still in place.');process.exit(bad?1:0);
