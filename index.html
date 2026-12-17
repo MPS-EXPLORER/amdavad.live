@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Ahmedabad: one day as an 18-year-old, from the Sabarmati Riverfront to a village on the city's eastern edge. A free 3D game that runs in your browser, on computers, Android phones and iPhones.">
 <meta name="theme-color" content="#07080a">
+<link rel="canonical" href="https://amdavad.life/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://amdavad.life/#org","name":"Ahmedabad · One Day","url":"https://amdavad.life/","logo":"https://amdavad.life/icons/icon-192.png","sameAs":["https://github.com/MPS-EXPLORER/amdavad.live"],"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://amdavad.life/contact.html","availableLanguage":["English","Gujarati"]}},{"@type":"WebSite","@id":"https://amdavad.life/#site","url":"https://amdavad.life/","name":"Ahmedabad · One Day","inLanguage":"en","publisher":{"@id":"https://amdavad.life/#org"}},{"@type":"VideoGame","@id":"https://amdavad.life/#game","name":"Ahmedabad · One Day","url":"https://amdavad.life/","description":"One day as an 18-year-old in Ahmedabad, from the Sabarmati Riverfront to a village on the city's eastern edge. A free 3D game that runs in your browser.","genre":["Adventure","Open world"],"gamePlatform":["Web browser","Android","iOS"],"applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@id":"https://amdavad.life/#org"}}]}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -7875,4 +7877,6 @@ if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent=
 else Promise.all([Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json')]),new Promise(r=>loadAssets(r)),new Promise(r=>loadPeople(r))]).then(([[sv,rd,rfd,cd,bt]])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;$('#status').textContent='Getting things ready…';lpBar(.8);setTimeout(init,40)}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
+<nav id="legalNav" aria-label="About and legal"><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></nav>
+<style>#legalNav{position:fixed;left:8px;bottom:6px;z-index:99998;font:11px system-ui,sans-serif}#legalNav a{color:#fff;opacity:.55;text-decoration:none;margin-right:10px}@media(pointer:coarse){#legalNav a:not(:last-child){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}}</style>
 <script src="/live/loader.js"></script>

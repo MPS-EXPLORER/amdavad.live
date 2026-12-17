@@ -1,0 +1,10 @@
+# Ahmedabad · One Day
+
+> A free 3D browser game at https://amdavad.life/. You live one day as an 18-year-old in Ahmedabad, from the Sabarmati Riverfront to a village on the city's eastern edge. Plays on computers, Android phones and iPhones, with no download or sign-up.
+
+## Pages
+- [Play the game](https://amdavad.life/): the game itself (needs a browser with WebGL)
+- [About](https://amdavad.life/about.html): what the game is, who made it, credits
+- [Contact](https://amdavad.life/contact.html): report a bug or ask a question
+- [Terms of use](https://amdavad.life/terms.html)
+- [Privacy notice](https://amdavad.life/privacy.html): what visitor data is counted
