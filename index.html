@@ -142,13 +142,14 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #mres.on{opacity:1}
 #brief{position:fixed;inset:0;z-index:200;background:#05070a;color:#f6efe3;display:flex;align-items:center;justify-content:center;padding:0 7vw;font-family:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;transition:opacity .8s ease;user-select:none;-webkit-user-select:none}
 #brief.out{opacity:0;pointer-events:none}
-#brief .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;animation:brZoom 9s cubic-bezier(.3,0,.2,1) forwards;transform-origin:50% 55%}
+#brief .sv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#brief .bg{animation:brZoom 9s cubic-bezier(.3,0,.2,1) forwards;transform-origin:50% 55%}
 @keyframes brZoom{from{transform:scale(1);opacity:.9}45%{opacity:.75}to{transform:scale(2.2);opacity:.3}}
 #brief .bx{position:relative;max-width:900px;text-align:center}
 #brief .who{font:600 13px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--saffron);margin-bottom:14px;min-height:13px}
 #brief .line{font-size:clamp(22px,3.6vw,44px);font-weight:700;line-height:1.2;letter-spacing:-.02em;text-shadow:0 4px 30px rgba(0,0,0,.7)}
 #brief.in .bx{animation:brIn .6s ease}@keyframes brIn{from{transform:translateY(8px)}to{transform:none}}
-#brief .ft{position:absolute;left:0;right:0;bottom:28px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#brief .ft{position:absolute;right:16px;top:16px;display:flex}
 #brief .snd{font:600 13px system-ui,sans-serif;color:#05070a;background:#ff9f1c;border:0;border-radius:20px;padding:8px 16px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#brief.in .bx,#brief .bg{animation:none}}
 body.bgLock #subHint,body.bgLock #subSkip,body.bgLock.touch #sub::after,body.introLock #subHint,body.introLock #subSkip,body.introLock.touch #sub::after{display:none}
@@ -8103,28 +8104,21 @@ function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw 
     if(!r.body||!r.body.getReader)return r.json();const rd=r.body.getReader(),parts=[];let len=0;
     const pump=()=>rd.read().then(({done,value})=>{if(done){const all=new Uint8Array(len);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(all))}
       parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(need)throw e;return null})}
-/* FIRST VISIT: the opening briefing (Popat and Vikram, INTRO_A) plays the moment the page opens, while the city downloads behind it.
+/* FIRST VISIT: the recorded 3D opening story (assets/ui/story.mp4, cut from the game's own intro) plays the moment the page opens, while the city downloads behind it.
    It cannot be skipped (no keys, no clicks; a tap only turns the sound on). When it ends and the game is ready, the game starts by itself
    and the 3D story carries on with Raju (INTRO_B). Returning players, and ?debug / ?nobrief, get the normal home screen. */
 let BRIEF_ON=false;
 function brief(){let first=true;try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');first=!(d&&d.intro)}catch(e){}
   if(!first||/[?&](debug|nobrief)/.test(location.search))return;
-  BRIEF_ON=true;SY.briefed=true;const port=matchMedia('(orientation:portrait)').matches,el=document.createElement('div');el.id='brief';
-  el.innerHTML='<img class="bg" alt="" src="assets/ui/home/'+(port?'p':'d')+'-golden.webp"><div class="bx"><div class="who"></div><div class="line"></div></div><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button></div>';
-  document.body.appendChild(el);const W=el.querySelector('.who'),Ln=el.querySelector('.line'),STORY=INTRO_A.concat(INTRO_B);
-  let snd=false,cur=null,au=null,i=0,linesDone=false;
-  const play=k=>{try{if(au)au.pause();au=cbEl(k);au.currentTime=0;const p=au.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
-  const unlock=()=>{if(snd)return;snd=true;const b=el.querySelector('.snd');if(b)b.remove();try{initAudio();if(AU.ctx)AU.ctx.resume()}catch(e){}
-    const k=cur&&!(cur[2]&&cur[2].mute)&&cbKey(cur[0],cur[1]);if(k)play(k)};
+  BRIEF_ON=true;SY.briefed=true;const el=document.createElement('div');el.id='brief';
+  el.innerHTML='<video class="sv" src="assets/ui/story.mp4" autoplay muted playsinline preload="auto"></video><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button></div>';
+  document.body.appendChild(el);const v=el.querySelector('video');let ended=false;
+  const unlock=()=>{const b=el.querySelector('.snd');if(b)b.remove();v.muted=false;const p=v.play();if(p&&p.catch)p.catch(()=>{})};
   el.addEventListener('pointerdown',e=>{e.preventDefault();unlock()});
   addEventListener('keydown',e=>{if(!BRIEF_ON)return;e.stopImmediatePropagation();e.preventDefault();unlock()},true);   /* no key reaches the game: nothing can skip it */
-  const next=()=>{if(i>=STORY.length){linesDone=true;W.textContent='';Ln.textContent='';return}cur=STORY[i++];const o=cur[2]||{};
-    W.textContent=cur[0];Ln.textContent=cur[1];el.classList.remove('in');void el.offsetWidth;el.classList.add('in');
-    const k=!o.mute&&cbKey(cur[0],cur[1]);let d=o.dur||1.8+cur[1].length*.055;if(k){d=Math.max(d,CBV[k]+.6);if(snd)play(k)}setTimeout(next,d*1000)};
-  const tick=setInterval(()=>{const ready=!$('#go').disabled;
-    if(linesDone&&!ready&&!Ln.textContent){W.textContent='Raju';Ln.textContent='Chalo… Atal Bridge.'}
-    if(linesDone&&ready){clearInterval(tick);BRIEF_ON=false;if(au)au.pause();$('#go').click();el.classList.add('out');setTimeout(()=>el.remove(),900)}},300);
-  setTimeout(next,4200)}   /* first the zoom down into the city, then the story */
+  v.addEventListener('ended',()=>{ended=true});v.addEventListener('error',()=>{ended=true});   /* no video: just wait for the game */
+  {const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+  const tick=setInterval(()=>{if(ended&&!$('#go').disabled){clearInterval(tick);BRIEF_ON=false;$('#go').click();el.classList.add('out');setTimeout(()=>el.remove(),900)}},300)}   /* the last frame holds until the game is ready */
 brief();
 if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){lpBar(.5+.25*i/Math.max(1,n))}};
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
