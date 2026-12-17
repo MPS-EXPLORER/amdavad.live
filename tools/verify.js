@@ -5,9 +5,9 @@ const fs=require('fs'),R=f=>fs.readFileSync(f,'utf8');
 const C=[ // [component, file, [text that must exist]]
  ['Night street lights, flood masts, headlights','index.html',['function buildFloods','rfShiftLights','headBeam','RFLIGHTS.push(headSpot']],
  ['Metro keeps buildings off the track','index.html',['metroBox(cx+RFX,cz+RFZ,w,dp,0)']],
- ['Staged loading (maps + assets + people together, detailed traffic later)','index.html',['function loadHiTraffic','new Promise(r=>loadAssets(r))','setTimeout(loadHiTraffic']],
+ ['Staged loading (maps + assets + people together, detailed traffic later)','index.html',['function loadHiTraffic','new Promise(r=>loadAssets(r))','setTimeout(bgWarm']],
  ['Mission completed / failed screen','index.html',['id="mres"','function mres(','Mission completed']],
- ['Start-up warm-up behind the home screen','index.html',['rfLightsToggle','draw once from 4 sides']],
+ ['Start-up warm-up behind the home screen','index.html',['rfLightsToggle','BGSTEPS','function bgWarmSide','function canSkip','id="swL"']],
  ['Live player count badge','live/loader.js',['liveN','count.php']],
  ['Visitor tracker + bot blocking','live/loader.js',['window.__BOT','tracker.js']],
  ['Narol area','index.html',['narolMerge','map/narol.json']],

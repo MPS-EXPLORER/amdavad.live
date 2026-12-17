@@ -140,6 +140,13 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #reveal.on{opacity:1;transform:none}
 #mres{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 20px;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s ease;background:radial-gradient(ellipse at center,rgba(5,7,10,.7),rgba(5,7,10,.92));z-index:30;text-shadow:0 4px 30px rgba(0,0,0,.6)}
 #mres.on{opacity:1}
+body.bgLock #subHint,body.bgLock #subSkip,body.bgLock.touch #sub::after{display:none}
+#swL{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:99990;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 18px 12px;border-radius:16px;background:rgba(8,10,14,.78);color:#f6efe3;font:600 13px system-ui,sans-serif;pointer-events:none;box-shadow:0 6px 30px rgba(0,0,0,.45)}
+#swL[hidden]{display:none}
+#swL .swRoad{position:relative;width:190px;height:30px;overflow:hidden;border-bottom:3px dashed rgba(246,239,227,.5)}
+#swL .swRoad i{position:absolute;bottom:0;left:0;font-size:24px;font-style:normal;animation:swDrive 1.5s ease-in-out infinite}
+@keyframes swDrive{0%{transform:translateX(-30px) scale(.5);opacity:0}25%{opacity:1}100%{transform:translateX(150px) scale(1.15);opacity:1}}
+@media(prefers-reduced-motion:reduce){#swL .swRoad i{animation:none;left:80px}}
 #mres .m0{font-size:clamp(54px,9vw,96px);line-height:1}
 #mres .m1{font-size:clamp(30px,5.4vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1}
 #mres.ok .m0,#mres.ok .m1{color:#3ddc84}#mres.bad .m0,#mres.bad .m1{color:var(--kite)}
@@ -2057,6 +2064,25 @@ const HILOD2=(IS_PHONE?40:95)**2,TRLS={},ONE3=[1,1,1];
    it used to start with the simple ones and swap them in a moment later, which showed as a pop and a stutter */
 const HIGLB={};   /* f -> model; false if it failed. Fetched after the game is ready (loadHiTraffic); a vehicle kind is not drawn until its model is here, so nothing swaps on screen */
 function loadHiTraffic(){const L=new T.GLTFLoader();for(const f of new Set(Object.values(TRHI).map(h=>h.f)))L.load('characters_vehicles_web/vehicle_'+f+'.glb',g=>{HIGLB[f]=g.scene;for(const kd in TRHI)if(TRHI[kd].f===f&&trM[kd]&&TR.some(t=>t.kind===kd)){try{hiTraffic(kd,TRHI[kd],g.scene)}catch(e){console.warn('traffic model',kd,e)}}},undefined,e=>{console.warn('traffic model failed',f,e);HIGLB[f]=false})}
+/* STARTUP QUEUE: everything that is not needed to press Start runs here, one small step at a time, while the home screen waits or the
+   story intro plays (Enter / Esc are locked during the intro until it ends). Steps: detailed traffic fetch, cut the city for the river bend,
+   build the day and night shaders, draw once from 4 sides so the GPU holds the city. */
+const BG={i:0,done:false,on:false};
+function bgWarmSide(k){const q=camera.quaternion.clone(),ps=camera.position.clone();camera.position.set(P.x,P.y+2,P.z);camera.rotation.set(0,k*1.5708,0);camera.updateMatrixWorld();try{renderer.render(scene,camera)}finally{camera.position.copy(ps);camera.quaternion.copy(q);camera.updateMatrixWorld()}}
+const BGSTEPS=[()=>loadHiTraffic(),()=>rfSlice(scene),()=>renderer.compile(scene,camera),
+  ()=>{if(rfLightsToggle){const on=(G.night||0)>.02;rfLightsToggle(!on);renderer.compile(scene,camera);rfLightsToggle(on)}},
+  ()=>bgWarmSide(0),()=>bgWarmSide(1),()=>bgWarmSide(2),()=>bgWarmSide(3)];
+function bgNext(){if(BG.i>=BGSTEPS.length){BG.done=true;lockSkip(false);return}
+  try{BGSTEPS[BG.i++]()}catch(e){console.warn('startup step',BG.i,e)}setTimeout(bgNext,60)}
+function bgWarm(){if(!BG.on){BG.on=true;bgNext()}}
+/* on Start: if the story intro is about to play, the player listens while the queue finishes; otherwise finish it now */
+function bgStart(){if(BG.done)return;if(SY.ok&&!SY.intro&&SY.i===0){lockSkip(true);setTimeout(()=>lockSkip(false),30000);bgWarm()}
+  else{BG.on=true;while(BG.i<BGSTEPS.length)try{BGSTEPS[BG.i++]()}catch(e){console.warn('startup step',e)}BG.done=true}}
+function canSkip(){return !G.bgLock}
+function lockSkip(on){G.bgLock=on;document.body.classList.toggle("bgLock",on);swNote(on)}
+/* the little loader: a vehicle driving along a road */
+const SWICON={car:'🚗',bike:'🏍️',cycle:'🚲',auto:'🛺',scooter:'🛵',walk:'🚶',heli:'🚁'};
+function swNote(on,icon,text){const e=$('#swL');if(!e)return;if(on){$('#swI').textContent=icon||'🚗';$('#swT').textContent=text||'Listen to the story · getting the city ready…'}e.hidden=!on}
 function upgradeTraffic(){
   for(const kd in TRHI){if(!trM[kd]||!TR.some(t=>t.kind===kd)||!HIGLB[TRHI[kd].f])continue;try{hiTraffic(kd,TRHI[kd],HIGLB[TRHI[kd].f])}catch(e){console.warn('traffic model',kd,e)}}}
 function hiTraffic(kd,H,root){const n=TR.filter(t=>t.kind===kd).length;root.updateMatrixWorld(true);const by=new Map(),bb=new T.Box3();
@@ -3560,7 +3586,10 @@ function suspTick(dt,W2){const on=(P.mode==='car'||P.mode==='auto')&&P.state==='
   for(const w of W2){const o=w.spin;if(!o||!o.parent)continue;o.getWorldPosition(_sv1);_sv3.copy(_sv1);body.worldToLocal(_sv3);
     const dy=SUS.h-_sv3.z*SUS.p+_sv3.x*SUS.r;_sv2.copy(_sv1);_sv2.y-=dy;o.parent.worldToLocal(_sv1);o.parent.worldToLocal(_sv2);o.position.add(_sv2.sub(_sv1))}}
 // ================= PLAYER =================
-function setMode(m,quiet){if(!MODES[m]||METRO.ride||BUSR.riding)return;if(modeHook(m,quiet))return;
+const MODE_SEEN={};   /* the first time you switch to a ride the model and shaders are set up: show the loader for that moment */
+function setMode(m,quiet){if(quiet||G.phase!=='play'||MODE_SEEN[m]||!MODES[m]||METRO.ride||BUSR.riding){MODE_SEEN[m]=1;return setMode0(m,quiet)}
+  MODE_SEEN[m]=1;swNote(true,SWICON[m],'Getting the '+(MODES[m].label||m).toLowerCase()+' ready…');requestAnimationFrame(()=>requestAnimationFrame(()=>{try{setMode0(m,quiet)}finally{swNote(false)}}))}
+function setMode0(m,quiet){if(!MODES[m]||METRO.ride||BUSR.riding)return;if(modeHook(m,quiet))return;
   if(P.mode==='heli'&&m!=='heli'&&!P.onGround&&!quiet){toast(document.body.classList.contains('touch')?'Land first: tap Land, or hold Down':'Land first: hold Shift');return}P.mode=m;kitRide(m);for(const k of ['car','auto','scooter','bike','cycle','heli'])models[k].visible=k===m;
   {const nb=typeof HMP!=='undefined'&&HMP&&!P.act&&(m==='walk'||!!RIDE_MP[m]);models.human.root.visible=m!=='car'&&m!=='heli'&&!nb;HMP&&(HMP.root.visible=nb)}   /* no one-frame flash of the old body when the mode changes */headSpot.visible=headBeam.visible=m!=='walk'&&m!=='cycle';headSpot.position.set(0,m==='auto'?.9:m==='car'?.7:1,m==='auto'?1.2:m==='scooter'?.7:m==='car'?1.8:1.5);
   const mx2=MODES[m].max;const sp=Math.hypot(P.vx,P.vz);if(sp>mx2){P.vx*=mx2/sp;P.vz*=mx2/sp}
@@ -3746,7 +3775,7 @@ function updateHUD(dt){updateHint();drawBubbles(dt);if(G.cardCls!==!!G.cardOpen)
 G.revealCount=0;
 
 // ================= INPUT =================
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(METRO.ride&&e.code==='Digit3'){if(!e.repeat){METRO.fast=!METRO.fast;metroInfo();toast(METRO.fast?'Train at 3× · press 3 for normal':'Train at normal speed')}return}if(G.scene){e.preventDefault();if(!e.repeat&&['Space','KeyE','Enter','NumpadEnter'].includes(e.code))nextLine();if(e.code==='Escape')endScene();return}if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(keys[e.code])return;keys[e.code]=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(METRO.ride&&e.code==='Digit3'){if(!e.repeat){METRO.fast=!METRO.fast;metroInfo();toast(METRO.fast?'Train at 3× · press 3 for normal':'Train at normal speed')}return}if(G.scene){e.preventDefault();if(!e.repeat&&canSkip()&&['Space','KeyE','Enter','NumpadEnter'].includes(e.code))nextLine();if(e.code==='Escape'&&canSkip())endScene();return}if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(keys[e.code])return;keys[e.code]=true;
   if(G.phase!=='play'){if(e.code==='Enter'&&!$('#go').disabled)start();return}
   if(G.cardOpen){if(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Escape')closeDayCard();return}
   if(G.paused){if(e.code==='Escape')pausePanel(false);return}
@@ -3763,7 +3792,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(METRO
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 let drag=null;
-canvas.addEventListener('pointerdown',e=>{if(G.scene){nextLine();return}if(e.pointerType==='touch')return;drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointerdown',e=>{if(G.scene){if(canSkip())nextLine();return}if(e.pointerType==='touch')return;drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};CAM.lastMouse=G.time;
   if(P.mode==='walk'||CAM.mode===2&&false)CAM.yaw-=dx*.005;else CAM.off-=dx*.005;CAM.pitch=clamp(CAM.pitch+dy*.003,-.15,1.1)});
 canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
@@ -4056,7 +4085,7 @@ if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
    sh.addEventListener('pointerdown',e=>{e.preventDefault();down(e)});sh.addEventListener('pointermove',move);for(const n of ['pointerup','pointercancel'])sh.addEventListener(n,up);
    STEER.swipe={down,move,up}}
   // there is no Use button: a tap on the prompt ("Tap here · ...") does what the prompt says
-  $('#prompt').addEventListener('pointerdown',e=>{e.preventDefault();if(G.scene){nextLine();return}if(nearUse&&['story','estate','talk','job','boat','ashore','bell','scooter','show','food','bus','busride','sit','stand','metro','metroride','busstop','brts'].includes(nearUse.k))useNearby();else if(P.mode!=='walk'||nearParked())enterExit();else useNearby()});
+  $('#prompt').addEventListener('pointerdown',e=>{e.preventDefault();if(G.scene){if(canSkip())nextLine();return}if(nearUse&&['story','estate','talk','job','boat','ashore','bell','scooter','show','food','bus','busride','sit','stand','metro','metroride','busstop','brts'].includes(nearUse.k))useNearby();else if(P.mode!=='walk'||nearParked())enterExit();else useNearby()});
   // the ride picker opens from Menu > Change ride, and a tap anywhere outside it closes it again
   $('#pRide').addEventListener('click',()=>{pausePanel(false);document.body.classList.add('modesOpen')});
   addEventListener('pointerdown',e=>{if(document.body.classList.contains('modesOpen')&&!e.target.closest('#modes'))document.body.classList.remove('modesOpen')},true);
@@ -4107,12 +4136,12 @@ let startCar=0;
 document.querySelectorAll('#pickCar .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pickCar .chip').forEach(c=>c.classList.toggle('on',c===b));startCar=+b.dataset.v;
   startMode='car';document.querySelectorAll('#pickMode .chip').forEach(c=>c.classList.toggle('on',c.dataset.v==='car'));selectCar(startCar,true)});
 $('#go').onclick=start;
-$('#sub').addEventListener('pointerdown',()=>{if(G.scene)nextLine()});$('#sub').style.pointerEvents='auto';
+$('#sub').addEventListener('pointerdown',()=>{if(G.scene&&canSkip())nextLine()});$('#sub').style.pointerEvents='auto';
 $('#fsBtn').onclick=()=>goFullscreen();$('#bFs').onclick=()=>goFullscreen(!isFullscreen());$('#rotOk').onclick=()=>{clearInterval(rotT);document.body.classList.add('portraitOk','portraitKeep')};
 /* portrait choice expires after 5 s: the button goes and the game waits in landscape (browsers allow rotating only after a tap, so the player turns the phone) */
 let rotN=3,rotT=null;$('#rotLand').onclick=()=>{clearInterval(rotT);goFullscreen();document.body.classList.add('portraitOk')};   /* full screen turns it sideways where the phone allows; never leave the player stuck here */if(IS_PHONE&&matchMedia('(orientation:portrait)').matches){const rb=$('#rotLand'),t0=Date.now(),rl=()=>rb.textContent='Play in landscape ('+rotN+')';rl();rotT=setInterval(()=>{rotN=Math.max(0,3-Math.floor((Date.now()-t0)/1000));if(rotN>0)return rl();clearInterval(rotT);rb.click()},250)}
 function start(){if(G.phase==='play')return;initAudio();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();if(IS_PHONE&&CAN_FS)goFullscreen();if(IS_PHONE&&quality==='high')setQuality('low');
-  rfSlice(scene);G.phase='play';{const fd=$('#tourFade');if(fd)fd.remove()}$('#title').classList.add('gone');setTimeout(()=>$('#title').hidden=true,1000);$('#hud').hidden=false;if(isTouch)$('#touch').hidden=false;
+  bgStart();G.phase='play';{const fd=$('#tourFade');if(fd)fd.remove()}$('#title').classList.add('gone');setTimeout(()=>$('#title').hidden=true,1000);$('#hud').hidden=false;if(isTouch)$('#touch').hidden=false;
   setMode(startMode,true);if(startCar)selectCar(startCar,false);CAM.yaw=P.h;G.swoop=2.2;G.fpsN=0;G.fpsT=0;canvas.focus();
   setTimeout(()=>$('#help').classList.add('fade'),14000);esStart();storyBegin();ST.t0=performance.now()}
 function greet(){const h=((G.hourT%24)+24)%24;const g=h<11.5?['Good morning','સુપ્રભાત']:h<16?['Good afternoon','શુભ બપોર']:h<19.5?['Good evening','શુભ સાંજ']:['Night in the gam','શુભ રાત્રિ'];reveal('Singarva · સિંગરવા',g[0],g[1]);
@@ -7364,9 +7393,9 @@ function closeCase(){const c=$('#caseCard');if(c.hidden)return;c.hidden=true;G.c
   else if(SY.phase==='done')reveal('All cases closed','Khabri No. 1','Free roam · Amdavad is yours')}
 $('#cNext').addEventListener('click',closeCase);
 $('#cAgain').addEventListener('click',()=>{$('#caseCard').hidden=true;G.cardOpen=false;newDay()});
-$('#subSkip').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(G.scene)endScene()});
+$('#subSkip').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(G.scene&&canSkip())endScene()});
 // on a phone a tap on the words (or anywhere on the picture) is the next line
-for(const el of [$('#sub'),canvas])el.addEventListener('pointerdown',e=>{if(!isTouch||!G.scene||G.scene.t<.25)return;e.preventDefault();nextLine()});
+for(const el of [$('#sub'),canvas])el.addEventListener('pointerdown',e=>{if(!isTouch||!G.scene||G.scene.t<.25||!canSkip())return;e.preventDefault();nextLine()});
 
 // ================= CRIME BRANCH · SEASONS 2, 3 AND 4 =================
 // After the first three cases the story carries on with long, hard missions of five to nine legs, a checkpoint at every leg:
@@ -7894,12 +7923,8 @@ async function init(){
     // build every material's shader now (renderer.compile covers hidden objects too), so nothing stalls play the first time it shows
     if(IS_PHONE&&quality==='high')setQuality('low');
     applyGfx(false);   /* the saved Graphics settings */
-    await step(.98,'Getting the graphics ready…');try{rfSlice(scene);   /* the city's long meshes are cut for the river bend here, not in the click on Start */
-      renderer.compile(scene,camera);
-      if(rfLightsToggle){const on=(G.night||0)>.02;rfLightsToggle(!on);renderer.compile(scene,camera);rfLightsToggle(on)}   /* the lamp lights' shaders for both day and night, so dusk does not stall */
-      {const q=camera.quaternion.clone(),ps=camera.position.clone();camera.position.set(sx,sy+2,sz);for(let k=0;k<4;k++){camera.rotation.set(0,k*1.5708,0);camera.updateMatrixWorld();renderer.render(scene,camera)}camera.position.copy(ps);camera.quaternion.copy(q);camera.updateMatrixWorld()}   /* draw once from 4 sides so the GPU takes the city's meshes and textures now, not in the first frame after Start */
-    }catch(e){console.warn('shader warm-up',e)}lpBar(1);
-    $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(loadHiTraffic,200);   /* built while the home screen waits; Start only resumes it */
+    lpBar(1);   /* the heavy graphics work now runs in the background (bgWarm), so Start is ready at once */
+    $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(bgWarm,800);   /* built while the home screen waits; Start only resumes it */
     if(/[?&]debug/.test(location.search))window.SG={NAROL,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
@@ -7920,6 +7945,7 @@ if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent=
 else Promise.all([Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json'),fetchJSON('map/narol.json')]),new Promise(r=>loadAssets(r)),new Promise(r=>loadPeople(r))]).then(([[sv,rd,rfd,cd,bt,nr]])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;narolMerge(nr);$('#status').textContent='Getting things ready…';lpBar(.8);setTimeout(init,40)}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
+<div id="swL" hidden role="status"><div class="swRoad"><i id="swI">🚗</i></div><span id="swT"></span></div>
 <nav id="legalNav" aria-label="About and legal"><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></nav>
 <style>#legalNav{position:fixed;left:8px;bottom:6px;z-index:99998;font:11px system-ui,sans-serif}#legalNav a{color:#fff;opacity:.55;text-decoration:none;margin-right:10px}@media(pointer:coarse){#legalNav a:not(:last-child){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}}</style>
 <script src="/live/loader.js"></script>
