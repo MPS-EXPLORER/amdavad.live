@@ -234,8 +234,11 @@
     if (st.gf && H < gh + st.fh * .6) { floors = 0; gh = H; }
     var fh = floors ? (H - gh) / floors : 0, fac = o.facade || st.fac[(R() * st.fac.length) | 0], gf = st.gf ? (o.ground || st.gf[(R() * st.gf.length) | 0]) : null;
     var tint = o.tint === null ? null : lin(o.tint != null ? o.tint : PALETTE[(R() * PALETTE.length) | 0]), X = (ENV.man && ENV.man.buildings) || {}, notint = X.notint || ['fac_brick', 'fac_glass', 'fac_old'], tintgf = X.tintgf || ['gf_house', 'gf_resi'];
+    /* Each building's walls stand 1.5 to 6.5 cm out from its outline, by an amount of its own: two neighbours whose outlines share an
+       edge (rows of shops in the old city) had their street walls in one plane, and the two facades flickered through each other. */
+    var pad = .015 + (Math.abs(hashPts(fp)) % 1009) / 1009 * .05;
     E.forEach(function (e) {
-      var a = e.a, b = e.b, nn = [e.n[0], 0, e.n[1]], big = e.L >= (o.minWall || 5), f = big ? fac : (st.side || fac), y1 = y0 + gh, off = (R() * 4) | 0, voff = (R() * 4) | 0, go = (R() * 8) | 0;
+      var a = [e.a[0] + e.n[0] * pad, e.a[1] + e.n[1] * pad], b = [e.b[0] + e.n[0] * pad, e.b[1] + e.n[1] * pad], nn = [e.n[0], 0, e.n[1]], big = e.L >= (o.minWall || 5), f = big ? fac : (st.side || fac), y1 = y0 + gh, off = (R() * 4) | 0, voff = (R() * 4) | 0, go = (R() * 8) | 0;
       function q(ya, yb) { return [[a[0], ya, a[1]], [b[0], ya, b[1]], [b[0], yb, b[1]], [a[0], yb, a[1]]]; }
       if (gf) {
         if (big) { var ns = Math.max(1, Math.round(e.L / st.sw)); B.poly(gf, q(y0, y1), [[go / 8, 0], [(go + ns) / 8, 0], [(go + ns) / 8, 1], [go / 8, 1]], nn, tintgf.indexOf(gf) >= 0 ? tint : null); }

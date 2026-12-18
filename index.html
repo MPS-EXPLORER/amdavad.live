@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
-<link rel="preload" href="map/singarva.json" as="fetch" crossorigin><link rel="preload" href="map/region.json" as="fetch" crossorigin><link rel="preload" href="map/riverfront.json" as="fetch" crossorigin><link rel="preload" href="map/city.json" as="fetch" crossorigin><link rel="preload" href="map/narol.json" as="fetch" crossorigin><link rel="preload" href="map/sabarmati.json" as="fetch" crossorigin><link rel="preload" href="map/nikol.json" as="fetch" crossorigin><link rel="preload" href="map/naroda.json" as="fetch" crossorigin><link rel="preload" href="map/vastral.json" as="fetch" crossorigin><link rel="preload" href="map/vatva.json" as="fetch" crossorigin><link rel="preload" href="map/btypes.json" as="fetch" crossorigin>
+<link rel="preload" href="map/singarva.json" as="fetch" crossorigin><link rel="preload" href="map/region.json" as="fetch" crossorigin><link rel="preload" href="map/riverfront.json" as="fetch" crossorigin><link rel="preload" href="map/city.json" as="fetch" crossorigin><link rel="preload" href="map/narol.json" as="fetch" crossorigin><link rel="preload" href="map/sabarmati.json" as="fetch" crossorigin><link rel="preload" href="map/bapunagar.json" as="fetch" crossorigin><link rel="preload" href="map/nikol.json" as="fetch" crossorigin><link rel="preload" href="map/naroda.json" as="fetch" crossorigin><link rel="preload" href="map/vastral.json" as="fetch" crossorigin><link rel="preload" href="map/vatva.json" as="fetch" crossorigin><link rel="preload" href="map/btypes.json" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Ahmedabad: one day as an 18-year-old, from the Sabarmati Riverfront to a village on the city's eastern edge. A free 3D game that runs in your browser, on computers, Android phones and iPhones.">
 <meta name="theme-color" content="#07080a">
@@ -737,7 +737,8 @@ body.ios:not(.standalone) #iosHint{display:block}
       Roads, buildings, lakes, metro: © OpenStreetMap contributors (ODbL)<br>
       Some building outlines in the west: Microsoft building footprints (ODbL)<br>
       City buildings: Google Open Buildings v3 (CC BY 4.0)<br>
-      Landmarks, facades, textures: drawn for this game</div>
+      Landmarks, facades, textures: drawn for this game<br>
+      Road and wall surfaces: ambientCG.com (CC0)</div>
   </div>
   <div id="fadeOv"></div>
   <div id="busInfo" class="panel" hidden></div>
@@ -882,6 +883,7 @@ body.ios:not(.standalone) #iosHint{display:block}
         <li><b>Nikol, Naroda, Vastral and Vatva</b> now have real streets and buildings, from Naroda GIDC to the Vatva industrial estate</li>
         <li><b>Season 5 · Teen Dhande:</b> three new cases across the city, from CG Road and Maninagar to Narol and Chandkheda. Stolen phones, highway truck loot and a fake-brand factory, with rewards up to ₹15 lakh</li>
         <li><b>Buy a smartphone:</b> ₹25,000 at Relief Road Mobile Bazaar. Once you own one, the Inspector and your khabris brief you by phone, wherever you are</li>
+        <li><b>Bapunagar</b> is a new part of the city: its real lanes, houses, hospitals and Diamond Market, between the old city and Thakkarbapa Nagar</li>
         <li><b>Sabarmati and Chandkheda</b> now have real streets and buildings, and Narol has its own area</li>
         <li><b>Three new seasons:</b> Hawala Kaka, Wardi ka Daag and the Uttarayan Heist. 17 long missions with a checkpoint at every step: gang bikes that ram you, night stakeouts, timed deliveries, and rewards from ₹2 lakh to ₹10 lakh a case</li>
         <li><b>Buy, rent and invest:</b> look for FOR SALE and TO LET boards in the village and the city. Houses from ₹20 lakh to a ₹4 crore villa, bank loans with a daily EMI, tenants who pay you rent, and shares in shops. Pause → <b>Property</b> keeps the accounts</li>
@@ -1220,7 +1222,7 @@ body.homeOn #title{visibility:hidden}
   THREE.GLTFLoader=class extends G0{constructor(m){super(m);this.setMeshoptDecoder(MeshoptDecoder)}
     parse(d,p,ok,err){return super.parse(d,p,g=>{if(g.scene)g.scene.traverse(o=>{const ge=o.geometry;if(!ge||ge.userData.deq)return;ge.userData.deq=1;
       for(const k in ge.attributes)if(k!=='skinIndex')ge.setAttribute(k,deq(ge.attributes[k]));for(const k in ge.morphAttributes)ge.morphAttributes[k]=ge.morphAttributes[k].map(deq)});ok(g)},err)}}})();</script>
-<script src="assets/env/env.js"></script>
+<script src="assets/env/env.js?v=55c44c77"></script>
 <script src="assets/env/weather.js"></script>
 <script src="vendor/three/examples/js/shaders/CopyShader.js"></script>
 <script src="vendor/three/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -1604,6 +1606,7 @@ function kitDriver(d,node,r){if(!node)return null;let gl,gr;
   else{const c=node.getWorldPosition(new T.Vector3()),n=new T.Vector3(0,1,0).transformDirection(node.matrixWorld);
     if(!r){const b=new T.Box3(),M=new T.Matrix4(),iw=new T.Matrix4().copy(node.matrixWorld).invert();node.traverse(o=>{if(!o.isMesh)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(M.multiplyMatrices(iw,o.matrixWorld)))});
       r=Math.max(b.max.x-b.min.x,b.max.z-b.min.z)/2}
+    r=clamp(r,.14,.22);   /* a real steering wheel. Measured in the wheel part's own units, a scaled part (the SUV's) read nearly 1 m: the grips went 85 cm out, outside the door, and the arm reached through it */
     if(n.z>0)n.negate();   /* the axis towards the driver */
     const up=new T.Vector3(0,1,0).addScaledVector(n,-n.y).normalize(),side=new T.Vector3().crossVectors(n,up).normalize(),rr=r*.97;
     const gp=sx=>node.worldToLocal(c.clone().addScaledVector(side,sx*rr*.87).addScaledVector(up,rr*.48).addScaledVector(n,.08));const a=gp(1),b=gp(-1);
@@ -1806,7 +1809,7 @@ function buildGround(){
     scene.add(new T.Mesh(wg,new T.MeshStandardMaterial({color:C('#8a7f6d'),roughness:.95,side:T.DoubleSide})));
     const ws=new T.Shape();p.forEach((q,i)=>i?ws.lineTo(q[0],-q[1]):ws.moveTo(q[0],-q[1]));ws.closePath();
     const wgeo=new T.ShapeGeometry(ws);wgeo.rotateX(-Math.PI/2);
-    water=new T.Water(wgeo,{textureWidth:IS_PHONE?256:512,textureHeight:IS_PHONE?256:512,waterNormals:waterNormals(),sunDirection:new T.Vector3(0,1,0),sunColor:0xffffff,waterColor:C('#3c5a3a'),distortionScale:.25,fog:true,alpha:1});
+    water=new T.Water(wgeo,{textureWidth:IS_PHONE?256:512,textureHeight:IS_PHONE?256:512,waterNormals:waterNormals(),sunDirection:new T.Vector3(0,1,0),sunColor:0xffffff,waterColor:C('#24557a'),distortionScale:.25,fog:true,alpha:1});
     water.position.y=-.55;water.material.uniforms.size.value=4;scene.add(water);phoneWater(water);
     water.material.uniforms.waterAmb={value:1};
     water.material.fragmentShader=water.material.fragmentShader.replace('uniform vec3 waterColor;','uniform vec3 waterColor;\nuniform float waterAmb;').replace('( vec3( 0.1 ) +','( vec3( 0.1 )*waterAmb +').replace('* waterColor;','* waterColor * waterAmb;');
@@ -1824,16 +1827,21 @@ function buildGround(){
 // ---------- roads ----------
 function buildRoads(){
   roadLadder();const groups={tru:[],asp:[],rcc:[]};
-  for(const r of MAPV.roads)groups[['rcc','asp','tru'][roadRank(r[1])]].push([r[0],r.slice(2),.02+ROADLV.get(r)*ROADST]);
+  for(const r of MAPV.roads)if(!RAB.skipR.has(r))groups[['rcc','asp','tru'][roadRank(r[1])]].push([r[0],r.slice(2),.02+ROADLV.get(r)*ROADST+((Math.round(r[2]*7+r[3]*13)&1)?.001:0)]);   /* 0 or 1 mm of its own (by where it starts): two roads side by side on one level of the ladder, overlapping along a kerb, flickered there. The junction patches lie 2.4 mm and more above. */
   const cv={tru:roadTexCanvas(),asp:streetCanvas(),rcc:rccCanvas()};
   const mats={tru:new T.MeshStandardMaterial({map:tex(cv.tru,[1,1]),roughness:.9,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-16}),
     asp:new T.MeshStandardMaterial({map:tex(cv.asp,[1,1]),roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-12}),
     rcc:new T.MeshStandardMaterial({map:tex(cv.rcc,[1,1]),roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8})};
   for(const k in groups){const pos=[],uv=[],idx=[];let n=0;
     // each road lies at its own level of the road ladder (roadLadder): no road it touches shares that height
-    for(const [w,p,y] of groups[k]){let v=0;for(let i=0;i<p.length-2;i+=2){const x0=p[i],z0=p[i+1],x1=p[i+2],z1=p[i+3],dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);if(L<.1)continue;
-      const ex=dx/L*Math.min(w/2,2),ez=dz/L*Math.min(w/2,2),nx=-dz/L*w/2,nz=dx/L*w/2;
-      pos.push(x0-ex+nx,y,z0-ez+nz,x0-ex-nx,y,z0-ez-nz,x1+ex+nx,y,z1+ez+nz,x1+ex-nx,y,z1+ez-nz);const v1=v+L/16;uv.push(0,v,1,v,0,v1,1,v1);v=v1;idx.push(n,n+2,n+1,n+1,n+2,n+3);n+=4}}
+    // one joined strip per road, mitred at each bend. It used to be one rectangle per piece, each running 2 m on past its
+    // corner: at every bend two of them lay over each other at one height and took turns being drawn (the flicker on the roads).
+    // Only the two ends still reach 2 m out, to close the gap at the junction.
+    for(const [w,p,y] of groups[k]){const Q=[];for(let i=0;i<p.length;i+=2)if(!Q.length||Math.hypot(p[i]-Q[Q.length-1][0],p[i+1]-Q[Q.length-1][1])>=.1)Q.push([p[i],p[i+1]]);if(Q.length<2)continue;
+      const m=Q.length,D=[];for(let i=1;i<m;i++){const dx=Q[i][0]-Q[i-1][0],dz=Q[i][1]-Q[i-1][1],L=Math.hypot(dx,dz);D.push([dx/L,dz/L,L])}
+      let v=0;for(let i=0;i<m;i++){const a=D[Math.max(0,i-1)],b=D[Math.min(m-2,i)];let nx=-(a[1]+b[1]),nz=a[0]+b[0];const nl=Math.hypot(nx,nz)||1;nx/=nl;nz/=nl;
+        const c=Math.max(.5,nx*-b[1]+nz*b[0]),h=w/2/c;let x=Q[i][0],z=Q[i][1];const e=Math.min(w/2,2);if(i===0){x-=b[0]*e;z-=b[1]*e}if(i===m-1){x+=a[0]*e;z+=a[1]*e}   // a mitre, no longer than twice the half width
+        if(i)v+=D[i-1][2]/16;pos.push(x+nx*h,y,z+nz*h,x-nx*h,y,z-nz*h);uv.push(0,v,1,v);if(i)idx.push(n-2,n,n-1,n-1,n,n+1);n+=2}}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
     const m=new T.Mesh(g,mats[k]);m.receiveShadow=true;scene.add(m)}
   // junction patches: bare surface over each crossing, so one road's footpath or edge strip no longer lies across the other
@@ -1841,7 +1849,7 @@ function buildRoads(){
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(o.u,2));g.setIndex(o.i);g.computeVertexNormals();
     const m=new T.Mesh(g,new T.MeshStandardMaterial({map:tex(pc,[1,1]),roughness:mt.roughness,polygonOffset:true,polygonOffsetFactor:mt.polygonOffsetFactor,polygonOffsetUnits:mt.polygonOffsetUnits}));m.receiveShadow=true;scene.add(m)});
   // highway median with planters
-  for(const r of MAPV.roads){if((r[1]!=='tru'&&r[1]!=='mot')||r[0]<20)continue;const p=r.slice(2);
+  for(const r of MAPV.roads){if((r[1]!=='tru'&&r[1]!=='mot')||r[0]<20||RAB.skipR.has(r))continue;const p=r.slice(2);
     for(let i=0;i<p.length-2;i+=2){const x0=p[i],z0=p[i+1],x1=p[i+2],z1=p[i+3],L=Math.hypot(x1-x0,z1-z0);if(L<2)continue;const ry=Math.atan2(x1-x0,z1-z0);
       B.add('conc',new T.BoxGeometry(1.4,.35,L),'#c9c4b6',M4((x0+x1)/2,.17,(z0+z1)/2,0,ry,0));B.add('conc',new T.BoxGeometry(1.1,.08,L),'#5d7a3a',M4((x0+x1)/2,.36,(z0+z1)/2,0,ry,0))}}
 }
@@ -2687,6 +2695,7 @@ function locate(){const x=P.x,z=P.z;
   for(const r of POLYS)if(r.k==='tru'){for(let i=0;i<r.pts.length;i++)if(Math.hypot(r.pts[i][0]-x,r.pts[i][1]-z)<16)return ['Zalod–Ahmedabad Highway','NH 47','ઝાલોદ–અમદાવાદ હાઇવે','hwy']}
   if(Math.hypot(x+10120,z-680)<70)return ['Raipur Darwaja','Old city gate · Khadia','રાયપુર દરવાજા','raipur'];
   if(NAROL){if(Math.hypot(x-NAROL.circle[0],z-NAROL.circle[1])<140)return ['Narol Circle','NH8 flyover · Narol','નારોલ સર્કલ','narolc'];if(x>NAROL.box[0]&&x<-10350&&z>NAROL.box[1]&&z<7900)return ['Narol','Industrial estate · godowns','નારોલ','narolind'];if(Math.hypot(x-NAROL.gam[0],z-NAROL.gam[1])<330)return ['Narol gam','Old village · Narol','નારોલ ગામ','narolg']}
+  if(BAPU){if(Math.hypot(x-BAPU.market[0],z-BAPU.market[1])<90)return ['Diamond Market','Hira bazaar · Bapunagar','ડાયમંડ માર્કેટ','bpdm'];if(Math.hypot(x-BAPU.police[0],z-BAPU.police[1])<45)return ['Bapunagar Police Station','Bapunagar','બાપુનગર પોલીસ સ્ટેશન','bpps']}
   {const lm=landmarkAt(x,z);if(lm)return lm}
   if(RF&&Math.abs(x-RFX)<RF.W.XMAX&&Math.abs(z-RFZ)<RF.W.ZMAX)return RF.locate(x,z,P.y);
   const rg=regionLocate(x,z);if(rg)return rg;
@@ -2711,13 +2720,27 @@ function buildJunctions(list){const C=25,grid=new Map();
   for(const pl of list)for(let i=1;i<pl.pts.length;i++){const a=pl.pts[i-1],b=pl.pts[i],n=Math.max(1,Math.ceil((pl.cum[i]-pl.cum[i-1])/10));let last=null;
     for(let k=0;k<=n;k++){const key=Math.floor((a[0]+(b[0]-a[0])*k/n)/C)*100003+Math.floor((a[1]+(b[1]-a[1])*k/n)/C);if(key===last)continue;last=key;let g=grid.get(key);if(!g)grid.set(key,g=[]);g.push(pl,i)}}
   for(const pl of list){if(pl.L<2)continue;const ends=[[],[]];
-    for(let e=0;e<2;e++){const p=e?pl.pts[pl.pts.length-1]:pl.pts[0],hOut=e?along(pl,pl.L-.5,0)[2]:along(pl,.5,0)[2]+Math.PI,best=new Map(),gx=Math.floor(p[0]/C),gz=Math.floor(p[1]/C);
-      for(let i=gx-1;i<=gx+1;i++)for(let j=gz-1;j<=gz+1;j++){const g=grid.get(i*100003+j);if(!g)continue;
-        for(let n=0;n<g.length;n+=2){const q=g[n],si=g[n+1];if(q===pl)continue;const a=q.pts[si-1],b=q.pts[si],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1,t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L2,0,1),d=Math.hypot(a[0]+dx*t-p[0],a[1]+dz*t-p[1]);
-          if(d>3)continue;const o=best.get(q);if(!o||d<o.d)best.set(q,{d,s:q.cum[si-1]+t*(q.cum[si]-q.cum[si-1])})}}
-      // every way out of the junction except straight back the way you came
-      for(const [q,{s}] of best)for(const dir of [1,-1]){const room=dir>0?q.L-s:s;if(room<12)continue;const ang=Math.abs(wrapA(along(q,s+dir*1.5,0)[2]+(dir>0?0:Math.PI)-hOut));if(ang<2.3)ends[e].push({pl:q,s,dir,ang,room})}}
+    for(let e=0;e<2;e++){const p=e?pl.pts[pl.pts.length-1]:pl.pts[0],hOut=e?along(pl,pl.L-.5,0)[2]:along(pl,.5,0)[2]+Math.PI,gx=Math.floor(p[0]/C),gz=Math.floor(p[1]/C),fx=Math.sin(hOut),fz=Math.cos(hOut);
+      // The map leaves gaps: a fifth of all road ends stopped 3 to 30 m short of the road they run on into, and with nothing within 3 m
+      // every vehicle U-turned there in the middle of the street. With no way out at 3 m, the end looks up to 18 m ahead for a road
+      // that carries on (within 70 degrees of straight); the turn curve (startJunction) drives across the gap.
+      for(const [maxD,maxA] of [[3,2.3],[18,1.2],[35,.7]]){if(ends[e].length)break;   /* and up to 35 m where it runs on nearly straight */const best=new Map();
+        const rg=maxD>20?2:1;for(let i=gx-rg;i<=gx+rg;i++)for(let j=gz-rg;j<=gz+rg;j++){const g=grid.get(i*100003+j);if(!g)continue;
+          for(let n=0;n<g.length;n+=2){const q=g[n],si=g[n+1];if(q===pl)continue;const a=q.pts[si-1],b=q.pts[si],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1,t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dz)/L2,0,1),cx=a[0]+dx*t,cz=a[1]+dz*t,d=Math.hypot(cx-p[0],cz-p[1]);
+            if(d>maxD||(d>3&&(cx-p[0])*fx+(cz-p[1])*fz<d*.5))continue;const o=best.get(q);if(!o||d<o.d)best.set(q,{d,s:q.cum[si-1]+t*(q.cum[si]-q.cum[si-1])})}}   /* past 3 m: only a road ahead */
+        // every way out of the junction except straight back the way you came
+        for(const [q,{s}] of best)for(const dir of [1,-1]){const room=dir>0?q.L-s:s;if(room<12)continue;const ang=Math.abs(wrapA(along(q,s+dir*1.5,0)[2]+(dir>0?0:Math.PI)-hOut));if(ang<maxA)ends[e].push({pl:q,s,dir,ang,room})}}}
     JN.set(pl,ends)}}
+// Anything in front, on any road: the vehicles and city buses near the camera (G.vhG, 8 m cells; each keeps its own live wx, wz, wfx,
+// wfz, len, hw). Queueing only knew the one ahead on the same road and the same way, so traffic crossing a junction, and the buses
+// (their own system), drove through each other. Returns the free gap to the nearest one ahead in my path, or Infinity. When two
+// are each in the other's path (nose to side in a junction), only the one with the lower pri waits, so they cannot both stop.
+function gapAhead(me,x,z,fx,fz,len,hw){const M=G.vhG;if(!M)return Infinity;if(me.pri===undefined)me.pri=rnd();const hx=x+fx*(len/2+6),hz=z+fz*(len/2+6),gx=Math.floor(hx/8),gz=Math.floor(hz/8);let best=Infinity;
+  for(let i=gx-1;i<=gx+1;i++)for(let j=gz-1;j<=gz+1;j++)for(const o of M.get(i*100003+j)||[]){if(o===me||o.wx===undefined)continue;if(o.pl&&me.pl&&o.pl===me.pl&&!me.tx&&!o.tx)continue;   /* the same road: queueing handles it */
+    const ex=o.wx-x,ez=o.wz-z,a=ex*fx+ez*fz,reach=(len+o.len)/2+4;if(a<=0||a>reach+6||Math.abs(ex*fz-ez*fx)>hw+o.hw+.3)continue;
+    const b=-ex*o.wfx-ez*o.wfz;if(b>0&&Math.abs(-ex*o.wfz+ez*o.wfx)<o.hw+hw+.3&&me.pri<o.pri)continue;   /* each in the other's way: the lower pri goes on */
+    best=Math.min(best,a-(len+o.len)/2)}
+  return best}
 // pick a way out: straight on is likeliest; trucks and buses keep off short lanes. null means a dead end, so U-turn
 // Autorickshaws are not allowed on the Sabarmati Riverfront roads. Those are the two 'Riverfront Road' lines the
 // riverfront adds to the traffic network (east and west bank), plus any road running inside that corridor.
@@ -2747,7 +2770,11 @@ function updateWorld(dt){const t=G.time;updateLandmarks(dt);zooTick();updateCity
   // queueing: a few times a second each vehicle learns who is directly ahead of it on the same road and direction, then holds a gap instead of driving through it
   const TK={};for(const k in trM)TK[k]=0;const TDRAW2=(IS_PHONE?260:700)**2,ccx=camera.position.x,ccz=camera.position.z;
   G.qT=(G.qT||0)-dt;if(G.qT<0){G.qT=.3;const ln=new Map();for(const tr of TR){let a=ln.get(tr.pl);if(!a){a=[[],[]];ln.set(tr.pl,a)}a[tr.dir>0?0:1].push(tr)}
-    for(const a of ln.values())for(let d=0;d<2;d++){const L=a[d];L.sort((p,q)=>d?p.s-q.s:q.s-p.s);for(let i=0;i<L.length;i++)L[i].lead=i?L[i-1]:null}}
+    for(const a of ln.values())for(let d=0;d<2;d++){const L=a[d];L.sort((p,q)=>d?p.s-q.s:q.s-p.s);for(let i=0;i<L.length;i++)L[i].lead=i?L[i-1]:null}
+    // civic sense needs to know who is where: walkers near the camera in 8 m cells (drivers stop for them), vehicles likewise (walkers make way)
+    G.lnMap=ln;const wg=new Map(),vg=new Map(),cell=(M,x,z,o)=>{const k=Math.floor(x/8)*100003+Math.floor(z/8);let a=M.get(k);if(!a)M.set(k,a=[]);a.push(o)};
+    for(const p of PED){if(p.pl.prom||p.hide||(p.mst&&p.lv==='plat')||p.x===undefined||(p.x-ccx)**2+(p.z-ccz)**2>420*420)continue;cell(wg,p.x,p.z,p)}
+    for(const tr of TR){if(tr.wx===undefined||(tr.wx-ccx)**2+(tr.wz-ccz)**2>420*420)continue;cell(vg,tr.wx,tr.wz,tr)}for(const b of BUSR.buses){if(b.wx===undefined||(b.wx-ccx)**2+(b.wz-ccz)**2>420*420)continue;cell(vg,b.wx,b.wz,b)}G.wkG=wg;G.vhG=vg}
   for(const tr of TR){if(tr.reg){tr.chk-=dt;if(tr.chk<0){tr.chk=1.2;const q=along(tr.pl,tr.s,0,_AL);if(Math.hypot(q[0]-P.x,q[1]-P.z)>1100)respawnNear(tr)}}let v=tr.v0,x,z,ry,tdx=0,tdz=0;const ut=tr.ut,tx=tr.tx;
     // a U-turn in progress follows half an ellipse: across the road by the lane offset, forward by the turn reach
     if(ut){const c=Math.cos(ut.th),s=Math.sin(ut.th);x=ut.cx+ut.o*c*ut.sx+ut.R*s*ut.fx;z=ut.cz+ut.o*c*ut.sz+ut.R*s*ut.fz;ry=Math.atan2(-ut.o*s*ut.sx+ut.R*c*ut.fx,-ut.o*s*ut.sz+ut.R*c*ut.fz)}
@@ -2763,7 +2790,25 @@ function updateWorld(dt){const t=G.time;updateLandmarks(dt);zooTick();updateCity
       const toEnd=tr.dir>0?tr.pl.L-tr.s:tr.s;if(tr.nx===undefined&&toEnd<60)tr.nx=pickExit(tr);const nx=tr.nx;
       if(nx)v=Math.min(v,nx.vt+Math.max(0,toEnd-nx.d0)*.5);else v=Math.min(v,(UTV[tr.kind]||3)+Math.max(0,toEnd-(UTR[tr.kind]||5))*.5)
       // a red (or an amber it can still stop for) holds the vehicle at the stop line, 9 m before the junction
-      const sa=SIG.arm.get(tr.pl),arm=sa&&sa[tr.dir>0?1:0];if(arm){const ss=sigState(arm);if(ss!=='g'&&toEnd>6&&!(ss==='a'&&toEnd<16)){v=Math.min(v,Math.max(0,toEnd-9)*.6);held=true}}}
+      const sa=SIG.arm.get(tr.pl),arm=sa&&sa[tr.dir>0?1:0];if(arm){const ss=sigState(arm);if(ss!=='g'&&toEnd>6&&!(ss==='a'&&toEnd<16)){v=Math.min(v,Math.max(0,toEnd-9)*.6);held=true}}
+      const ml=SIG.mid&&SIG.mid.get(tr.pl);if(ml)for(const m of ml){if(m.dir!==tr.dir)continue;const d=(m.s-tr.s)*tr.dir;if(d<=6||d>=60)continue;   /* a signal mid-road, where a main road runs through a junction */
+        const ss=sigState(m.arm);if(ss!=='g'&&!(ss==='a'&&d<16)){v=Math.min(v,Math.max(0,d-9)*.6);held=true}}
+      // Civic sense. 30 km/h in the lanes where people live. At a roundabout, give way to traffic already going round; at any
+      // junction, do not drive in unless there is room on the far side (keep the box clear). Either wait gives up after 6 s, so two
+      // polite drivers never wait for each other for ever.
+      if(tr.pl.k==='res'||tr.pl.k==='liv'||tr.pl.k==='ser')v=Math.min(v,8.3);
+      if(nx&&toEnd<nx.d0+14&&G.lnMap){const Lq=G.lnMap.get(nx.pl),q=Lq&&Lq[nx.dir>0?0:1];let wait=false;
+        if(q)for(const o of q){if(o===tr)continue;const before=(nx.s-o.s)*nx.dir;   /* how far o is short of where we join */
+          if((nx.pl.rab&&!tr.pl.rab&&before>-4&&before<16)||(before<=0&&-before<tr.len+4&&o.v<1)){wait=true;break}}
+        if(wait){tr.gw=(tr.gw||0)+dt;if(tr.gw<6){v=Math.min(v,Math.max(0,toEnd-nx.d0-1.5)*.7);held=true}}else tr.gw=0}}
+    // people on the road in front: slow down and stop for them, whatever the road
+    if(G.wkG&&(x-ccx)**2+(z-ccz)**2<160000){const hx=x+fx*(tr.len/2+4),hz=z+fz*(tr.len/2+4),gx=Math.floor(hx/8),gz=Math.floor(hz/8);let pa=1e9;
+      for(let i=gx-1;i<=gx+1;i++)for(let j=gz-1;j<=gz+1;j++)for(const p of G.wkG.get(i*100003+j)||[]){const ex=p.x-x,ez=p.z-z,a=ex*fx+ez*fz;
+        if(a>0&&a<tr.len/2+8&&Math.abs(ex*fz-ez*fx)<hw+.6)pa=Math.min(pa,a)}
+      if(pa<1e9){tr.pw=(tr.pw||0)+dt;if(tr.pw<8){v=Math.min(v,Math.max(0,pa-tr.len/2-2)*.9);held=true}}else tr.pw=0}   /* one who will not move is passed slowly after 8 s */
+    // and anything else in the way: traffic from a cross road in a junction, a city bus
+    if(!(tr.ghost>G.time)&&(x-ccx)**2+(z-ccz)**2<160000){const gp=gapAhead(tr,x,z,fx,fz,tr.len,hw);if(gp<10)v=Math.min(v,Math.max(0,gp-1.5)*1.2)}
+    tr.wx=x;tr.wz=z;tr.wfx=fx;tr.wfz=fz;tr.hw=hw;
     tr.v=lerp(tr.v,v,damp(2,dt));
     // gridlock: queues round a loop, or nose to nose in a junction, used to wait for each other for ever. Twelve seconds
     // stopped (not for a signal or for Raju): out of sight it is taken off and put back elsewhere, in sight it moves on
@@ -2779,16 +2824,21 @@ function updateWorld(dt){const t=G.time;updateLandmarks(dt);zooTick();updateCity
     if(G.phase==='play'&&P.state==='ok'&&P.y<2.5&&Math.abs(lv)<tr.len/2+3&&Math.abs(lu)<hw+3)hitVehicle(x,z,fx,fz,hw,tr.len/2,tr.v)}
   for(const kd in trM){const n=TK[kd]||0;for(const m of trM[kd]){m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
   // villagers
-  PED.forEach((p,i)=>{if(p.stop>0)p.stop-=dt;else p.s+=p.dir*p.v*dt;if(p.s>p.pl.L||p.s<0){p.dir*=-1;p.s=clamp(p.s,0,p.pl.L)}if(rnd()<.0008)p.stop=rr(2,8);
+  PED.forEach((p,i)=>{if(p.mst)return;if(p.stop>0)p.stop-=dt;else p.s+=p.dir*p.v*dt;if(p.s>p.pl.L||p.s<0){p.dir*=-1;p.s=clamp(p.s,0,p.pl.L)}if(rnd()<.0008)p.stop=rr(2,8);
     const q=along(p.pl,p.s,p.off,_AL);let x=q[0],z=q[1],hd=q[2];const dx=P.x-x,dz=P.z-z;if(p.off0===undefined)p.off0=p.off;
     // keep to the left, as in India: walkers going opposite ways on one path no longer meet head-on and pass through each other
-    const home=p.off0+(p.dir>0?-.45:.45);
-    if(dx*dx+dz*dz<6.8){const lat=-dx*Math.cos(hd)+dz*Math.sin(hd);p.off=clamp(p.off-(lat>=0?1:-1)*2.4*dt,home-1.6,home+1.6)}else if(Math.abs(p.off-home)>.01)p.off+=clamp(home-p.off,-.5*dt,.5*dt);if(p.stop<=0)p.ph+=dt*p.v*4.6;
+    let home=p.off0+(p.dir>0?-.45:.45);
+    // civic sense: one walking in the carriageway steps to its edge while a vehicle comes up (from either way), then drifts back
+    if(G.vhG&&!p.pl.prom&&Math.abs(p.off0)<p.pl.w/2+.4&&(p.vk=(p.vk||0)-1)<0){p.vk=6;const gx=Math.floor(x/8),gz=Math.floor(z/8);let near=false;
+      for(let i=gx-2;i<=gx+2&&!near;i++)for(let j=gz-2;j<=gz+2&&!near;j++)for(const t of G.vhG.get(i*100003+j)||[]){const ex=x-t.wx,ez=z-t.wz,a=ex*t.wfx+ez*t.wfz;if(a>-3&&a<18&&Math.abs(ex*t.wfz-ez*t.wfx)<3.2){near=true;break}}
+      if(near)p.edge=G.time+2.5}
+    const edging=p.edge>G.time;if(edging)home=(p.off0<0?-1:1)*(p.pl.w/2+.45);
+    if(dx*dx+dz*dz<6.8){const lat=-dx*Math.cos(hd)+dz*Math.sin(hd);p.off=clamp(p.off-(lat>=0?1:-1)*2.4*dt,home-1.6,home+1.6)}else if(Math.abs(p.off-home)>.01)p.off+=clamp(home-p.off,-(edging?1.4:.5)*dt,(edging?1.4:.5)*dt);if(p.stop<=0)p.ph+=dt*p.v*4.6;
     // Raju is solid to them too: on foot he is eased back out of a villager instead of walking through them
     {const d2=dx*dx+dz*dz;if(P.mode==='walk'&&d2<.36&&d2>1e-6&&!G.scene){const d=Math.sqrt(d2),k=(.6-d)*.6;P.x+=dx/d*k;P.z+=dz/d*k}}
     p.x=x;p.z=z;p.hd=p.dir>0?hd:hd+Math.PI;pedBump(p,dx,dz)});
   // villagers near Raju who end up shoulder to shoulder on the same path (one overtaking another) ease apart sideways
-  {const near=[];for(const p of PED){const ex=p.x-P.x,ez=p.z-P.z;if(ex*ex+ez*ez<3600)near.push(p)}
+  {const near=[];for(const p of PED){if(p.mst)continue;const ex=p.x-P.x,ez=p.z-P.z;if(ex*ex+ez*ez<3600)near.push(p)}
    for(let i=0;i<near.length;i++){const a=near[i];for(let j=i+1;j<near.length;j++){const b=near[j];if(a.pl!==b.pl)continue;
      const ex=b.x-a.x,ez=b.z-a.z,e2=ex*ex+ez*ez;if(e2>.72)continue;const push=(.85-Math.sqrt(e2))*1.6*dt,sg=a.off>=b.off?1:-1;
      a.off=clamp(a.off+sg*push,a.off0-1.8,a.off0+1.8);b.off=clamp(b.off-sg*push,b.off0-1.8,b.off0+1.8)}}}
@@ -2826,9 +2876,11 @@ function buildVillage(){PONDS=MAPV.ponds.map(p=>{const a=[];for(let i=0;i<p.leng
 // The kit's trees, street lamps, traffic-light masts, dressed buildings, moving lake water and its sky with weather replace the
 // game's lollipop trees, plain poles, box buildings, still water and old sky. ?nokit in the address (or the kit's files missing)
 // builds everything the old way.
+/* lake water: blue, and only half a mirror. The kit's own (dark green, roughness .12, full sky reflection) mirrored the pale hazy sky and read as white */
+const WATER_BLUE={color:'#2f7fb4',roughness:.34,envMapIntensity:.42,ripple:.3};
 const KIT={on:false,sky:null,cells:[],cellT:0,stamp:'',stampT:-9,wetMats:[],wet:0};
 function loadKit(done){if(typeof ENV==='undefined'||/[?&]nokit\b/.test(location.search)){done();return}
-  ENV.load('assets/env/',{tone:.78,anisotropy:ANISO}).then(()=>{KIT.on=true;done()},e=>{console.warn('environment kit did not load',e);done()})}
+  ENV.load('assets/env/',{tone:.78,anisotropy:ANISO,water:WATER_BLUE}).then(()=>{KIT.on=true;done()},e=>{console.warn('environment kit did not load',e);done()})}
 function hull2(P){if(P.length<3)return P.slice();const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
   for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
   for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
@@ -3050,12 +3102,23 @@ function buildPoles(){const wires=[];
   lampPools=inst(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:C('#ffbf70'),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}),LAMPS.length,{receive:false,layer:1});
   LAMPS.forEach((l,i)=>setI(lampPools,i,l.x+l.ax,.06,l.z+l.az,0,16,1,16))}
 
+// A flat (y = 0) triangle mesh with no edge longer than maxL: each triangle's longest edge is halved until it fits. uv = (x, -z), as
+// ShapeGeometry gives before it is laid flat.
+function splitLong(g0,maxL){const g=g0.index?g0.toNonIndexed():g0,p=g.attributes.position.array,st=[],out=[];for(let i=0;i<p.length;i+=9)st.push(Array.from(p.subarray(i,i+9)));
+  const v=(t,k)=>[t[k],t[k+1],t[k+2]];
+  while(st.length){const t=st.pop(),d=(a,b)=>Math.hypot(t[a]-t[b],t[a+2]-t[b+2]),l0=d(0,3),l1=d(3,6),l2=d(6,0),mx=Math.max(l0,l1,l2);if(mx<=maxL){out.push(...t);continue}
+    const [A,B,C]=mx===l0?[0,3,6]:mx===l1?[3,6,0]:[6,0,3],M=[(t[A]+t[B])/2,(t[A+1]+t[B+1])/2,(t[A+2]+t[B+2])/2];st.push([...v(t,A),...M,...v(t,C)],[...M,...v(t,B),...v(t,C)])}
+  const ng=new T.BufferGeometry(),uv=new Float32Array(out.length/3*2),nm=new Float32Array(out.length);for(let i=0,j=0;i<out.length;i+=3,j+=2){uv[j]=out[i];uv[j+1]=-out[i+2];nm[i+1]=1}
+  ng.setAttribute('position',new T.Float32BufferAttribute(out,3));ng.setAttribute('uv',new T.BufferAttribute(uv,2));ng.setAttribute('normal',new T.BufferAttribute(nm,3));return ng}
 // talav with sloped stone-pitched banks, brick walking track and parapet (Google Maps photos)
 function buildGround(){
   const S=new T.Shape();const E=W.XMAX+400,Ew=W.XMIN-400;S.moveTo(Ew,-E);S.lineTo(E,-E);S.lineTo(E,E);S.lineTo(Ew,E);S.closePath();
   for(const p of PONDS){const h=new T.Path();p.forEach((q,i)=>i?h.lineTo(q[0],-q[1]):h.moveTo(q[0],-q[1]));h.closePath();S.holes.push(h)}
   if(RF){const x0=RFX-1600,x1=RFX+1600,z0=RFZ-RF.ZL-600,z1=RFZ+RF.ZL+600,h=new T.Path();h.moveTo(x0,-z0);h.lineTo(x0,-z1);h.lineTo(x1,-z1);h.lineTo(x1,-z0);h.closePath();S.holes.push(h)}
-  const g=new T.ShapeGeometry(S);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,new T.MeshStandardMaterial({map:tex(soilCanvas(),[1/16,1/16]),roughness:1}));m.receiveShadow=true;scene.add(m);
+  // The ground is 32 km across with holes cut in it, and triangulating that made slivers kilometres long. A GPU cannot carry depth
+  // precisely across a triangle that size, so the ground came up through the roads 2 cm above it (they flickered as you drove). Every
+  // edge longer than 200 m is now split, and the ground sits a little back in depth, so whatever lies on it always wins.
+  const g=splitLong(new T.ShapeGeometry(S).rotateX(-Math.PI/2),200);const m=new T.Mesh(g,new T.MeshStandardMaterial({map:tex(soilCanvas(),[1/16,1/16]),roughness:1,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:4}));m.receiveShadow=true;scene.add(m);
   const stone=new T.TextureLoader().load('assets/singarva/tex/stone_pitch.jpg');stone.wrapS=stone.wrapT=T.RepeatWrapping;stone.encoding=T.sRGBEncoding;
   const brick=new T.TextureLoader().load('assets/singarva/tex/brick_paving.jpg');brick.wrapS=brick.wrapT=T.RepeatWrapping;brick.encoding=T.sRGBEncoding;
   for(const p of PONDS){let cx=0,cz=0;p.forEach(q=>{cx+=q[0];cz+=q[1]});cx/=p.length;cz/=p.length;
@@ -3066,7 +3129,7 @@ function buildGround(){
     const wg=new T.BufferGeometry();wg.setAttribute('position',new T.Float32BufferAttribute(pos,3));wg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));wg.setIndex(idx);wg.computeVertexNormals();
     const bank=new T.Mesh(wg,new T.MeshStandardMaterial({map:stone,roughness:.95,side:T.DoubleSide}));bank.receiveShadow=true;scene.add(bank);
     const ws=new T.Shape();p.forEach((q,i)=>i?ws.lineTo(q[0],-q[1]):ws.moveTo(q[0],-q[1]));ws.closePath();const wgeo=new T.ShapeGeometry(ws);wgeo.rotateX(-Math.PI/2);
-    water=new T.Water(wgeo,{textureWidth:IS_PHONE?256:512,textureHeight:IS_PHONE?256:512,waterNormals:waterNormals(),sunDirection:new T.Vector3(0,1,0),sunColor:0xffffff,waterColor:C('#2f4a3a'),distortionScale:.25,fog:true,alpha:1});
+    water=new T.Water(wgeo,{textureWidth:IS_PHONE?256:512,textureHeight:IS_PHONE?256:512,waterNormals:waterNormals(),sunDirection:new T.Vector3(0,1,0),sunColor:0xffffff,waterColor:C('#24557a'),distortionScale:.25,fog:true,alpha:1});
     water.position.y=-2.9;water.material.uniforms.size.value=4;scene.add(water);phoneWater(water);
     water.material.uniforms.waterAmb={value:1};
     water.material.fragmentShader=water.material.fragmentShader.replace('uniform vec3 waterColor;','uniform vec3 waterColor;\nuniform float waterAmb;').replace('( vec3( 0.1 ) +','( vec3( 0.1 )*waterAmb +').replace('* waterColor;','* waterColor * waterAmb;');
@@ -3376,8 +3439,8 @@ const BLOB_SIZE={walk:[1.5,1.7],cycle:[1.4,2.6],bike:[1.4,2.9],scooter:[1.4,2.6]
 function updateBlobs(){
   // contact blobs for the people close enough to see the seam on (kept here, in the blob code's own scope)
   try{if(!pedBlobs)pedBlobs=inst(BLOB_GEO,blobMatPed,BLOB_PED_N,{receive:false});
-    let nb=0;if(G.phase==='play')for(const p of PED){if(nb>=BLOB_PED_N)break;
-      if(p.rig||p.d2<45*45)setI(pedBlobs,nb++,p.x,(p.y||0)+.04,p.z,p.hd,1.45*p.sc,1,1.65*p.sc)}
+    let nb=0;if(G.phase==='play')for(const p of PED){if(nb>=BLOB_PED_N)break;if(p.hide)continue;
+      if(p.rig||p.d2<45*45)setI(pedBlobs,nb++,p.x,p.y?p.y+.04:Math.max(.04,roadTop(p.x,p.z)+.015),p.z,p.hd,1.45*p.sc,1,1.65*p.sc)}   /* above the road under them: inside a raised road it flickered */
     pedBlobs.count=nb;pedBlobs.instanceMatrix.needsUpdate=true}catch(e){}
   const e=Math.max(0,sunDir.y);                      // sine of the sun's elevation, 0 at the horizon
   const day=Math.min(1,Math.max(0,(e-.02)/.35));
@@ -3391,7 +3454,7 @@ function updateBlobs(){
   const gy=(P.gy===undefined?P.y:P.gy),air=Math.max(0,P.y-gy);
   const sz=BLOB_SIZE[P.mode]||BLOB_SIZE.walk,shrink=Math.max(.45,1-air*.1);
   playerBlob.visible=air<7;
-  playerBlob.position.set(P.x,gy+.04,P.z);
+  playerBlob.position.set(P.x,gy>.5?gy+.04:Math.max(gy+.04,roadTop(P.x,P.z)+.015),P.z);   /* on a road: just above its surface (up to 19 cm up), not inside it */
   playerBlob.rotation.y=P.h;
   playerBlob.scale.set(sz[0]*shrink,1,sz[1]*shrink);
   blobMatP.opacity=op*Math.max(0,1-air*.12);
@@ -3786,6 +3849,17 @@ function splash(){ST.splash++;P.state='splash';P.stT=1.8;for(let i=0;i<220;i++){
 // ================= CAMERA =================
 // scratch vectors for the camera (it ran every frame making new ones)
 const _CT=new T.Vector3(),_CD=new T.Vector3(),_CV=new T.Vector3();
+// The near plane moves out when nothing is close to the camera. The depth buffer's precision at a distance grows with the near
+// distance, and at 0.5 m two walls a few centimetres apart 150 m off (neighbouring houses whose outlines overlap, Shahpur) took
+// turns being drawn. Up to 1.5 m, and never more than 0.3 of the way to the player, so neither he nor his ride is cut; any wall
+// within reach of the camera (old-city lanes, inside a thana) brings it back in. Riding the metro, inside the car: always 0.5.
+const CNEAR={t:0,n:.5};
+function camNear(dt){CNEAR.t-=dt;if(CNEAR.t<=0){CNEAR.t=.2;let n=.5;
+    if(!METRO.ride&&!G.fixCam&&!G.scene){const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,dP=Math.hypot(cx-P.x,cy-(P.y+1.4),cz-P.z);let w=Math.min(1.5,dP*.3);
+      if(w>.55)for(const r of [w+.4,(w+.4)*.55]){let hit=false;for(let k=0;k<8&&!hit;k++){const a=k*Math.PI/4;try{if(probe(cx+Math.sin(a)*r,cz+Math.cos(a)*r,cy-.1,0).blocked)hit=true}catch(e){hit=true}}if(hit)w=Math.min(w,r*.45)}
+      n=Math.max(.5,w)}
+    CNEAR.n=n}
+  if(Math.abs(camera.near-CNEAR.n)>.01){camera.near=CNEAR.n;camera.updateProjectionMatrix()}}
 function updateCamera(dt){if(G.fixCam){const f=G.fixCam;camera.position.set(f[0],f[1],f[2]);camera.lookAt(f[3],f[4],f[5]);camera.fov=f[6]||50;camera.updateProjectionMatrix();return}   /* debug only: a fixed camera for stills */
   const m=MODES[P.mode],sp=Math.hypot(P.vx,P.vz);
   if(G.phase==='title'){const sh=titleShots();if(sh.length){const D=8,k=Math.floor(G.time/D)%sh.length,f=(G.time%D)/D,e=f*f*(3-2*f),[a,b,l]=sh[k];   /* home screen: a slow loop past the city's sights, one shot each 8 s */
@@ -4262,7 +4336,7 @@ if(FPS_CAP&&now-last<FT_TARGET*.75)return;const cpu0=performance.now();renderer.
       else if(G.arSlow>2.5&&PRX>lo+.01){PRX=Math.max(lo,PRX-.1);renderer.setPixelRatio(PRX);composer.setPixelRatio(PRX);onResize();G.arSlow=0;G.arFast=0}
       else if(G.arFast>6&&PRX<top-.01){PRX=Math.min(top,PRX+.1);renderer.setPixelRatio(PRX);composer.setPixelRatio(PRX);onResize();G.arFast=0}}}}
   else{player.position.set(P.x,P.y,P.z);player.rotation.y=P.h}
-  if(!G.paused){updateWorld(dt);updateCamera(dt)}updateBlobs();updateAudio(dt);kitFrame(dt);
+  if(!G.paused){updateWorld(dt);updateCamera(dt);camNear(dt)}updateBlobs();updateAudio(dt);kitFrame(dt);
   sky.position.copy(camera.position);stars.position.copy(camera.position);moonSpr.position.copy(camera.position).addScaledVector(moonDir,11000);
   sun.target.position.set(P.x,P.y,P.z);sun.position.copy(sun.target.position).addScaledVector(sunDir,350);
   GU.uTime.value=G.time;
@@ -4465,7 +4539,7 @@ function buildRealRoads(stC){
     for(let i=1;i<H.length-1;i++)ji.push(b0,b0+i+1,b0+i)}   /* a fan, wound to face up */
   if(jn){const pc=mk(80,512);pc.getContext('2d').drawImage(stC,42,0,80,512,0,0,80,512);   /* a strip of the street texture's bare asphalt */
     const jg=new T.BufferGeometry();jg.setAttribute('position',new T.Float32BufferAttribute(jp,3));jg.setAttribute('uv',new T.Float32BufferAttribute(ju,2));jg.setIndex(ji);jg.computeVertexNormals();
-    const jm=new T.Mesh(jg,new T.MeshStandardMaterial({map:tex(pc,[1,1]),roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-12}));jm.receiveShadow=true;scene.add(jm);KIT.wetMats.push(jm.material)}
+    const jm=new T.Mesh(jg,new T.MeshStandardMaterial({map:tex(pc,[1,1]),roughness:.92,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-20}));   /* a stronger pull than the streets under it: the patch lies only a fraction of a millimetre above them, too little for the depth buffer beyond a few tens of metres (it flickered at Navrangpura) */jm.receiveShadow=true;scene.add(jm);KIT.wetMats.push(jm.material)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=new T.Mesh(g,new T.MeshStandardMaterial({map:tex(stC,[1,1]),roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-12}));m.receiveShadow=true;scene.add(m);KIT.wetMats.push(m.material);   /* rain wets it (kitFrame) */
   const gm=kitGround(new T.MeshStandardMaterial({map:tex(grassCanvas(),[1/8,1/8]),roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}),0);
@@ -5186,7 +5260,7 @@ function zooPlace(root){const mats={},rnd=mulberry(4242),BIRD=/^(peacock|peahen|
 function buildKankaria(x,z){const g=new T.Group(),bd=new Builder(),R=370,isl=58,cw=5,SIDES=34;KANK={x,z,R,isl,cw};
   const poly=[];for(let i=0;i<SIDES;i++){const a=i/SIDES*Math.PI*2;poly.push([Math.cos(a)*R,Math.sin(a)*R])}
   const ws=new T.Shape();poly.forEach((q,i)=>i?ws.lineTo(q[0],-q[1]):ws.moveTo(q[0],-q[1]));const hole=new T.Path();for(let i=0;i<=36;i++){const a=i/36*Math.PI*2;i?hole.lineTo(Math.cos(a)*isl,Math.sin(a)*isl):hole.moveTo(isl,0)}ws.holes.push(hole);
-  const wg=new T.ShapeGeometry(ws);wg.rotateX(-Math.PI/2);const water=new T.Mesh(wg,new T.MeshStandardMaterial({color:C('#3b6f86'),roughness:.12,metalness:.35}));water.position.set(x,.05,z);water.receiveShadow=true;g.add(water);   /* just above the flat ground, which has no hole for it */
+  const wg=new T.ShapeGeometry(ws);wg.rotateX(-Math.PI/2);const water=new T.Mesh(wg,new T.MeshStandardMaterial({color:C('#2f7fb4'),roughness:.32,metalness:0,envMapIntensity:.45}));   /* blue: metal .35 and roughness .12 mirrored the pale sky as white */water.position.set(x,.05,z);water.receiveShadow=true;g.add(water);   /* just above the flat ground, which has no hole for it */
   // promenade ring (stone), parapet and lamp posts
   const ring=new T.RingGeometry(R,R+14,SIDES,1);ring.rotateX(-Math.PI/2);bd.add('c',ring,'#cdbfa6',M4(x,.09,z));
   for(let i=0;i<SIDES;i++){const a=(i+.5)/SIDES*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a),seg=2*R*Math.sin(Math.PI/SIDES);
@@ -5382,8 +5456,10 @@ function cityInBox(x,z,pad=0){const b=CITYD&&CITYD.bbox;if(!b)return false;if(x>
   if(CITYD.boxes)for(const q of CITYD.boxes)if(x>q[0]-pad&&x<q[2]+pad&&z>q[1]-pad&&z<q[3]+pad)return true;return false}   /* the city's own box, and the areas added beside it (Narol) */
 /* Narol (map/narol.json): its OpenStreetMap streets and outlines, with houses, old gam houses and godowns laid along those streets. It joins the city's lists,
    so it is built, mapped and driven like any other part of the city; its trees replace the region's, which the city's box clears */
-let NAROL=null,SABAR=null,EAST={};   /* EAST: Nikol, Naroda, Vastral, Vatva (map/<name>.json), built the same way */
-const EAST_AREAS=['nikol','naroda','vastral','vatva'];   /* Sabarmati and Chandkheda (map/sabarmati.json) are built the same way */
+let NAROL=null,SABAR=null,BAPU=null,EAST={};   /* EAST: Nikol, Naroda, Vastral, Vatva (map/<name>.json), built the same way */
+const EAST_AREAS=['nikol','naroda','vastral','vatva'];   /* Sabarmati and Chandkheda (map/sabarmati.json) and Bapunagar (map/bapunagar.json) are built the same way.
+   Bapunagar fills the strip east of the old city's buildings up to the city's east edge: its OSM streets (the main roads come from the region map),
+   OSM outlines, houses along the lanes, hospitals by name, and trees; BAPU.centre and BAPU.market place its names */
 function areaMerge(n){if(!n||!n.b||!CITYD)return null;const b0=CITYD.b.length;
   {const B=n.box,cl=PS_CLEAR.filter(q=>q.x>B[0]&&q.x<B[2]&&q.z>B[1]&&q.z<B[3]);if(cl.length){const keep=[],nb=[],nt=[],nn={};n.b.forEach((b,i)=>{const x=b[2]/10,z=b[3]/10;if(cl.some(q=>Math.hypot(x-q.x,z-q.z)<q.r))return;if(n.n&&n.n[i]!==undefined)nn[nb.length]=n.n[i];nb.push(b);nt.push(n.t[i])});n.b=nb;n.t=nt;n.n=nn;
     if(n.trees)n.trees=n.trees.filter(t=>!cl.some(q=>Math.hypot((t.x!==undefined?t.x:t[0])-q.x,(t.z!==undefined?t.z:t[1])-q.z)<q.r+4))}}   /* the thana's own lot (Vatva police station) */
@@ -5736,7 +5812,7 @@ function roadPatches(roads){const cur=new Set(roads),o=[0,1,2].map(()=>({p:[],u:
       if(Math.hypot(x1-x0,z1-z0)>=.1&&Math.max(x0,x1)>x-m&&Math.min(x0,x1)<x+m&&Math.max(z0,z1)>z-m&&Math.min(z0,z1)<z+m)s.push(i)}return s},
     cut=(P,Q)=>{for(let j=0;j<Q.length&&P.length>2;j++){const [ax,az]=Q[j],[bx,bz]=Q[(j+1)%Q.length],f=p=>(bx-ax)*(p[1]-az)-(bz-az)*(p[0]-ax),K=[];   /* P cut to convex Q, both anticlockwise */
       P.forEach((p,i)=>{const q=P[(i+1)%P.length],fp=f(p),fq=f(q);if(fp>=0)K.push(p);if(fp*fq<0){const t=fp/(fp-fq);K.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])}});P=K}return P};
-  for(const [x,z,a,b,ra,rb] of ROADJX){if(!cur.has(ra))continue;   /* each crossing in the call that draws road a */
+  for(const [x,z,a,b,ra,rb] of ROADJX){if(!cur.has(ra)||RAB.skipR.has(ra)||RAB.skipR.has(rb))continue;   /* each crossing in the call that draws road a (a roundabout draws its own) */
     const la=Math.hypot(a[2]-a[0],a[3]-a[1]),lb=Math.hypot(b[2]-b[0],b[3]-b[1]),sn=Math.abs((a[2]-a[0])*(b[3]-b[1])-(a[3]-a[1])*(b[2]-b[0]))/la/lb;if(sn<.34)continue;
     for(const r of [ra,rb])if(!id.has(r))id.set(r,id.size);
     const key=Math.min(id.get(ra),id.get(rb))+','+Math.max(id.get(ra),id.get(rb))+'@'+Math.round(x)+','+Math.round(z);if(done.has(key))continue;done.add(key);   /* a shared node is one crossing per pair of its segments */
@@ -5750,9 +5826,9 @@ const CITY_RW=[14,10,5.5,3.5];   /* street widths by class; lanes are narrow so 
 function cityPrep(){const tiles=CITY.tiles,T2=CITY.T,key=(x,z)=>Math.floor(x/T2)+','+Math.floor(z/T2),tile=k=>{let t=tiles.get(k);if(!t){t={k,b:[],r:[],built:false,g:null};tiles.set(k,t)}return t};
   const CSKIP=new Set(CITYD.skip||[]);   /* footprints lying across a street's carriageway */
   for(let bi=0;bi<CITYD.b.length;bi++){if(CSKIP.has(bi))continue;const b=CITYD.b[bi];const pts=[];let x=b[2]/10,z=b[3]/10;pts.push([x,z]);for(let i=4;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10;pts.push([x,z])}
-    let cx=0,cz=0;for(const p of pts){cx+=p[0];cz+=p[1]}cx/=pts.length;cz/=pts.length;if(landmarkAt(cx,cz)||metroBlocks(pts))continue;
+    let cx=0,cz=0;for(const p of pts){cx+=p[0];cz+=p[1]}cx/=pts.length;cz/=pts.length;if(landmarkAt(cx,cz)||metroBlocks(pts)||rabAt(cx,cz,3))continue;
     const t=tile(key(cx,cz));t.b.push({h:b[0]/10,s:b[1],pts,cx,cz,ty:BTYPE?BTYPE.t[bi]:'.',nm:BTYPE&&BTYPE.n?BTYPE.n[bi]:null});const [x0,z0]=t.k.split(',').map(Number);t.cx=(x0+.5)*T2;t.cz=(z0+.5)*T2}
-  roadLadder();for(const [ci,r] of CITYD.r.entries()){const pts=cityPts(r);
+  roadLadder();for(const [ci,r] of CITYD.r.entries()){if(RAB.skipC.has(ci))continue;const pts=cityPts(r);   /* a roundabout loop: buildRoundabouts draws it */
     const m=pts[pts.length>>1];if(landmarkAt(m[0],m[1]))continue;if(ZOO&&pts.some(p=>Math.abs(p[0]-ZOO.x)<118&&Math.abs(p[1]-ZOO.z)<86))continue;   /* no street through the zoo's pens */const t=tile(key(m[0],m[1]));t.r.push({c:r[0],pts,lv:CITYD.lv[ci],w:CITYD.w&&CITYD.w[ci]?CITYD.w[ci]/10:0});
     // the minimap's near view and the overview map show the real streets too
     for(let i=1;i<pts.length;i++){const a=pts[i-1],q=pts[i],k=rgk((a[0]+q[0])/2,(a[1]+q[1])/2);if(!CSEG.has(k))CSEG.set(k,[]);CSEG.get(k).push([a,q,[12,9,6,4][r[0]]])}   /* own index: traffic reads RSEG */
@@ -6087,7 +6163,58 @@ function metroPose(tr){const ln=tr.ln,c0=metroAt(ln,tr.s,[0,0]),vis=tr.ride||(Ma
   for(let k=0;k<3;k++){const car=tr.cars[k];car.visible=vis;if(!vis)continue;const sc=tr.s+tr.dir*(1-k)*METRO.CAR,a=metroAt(ln,sc-7.6,[0,0]),b=metroAt(ln,sc+7.6,[0,0]),
       hy=Math.atan2(b[0]-a[0],b[1]-a[1]),q=LW((a[0]+b[0])/2,(a[1]+b[1])/2,hy,tr.off,0),ya=metroDeckY(ln,sc-7.6),yb=metroDeckY(ln,sc+7.6),flip=(tr.dir<0)!==(k===2),p=Math.atan2(yb-ya,15.2);
     car.position.set(q[0],(ya+yb)/2+.35,q[1]);car.rotation.set(flip?p:-p,hy+(flip?Math.PI:0),0)}}
-function updateMetro(dt){if(!METRO.lines.length)return;METRO.ct-=dt;
+// ---------- people at the stations ----------
+// Each raised station near the camera has its own crowd: people walk in from the street to the stair tower, come up onto the
+// platform and wait facing the track; when a train stops on their side they walk to its doors and get in, while others get off,
+// walk to the stairs, come down and walk away. They are walkers (PED, drawn by drawPeds) whose moves are made here (mst set).
+// Station frame: u across the line (platforms at u 3.75 to 11.5 each side, rail at 11.45, the stair tower at u 16, v 25 to 35),
+// v along it; the platform top is the train floor, st.y + 1.45.
+const MCROWD={on:false,list:[],stats:{in:0,up:0,board:0,alight:0,down:0,away:0}};
+const MC_DOORS=[-27.8,-16.8,-5.6,5.6,16.8,27.8];
+function metroCrowdInit(){if(MCROWD.on||!PMATS.man.length||!METRO.stations.length)return;MCROWD.on=true;
+  for(const st of METRO.stations){if(st.under)continue;const pl={L:1,mst:true},C={st,pl,ppl:[],act:false,dwell:{},gy:metroGround(st.x,st.z)};
+    for(let i=0;i<(IS_PHONE?10:18);i++){const g=rnd()<.45?'woman':'man',p={pl,g,mat:pick(PMATS[g]),mst:C,s:0,dir:1,v:rr(1.05,1.4),off:0,off0:0,sc:rr(.92,1.04)*(g==='woman'?.95:1),ph:rr(0,6),stop:0,x:st.x,y:-60,z:st.z,hd:0,d2:1e9,rig:null,hide:true,ms:'pool',t:rr(0,20),u:0,v0:0,sd:1,tu:0,tv:0,next:null};
+      p.mi=Math.max(0,PMATS[g].indexOf(p.mat));p.seed=(PED.length+1)*7919+13;PED.push(p);C.ppl.push(p)}
+    MCROWD.list.push(C)}}
+// where a person stands in the world, from the station frame
+function mcPlace(p){const C=p.mst,st=C.st,q=LW(st.x,st.z,st.ry,p.u,p.vv);p.x=q[0];p.z=q[1];p.y=p.lv==='plat'?st.y+1.45:Math.max(C.gy,roadTop(q[0],q[1]))}
+function mcFace(p,du,dv){const st=p.mst.st,c=Math.cos(st.ry),s=Math.sin(st.ry);p.hd=Math.atan2(du*c+dv*s,-du*s+dv*c)}
+function mcGo(p,ms,lv,u,v,tu,tv,next){p.ms=ms;p.lv=lv;if(u!==null){p.u=u;p.vv=v}p.tu=tu;p.tv=tv;p.next=next||null;p.hide=false;p.stop=0;mcPlace(p)}
+function mcStreet(C,sd,v0,v1){const st=C.st;for(let k=0;k<10;k++){const u=sd*rr(20,34),v=rr(v0,v1),L=Math.hypot(u-sd*16,v-35.8);let ok=true;for(let d=0;ok&&d<=L;d+=1.5){const f=L?d/L:0,q=LW(st.x,st.z,st.ry,sd*16+(u-sd*16)*f,35.8+(v-35.8)*f);if(Math.abs(groundAt(q[0],q[1])-C.gy)>.4)ok=false;else try{if(probe(q[0],q[1],C.gy+1,.4).blocked)ok=false}catch(e){}}if(ok)return [u,v]}return null}   // the street by the stair tower: clear ground all the way to the stairs
+function mcWaitSpot(p){let u,v;do{u=p.sd*rr(5.2,8.6);v=rr(-40,40)}while(0);return [u,v]}   // inboard of the benches (u 9.45 to 9.95)
+function metroCrowd(dt){if(!MCROWD.on){metroCrowdInit();if(!MCROWD.on)return}
+  const cx=camera.position.x,cz=camera.position.z,S=MCROWD.stats;
+  for(const C of MCROWD.list){const st=C.st,near=(st.x-cx)**2+(st.z-cz)**2<(IS_PHONE?260:380)**2;
+    if(!near){if(C.act){C.act=false;for(const p of C.ppl){p.hide=true;p.ms='pool';p.t=rr(0,12)}}continue}
+    if(!C.act){C.act=true;   // coming into view: some already waiting, some on their way in
+      C.ppl.forEach((p,i)=>{p.sd=i%2?1:-1;if(i<(IS_PHONE?4:7)){const w=mcWaitSpot(p);mcGo(p,'wait','plat',w[0],w[1],w[0],w[1]);p.stop=1e9;mcFace(p,-p.sd,0)}
+        else{const a=i<(IS_PHONE?6:11)&&!st.raised&&mcStreet(C,p.sd,38,62);if(a){if(i%3){const t=rr(.15,.9);mcGo(p,'in','gnd',a[0]+(p.sd*16-a[0])*t,a[1]+(35.8-a[1])*t,p.sd*16,35.8,'up');S.in++}else{const t=rr(.1,.8);mcGo(p,'away','gnd',p.sd*16+(a[0]-p.sd*16)*t,35.8+(a[1]-35.8)*t,a[0],a[1])}}else{p.hide=true;p.ms='pool';p.t=rr(2,20)}}})}
+    // trains standing here: on arrival some get off; while it stands the waiting ones on that side get in
+    for(const sd of [-1,1]){const tr=METRO.trains.find(t=>t.ln===st.ln&&t.state==='dwell'&&t.ln.st[t.at]===st&&Math.sign(t.off||t.dir)===sd);
+      if(tr&&C.dwell[sd]!==tr){C.dwell[sd]=tr;let k=Math.floor(rr(2,6));for(const p of C.ppl){if(!k)break;if(p.ms!=='pool')continue;k--;p.sd=sd;const dv=pick(MC_DOORS)+rr(-.4,.4);
+          mcGo(p,'out','plat',sd*3.95,dv,sd*rr(8.5,10.4),dv+rr(-3,3),'toStair');mcFace(p,sd,0);p.t=rr(.2,1.6);S.alight++}
+        for(const p of C.ppl)if(p.ms==='wait'&&p.sd===sd){let dv=MC_DOORS[0];for(const d of MC_DOORS)if(Math.abs(d-p.vv)<Math.abs(dv-p.vv))dv=d;p.ms='board';p.stop=0;p.tu=sd*3.9;p.tv=dv+rr(-.5,.5);p.t=rr(.5,3)}}
+      if(!tr)C.dwell[sd]=null;
+      if(!tr)for(const p of C.ppl)if(p.ms==='board'&&p.sd===sd){const w=mcWaitSpot(p);p.ms='toWait';p.tu=w[0];p.tv=w[1]}}   // missed it: wait for the next one
+    // new arrivals from the street when a side is thin
+    for(const sd of [-1,1]){let n=0;for(const p of C.ppl)if(p.sd===sd&&(p.ms==='wait'||p.ms==='toWait'||p.ms==='in'||p.ms==='up'))n++;if(n>=(IS_PHONE?4:7))continue;
+      const p=C.ppl.find(p=>p.ms==='pool'&&p.t<=0);if(!p)continue;p.sd=sd;
+      const a=!st.raised&&mcStreet(C,sd,38,62);if(!a){const w=mcWaitSpot(p);mcGo(p,'toWait','plat',sd*10.4,31,w[0],w[1]);S.up++}else{mcGo(p,'in','gnd',a[0],a[1],sd*16,35.8,'up');S.in++}}
+    for(const p of C.ppl){if(p.ms==='pool'){p.t-=dt;continue}if(p.ms==='wait'){continue}
+      if(p.t>0&&(p.ms==='out'||p.ms==='board')){p.t-=dt;if(p.ms==='out')continue}
+      if(p.ms==='up'||p.ms==='down'){p.t-=dt;if(p.t>0)continue;   // on the stairs, inside the tower
+        if(p.ms==='up'){const w=mcWaitSpot(p);mcGo(p,'toWait','plat',p.sd*10.4,31+rr(-1,1),w[0],w[1]);S.up++}
+        else{const a=!st.raised&&mcStreet(C,p.sd,45,80);if(a)mcGo(p,'away','gnd',p.sd*16,35.8,a[0],a[1]);else{p.ms='pool';p.t=rr(10,30)}S.down++}continue}
+      const du=p.tu-p.u,dv=p.tv-p.vv,d=Math.hypot(du,dv),step=p.v*dt;
+      if(d>step){p.u+=du/d*step;p.vv+=dv/d*step;mcFace(p,du,dv);mcPlace(p);continue}
+      p.u=p.tu;p.vv=p.tv;mcPlace(p);
+      if(p.ms==='in'){p.ms='up';p.hide=true;p.t=rr(6,9)}
+      else if(p.ms==='toWait'){p.ms='wait';p.stop=1e9;mcFace(p,-p.sd,0)}
+      else if(p.ms==='board'){p.ms='pool';p.hide=true;p.t=rr(10,30);S.board++}
+      else if(p.ms==='out'){p.ms='toStair';p.tu=p.sd*10.4;p.tv=31+rr(-1,1)}
+      else if(p.ms==='toStair'){if(st.raised){p.ms='pool';p.hide=true;p.t=rr(10,30)}else{p.ms='down';p.hide=true;p.t=rr(6,9)}}
+      else if(p.ms==='away'){p.ms='pool';p.hide=true;p.t=rr(10,30);S.away++}}}}
+function updateMetro(dt){if(!METRO.lines.length)return;METRO.ct-=dt;try{metroCrowd(dt)}catch(e){console.error('station crowd',e);MCROWD.list.length=0}
   const ug=!!(METRO.ride&&METRO.ride.tr.cars[1].position.y<1)||camera.position.y<-1;if(ug!==METRO.ugOn){METRO.ugOn=ug;METRO.ct=0}
   if(METRO.ct<=0){METRO.ct=.5;const cx=camera.position.x,cz=camera.position.z,R=((IS_PHONE?(quality==='low'?520:650):950)*GFX.view+450)**2;
     for(const c of METRO.chunks){const dx=c.x-cx,dz=c.z-cz,v=dx*dx+dz*dz<R;if(c.g.visible!==v)c.g.visible=v;if(c.ug){const u=v&&ug;if(c.ug.visible!==u)c.ug.visible=u}}}
@@ -6257,7 +6384,7 @@ function fightMove(kick){if(P.mode!=='walk'||P.act||METRO.ride||BUSR.riding||!P.
   const a=pinAct({k:'move'});ACT.end=()=>{if(P.act===a){P.act=null;clipStop()}};
   setTimeout(()=>{if(P.act!==a)return;const fx=Math.sin(P.h),fz=Math.cos(P.h);let hit=null;
     if(GO.on&&GO.l&&GO.l.goons&&GO.l.goons.foot){let best=null,bd=9;for(const q of GO.list){if(q.ko)continue;const dx=q.x-P.x,dz=q.z-P.z,f=dx*fx+dz*fz,sd=Math.abs(dx*fz-dz*fx);if(f>-.3&&f<2.1&&sd<1.1&&f<bd){bd=f;best=q}}if(best){goonHit(best,kick);return}}   // a gang member in reach takes it
-    for(const p of PED){const dx=p.x-P.x,dz=p.z-P.z,f=dx*fx+dz*fz;if(f>0&&f<1.5&&Math.abs(dx*fz-dz*fx)<.7){hit=p;break}}
+    for(const p of PED){if(p.hide)continue;const dx=p.x-P.x,dz=p.z-P.z,f=dx*fx+dz*fz;if(f>0&&f<1.5&&Math.abs(dx*fz-dz*fx)<.7){hit=p;break}}
     if(hit){hit.stop=Math.max(hit.stop,3);hit.bumpT=G.time+8;hit.hd=Math.atan2(P.x-hit.x,P.z-hit.z);say(hit,pick(FIGHT_HIT));CAM.shake=.25;thud(.4);ST.punches=(ST.punches||0)+1}
     else if(AU.ctx)noiseHit(AU.ctx.currentTime,.08,1800,400,.05)},kick?380:230)}
 // knocked down by traffic while walking: a stumble for a glancing hit, a fall and getting back up for a hard one
@@ -6326,7 +6453,7 @@ function mpTwoBone(A,B,C,target,pole){A.getWorldPosition(_hA);B.getWorldPosition
 function heroHands(m){const G2=GRIPS[P.mode],veh=models[P.mode],b=m.byName;if(!G2||!veh||!b.hand_l||!b.hand_r)return;player.updateMatrixWorld(true);_hInv.copy(veh.matrixWorld).invert();
   if(G2.lean&&b.spine_01)mpAim(b.spine_01,_hA.set(0,1,0).transformDirection(veh.matrixWorld),_hB.set(0,Math.cos(G2.lean),Math.sin(G2.lean)).transformDirection(veh.matrixWorld));   /* bend forward to a bar that is out of reach */
   for(const [sd,gi,sx] of [['l',1,1],['r',0,-1]]){const g=G2[gi],A=b['upperarm_'+sd];(G2.node||veh).localToWorld(_hT.set(g[0],g[1],g[2]));
-    const pole=A.getWorldPosition(new T.Vector3()).applyMatrix4(_hInv).add(new T.Vector3(sx*.6,-.5,-.3)).applyMatrix4(veh.matrixWorld);
+    const pole=A.getWorldPosition(new T.Vector3()).applyMatrix4(_hInv).add(P.mode==='car'?new T.Vector3(sx*.12,-.7,-.2):new T.Vector3(sx*.6,-.5,-.3)).applyMatrix4(veh.matrixWorld);   /* in a car the elbows drop inside the cabin: pulled out, the door-side one came through the door */
     mpTwoBone(A,b['lowerarm_'+sd],b['hand_'+sd],_hT.clone(),pole);
     const f=G2.feet,L=b['thigh_'+sd];if(f&&L&&b['foot_'+sd]){veh.localToWorld(_hT.set(sx*f[0]+(f[3]||0),f[1],f[2]));   /* a kit vehicle: ankles onto its floor, knees up and ahead, as vehicle.js does */
       mpTwoBone(L,b['calf_'+sd],b['foot_'+sd],_hT.clone(),L.getWorldPosition(new T.Vector3()).applyMatrix4(_hInv).add(new T.Vector3(sx*.1,.3,1)).applyMatrix4(veh.matrixWorld))}}}
@@ -6358,15 +6485,15 @@ function drawPeds(dt){const cx=camera.position.x,cz=camera.position.z;pedT-=dt;
   const NEWP=!isTouch&&!!window.NPC&&!MPFAIL;if(NEWP&&!MPLIB)return;
   if(pedT<0){pedT=.4;for(const p of PED)p.d2=(p.x-cx)**2+(p.z-cz)**2;
     const cap={man:0,woman:0};for(const r of RIGS)if(!NEWP||r.mp)cap[r.g]++;const want=new Set();
-    for(const p of PED.filter(p=>p.d2<(p.rig?115*115:100*100)).sort((a,b)=>(a.rig?a.d2*.6:a.d2)-(b.rig?b.d2*.6:b.d2)))   /* sticky: no swapping back and forth */if(cap[p.g]>0){cap[p.g]--;want.add(p)}
+    for(const p of PED.filter(p=>!p.hide&&p.d2<(p.rig?115*115:100*100)).sort((a,b)=>(a.rig?a.d2*.6:a.d2)-(b.rig?b.d2*.6:b.d2)))   /* sticky: no swapping back and forth */if(cap[p.g]>0){cap[p.g]--;want.add(p)}
     for(const r of RIGS)if(r.ped&&!want.has(r.ped)){r.ped.rig=null;r.ped=null;r.root.visible=false;if(r.mp)r.mp.root.visible=false}
     for(const p of want)if(!p.rig){const r=RIGS.find(r=>!r.ped&&r.g===p.g&&r.mp)||(!NEWP&&RIGS.find(r=>!r.ped&&r.g===p.g));if(r){r.ped=p;p.rig=r;if(!r.kit)r.mesh.material=p.mat;r.root.visible=true;if(r.mp&&MPLIB.dress){const L=pedLook(p);if(r.mp.look!==L){MPLIB.dress(r.mp,L);r.mp.look=L}r.mp.scale=p.msc||r.mp.scale}}}}
   const k={};
-  for(const p of PED){if(p.rig){const H=p.rig;if(H.mp){const m=H.mp;H.root.visible=false;m.root.visible=true;m.root.position.set(p.x,p.y||0,p.z);m.root.rotation.y=p.hd;m.root.scale.setScalar(p.sc*m.scale);
+  for(const p of PED){if(p.hide){if(p.rig){p.rig.root.visible=false;if(p.rig.mp)p.rig.mp.root.visible=false}continue}if(p.rig){const H=p.rig;if(H.mp){const m=H.mp;H.root.visible=false;m.root.visible=true;m.root.position.set(p.x,p.y||0,p.z);m.root.rotation.y=p.hd;m.root.scale.setScalar(p.sc*m.scale);
         if(p.stop>0)m.play('Idle');else m.play('Walk',.3,clamp(p.v/m.clipSpeed.Walk,.5,1.5),true);m.mixer.update(dt);continue}
-      H.root.position.set(p.x,p.y||0,p.z);H.root.rotation.y=p.hd;H.root.scale.setScalar(p.sc);
+      H.root.visible=true;H.root.position.set(p.x,p.y||0,p.z);H.root.rotation.y=p.hd;H.root.scale.setScalar(p.sc);
       if(!p.gait)p.gait={ph:rnd(),w:p.stop>0?0:1};gait(H,p.gait,p.stop>0?0:p.v,dt);if(p.stop>0){H.armL.rotation.z=-.06;H.armR.rotation.z=.06;H.head.rotation.x=Math.sin(G.time*.4+p.ph)*.12}else H.head.rotation.x=0;continue}
-    if(NEWP||p.d2>(IS_PHONE?200*200:480*480)||!inView(p.x-cx,p.z-cz,Math.sqrt(p.d2),2))continue;const kk=k[p.g]||(k[p.g]=[]);setI(pedFar[p.g][p.mi],(kk[p.mi]=(kk[p.mi]||0)+1)-1,p.x,p.y||0,p.z,p.hd,p.sc,p.sc,p.sc)}
+    if(NEWP||p.mst||p.d2>(IS_PHONE?200*200:480*480)||!inView(p.x-cx,p.z-cz,Math.sqrt(p.d2),2))continue;const kk=k[p.g]||(k[p.g]=[]);setI(pedFar[p.g][p.mi],(kk[p.mi]=(kk[p.mi]||0)+1)-1,p.x,p.y||0,p.z,p.hd,p.sc,p.sc,p.sc)}
   for(const g in pedFar)pedFar[g].forEach((im,i)=>{im.count=(k[g]&&k[g][i])||0;im.instanceMatrix.needsUpdate=true})
 }
 
@@ -6561,6 +6688,7 @@ function mapLabels(){const L=[];if(ES.ok)for(const e of ES.list)if(ES.found[e.id
   if(EAST.nikol)L.push({x:-2250,z:-2450,t:'Nikol',g:'નિકોલ',c:'#e9e6df',place:1});if(EAST.naroda)L.push({x:-4095,z:-5391,t:'Naroda',g:'નરોડા',c:'#e9e6df',place:1},{x:-4900,z:-4457,t:'Naroda Patiya',g:'નરોડા પાટિયા',c:'#e9e6df'},{x:-3369,z:-5765,t:'Naroda Lake',g:'નરોડા તળાવ',c:'#6fc3df'},{x:-2600,z:-6700,t:'Naroda GIDC',g:'નરોડા જીઆઈડીસી',c:'#e9e6df'});
   if(EAST.vastral)L.push({x:-2905,z:3277,t:'Vastral',g:'વસ્ત્રાલ',c:'#e9e6df',place:1},{x:-2342,z:2779,t:'Vastral Lake',g:'વસ્ત્રાલ તળાવ',c:'#6fc3df'});if(EAST.vatva)L.push({x:-7300,z:7000,t:'Vatva',g:'વટવા',c:'#e9e6df',place:1},{x:-5600,z:6200,t:'Vatva GIDC',g:'વટવા જીઆઈડીસી',c:'#e9e6df'});
   if(NAROL)L.push({x:NAROL.circle[0],z:NAROL.circle[1],t:'Narol Circle',g:'નારોલ સર્કલ',c:'#e9e6df',place:1},{x:-10700,z:6950,t:'Narol industrial estate',g:'નારોલ ઔદ્યોગિક વસાહત',c:'#e9e6df'},{x:-9733,z:7067,t:'Narol Talav',g:'નારોલ તળાવ',c:'#6fc3df'});
+  if(BAPU)L.push({x:BAPU.market[0],z:BAPU.market[1],t:'Diamond Market',g:'ડાયમંડ માર્કેટ',c:'#e9e6df'});   /* Bapunagar's own name comes with the region's places */
   // police stations, area by area (blue badge with a gold star). Vatva, Nikol, Naroda and Vastral are the walk-in thanas; the rest are real OSM stations
   for(const q of [...PSTNS.filter(q=>!q.hq).map(q=>[q.x,q.z,q.name+' Police Station',q.guj+' પોલીસ સ્ટેશન']),
     [-1875,-159,'Odhav Police Station','ઓઢવ પોલીસ સ્ટેશન'],[-7200,-6184,'Sardarnagar Police Station','સરદારનગર પોલીસ સ્ટેશન'],[-6090,-877,'Bapunagar Police Station','બાપુનગર પોલીસ સ્ટેશન'],[-8045,386,'Gomtipur Police Station','ગોમતીપુર પોલીસ સ્ટેશન'],
@@ -6603,6 +6731,10 @@ function bmIcon(c,u,big){const key=c+'|'+u+'|'+(big?1:0);let cv=BMIC.get(key);if
   g.shadowColor='transparent';g.fillStyle=ct.col;g.beginPath();g.arc(0,0,r-1.8*u,0,7);g.fill();const sc=(r-1.8*u)*1.18/24;g.scale(sc,sc);g.translate(-12,-12);g.fillStyle='#fff';g.fill(ct.p,'evenodd');BMIC.set(key,cv);return cv}
 // fixed places, gathered once: metro, buses, food, showroom, temples, and from the city's building types (OpenStreetMap)
 // hospitals, clinics and petrol pumps. Unnamed shop buildings in the markets become gold shops, salons, mobile shops and farsan counters.
+// The height of the road surface at (x, z), 0 off the roads: roads lie on a ladder of levels up to 19 cm up (roadLadder).
+function roadTop(x,z){if(!SIG.segs){if(!RPOLYS.length||!CITYD)return 0;sigSegs()}let y=0;for(const g of SIG.segs.get(Math.floor(x/40)*100003+Math.floor(z/40))||[]){if(g[5]<=y)continue;const dx=g[2]-g[0],dz=g[3]-g[1],L2=dx*dx+dz*dz||1,t=clamp(((x-g[0])*dx+(z-g[1])*dz)/L2,0,1);if(Math.hypot(g[0]+dx*t-x,g[1]+dz*t-z)<g[4]/2+.3)y=g[5]}return y}
+// Is (x, z) at least m clear of every road's carriageway (the signals' road grid, built on first use)?
+function roadClear(x,z,m){if(!SIG.segs){if(!RPOLYS.length||!CITYD)return true;sigSegs()}const cx=Math.floor(x/40),cz=Math.floor(z/40);for(let i=cx-1;i<=cx+1;i++)for(let j=cz-1;j<=cz+1;j++)for(const g of SIG.segs.get(i*100003+j)||[]){const dx=g[2]-g[0],dz=g[3]-g[1],L2=dx*dx+dz*dz||1,t=clamp(((x-g[0])*dx+(z-g[1])*dz)/L2,0,1);if(Math.hypot(g[0]+dx*t-x,g[1]+dz*t-z)<g[4]/2+m)return false}return true}
 function bmStatic(){const L=[],add=(c,x,z,t,g)=>{if(isFinite(x)&&isFinite(z))L.push({c,x,z,t,g:g||BM_CATS[c].guj})};
   L.push({c:'mobile',x:PHONE_SHOP.x,z:PHONE_SHOP.z,t:'Relief Road Mobile Bazaar',g:'રિલીફ રોડ મોબાઇલ બજાર',shop:1,phone:1});   /* the one shop that sells the smartphone */
   for(const st of METRO.stations)add('metro',st.x,st.z,(st.name||'Metro')+' metro');
@@ -6621,7 +6753,10 @@ function bmStatic(){const L=[],add=(c,x,z,t,g)=>{if(isFinite(x)&&isFinite(z))L.p
       else{const c=SH[(Math.imul(bi+7,2654435761)>>>0)%4];add(c,cx,cz,NM[c],c==='food'?'ફરસાણ':'');L[L.length-1].shop=1}}}
   if(CITYD&&CITYD.r){let run=900,n=0;const BRAND=['Ahmedabad Motors','Sabarmati Cars','Gujarat Auto Hub','Kankaria Wheels','Riverside Motors','Navrang Cars'];
     for(const r of CITYD.r){if(r[0]!==0)continue;const pts=cityPts(r);for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],sl=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!sl)continue;run+=sl;
-      if(run<1600)continue;run=0;const nx=-(b[1]-a[1])/sl,nz=(b[0]-a[0])/sl,side=n%2?1:-1,x=b[0]+nx*16*side,z=b[1]+nz*16*side;
+      if(run<1600)continue;const nx=-(b[1]-a[1])/sl,nz=(b[0]-a[0])/sl,side=n%2?1:-1;let x=0,z=0,ok=false;
+      /* along this stretch, not at its corner (often a junction), and only where the forecourt is clear of every road and roundabout */
+      spot:for(const t of [.5,.35,.65,.2,.8])for(const o of [14,18,24]){x=a[0]+(b[0]-a[0])*t+nx*o*side;z=a[1]+(b[1]-a[1])*t+nz*o*side;if(roadClear(x,z,5.5)&&!rabAt(x,z,12)){ok=true;break spot}}
+      if(!ok)continue;run=0;
       if(n%3===2)add('cars',x,z,BRAND[(n/3|0)%BRAND.length]+' · car showroom');else add('petrol',x,z,'Petrol pump');L[L.length-1].shop=1;n++}}}
   const ord=Object.keys(BM_CATS);L.sort((a,b)=>ord.indexOf(a.c)-ord.indexOf(b.c));return L}
 // the places that change: the next mission and the day's stops, home and your properties
@@ -6746,34 +6881,137 @@ function initBigMap(){const c=$('#bm'),zoom=f=>bmFly(BMV.cx,BMV.cz,clamp(BMV.s*f
 // Same frame as the village (origin Rane Mansion, x east, z south). Region roads start where the village roads stop,
 // at identical rounded points, so the two networks join for driving and for navigation.
 // ================= TRAFFIC SIGNALS =================
+// ---------- Roundabouts ----------
+// OpenStreetMap draws a roundabout as a closed loop of road. Drawn as an ordinary road ribbon, a loop narrower than its own road
+// folded over itself into an octagon with bare ground in the middle. Each round loop (radius 5 to 60 m, nearly constant) is now a
+// real roundabout: a smooth asphalt ring sized to its road, a raised island with the black-and-white kerb of Indian circles,
+// grass and a marigold border (trees on the big ones), white edge lines, give-way lines where each road enters and a zebra crossing
+// on each arm. The loop stays in the traffic network (vehicles still drive round it); nothing else stands on the ring, and the
+// island is solid. No signals at roundabouts.
+const RAB={list:[],skipR:new Set(),skipC:new Set()};
+function rabAt(x,z,m=0){for(const o of RAB.list)if(Math.hypot(x-o.x,z-o.z)<o.ro+m)return o;return null}
+function rabFind(){
+  const add=(p,w,src)=>{if(p.length<6)return null;const a=p[0],b=p[p.length-1];if(Math.hypot(a[0]-b[0],a[1]-b[1])>3)return null;const q=p.slice(0,-1);
+    let cx=0,cz=0;for(const v of q){cx+=v[0];cz+=v[1]}cx/=q.length;cz/=q.length;const rs=q.map(v=>Math.hypot(v[0]-cx,v[1]-cz)),R=rs.reduce((s,v)=>s+v,0)/rs.length,sd=Math.sqrt(rs.reduce((s,v)=>s+(v-R)**2,0)/rs.length);
+    if(R<5||R>60||sd/R>.12)return null;if(RAB.list.some(o=>Math.hypot(o.x-cx,o.z-cz)<o.R+4))return 'dup';   /* the city's copy of a region roundabout */
+    const half=Math.max(Math.min(Math.max(w*.8,7),R*1.1,12)/2,w/4+1.6),o={x:cx,z:cz,R,ri:Math.max(1.4,R-half),ro:R+half,w,src};RAB.list.push(o);return o};   /* the ring holds both lanes the traffic drives round in */
+  if(MAPR)for(const r of MAPR.roads){const p=[];for(let k=2;k<r.length;k+=2)p.push([r[k],r[k+1]]);if(add(p,r[0],'r'))RAB.skipR.add(r)}
+  if(CITYD)CITYD.r.forEach((r,ci)=>{if(r[0]>2)return;if(add(cityPts(r),CITYD.w&&CITYD.w[ci]?CITYD.w[ci]/10:CITY_RW[r[0]],'c'))RAB.skipC.add(ci)});
+  if(!RAB.list.length||!MAPR)return;const inR=(x,z,m)=>!!rabAt(x,z,m);
+  MAPR.trees=MAPR.trees.filter(t=>!inR(t[0],t[1],1.5));MAPR.buildings=MAPR.buildings.filter(b=>!inR(b[0],b[1],4));
+  for(const o of RAB.list){if(o.ri<3)continue;if(o.ri<7){MAPR.trees.push([o.x,o.z,.9,0]);continue}   /* one tree in the middle of a small island, a grove on a big one */
+    const n=Math.min(14,Math.floor(o.ri*o.ri/22));for(let k=0;k<n;k++){const a=k*2.4,d=(o.ri-2.4)*Math.sqrt((k+.5)/n);MAPR.trees.push([+(o.x+Math.cos(a)*d).toFixed(1),+(o.z+Math.sin(a)*d).toFixed(1),.85+(k*37%30)/100,k%3])}}}
+function buildRoundabouts(){if(!RAB.list.length)return;const ring={p:[],u:[]},white={p:[],u:[]},flower={p:[],u:[]};
+  const ann=(G,x,z,r0,r1,a0,a1,y,seg)=>{for(let k=0;k<seg;k++){const t0=a0+(a1-a0)*k/seg,t1=a0+(a1-a0)*(k+1)/seg,P=[[r0,t0],[r1,t0],[r1,t1],[r0,t1]].map(([r,t])=>[x+Math.cos(t)*r,y,z+Math.sin(t)*r]);
+      for(const i of [0,2,1,0,3,2]){const q=P[i];G.p.push(q[0],q[1],q[2]);G.u.push(q[0]/8,q[2]/8)}}},
+    rect=(G,cx,cz,ux,uz,len,wid,y)=>{const sx=-uz,sz=ux,P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[cx+ux*a*len/2+sx*b*wid/2,y,cz+uz*a*len/2+sz*b*wid/2]);for(const i of [0,1,2,0,2,3]){const q=P[i];G.p.push(q[0],q[1],q[2]);G.u.push(0,0)}},
+    seg=o=>Math.max(32,Math.min(96,Math.round(o.ro*2.4)));
+  // the roads that run into each ring: where they cross its outer edge, and which way is out
+  const arms=new Map(),armOf=(pts,w,lv)=>{for(const e of [0,1]){const p=e?pts[pts.length-1]:pts[0],o=rabAt(p[0],p[1],3);if(!o||Math.hypot(p[0]-o.x,p[1]-o.z)<o.ri)continue;
+      const sq=e?pts.slice().reverse():pts,at=tg=>{for(let i=1;i<sq.length;i++){const a=sq[i-1],b=sq[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.01)continue;
+        for(let s=0;s<=L;s+=.5){const x=a[0]+(b[0]-a[0])*s/L,z=a[1]+(b[1]-a[1])*s/L;if(Math.hypot(x-o.x,z-o.z)>=tg)return [x,z,(b[0]-a[0])/L,(b[1]-a[1])/L]}}return null};
+      const g=at(o.ro+.4);if(!g)continue;if(!arms.has(o))arms.set(o,[]);arms.get(o).push({g,z:at(o.ro+3.8),w:Math.min(w,14),lv});o.lv=Math.max(o.lv||0,lv)}};
+  MAPR.roads.forEach(r=>{if(RAB.skipR.has(r)||r[1]==='mot')return;const p=[];for(let k=2;k<r.length;k+=2)p.push([r[k],r[k+1]]);armOf(p,r[0],ROADLV.get(r)||0)});
+  if(CITYD)CITYD.r.forEach((r,ci)=>{if(!RAB.skipC.has(ci))armOf(cityPts(r),CITYD.w&&CITYD.w[ci]?CITYD.w[ci]/10:CITY_RW[r[0]],CITYD.lv?CITYD.lv[ci]:0)});
+  // The ring must lie above every road ribbon under it, not only those that end on it. A road crossing the circle (or a city copy of an
+  // arm) at a higher level of the ladder (up to 21 steps) lay a few mm over the ring, and the ring's stronger depth bias won near and
+  // lost far: the ring flickered as the camera moved.
+  {const RG2=new Map(),rk=(x,z)=>Math.floor(x/128)*100003+Math.floor(z/128);
+    for(const o of RAB.list)for(let gx=Math.floor((o.x-o.ro-20)/128);gx<=Math.floor((o.x+o.ro+20)/128);gx++)for(let gz=Math.floor((o.z-o.ro-20)/128);gz<=Math.floor((o.z+o.ro+20)/128);gz++){const k=gx*100003+gz;if(!RG2.has(k))RG2.set(k,[]);RG2.get(k).push(o)}
+    const lift=(pts,w,lv)=>{if(!lv)return;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1,ks=new Set();
+      for(let t=0;t<=1;t+=.25)ks.add(rk(a[0]+dx*t,a[1]+dz*t));for(const k of ks)for(const o of RG2.get(k)||[]){const t=clamp(((o.x-a[0])*dx+(o.z-a[1])*dz)/L2,0,1);if(Math.hypot(a[0]+dx*t-o.x,a[1]+dz*t-o.z)<o.ro+w/2+8)o.lv=Math.max(o.lv||0,lv)}}};
+    for(const r of MAPR.roads){if(RAB.skipR.has(r))continue;const p=[];for(let k=2;k<r.length;k+=2)p.push([r[k],r[k+1]]);lift(p,r[0],ROADLV.get(r)||0)}
+    if(CITYD&&CITYD.lv)CITYD.r.forEach((r,ci)=>{if(!RAB.skipC.has(ci))lift(cityPts(r),CITYD.w&&CITYD.w[ci]?CITYD.w[ci]/10:CITY_RW[r[0]],CITYD.lv[ci])})}
+  const kerbC=mk(64,8),kg=kerbC.getContext('2d');kg.fillStyle='#f4f2ec';kg.fillRect(0,0,64,8);kg.fillStyle='#1d1f22';kg.fillRect(0,0,32,8);   /* the painted kerb of an Indian circle */
+  const kerbG=[],grassG=[],hedgeG=[];
+  for(const o of RAB.list){const S=seg(o),A=arms.get(o)||[];o.arms=A.length;const Y=.02+((o.lv||0)+1.5)*ROADST;   /* the ring lies a step and a half above the highest road on or near it */
+    ann(ring,o.x,o.z,Math.max(.5,o.ri-.2),o.ro,0,2*Math.PI,Y,S);
+    if(o.ri>2.2)ann(white,o.x,o.z,o.ri+.25,o.ri+.4,0,2*Math.PI,Y+.004,S);   /* inner edge line */
+    // outer edge: dashes, broken where a road joins
+    const gaps=A.map(a=>[Math.atan2(a.g[1]-o.z,a.g[0]-o.x),(a.w/2+1.5)/o.ro]);for(let t=0;t<2*Math.PI;t+=2.4/o.ro){const m=t+.6/o.ro;if(gaps.some(([c,h])=>Math.abs(wrapA(m-c))<h))continue;ann(white,o.x,o.z,o.ro-.5,o.ro-.35,t,t+1.2/o.ro,Y+.004,2)}
+    for(const a of A){const [x,z,ux,uz]=a.g,lx=-uz,lz=ux;   /* left of the traffic coming in (it heads -u): the entry lane, keep left */
+      for(const off of [0,.55])for(let c=.3;c<a.w/2-.2;c+=1){const q=c+.3;rect(white,x+ux*off+lx*q,z+uz*off+lz*q,ux,uz,.22,.6,Y+.004)}   /* double dashed give-way line */
+      if(a.z){const [zx,zz,vx,vz]=a.z;for(let c=-a.w/2+.6;c<=a.w/2-.6;c+=1)rect(white,zx+vx*1.5-vz*c,zz+vz*1.5+vx*c,vx,vz,3,.5,Y+.004)}}   /* zebra crossing on the arm, at the ring's height: above any road there */
+    if(o.ri<1.4)continue;
+    const kh=.32,kc=new T.CylinderGeometry(o.ri,o.ri,kh,S,1,true);kc.translate(o.x,Y+kh/2,o.z);const ku=kc.attributes.uv,rep=Math.max(4,Math.round(2*Math.PI*o.ri/1.8));for(let i=0;i<ku.count;i++)ku.setX(i,ku.getX(i)*rep);kerbG.push(kc);
+    const gr=new T.CircleGeometry(o.ri,S);gr.rotateX(-Math.PI/2);gr.translate(o.x,Y+kh,o.z);const gu=gr.attributes.uv;for(let i=0;i<gu.count;i++)gu.setXY(i,gu.getX(i)*o.ri/2,gu.getY(i)*o.ri/2);grassG.push(gr);
+    if(o.ri>=3){ann(flower,o.x,o.z,o.ri-1.1,o.ri-.25,0,2*Math.PI,Y+kh+.03,S);const hg=new T.TorusGeometry(o.ri-1.6,.32,6,S);hg.rotateX(Math.PI/2);hg.scale(1,.8,1);hg.translate(o.x,Y+kh+.15,o.z);hedgeG.push(hg)}
+    const s=o.ri*1.38;orientedCol(o.x,o.z,s,s,0,Y+kh);orientedCol(o.x,o.z,s,s,Math.PI/4,Y+kh)}   /* the island is solid: an octagon of two squares */
+  const geo=G=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(G.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(G.u,2));g.computeVertexNormals();return g};
+  const asp=KIT.on&&ENV.texture('road_asphalt'),grass=KIT.on&&ENV.texture('grass'),add=(g,m,rec=true)=>{const me=new T.Mesh(g,m);me.receiveShadow=rec;scene.add(me);return me};
+  add(geo(ring),new T.MeshStandardMaterial({map:asp||null,color:asp?C('#ffffff'):C('#4f5256'),roughness:.95,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-24}));
+  add(geo(white),new T.MeshStandardMaterial({color:C('#f1f0ea'),roughness:.7,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-32}),true);
+  if(flower.p.length)add(geo(flower),new T.MeshStandardMaterial({color:C('#ef8a1f'),roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}));
+  const M=T.BufferGeometryUtils.mergeBufferGeometries;
+  if(kerbG.length){add(M(kerbG),new T.MeshStandardMaterial({map:tex(kerbC,[1,1]),roughness:.8}));add(M(grassG),new T.MeshStandardMaterial({map:grass||null,color:grass?C('#ffffff'):C('#5f8a3a'),roughness:.95}))}
+  if(hedgeG.length){const h=add(M(hedgeG),std('#3f6b2c',.95));h.castShadow=!IS_PHONE}}
 // At the city's real junctions (where three or more of the traffic roads end together; in the riverfront, its main streets of 9 m and
 // more, where at least one is 12 m) a signal stands at each arm's stop
 // line, on the left kerb with its light over the lane. The two directions take turns: 13 s green, 3 s amber, 1 s all red.
 // Traffic stops at red; jump one in a vehicle and the traffic police notice.
 const SIG={nodes:[],arms:[],arm:new Map(),t:0,pole:null,lamp:null,pT:0};
 function sigState(a){const t=(SIG.t+a.node.off)%34;if(a.ph===0)return t<13?'g':t<16?'a':'r';return t>=17&&t<30?'g':t>=30&&t<33?'a':'r'}
-function buildSignals(){if(!RPOLYS.length||!CITYD)return;const ends=[],G2=14,grid=new Map(),gk2=(x,z)=>Math.floor(x/G2)*100003+Math.floor(z/G2);
-  for(const pl of RPOLYS){if(pl.L<25||pl.w<5)continue;for(let e=0;e<2;e++){const p=e?pl.pts[pl.pts.length-1]:pl.pts[0],rf=inRF(p[0],p[1],0);if(rf?pl.w<9||pl.k!=='sec':!cityInBox(p[0],p[1],0))continue;   /* in the riverfront: its own streets of 9 m and more */
+function buildSignals(){if(!RPOLYS.length||!CITYD)return;sigSegs();const ends=[],G2=14,grid=new Map(),gk2=(x,z)=>Math.floor(x/G2)*100003+Math.floor(z/G2);
+  for(const pl of RPOLYS){if(pl.L<25||pl.w<5||pl.rab||pl.k==='mot')continue;for(let e=0;e<2;e++){   /* no signals on an expressway: its slip roads join it */
+   const p=e?pl.pts[pl.pts.length-1]:pl.pts[0],rf=inRF(p[0],p[1],0);if(rf?pl.w<9||pl.k!=='sec':!cityInBox(p[0],p[1],0))continue;   /* in the riverfront: its own streets of 9 m and more */
+    if(rabAt(p[0],p[1],16))continue;   /* a roundabout has no signals */
     const h=e?along(pl,pl.L-.5,0)[2]:along(pl,.5,0)[2]+Math.PI,k=gk2(p[0],p[1]);ends.push({pl,e,x:p[0],z:p[1],h});if(!grid.has(k))grid.set(k,[]);grid.get(k).push(ends.length-1)}}
   const seen=new Uint8Array(ends.length);
   for(let i=0;i<ends.length;i++){if(seen[i])continue;const cl=[],st=[i];seen[i]=1;
     while(st.length){const a=st.pop(),A=ends[a];cl.push(A);const gx=Math.floor(A.x/G2),gz=Math.floor(A.z/G2);
       for(let u=gx-1;u<=gx+1;u++)for(let v=gz-1;v<=gz+1;v++)for(const b of (grid.get(u*100003+v)||[]))if(!seen[b]&&Math.hypot(ends[b].x-A.x,ends[b].z-A.z)<14){seen[b]=1;st.push(b)}}
     if(cl.length<3||(inRF(cl[0].x,cl[0].z,0)&&!cl.some(A=>A.pl.w>=12)))continue;const node={x:0,z:0,off:rnd()*34};   /* riverfront: only where a 12 m road meets (66 junctions) */for(const A of cl){node.x+=A.x/cl.length;node.z+=A.z/cl.length}SIG.nodes.push(node);const axis=cl[0].h;
-    for(const A of cl){const f=[Math.sin(A.h),Math.cos(A.h)],sx=A.x-f[0]*9,sz=A.z-f[1]*9,w=A.pl.w,pp=LW(sx,sz,A.h,w/2+.9,0),arm={node,ph:Math.abs(Math.sin(A.h-axis))>.707?1:0,h:A.h,w,sx,sz,f,x:pp[0],z:pp[1],
-        pm:new T.Matrix4().compose(new T.Vector3(pp[0],0,pp[1]),new T.Quaternion().setFromEuler(new T.Euler(0,A.h,0)),new T.Vector3(1,1,1)).elements.slice(),lm:[]};
-      for(let j=0;j<3;j++){const q=LW(pp[0],pp[1],A.h,-3.2,-.17);arm.lm.push(new T.Matrix4().makeTranslation(q[0],5.32-j*.32,q[1]).elements.slice())}
-      SIG.arms.push(arm);let r=SIG.arm.get(A.pl);if(!r)SIG.arm.set(A.pl,r=[null,null]);r[A.e]=arm}}
+    for(const A of cl){const arm=sigArm(node,axis,A.h,A.pl.w,A.x,A.z);let r=SIG.arm.get(A.pl);if(!r)SIG.arm.set(A.pl,r=[null,null]);r[A.e]=arm}}
+  sigThrough();
   if(!SIG.arms.length)return;const bd=new Builder();
   bd.add('p',new T.CylinderGeometry(.09,.11,5.5,8),'#2b2e33',M4(0,2.75,0));bd.add('p',new T.BoxGeometry(3.4,.12,.12),'#2b2e33',M4(-1.7,5.5,0));
   bd.add('p',new T.BoxGeometry(.42,1.12,.3),'#16181b',M4(-3.2,5.0,0));bd.add('p',new T.BoxGeometry(.24,.5,.24),'#e8c21a',M4(0,.25,0));
   for(let j=0;j<3;j++)bd.add('p',new T.BoxGeometry(.34,.06,.14),'#16181b',M4(-3.2,5.47-j*.32,-.2));   // visors
   SIG.pole=new T.InstancedMesh(bd.geo('p'),VC,SIG.arms.length);SIG.lamp=new T.InstancedMesh(new T.SphereGeometry(.12,10,8),new T.MeshBasicMaterial({toneMapped:false}),SIG.arms.length*3);
   for(const m of [SIG.pole,SIG.lamp]){m.count=0;m.frustumCulled=false;m.layers.set(1);scene.add(m)}SIG.pole.castShadow=!IS_PHONE;SIG.lamp.setColorAt(0,WHITE);kitSignals()}
+// one signal: on the left kerb at the stop line, 9 m before the junction point (x, z) for traffic heading h
+// The pole must stand off every carriageway: on a dual carriageway or a skewed junction the left kerb of one road is often the
+// middle of another. It moves out from the kerb, then further back from the junction, until it is clear; if nowhere is, no pole
+// is drawn (a.hide) but traffic still stops at the line.
+function sigFree(x,z){for(const a of SIG.arms)if(!a.hide&&Math.abs(a.x-x)<1.8&&Math.abs(a.z-z)<1.8)return false;   /* nor on another pole */
+  const S=SIG.segs;if(!S)return true;for(const g of S.get(Math.floor(x/40)*100003+Math.floor(z/40))||[]){const dx=g[2]-g[0],dz=g[3]-g[1],L2=dx*dx+dz*dz||1,t=clamp(((x-g[0])*dx+(z-g[1])*dz)/L2,0,1);if(Math.hypot(g[0]+dx*t-x,g[1]+dz*t-z)<g[4]/2+.5)return false}return true}
+function sigSegs(){const S=new Map(),add=(p,w,y)=>{for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],g=[a[0],a[1],b[0],b[1],w,y||0];   /* y: the surface's height (roadTop) */
+    for(let gx=Math.floor((Math.min(a[0],b[0])-w)/40);gx<=Math.floor((Math.max(a[0],b[0])+w)/40);gx++)for(let gz=Math.floor((Math.min(a[1],b[1])-w)/40);gz<=Math.floor((Math.max(a[1],b[1])+w)/40);gz++){const k=gx*100003+gz;if(!S.has(k))S.set(k,[]);S.get(k).push(g)}}};
+  for(const pl of RPOLYS)if(!pl.rab)add(pl.pts,pl.w,pl.ri!==undefined?.021+(ROADLV.get(MAPR.roads[pl.ri])||0)*ROADST:0);
+  CITYD.r.forEach((r,ci)=>{if(!RAB.skipC.has(ci))add(cityPts(r),CITYD.w&&CITYD.w[ci]?CITYD.w[ci]/10:CITY_RW[r[0]],.02+(CITYD.lv?CITYD.lv[ci]:0)*ROADST)});
+  for(const o of RAB.list)add([[o.x-o.ro,o.z],[o.x+o.ro,o.z]],o.ro*2,.024+((o.lv||0)+1.5)*ROADST);   /* the ring, as a fat segment */
+  SIG.segs=S}
+function sigArm(node,axis,h,w,x,z){const f=[Math.sin(h),Math.cos(h)];let sx=x-f[0]*9,sz=z-f[1]*9,pp=LW(sx,sz,h,w/2+.9,0),hide=!sigFree(pp[0],pp[1]);
+  for(let back=9;hide&&back<=21;back+=4)for(let u=w/2+.9;u<=w/2+9;u+=.5){const bx=x-f[0]*back,bz=z-f[1]*back,q=LW(bx,bz,h,u,0);if(sigFree(q[0],q[1])){pp=q;hide=false;break}}
+  const arm={node,ph:Math.abs(Math.sin(h-axis))>.707?1:0,h,w,sx,sz,f,x:pp[0],z:pp[1],hide,
+    pm:new T.Matrix4().compose(new T.Vector3(pp[0],0,pp[1]),new T.Quaternion().setFromEuler(new T.Euler(0,h,0)),new T.Vector3(1,1,1)).elements.slice(),lm:[]};
+  for(let j=0;j<3;j++){const q=LW(pp[0],pp[1],h,-3.2,-.17);arm.lm.push(new T.Matrix4().makeTranslation(q[0],5.32-j*.32,q[1]).elements.slice())}
+  SIG.arms.push(arm);return arm}
+// Junctions of two main roads (11 m and wider) where one or both run straight through: their roads do not end there, so the rule
+// above (three road ends together) never saw them. A signal for each way in; on a road that runs through, its arms are mid-road
+// (SIG.mid: the place along the road and the direction), and traffic stops there like at a road's end. Not at roundabouts, not
+// within 45 m of another signalled junction, only in the city.
+function sigThrough(){SIG.mid=new Map();const MJ=RPOLYS.filter(pl=>pl.w>=11&&pl.k!=='mot'&&pl.L>=40&&!pl.rab&&!pl.pts.every(p=>!cityInBox(p[0],p[1],0)));if(!MJ.length)return;
+  const G3=40,g3=new Map(),cellsOf=(a,b)=>{const o=[];for(let gx=Math.floor(Math.min(a[0],b[0])/G3);gx<=Math.floor(Math.max(a[0],b[0])/G3);gx++)for(let gz=Math.floor(Math.min(a[1],b[1])/G3);gz<=Math.floor(Math.max(a[1],b[1])/G3);gz++)o.push(gx*100003+gz);return o};
+  for(const pl of MJ)for(let i=1;i<pl.pts.length;i++)for(const k of cellsOf(pl.pts[i-1],pl.pts[i])){if(!g3.has(k))g3.set(k,[]);g3.get(k).push([pl,i])}
+  const sOn=(pl,i,x,z)=>{const a=pl.pts[i-1],b=pl.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1,t=clamp(((x-a[0])*dx+(z-a[1])*dz)/L2,0,1);return [Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z),pl.cum[i-1]+t*(pl.cum[i]-pl.cum[i-1])]};
+  const cand=[];
+  for(const pl of MJ){for(const e of [0,1]){const p=e?pl.pts[pl.pts.length-1]:pl.pts[0];for(const k of cellsOf(p,p))for(const [q,i] of g3.get(k)||[]){if(q===pl)continue;const [d,s]=sOn(q,i,p[0],p[1]);if(d<3&&s>15&&s<q.L-15)cand.push([p[0],p[1]])}}   /* a main road ends on another's middle */
+    for(let i=1;i<pl.pts.length;i++){const a=pl.pts[i-1],b=pl.pts[i];for(const k of cellsOf(a,b))for(const [q,j] of g3.get(k)||[]){if(q===pl)continue;const c=q.pts[j-1],d=q.pts[j];   /* two main roads cross */
+      const r=(b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0]);if(Math.abs(r)<1e-6)continue;const t=((c[0]-a[0])*(d[1]-c[1])-(c[1]-a[1])*(d[0]-c[0]))/r,u=((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/r;
+      if(t<0||t>1||u<0||u>1)continue;const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,s1=pl.cum[i-1]+t*(pl.cum[i]-pl.cum[i-1]),s2=q.cum[j-1]+u*(q.cum[j]-q.cum[j-1]);if(s1>15&&s1<pl.L-15&&s2>15&&s2<q.L-15)cand.push([x,z])}}}
+  const done=[];for(const [x,z] of cand){if(!cityInBox(x,z,0)||inRF(x,z,0)||rabAt(x,z,25)||done.some(q=>Math.hypot(q[0]-x,q[1]-z)<45)||SIG.nodes.some(n=>Math.hypot(n.x-x,n.z-z)<45))continue;done.push([x,z]);
+    // every traffic road through this point: ends get an end arm, roads running through get one each way
+    const ways=[],seen=new Set();for(const sg of RSEG.get(rgk(x,z))||[]){const pl=sg.pl;if(seen.has(pl)||pl.rab||pl.w<5)continue;let best=null;for(let i=1;i<pl.pts.length;i++){const r=sOn(pl,i,x,z);if(r[0]<4&&(!best||r[0]<best[0]))best=r}if(best){seen.add(pl);ways.push([pl,best[1]])}}
+    for(const k of [rgk(x+30,z),rgk(x-30,z),rgk(x,z+30),rgk(x,z-30)])for(const sg of RSEG.get(k)||[]){const pl=sg.pl;if(seen.has(pl)||pl.rab||pl.w<5)continue;let best=null;for(let i=1;i<pl.pts.length;i++){const r=sOn(pl,i,x,z);if(r[0]<4&&(!best||r[0]<best[0]))best=r}if(best){seen.add(pl);ways.push([pl,best[1]])}}
+    const legs=[];for(const [pl,s] of ways){if(s<10){if(!(SIG.arm.get(pl)||[])[0])legs.push({pl,e:0,h:along(pl,.5,0)[2]+Math.PI})}else if(s>pl.L-10){if(!(SIG.arm.get(pl)||[])[1])legs.push({pl,e:1,h:along(pl,pl.L-.5,0)[2]})}
+      else if(s>=20&&s<=pl.L-20){const h=along(pl,s,0)[2];legs.push({pl,s,dir:1,h},{pl,s,dir:-1,h:h+Math.PI})}}
+    if(legs.length<3)continue;const node={x,z,off:rnd()*34};SIG.nodes.push(node);const axis=legs[0].h;
+    for(const L of legs){const arm=sigArm(node,axis,L.h,L.pl.w,x,z);if(L.e!==undefined){let r=SIG.arm.get(L.pl);if(!r)SIG.arm.set(L.pl,r=[null,null]);r[L.e]=arm}else{let m=SIG.mid.get(L.pl);if(!m)SIG.mid.set(L.pl,m=[]);m.push({s:L.s,dir:L.dir,arm})}}}}
 const SIG_ON=[C('#ff2a14'),C('#ffb21c'),C('#22ff66')],SIG_OFF=C('#2a2b2d');
 function updateSignals(dt){SIG.t+=dt;if(!SIG.pole)return;SIG.pT-=dt;if(SIG.pT>0)return;SIG.pT=.2;
   const cx=camera.position.x,cz=camera.position.z,R2=((IS_PHONE?240:600)*GFX.view)**2,PA=SIG.pole.instanceMatrix.array,LA=SIG.lamp.instanceMatrix.array;let k=0;
-  for(const a of SIG.arms){const dx=a.x-cx,dz=a.z-cz,d2=dx*dx+dz*dz,st=sigState(a);
+  for(const a of SIG.arms){if(a.hide)continue;const dx=a.x-cx,dz=a.z-cz,d2=dx*dx+dz*dz,st=sigState(a);
     if(d2>R2||!inView(dx,dz,Math.sqrt(d2),6))continue;
     PA.set(a.pm,k*16);for(let j=0;j<3;j++){LA.set(a.lm[j],(k*3+j)*16);SIG.lamp.setColorAt(k*3+j,(j===0&&st==='r')||(j===1&&st==='a')||(j===2&&st==='g')?SIG_ON[j]:SIG_OFF)}k++}
   SIG.pole.count=k;if(SIG.kit)for(const m of SIG.kit)m.count=k;SIG.lamp.count=k*3;SIG.pole.instanceMatrix.needsUpdate=SIG.lamp.instanceMatrix.needsUpdate=true;if(SIG.lamp.instanceColor)SIG.lamp.instanceColor.needsUpdate=true}
@@ -6783,7 +7021,8 @@ const inRF=(x,z,m=0)=>RF&&Math.abs(x-RFX)<1120+m&&Math.abs(z-RFZ)<RF.ZL+80+m;
 function prepRegion(){W.XMAX=MAPR.bounds[0]-150;W.ZMAX=MAPR.bounds[1]-150;
   W.XMIN=Math.min(-W.XMAX,CITYD?CITYD.bbox[0]+400:0);MAPR.west=150-W.XMIN;   /* the west edge: 400 m short of where the city data ends (that last strip is scenery); MAPR.west is bounds[0]'s twin for that side */
   if(CITYD){const inC=(x,z)=>cityInBox(x,z,30);MAPR.buildings=MAPR.buildings.filter(b=>!inC(b[0],b[1]));MAPR.trees=MAPR.trees.filter(t=>!inC(t[0],t[1]));if(MAPR.fields)MAPR.fields=MAPR.fields.filter(f=>!inC(f[0],f[1]))}   /* the real city replaces them */
-  for(const A of [NAROL,SABAR,...Object.values(EAST)])if(A&&A.trees)for(const t of A.trees)MAPR.trees.push(t);
+  for(const A of [NAROL,SABAR,BAPU,...Object.values(EAST)])if(A&&A.trees)for(const t of A.trees)MAPR.trees.push(t);
+  rabFind();   /* roundabouts: before any road, tree or building is laid */
   if(RF){// the riverfront brings its own streets, buildings and river: clear the highway-map versions underneath it
     MAPR.buildings=MAPR.buildings.filter(b=>!inRF(b[0],b[1],30));MAPR.trees=MAPR.trees.filter(t=>!inRF(t[0],t[1],10));if(MAPR.fields)MAPR.fields=MAPR.fields.filter(f=>!inRF(f[0],f[1],40));
     MAPR.water=joinRiver(MAPR.water);
@@ -6810,18 +7049,19 @@ function buildRegionRoads(){const keep=MAPV.roads;MAPV.roads=MAPR.roads;buildRoa
   if(RF)RF.navRoads.forEach((r,i)=>{const p=polyOf(r);p.name=RF.navNames[i]||'';RPOLYS.push(p)});
   for(const pl of RPOLYS)for(let i=1;i<pl.pts.length;i++){const a=pl.pts[i-1],b=pl.pts[i];const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,k=rgk(mx,mz);
     if(!RSEG.has(k))RSEG.set(k,[]);RSEG.get(k).push({a,b,w:pl.w,k:pl.k,pl,s:pl.cum[i-1]})}
+  for(const pl of RPOLYS)pl.rab=pl.ri!==undefined&&RAB.skipR.has(MAPR.roads[pl.ri]);buildRoundabouts();
   // lakes and reservoirs: still water that mirrors the sky
   const geos=[];for(const wv of MAPR.water){const s=new T.Shape();for(let i=0;i<wv.p.length;i+=2)i?s.lineTo(wv.p[i],-wv.p[i+1]):s.moveTo(wv.p[i],-wv.p[i+1]);const g=new T.ShapeGeometry(s);g.rotateX(-Math.PI/2);geos.push(g)}
   if(geos.length){const wg=T.BufferGeometryUtils.mergeBufferGeometries(geos);if(KIT.on){const u=wg.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/8,u.getY(i)/8)}   /* the kit's ripples repeat every 8 m */
-    const wm=new T.Mesh(wg,KIT.on?ENV.waterMaterial({offset:3}):new T.MeshStandardMaterial({color:C('#355a60'),roughness:.06,metalness:.25,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-10}));wm.position.y=.05;wm.receiveShadow=true;scene.add(wm)}
+    const wm=new T.Mesh(wg,KIT.on?ENV.waterMaterial({...WATER_BLUE,offset:3}):new T.MeshStandardMaterial({color:C('#2f6f9e'),roughness:.3,metalness:0,envMapIntensity:.45,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-10}));wm.position.y=.05;wm.receiveShadow=true;scene.add(wm)}
   // highway lights down the median of the trunk roads and the expressway
-  const lp=[];for(const pl of RPOLYS){if((pl.k!=='tru'&&pl.k!=='mot')||pl.w<20)continue;for(let s=10;s<pl.L;s+=45){const [x,z,hd]=along(pl,s,0);lp.push({x,z,ry:hd})}}
+  const lp=[];for(const pl of RPOLYS){if((pl.k!=='tru'&&pl.k!=='mot')||pl.w<20||pl.rab)continue;for(let s=10;s<pl.L;s+=45){const [x,z,hd]=along(pl,s,0);lp.push({x,z,ry:hd})}}
   if(KIT.on&&lp.length){const ims=ENV.instances('lamp_double',lp.map(l=>({x:l.x,y:0,z:l.z,ry:l.ry+Math.PI/2})));for(const m of ims){m.frustumCulled=false;m.layers.set(1);scene.add(m)}addLod(ims,lp,true,900)}   // the kit's double lamp, one arm over each carriageway
   else if(ASSETS.pole&&lp.length){const near=lp.map(l=>({x:l.x,z:l.z,ry:l.ry+Math.PI/2}));placeAsset('pole',near,{layer:1,lodR:900});
     const far=lp.map(l=>({x:l.x,z:l.z,ry:l.ry-Math.PI/2}));placeAsset('pole',far,{layer:1,lodR:900})}
   for(const b of [...MAPR.buildings,...(RF?RF.mapBld:[])]){const k=rgk(b[0],b[1]);if(!RBLD.has(k))RBLD.set(k,[]);RBLD.get(k).push(b)}}
 function buildRegionNature(){const L=MAPR.trees;
-  scene.add(dividerStrips(treesOffRoads(L,roadSegs(MAPR.roads,2),0,1),0));   /* trees off the roads first (wide roads: onto a divider strip), then the kit trees stand where they ended up */
+  scene.add(dividerStrips(treesOffRoads(L,roadSegs(MAPR.roads.filter(r=>!RAB.skipR.has(r)),2),0,1),0));   /* not the roundabout loops: their island trees stay where they are */   /* trees off the roads first (wide roads: onto a divider strip), then the kit trees stand where they ended up */
   if(kitTrees(L.map(t=>[t[0],0,t[1],t[2],t[3]])))return;const trunk=new T.CylinderGeometry(.16,.28,1,6).translate(0,.5,0),blob=blobGeo();
   const tm=new T.InstancedMesh(trunk,std('#5a4636',.95),L.length),cm=new T.InstancedMesh(blob,new T.MeshStandardMaterial({roughness:.95}),L.length),cm2=new T.InstancedMesh(blob,cm.material,L.length);
   const GR=[['#3f5d26','#4b6b2c','#56742f'],['#6a7a3a','#7a8a44','#5f7035'],['#2f5a24','#3a6a2a','#2a4f1f']];
@@ -7025,7 +7265,7 @@ const _BA=[0,0];
 function busAt(R,s){const L=R.L,cum=R.cum,xs=R.xs,zs=R.zs,n=xs.length;s=((s%L)+L)%L;let lo=0,hi=n;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[m]<=s)lo=m;else hi=m}
   const j=(lo+1)%n,t=(s-cum[lo])/((cum[lo+1]-cum[lo])||1);_BA[0]=xs[lo]+(xs[j]-xs[lo])*t;_BA[1]=zs[lo]+(zs[j]-zs[lo])*t;return _BA}
 function busPose(b){const R=b.r,q1=busAt(R,b.s+3),x1=q1[0],z1=q1[1],q0=busAt(R,b.s-3),x0=q0[0],z0=q0[1],q=busAt(R,b.s);b.x=q[0];b.z=q[1];b.h=Math.atan2(x1-x0,z1-z0);
-  b.g.position.set(b.x,0,b.z);b.g.rotation.y=b.h;const dx=b.x-camera.position.x,dz=b.z-camera.position.z,d2=dx*dx+dz*dz;b.g.visible=BUSR.riding===b||d2<(IS_PHONE?300*300:900*900);
+  b.g.position.set(b.x,0,b.z);b.g.rotation.y=b.h;b.wx=b.x;b.wz=b.z;b.wfx=Math.sin(b.h);b.wfz=Math.cos(b.h);b.len=12;b.hw=1.35;const dx=b.x-camera.position.x,dz=b.z-camera.position.z,d2=dx*dx+dz*dz;b.g.visible=BUSR.riding===b||d2<(IS_PHONE?300*300:900*900);
   const near=BUSR.riding===b||d2<45*45;if(b.hi.visible!==near){b.hi.visible=near;b.lo.visible=!near}}   // 23 parts close up, 3 further off
 function updateBuses(dt){BUSR.bT-=dt;if(BUSR.bT<0){BUSR.bT=.5;const R2=(IS_PHONE?250:600)**2;for(const m of BUSR.boards)m.visible=(m.position.x-camera.position.x)**2+(m.position.z-camera.position.z)**2<R2}   // stop name boards only near
   for(const b of BUSR.buses){const R=b.r,L=R.L,S=R.stops,st=S[b.next];
@@ -7033,6 +7273,7 @@ function updateBuses(dt){BUSR.bT-=dt;if(BUSR.bT<0){BUSR.bT=.5;const R2=(IS_PHONE
     else{const d=((st.s-b.s)%L+L)%L;let vt=Math.min(11,Math.sqrt(2*1.4*Math.max(0,d-.2))+.6);
       // stop rather than run Raju over
       const fx=Math.sin(b.h),fz=Math.cos(b.h),dx=P.x-b.x,dz=P.z-b.z,ah=dx*fx+dz*fz;if(BUSR.riding!==b&&ah>0&&ah<15&&Math.abs(dx*fz-dz*fx)<1.7&&P.y<2.5)vt=0;   // only someone right in front of the bus
+      {const gp=gapAhead(b,b.x,b.z,fx,fz,12,1.35);if(gp<12){b.bw=(b.bw||0)+dt;if(b.bw<10)vt=Math.min(vt,Math.max(0,gp-1.5)*1.2)}else b.bw=0}   // nor drive through the traffic (gives up after 10 s, never stuck)
       b.v=b.v<vt?Math.min(vt,b.v+1.6*dt):Math.max(vt,b.v-4*dt);const step=b.v*dt;
       if(step>=d||(d<3&&b.v<2)){b.s=st.s;b.state='dwell';b.dwell=BUSR.riding===b?7:8;b.v=0;if(BUSR.riding===b)busArrive(b)}else b.s=(b.s+step)%L}
     busPose(b);
@@ -8567,7 +8808,7 @@ async function init(){
     applyGfx(false);   /* the saved Graphics settings */
     lpBar(1);   /* the heavy graphics work now runs in the background (bgWarm), so Start is ready at once */
     $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(bgWarm,800);   /* built while the home screen waits; Start only resumes it */
-    if(/[?&]debug/.test(location.search))window.SG={NAROL,PSTNS,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
+    if(/[?&]debug/.test(location.search))window.SG={NAROL,PSTNS,RAB,endScene,METRO,MCROWD,updateMetro,LW,get JN(){return JN},bmStatic,GRIPS,RIDE_MP,heroMp,get playerObj(){return player},get inScene(){return G.scene},get MAPR(){return MAPR},get RPOLYS(){return RPOLYS},cityPts,CITY_RW,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
       rfBend,reveal,AU,get camera(){return camera},headSpot,headBeam,applyTime,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
@@ -8657,7 +8898,7 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
 brief();
 if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){lpBar(.5+.25*i/Math.max(1,n))}};
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
-else Promise.all([Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json'),fetchJSON('map/narol.json'),fetchJSON('map/sabarmati.json'),...EAST_AREAS.map(n=>fetchJSON('map/'+n+'.json'))]),new Promise(r=>loadAssets(r)),new Promise(r=>loadPeople(r))]).then(([[sv,rd,rfd,cd,bt,nr,sb,...ea]])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;NAROL=areaMerge(nr);SABAR=areaMerge(sb);EAST_AREAS.forEach((n,i)=>{const a=areaMerge(ea[i]);if(a)EAST[n]=a});$('#status').textContent='Getting things ready…';lpBar(.8);setTimeout(init,40)}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
+else Promise.all([Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json'),fetchJSON('map/narol.json'),fetchJSON('map/sabarmati.json'),fetchJSON('map/bapunagar.json'),...EAST_AREAS.map(n=>fetchJSON('map/'+n+'.json'))]),new Promise(r=>loadAssets(r)),new Promise(r=>loadPeople(r))]).then(([[sv,rd,rfd,cd,bt,nr,sb,bp,...ea]])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;NAROL=areaMerge(nr);SABAR=areaMerge(sb);BAPU=areaMerge(bp);if(BAPU&&MAPR&&MAPR.places)MAPR.places.push({n:'Bapunagar',g:'બાપુનગર',x:BAPU.centre[0],z:BAPU.centre[1],t:'suburb'});EAST_AREAS.forEach((n,i)=>{const a=areaMerge(ea[i]);if(a)EAST[n]=a});$('#status').textContent='Getting things ready…';lpBar(.8);setTimeout(init,40)}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
 <nav id="legalNav" aria-label="About and legal"><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></nav>

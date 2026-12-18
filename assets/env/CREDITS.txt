@@ -9,8 +9,20 @@ Everything in this kit is original work made for this project.
             copied from another game or asset library.
 
   Pictures  Every texture (walls, shop fronts, roads, road paint, signs, bark, leaves,
-            stone, water ripples) is painted by the same code. No photographs and no
-            third-party textures.
+            stone, water ripples) is painted by the same code, except the road and
+            wall surfaces below.
+
+  Surfaces  The road and wall surfaces use photo materials from ambientCG
+            (ambientcg.com), released under CC0 1.0 (public domain, no credit needed):
+              Asphalt015    road_2lane, road_3lane, road_4lane, road_lane, road_asphalt
+                            (the lane paint is the kit's own, laid back on top)
+              Plaster002    plaster, and the plain wall areas of fac_plain, fac_apartment,
+                            fac_apartment_b, fac_ribbon, fac_panel, fac_old, gf_house,
+                            gf_resi, gf_old (windows, shutters and signs are the kit's own)
+              Concrete034   concrete
+              Bricks059     the brick areas of fac_brick
+            Each was tiled to its real size and matched to the old picture's colour, so
+            building tints and lighting look as before.
 
   Lettering Shop boards, road words and signs were drawn with fonts already installed
             on Windows (Arial, Impact, Segoe UI, Georgia, Bahnschrift, Verdana,
