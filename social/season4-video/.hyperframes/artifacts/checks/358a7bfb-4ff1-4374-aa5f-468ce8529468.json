@@ -1,0 +1,698 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 23 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "F:\\NAJIKK GAME\\social\\season4-video\\compositions\\titles.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      }
+    ],
+    "filesScanned": 2
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 7,
+    "infoCount": 1,
+    "findings": [
+      {
+        "selector": "#t-kites-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 145,
+          "y": 255,
+          "width": 682.34,
+          "height": 61
+        },
+        "time": 18.167,
+        "rect": {
+          "left": 145,
+          "top": 255,
+          "right": 827.34,
+          "bottom": 316,
+          "width": 682.34,
+          "height": 61
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Purane shehar ki chhaton par",
+        "message": "<div> \"Purane shehar ki chhaton par\" is outside the safe area: Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 18.167,
+        "lastSeen": 18.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.167
+        ]
+      },
+      {
+        "selector": "#t-five-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 187,
+          "y": 267,
+          "width": 313.5,
+          "height": 181
+        },
+        "time": 30.278,
+        "rect": {
+          "left": 187,
+          "top": 267,
+          "right": 500.5,
+          "bottom": 448,
+          "width": 313.5,
+          "height": 181
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "5 din",
+        "message": "<div> \"5 din\" is outside the safe area: Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 30.278,
+        "lastSeen": 30.278,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          30.278
+        ]
+      },
+      {
+        "selector": "#t-m2-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 148,
+          "y": 261.19,
+          "width": 273.61,
+          "height": 52
+        },
+        "time": 42.389,
+        "rect": {
+          "left": 148,
+          "top": 261.19,
+          "right": 421.61,
+          "bottom": 313.19,
+          "width": 273.61,
+          "height": 52
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "DIN 2 / 5",
+        "message": "<div> \"DIN 2 / 5\" is outside the safe area: Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 42.389,
+        "lastSeen": 42.389,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          42.389
+        ]
+      },
+      {
+        "selector": "#t-m3-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 148,
+          "y": 261.19,
+          "width": 273.61,
+          "height": 52
+        },
+        "time": 54.5,
+        "rect": {
+          "left": 148,
+          "top": 261.19,
+          "right": 421.61,
+          "bottom": 313.19,
+          "width": 273.61,
+          "height": 52
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "DIN 3 / 5",
+        "message": "<div> \"DIN 3 / 5\" is outside the safe area: Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 54.5,
+        "lastSeen": 54.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          54.5
+        ]
+      },
+      {
+        "selector": "#t-m5-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 148,
+          "y": 261.19,
+          "width": 273.61,
+          "height": 52
+        },
+        "time": 66.611,
+        "rect": {
+          "left": 148,
+          "top": 261.19,
+          "right": 421.61,
+          "bottom": 313.19,
+          "width": 273.61,
+          "height": 52
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "DIN 5 / 5",
+        "message": "<div> \"DIN 5 / 5\" is outside the safe area: Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 66.611,
+        "lastSeen": 66.611,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          66.611
+        ]
+      },
+      {
+        "selector": "#t-buy-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 147.52,
+          "y": 1261.63,
+          "width": 755.39,
+          "height": 67
+        },
+        "time": 78.722,
+        "rect": {
+          "left": 147.52,
+          "top": 1261.63,
+          "right": 902.91,
+          "bottom": 1328.63,
+          "width": 755.39,
+          "height": 67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Ab game mein ghar khareedo",
+        "message": "<div> \"Ab game mein ghar khareedo\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 78.722,
+        "lastSeen": 78.722,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          78.722
+        ]
+      },
+      {
+        "selector": "#t-end-5",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 156.75,
+          "y": 991.41,
+          "width": 643.53,
+          "height": 94
+        },
+        "time": 108.967,
+        "rect": {
+          "left": 156.75,
+          "top": 991.41,
+          "right": 800.28,
+          "bottom": 1085.41,
+          "width": 643.53,
+          "height": 94
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Agla area kaun sa?",
+        "message": "<div> \"Agla area kaun sa?\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 108.967,
+        "lastSeen": 108.967,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          108.967
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 78.722,
+        "selector": "#t-buy-2",
+        "message": "Nowrap text is wider than its container.",
+        "rect": {
+          "left": 124,
+          "top": 1254.91,
+          "right": 926.42,
+          "bottom": 1340,
+          "width": 802.42,
+          "height": 85.09
+        },
+        "containerSelector": "#g-buy",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 124,
+          "top": 1150.77,
+          "right": 924,
+          "bottom": 1340,
+          "width": 800,
+          "height": 189.23
+        },
+        "overflow": {
+          "right": 2.42
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 124,
+          "y": 1254.91,
+          "width": 802.42,
+          "height": 85.09
+        },
+        "firstSeen": 78.722,
+        "lastSeen": 78.722,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          78.722
+        ]
+      }
+    ],
+    "duration": 109,
+    "samples": [
+      6.056,
+      18.167,
+      30.278,
+      42.389,
+      54.5,
+      66.611,
+      78.722,
+      90.833,
+      102.944,
+      108.967
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 8,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 25,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      6.056,
+      30.278,
+      54.5,
+      78.722,
+      102.944
+    ],
+    "checked": 10,
+    "passed": 10
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 4,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"gir rahi hain\" (3 words) is on screen 0.81 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "gir rahi hain",
+        "selector": "#t-kites-3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 150.03,
+          "y": 504.25,
+          "width": 260.59000000000003,
+          "height": 75
+        },
+        "time": 17.401,
+        "words": 3,
+        "seconds": 0.808,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 16.923,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.105,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.287,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.469,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 17.651,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 17.833,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 18.015,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 18.197,
+            "opacity": 1,
+            "heightPx": 75
+          },
+          {
+            "time": 18.379,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.561,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.743,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"baaki bank loan\" (3 words) is on screen 0.97 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "baaki bank loan",
+        "selector": "#t-loan-3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 155.91,
+          "y": 563.67,
+          "width": 192.49999999999997,
+          "height": 92
+        },
+        "time": 87.141,
+        "words": 3,
+        "seconds": 0.966,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 86.618,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 86.8,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 86.982,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 87.164,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 87.346,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 87.528,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 87.71,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 87.891,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 88.073,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 88.255,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 88.437,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 88.619,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Chai ki kitli\" (3 words) is on screen 1.00 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Chai ki kitli",
+        "selector": "#c-invest-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 146.67,
+          "y": 1254.47,
+          "width": 247.28,
+          "height": 65
+        },
+        "time": 91.975,
+        "words": 3,
+        "seconds": 1.001,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 91.531,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 91.713,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 91.895,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 92.077,
+            "opacity": 1,
+            "heightPx": 65
+          },
+          {
+            "time": 92.259,
+            "opacity": 1,
+            "heightPx": 65
+          },
+          {
+            "time": 92.441,
+            "opacity": 1,
+            "heightPx": 65
+          },
+          {
+            "time": 92.623,
+            "opacity": 1,
+            "heightPx": 65
+          },
+          {
+            "time": 92.805,
+            "opacity": 1,
+            "heightPx": 65
+          },
+          {
+            "time": 92.987,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 93.169,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 93.351,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Patang ki dukaan\" (3 words) is on screen 0.80 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Patang ki dukaan",
+        "selector": "#c-invest-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 146.67,
+          "y": 1254.47,
+          "width": 18.109999999999985,
+          "height": 65
+        },
+        "time": 92.976,
+        "words": 3,
+        "seconds": 0.796,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 92.441,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 92.623,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 92.805,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 92.987,
+            "opacity": 1,
+            "heightPx": 65
+          },
+          {
+            "time": 93.169,
+            "opacity": 1,
+            "heightPx": 65
+          },
+          {
+            "time": 93.351,
+            "opacity": 1,
+            "heightPx": 65
+          },
+          {
+            "time": 93.533,
+            "opacity": 1,
+            "heightPx": 65
+          },
+          {
+            "time": 93.715,
+            "opacity": 1,
+            "heightPx": 65
+          },
+          {
+            "time": 93.896,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 94.078,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 94.26,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.18200000000000216,
+    "samples": 599
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="hi" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #07080a; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .shot { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="43.6" data-width="1080" data-height="1920">
+      <!-- Game footage: the new Narol area and Season 5 · Teen Dhande -->
+      <video id="shot-narol-air" class="clip shot" src="assets/footage/narol_air.mp4" muted playsinline data-start="0" data-duration="4.25" data-track-index="0" style="z-index: 1"></video>
+      <video id="shot-shops" class="clip shot" src="assets/footage/shops.mp4" muted playsinline data-start="4.25" data-duration="1.75" data-track-index="0" style="z-index: 2"></video>
+      <video id="shot-talav" class="clip shot" src="assets/footage/talav.mp4" muted playsinline data-start="6.0" data-duration="1.78" data-track-index="0" style="z-index: 3"></video>
+      <video id="shot-gam-air" class="clip shot" src="assets/footage/gam_air.mp4" muted playsinline data-start="7.78" data-duration="1.58" data-track-index="0" style="z-index: 4"></video>
+      <video id="shot-estate-air" class="clip shot" src="assets/footage/estate_air.mp4" muted playsinline data-start="9.36" data-duration="2.84" data-track-index="0" style="z-index: 5"></video>
+      <video id="shot-narol-ride" class="clip shot" src="assets/footage/narol_ride.mp4" muted playsinline data-start="12.2" data-duration="2.55" data-track-index="0" style="z-index: 6"></video>
+      <video id="shot-narol-night" class="clip shot" src="assets/footage/narol_night.mp4" muted playsinline data-start="14.75" data-duration="4.3" data-track-index="0" style="z-index: 7"></video>
+      <video id="shot-phone" class="clip shot" src="assets/footage/phone.mp4" muted playsinline data-start="19.05" data-duration="3.15" data-track-index="0" style="z-index: 8"></video>
+      <video id="shot-chiku" class="clip shot" src="assets/footage/chiku.mp4" muted playsinline data-start="22.2" data-duration="3.85" data-track-index="0" style="z-index: 9"></video>
+      <video id="shot-pappu" class="clip shot" src="assets/footage/pappu.mp4" muted playsinline data-start="26.05" data-duration="1.85" data-track-index="0" style="z-index: 10"></video>
+      <video id="shot-tempo" class="clip shot" src="assets/footage/tempo.mp4" muted playsinline data-start="27.9" data-duration="3.0" data-track-index="0" style="z-index: 11"></video>
+      <video id="shot-cstake" class="clip shot" src="assets/footage/cstake.mp4" muted playsinline data-start="30.9" data-duration="3.48" data-track-index="0" style="z-index: 12"></video>
+      <video id="shot-lootcar" class="clip shot" src="assets/footage/lootcar.mp4" muted playsinline data-start="34.38" data-duration="2.82" data-track-index="0" style="z-index: 13"></video>
+      <video id="shot-narol-end" class="clip shot" src="assets/footage/narol_end.mp4" muted playsinline data-start="37.2" data-duration="6.4" data-track-index="0" style="z-index: 14"></video>
+
+      <!-- Voiceover: the cuts and text cues sit on its words -->
+      <audio id="vo" src="assets/vo.mp3" data-start="0" data-duration="42.527" data-track-index="1"></audio>
+
+      <!-- On-screen lines -->
+      <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="43.6"
+        data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 60"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1508 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": false,
+    "errorCount": 1,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "missing_local_asset",
+        "severity": "error",
+        "message": "<video> element references local file(s) not found in the project: assets/footage/night_a.mp4, assets/footage/manek.mp4, assets/footage/river.mp4, assets/footage/crime_air.mp4, assets/footage/crime_gate.mp4, assets/footage/sign.mp4, assets/footage/walk.mp4, assets/footage/kank.mp4, assets/footage/night_b.mp4. The renderer will silently skip these and produce a video with missing visuals.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "F:\\NAJIKK GAME\\social\\thank-you-video\\index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add the missing files to the project directory, or update the src attributes to point to existing files. Captured asset filenames are unreliable. Verify against capture/contact-sheets/ and capture/extracted/asset-descriptions.md."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 9 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "F:\\NAJIKK GAME\\social\\thank-you-video\\compositions\\titles.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      }
+    ],
+    "filesScanned": 2
+  },
+  "runtime": {
+    "ok": false,
+    "errorCount": 33,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night_a.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "http://127.0.0.1:58822/assets/footage/night_a.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night_a.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "http://127.0.0.1:58822/assets/footage/night_a.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/manek.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 4.5,
+        "url": "http://127.0.0.1:58822/assets/footage/manek.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/river.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 7.5,
+        "url": "http://127.0.0.1:58822/assets/footage/river.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/crime_gate.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 10.5,
+        "url": "http://127.0.0.1:58822/assets/footage/crime_gate.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/sign.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 13.5,
+        "url": "http://127.0.0.1:58822/assets/footage/sign.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/walk.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 16.5,
+        "url": "http://127.0.0.1:58822/assets/footage/walk.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kank.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 19.5,
+        "url": "http://127.0.0.1:58822/assets/footage/kank.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kank.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 22.5,
+        "url": "http://127.0.0.1:58822/assets/footage/kank.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night_b.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 25.5,
+        "url": "http://127.0.0.1:58822/assets/footage/night_b.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night_b.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 26.967,
+        "url": "http://127.0.0.1:58822/assets/footage/night_b.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night_a.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "http://127.0.0.1:58822/assets/footage/night_a.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/manek.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 2,
+        "url": "http://127.0.0.1:58822/assets/footage/manek.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/river.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 6,
+        "url": "http://127.0.0.1:58822/assets/footage/river.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/crime_air.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 8.5,
+        "url": "http://127.0.0.1:58822/assets/footage/crime_air.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/crime_gate.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 10.375,
+        "url": "http://127.0.0.1:58822/assets/footage/crime_gate.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/sign.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 13,
+        "url": "http://127.0.0.1:58822/assets/footage/sign.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/walk.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 15.75,
+        "url": "http://127.0.0.1:58822/assets/footage/walk.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kank.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 19.125,
+        "url": "http://127.0.0.1:58822/assets/footage/kank.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night_b.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 22.625,
+        "url": "http://127.0.0.1:58822/assets/footage/night_b.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night_a.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "timeRange": [
+          0,
+          1.056
+        ],
+        "url": "http://127.0.0.1:58822/assets/footage/night_a.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/manek.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 1.207,
+        "timeRange": [
+          1.207,
+          2.263
+        ],
+        "url": "http://127.0.0.1:58822/assets/footage/manek.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/river.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 6.034,
+        "timeRange": [
+          6.034,
+          7.089
+        ],
+        "url": "http://127.0.0.1:58822/assets/footage/river.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/crime_air.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 8.447,
+        "timeRange": [
+          8.447,
+          9.503
+        ],
+        "url": "http://127.0.0.1:58822/assets/footage/crime_air.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/crime_gate.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 9.654,
+        "timeRange": [
+          9.654,
+          10.709
+        ],
+        "url": "http://127.0.0.1:58822/assets/footage/crime_gate.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/sign.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 12.067,
+        "timeRange": [
+          12.067,
+          13.123
+        ],
+        "url": "http://127.0.0.1:58822/assets/footage/sign.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/walk.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 15.687,
+        "timeRange": [
+          15.687,
+          16.743
+        ],
+        "url": "http://127.0.0.1:58822/assets/footage/walk.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kank.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 18.101,
+        "timeRange": [
+          18.101,
+          19.156
+        ],
+        "url": "http://127.0.0.1:58822/assets/footage/kank.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night_b.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 21.721,
+        "timeRange": [
+          21.721,
+          22.777
+        ],
+        "url": "http://127.0.0.1:58822/assets/footage/night_b.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/walk.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 17.9375,
+        "url": "http://127.0.0.1:58822/assets/footage/walk.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kank.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 19.109375,
+        "url": "http://127.0.0.1:58822/assets/footage/kank.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/walk.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 17.9296875,
+        "url": "http://127.0.0.1:58822/assets/footage/walk.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kank.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "27",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 19.1015625,
+        "url": "http://127.0.0.1:58822/assets/footage/kank.mp4"
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 16,
+    "infoCount": 0,
+    "findings": [
+      {
+        "selector": "#t-hook-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 80,
+          "y": 892,
+          "width": 595.31,
+          "height": 240
+        },
+        "time": 1.5,
+        "rect": {
+          "left": 80,
+          "top": 892,
+          "right": 675.31,
+          "bottom": 1132,
+          "width": 595.31,
+          "height": 240
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "આભાર,",
+        "message": "<div> \"આભાર,\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.5,
+        "lastSeen": 1.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.5
+        ]
+      },
+      {
+        "selector": "#t-hook-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 80,
+          "y": 1117,
+          "width": 597.69,
+          "height": 181
+        },
+        "time": 1.5,
+        "rect": {
+          "left": 80,
+          "top": 1117,
+          "right": 677.69,
+          "bottom": 1298,
+          "width": 597.69,
+          "height": 181
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "અમદાવાદ!",
+        "message": "<div> \"અમદાવાદ!\" is outside the safe area: TikTok (left and bottom edges), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 1.5,
+        "lastSeen": 1.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          1.5
+        ]
+      },
+      {
+        "selector": "#t-days-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 112,
+          "y": 1025,
+          "width": 677.63,
+          "height": 142
+        },
+        "time": 4.5,
+        "rect": {
+          "left": 112,
+          "top": 1025,
+          "right": 789.63,
+          "bottom": 1167,
+          "width": 677.63,
+          "height": 142
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "ફક્ત 5 દિવસમાં",
+        "message": "<div> \"ફક્ત 5 દિવસમાં\" is outside the safe area: TikTok (left and right edges).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 4.5,
+        "lastSeen": 4.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          4.5
+        ]
+      },
+      {
+        "selector": "#t-days-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 112,
+          "y": 1207.59,
+          "width": 702.48,
+          "height": 81
+        },
+        "time": 4.5,
+        "rect": {
+          "left": 112,
+          "top": 1207.59,
+          "right": 814.48,
+          "bottom": 1288.59,
+          "width": 702.48,
+          "height": 81
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "તમે આપ્યો આટલો બધો પ્રેમ",
+        "message": "<div> \"તમે આપ્યો આટલો બધો પ્રેમ\" is outside the safe area: TikTok (left and right and bottom edges), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 4.5,
+        "lastSeen": 4.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          4.5
+        ]
+      },
+      {
+        "selector": "#t-views-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 112,
+          "y": 245,
+          "width": 388.66,
+          "height": 77
+        },
+        "time": 7.5,
+        "rect": {
+          "left": 112,
+          "top": 245,
+          "right": 500.66,
+          "bottom": 322,
+          "width": 388.66,
+          "height": 77
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Instagram પર",
+        "message": "<div> \"Instagram પર\" is outside the safe area: TikTok (left edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 7.5,
+        "lastSeen": 7.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7.5
+        ]
+      },
+      {
+        "selector": "#t-views-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 116,
+          "y": 345.8,
+          "width": 521.75,
+          "height": 228
+        },
+        "time": 7.5,
+        "rect": {
+          "left": 116,
+          "top": 345.8,
+          "right": 637.75,
+          "bottom": 573.8,
+          "width": 521.75,
+          "height": 228
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "1 લાખ+",
+        "message": "<div> \"1 લાખ+\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 7.5,
+        "lastSeen": 7.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7.5
+        ]
+      },
+      {
+        "selector": "#t-views-3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 112,
+          "y": 587.8,
+          "width": 163.72,
+          "height": 111
+        },
+        "time": 7.5,
+        "rect": {
+          "left": 112,
+          "top": 587.8,
+          "right": 275.72,
+          "bottom": 698.8,
+          "width": 163.72,
+          "height": 111
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "વ્યૂઝ",
+        "message": "<div> \"વ્યૂઝ\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 7.5,
+        "lastSeen": 7.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          7.5
+        ]
+      },
+      {
+        "selector": "#t-plays-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 121.83,
+          "y": 966.82,
+          "width": 548.81,
+          "height": 306.74
+        },
+        "time": 10.5,
+        "rect": {
+          "left": 121.83,
+          "top": 966.82,
+          "right": 670.64,
+          "bottom": 1273.56,
+          "width": 548.81,
+          "height": 306.74
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "500+",
+        "message": "<div> \"500+\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 10.5,
+        "lastSeen": 10.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.5
+        ]
+      },
+      {
+        "selector": "#t-plays-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 112,
+          "y": 1281,
+          "width": 476.02,
+          "height": 111
+        },
+        "time": 10.5,
+        "rect": {
+          "left": 112,
+          "top": 1281,
+          "right": 588.02,
+          "bottom": 1392,
+          "width": 476.02,
+          "height": 111
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "વાર ગેમ રમાઈ",
+        "message": "<div> \"વાર ગેમ રમાઈ\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 10.5,
+        "lastSeen": 10.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          10.5
+        ]
+      },
+      {
+        "selector": "#t-thanks-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 112,
+          "y": 315,
+          "width": 617.61,
+          "height": 77
+        },
+        "time": 13.5,
+        "rect": {
+          "left": 112,
+          "top": 315,
+          "right": 729.61,
+          "bottom": 392,
+          "width": 617.61,
+          "height": 77
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "અમારી સાથે જોડાવા બદલ",
+        "message": "<div> \"અમારી સાથે જોડાવા બદલ\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 13.5,
+        "lastSeen": 13.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          13.5
+        ]
+      },
+      {
+        "selector": "#t-ask-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 112,
+          "y": 316,
+          "width": 686,
+          "height": 120
+        },
+        "time": 16.5,
+        "rect": {
+          "left": 112,
+          "top": 316,
+          "right": 798,
+          "bottom": 436,
+          "width": 686,
+          "height": 120
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "કોઈ પણ સૂચન છે?",
+        "message": "<div> \"કોઈ પણ સૂચન છે?\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 16.5,
+        "lastSeen": 16.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          16.5
+        ]
+      },
+      {
+        "selector": "#t-ask-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 112,
+          "y": 475,
+          "width": 429.83,
+          "height": 92
+        },
+        "time": 16.5,
+        "rect": {
+          "left": 112,
+          "top": 475,
+          "right": 541.83,
+          "bottom": 567,
+          "width": 429.83,
+          "height": 92
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "નાનું હોય કે મોટું",
+        "message": "<div> \"નાનું હોય કે મોટું\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 16.5,
+        "lastSeen": 16.5,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          16.5
+        ]
+      },
+      {
+        "selector": "#t-dm-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 112,
+          "y": 1088.59,
+          "width": 536.7,
+          "height": 75
+        },
+        "time": 19.5,
+        "rect": {
+          "left": 112,
+          "top": 1088.59,
+          "right": 648.7,
+          "bottom": 1163.59,
+          "width": 536.7,
+          "height": 75
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "જણાવો તમને કેવું લાગ્યું",
+        "message": "<div> \"જણાવો તમને કેવું લાગ્યું\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 19.5,
+        "lastSeen": 22.5,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          19.5,
+          22.5
+        ]
+      },
+      {
+        "selector": "#t-end-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 80,
+          "y": 895,
+          "width": 676.47,
+          "height": 125
+        },
+        "time": 25.5,
+        "rect": {
+          "left": 80,
+          "top": 895,
+          "right": 756.47,
+          "bottom": 1020,
+          "width": 676.47,
+          "height": 125
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "ગેમ હમણાં જ રમો",
+        "message": "<div> \"ગેમ હમણાં જ રમો\" is outside the safe area: TikTok (left edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 25.5,
+        "lastSeen": 26.967,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          25.5,
+          26.967
+        ]
+      },
+      {
+        "selector": "#t-end-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 116,
+          "y": 1052.47,
+          "width": 688.2,
+          "height": 144
+        },
+        "time": 25.5,
+        "rect": {
+          "left": 116,
+          "top": 1052.47,
+          "right": 804.2,
+          "bottom": 1196.47,
+          "width": 688.2,
+          "height": 144
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "amdavad.life",
+        "message": "<div> \"amdavad.life\" is outside the safe area: TikTok (left and right edges).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 25.5,
+        "lastSeen": 26.967,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          25.5,
+          26.967
+        ]
+      },
+      {
+        "selector": "#t-end-3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 80,
+          "y": 1244.47,
+          "width": 433.2,
+          "height": 39
+        },
+        "time": 25.5,
+        "rect": {
+          "left": 80,
+          "top": 1244.47,
+          "right": 513.2,
+          "bottom": 1283.47,
+          "width": 433.2,
+          "height": 39
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "AHMEDABAD · ONE DAY",
+        "message": "<div> \"AHMEDABAD · ONE DAY\" is outside the safe area: TikTok (left and bottom edges), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 25.5,
+        "lastSeen": 26.967,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          25.5,
+          26.967
+        ]
+      }
+    ],
+    "duration": 27,
+    "samples": [
+      1.5,
+      4.5,
+      7.5,
+      10.5,
+      13.5,
+      16.5,
+      19.5,
+      22.5,
+      25.5,
+      26.967
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 16,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      1.5,
+      7.5,
+      13.5,
+      19.5,
+      25.5
+    ],
+    "checked": 8,
+    "passed": 8
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"નાનું હોય કે મોટું\" (4 words) is on screen 1.16 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "નાનું હોય કે મોટું",
+        "selector": "#t-ask-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 112,
+          "y": 475,
+          "width": 364.28,
+          "height": 92
+        },
+        "time": 17.938,
+        "words": 4,
+        "seconds": 1.164,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 17.625,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.75,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 17.875,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 18.125,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 18.25,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 18.375,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 18.625,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 18.75,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 18.875,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 19,
+            "opacity": 1,
+            "heightPx": 92
+          },
+          {
+            "time": 19.125,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.25,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.375,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 216
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

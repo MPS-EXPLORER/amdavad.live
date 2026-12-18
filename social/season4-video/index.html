@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="hi" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #07080a; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .shot { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="109" data-width="1080" data-height="1920">
+      <!-- Game footage (Season 4 · Uttarayan Heist and the property system), cut on the pauses in the voiceover -->
+      <video id="shot-sign" class="clip shot" src="assets/footage/sign.mp4" muted playsinline data-start="0" data-duration="1.1" data-track-index="0" style="z-index: 1"></video>
+      <video id="shot-hook-lake" class="clip shot" src="assets/footage/hook_lake.mp4" muted playsinline data-start="1.1" data-duration="4.65" data-track-index="0" style="z-index: 2"></video>
+      <video id="shot-cb-push" class="clip shot" src="assets/footage/cb_push.mp4" muted playsinline data-start="5.75" data-duration="3.6" data-track-index="0" style="z-index: 3"></video>
+      <video id="shot-title-chowk" class="clip shot" src="assets/footage/title_chowk.mp4" muted playsinline data-start="9.35" data-duration="2.95" data-track-index="0" style="z-index: 4"></video>
+      <video id="shot-pol-street" class="clip shot" src="assets/footage/pol_street.mp4" muted playsinline data-start="12.3" data-duration="2.35" data-track-index="0" style="z-index: 5"></video>
+      <video id="shot-chowk-down" class="clip shot" src="assets/footage/chowk_down.mp4" muted playsinline data-start="14.65" data-duration="3.55" data-track-index="0" style="z-index: 6"></video>
+      <video id="shot-maya-car" class="clip shot" src="assets/footage/maya_car.mp4" muted playsinline data-start="18.2" data-duration="2.7" data-track-index="0" style="z-index: 7"></video>
+      <video id="shot-chowk-night" class="clip shot" src="assets/footage/chowk_night.mp4" muted playsinline data-start="20.9" data-duration="2.8" data-track-index="0" style="z-index: 8"></video>
+      <video id="shot-hero" class="clip shot" src="assets/footage/hero.mp4" muted playsinline data-start="23.7" data-duration="4.75" data-track-index="0" style="z-index: 9"></video>
+      <video id="shot-hook-air" class="clip shot" src="assets/footage/hook_air.mp4" muted playsinline data-start="28.45" data-duration="2.15" data-track-index="0" style="z-index: 10"></video>
+      <video id="shot-m1-kites" class="clip shot" src="assets/footage/m1_kites.mp4" muted playsinline data-start="30.6" data-duration="5.0" data-track-index="0" style="z-index: 11"></video>
+      <video id="shot-rasik" class="clip shot" src="assets/footage/rasik.mp4" muted playsinline data-start="35.6" data-duration="2.2" data-track-index="0" style="z-index: 12"></video>
+      <video id="shot-tail" class="clip shot" src="assets/footage/tail.mp4" muted playsinline data-start="37.8" data-duration="4.2" data-track-index="0" style="z-index: 13"></video>
+      <video id="shot-stake" class="clip shot" src="assets/footage/stake.mp4" muted playsinline data-start="42.0" data-duration="2.3" data-track-index="0" style="z-index: 14"></video>
+      <video id="shot-shph" class="clip shot" src="assets/footage/shph.mp4" muted playsinline data-start="44.3" data-duration="1.5" data-track-index="0" style="z-index: 15"></video>
+      <video id="shot-lose" class="clip shot" src="assets/footage/lose.mp4" muted playsinline data-start="45.8" data-duration="2.1" data-track-index="0" style="z-index: 16"></video>
+      <video id="shot-roofs" class="clip shot" src="assets/footage/roofs.mp4" muted playsinline data-start="47.9" data-duration="4.9" data-track-index="0" style="z-index: 17"></video>
+      <video id="shot-spy" class="clip shot" src="assets/footage/spy.mp4" muted playsinline data-start="52.8" data-duration="2.3" data-track-index="0" style="z-index: 18"></video>
+      <video id="shot-kank" class="clip shot" src="assets/footage/kank.mp4" muted playsinline data-start="55.1" data-duration="3.9" data-track-index="0" style="z-index: 19"></video>
+      <video id="shot-tunph" class="clip shot" src="assets/footage/tunph.mp4" muted playsinline data-start="59.0" data-duration="1.5" data-track-index="0" style="z-index: 20"></video>
+      <video id="shot-tunnight" class="clip shot" src="assets/footage/tunnight.mp4" muted playsinline data-start="60.5" data-duration="2.4" data-track-index="0" style="z-index: 21"></video>
+      <video id="shot-morn" class="clip shot" src="assets/footage/morn.mp4" muted playsinline data-start="62.9" data-duration="3.9" data-track-index="0" style="z-index: 22"></video>
+      <video id="shot-cans" class="clip shot" src="assets/footage/cans.mp4" muted playsinline data-start="66.8" data-duration="3.0" data-track-index="0" style="z-index: 23"></video>
+      <video id="shot-maya-chase" class="clip shot" src="assets/footage/maya_chase.mp4" muted playsinline data-start="69.8" data-duration="3.55" data-track-index="0" style="z-index: 24"></video>
+      <video id="shot-reward" class="clip shot" src="assets/footage/reward.mp4" muted playsinline data-start="73.35" data-duration="3.1" data-track-index="0" style="z-index: 25"></video>
+      <video id="shot-forsale" class="clip shot" src="assets/footage/forsale.mp4" muted playsinline data-start="76.45" data-duration="3.5" data-track-index="0" style="z-index: 26"></video>
+      <video id="shot-village" class="clip shot" src="assets/footage/village.mp4" muted playsinline data-start="79.95" data-duration="2.3" data-track-index="0" style="z-index: 27"></video>
+      <video id="shot-villa" class="clip shot" src="assets/footage/villa.mp4" muted playsinline data-start="82.25" data-duration="2.4" data-track-index="0" style="z-index: 28"></video>
+      <video id="shot-loan-bg" class="clip shot" src="assets/footage/loan_bg.mp4" muted playsinline data-start="84.65" data-duration="3.53" data-track-index="0" style="z-index: 29"></video>
+      <video id="shot-tolet" class="clip shot" src="assets/footage/tolet.mp4" muted playsinline data-start="88.18" data-duration="2.47" data-track-index="0" style="z-index: 30"></video>
+      <video id="shot-kitli" class="clip shot" src="assets/footage/kitli.mp4" muted playsinline data-start="90.65" data-duration="2.25" data-track-index="0" style="z-index: 31"></video>
+      <video id="shot-patang" class="clip shot" src="assets/footage/patang.mp4" muted playsinline data-start="92.9" data-duration="0.85" data-track-index="0" style="z-index: 32"></video>
+      <video id="shot-stall" class="clip shot" src="assets/footage/stall.mp4" muted playsinline data-start="93.75" data-duration="2.65" data-track-index="0" style="z-index: 33"></video>
+      <video id="shot-garage" class="clip shot" src="assets/footage/garage.mp4" muted playsinline data-start="96.4" data-duration="1.2" data-track-index="0" style="z-index: 34"></video>
+      <video id="shot-emi2" class="clip shot" src="assets/footage/emi2.mp4" muted playsinline data-start="97.6" data-duration="4.55" data-track-index="0" style="z-index: 35"></video>
+      <video id="shot-end2" class="clip shot" src="assets/footage/end2.mp4" muted playsinline data-start="102.15" data-duration="6.85" data-track-index="0" style="z-index: 36"></video>
+
+      <!-- Hinglish voiceover: the clock for every cut and every line -->
+      <audio id="vo" class="clip" src="assets/vo.mp3" data-start="0" data-duration="107.96" data-volume="1" data-track-index="1"></audio>
+
+      <!-- On-screen lines, each landing on its spoken word -->
+      <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="109"
+        data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 60"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

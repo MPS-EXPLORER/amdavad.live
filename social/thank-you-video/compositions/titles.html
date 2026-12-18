@@ -1,0 +1,178 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Anek Gujarati";
+      src: url("assets/fonts/AnekGujarati.ttf");
+      font-weight: 100 800;
+    }
+    @font-face {
+      font-family: "Bricolage Grotesque";
+      src: url("assets/fonts/BricolageGrotesque.ttf");
+      font-weight: 200 800;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Bricolage Grotesque", "Anek Gujarati", sans-serif;
+      color: #f6efe3;
+    }
+    .grp {
+      position: absolute;
+      left: 124px;
+      width: 800px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+    }
+    .plate {
+      display: inline-block;
+      background: #07080a;
+      color: #f6efe3;
+      border-radius: 20px;
+      padding: 16px 32px 6px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .plate.saf {
+      background: #ff9f1c;
+      color: #0b0d11;
+    }
+    .num {
+      font-size: 220px;
+      line-height: 1;
+      padding: 18px 36px 0;
+      letter-spacing: -0.02em;
+    }
+    .bare {
+      font-weight: 800;
+      line-height: 1.12;
+      white-space: nowrap;
+    }
+    .dm {
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .dm svg {
+      width: 104px;
+      height: 104px;
+      flex: none;
+      margin-top: -10px;
+    }
+    .brand {
+      font-family: "IBM Plex Mono", monospace;
+      font-weight: 600;
+      font-size: 30px;
+      letter-spacing: 0.16em;
+      color: #ff9f1c;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="titles" data-width="1080" data-height="1920">
+    <!-- 0.0 આભાર, અમદાવાદ! -->
+    <div id="t-hook" class="clip grp" data-start="0" data-duration="2" style="top: 830px; gap: 0">
+      <div id="t-hook-1" class="bare" style="font-size: 180px; color: #ff9f1c">આભાર,</div>
+      <div id="t-hook-2" class="bare" style="font-size: 136px">અમદાવાદ!</div>
+    </div>
+
+    <!-- 2.0 ફક્ત પાંચ દિવસમાં તમે અમને આટલો બધો પ્રેમ આપ્યો -->
+    <div id="t-days" class="clip grp" data-start="2.05" data-duration="3.85" style="top: 320px">
+      <div id="t-days-1" class="plate saf" style="font-size: 118px">ફક્ત 5 દિવસમાં</div>
+      <div id="t-days-2" class="plate" style="font-size: 68px">તમે આપ્યો આટલો બધો પ્રેમ</div>
+    </div>
+
+    <!-- 5.96 ઇન્સ્ટાગ્રામ પર એક લાખથી વધુ વ્યૂઝ -->
+    <div id="t-views" class="clip grp" data-start="5.92" data-duration="2.48" style="top: 320px">
+      <div id="t-views-1" class="plate" style="font-size: 64px">Instagram પર</div>
+      <div id="t-views-2" class="plate saf num" style="font-size: 190px">1 લાખ+</div>
+      <div id="t-views-3" class="plate" style="font-size: 92px">વ્યૂઝ</div>
+    </div>
+
+    <!-- 8.5 અઢીસોથી વધુ ફોલોઅર્સ -->
+    <div id="t-followers" class="clip grp" data-start="8.42" data-duration="1.88" style="top: 320px">
+      <div id="t-followers-1" class="plate saf num">250+</div>
+      <div id="t-followers-2" class="plate" style="font-size: 92px">ફોલોઅર્સ</div>
+    </div>
+
+    <!-- 10.5 પાંચસોથી વધુ વાર ગેમ રમાઈ -->
+    <div id="t-plays" class="clip grp" data-start="10.32" data-duration="2.58" style="top: 320px">
+      <div id="t-plays-1" class="plate saf num">500+</div>
+      <div id="t-plays-2" class="plate" style="font-size: 92px">વાર ગેમ રમાઈ</div>
+    </div>
+
+    <!-- 13.0 અમારી સાથે જોડાવા બદલ દિલથી આભાર -->
+    <div id="t-thanks" class="clip grp" data-start="12.92" data-duration="2.88" style="top: 320px">
+      <div id="t-thanks-1" class="plate" style="font-size: 64px">અમારી સાથે જોડાવા બદલ</div>
+      <div id="t-thanks-2" class="plate saf" style="font-size: 132px">દિલથી આભાર</div>
+    </div>
+
+    <!-- 15.9 તમારી પાસે કોઈ પણ સૂચન છે? નાનું હોય કે મોટું -->
+    <div id="t-ask" class="clip grp" data-start="15.82" data-duration="3.48" style="top: 320px">
+      <div id="t-ask-1" class="plate saf" style="font-size: 100px">કોઈ પણ સૂચન છે?</div>
+      <div id="t-ask-2" class="plate" style="font-size: 76px">નાનું હોય કે મોટું</div>
+    </div>
+
+    <!-- 19.3 બસ અમને ડીએમ કરો અને જણાવો કે તમને કેવું લાગ્યું -->
+    <div id="t-dm" class="clip grp" data-start="19.32" data-duration="3.28" style="top: 880px">
+      <div id="t-dm-1" class="plate saf dm" style="font-size: 128px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0b0d11" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"></path><path d="M22 2 15 22l-4-9-9-4 20-7z"></path></svg>
+        <span>DM કરો</span>
+      </div>
+      <div id="t-dm-2" class="plate" style="font-size: 62px">જણાવો તમને કેવું લાગ્યું</div>
+    </div>
+
+    <!-- 22.84 ગેમ હમણાં જ રમો: અમદાવાદ ડોટ લાઇફ -->
+    <div id="t-end" class="clip grp" data-start="22.62" data-duration="4.38" style="top: 850px; gap: 26px">
+      <div id="t-end-1" class="bare" style="font-size: 92px">ગેમ હમણાં જ રમો</div>
+      <div id="t-end-2" class="plate saf" style="font-size: 100px; padding: 10px 36px 22px">amdavad.life</div>
+      <div id="t-end-3" class="brand">AHMEDABAD · ONE DAY</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const OPEN = "inset(0% 0% 0% 0% round 20px)";
+    const SHUT = "inset(0% 100% 0% 0% round 20px)";
+    // A plate is printed left to right, landing on its spoken word.
+    const wipe = (id, at) => tl.fromTo(id, { clipPath: SHUT }, { clipPath: OPEN, duration: 0.3, ease: "power3.out" }, at);
+    // A number is stamped: it lands slightly large and settles.
+    const stamp = (id, at) =>
+      tl.fromTo(id, { opacity: 0, scale: 1.35, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.28, ease: "power4.out" }, at);
+    const rise = (id, at) => tl.fromTo(id, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, at);
+
+    // Scene clocks start at 0 at the host's start (0 s), so times below are film seconds.
+    tl.fromTo("#t-hook-1", { scale: 1.12, transformOrigin: "0% 100%" }, { scale: 1, duration: 0.6, ease: "expo.out" }, 0);
+    stamp("#t-hook-2", 1.0);
+
+    wipe("#t-days-1", 2.1);
+    wipe("#t-days-2", 3.6);
+
+    wipe("#t-views-1", 5.96);
+    stamp("#t-views-2", 6.78);
+    wipe("#t-views-3", 7.56);
+
+    stamp("#t-followers-1", 8.48);
+    wipe("#t-followers-2", 9.42);
+
+    stamp("#t-plays-1", 10.46);
+    wipe("#t-plays-2", 11.22);
+
+    wipe("#t-thanks-1", 13.0);
+    stamp("#t-thanks-2", 14.38);
+
+    wipe("#t-ask-1", 15.88);
+    wipe("#t-ask-2", 17.65);
+
+    stamp("#t-dm-1", 19.5);
+    wipe("#t-dm-2", 20.72);
+
+    rise("#t-end-1", 22.84);
+    stamp("#t-end-2", 24.4);
+    rise("#t-end-3", 24.95);
+
+    window.__timelines["titles"] = tl;
+  </script>
+</template>
