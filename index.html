@@ -2670,7 +2670,7 @@ function drawMap(){const c=$('#map'),g=c.getContext('2d'),W2=c.width,k=1.6,px=rf
 
 // ---------- location names ----------
 function locate(){const x=P.x,z=P.z;
-  {for(const ps of PSTNS)if(Math.hypot(x-ps.x,z-ps.z)<34)return [ps.name+' Police Station','Police thana · '+ps.name,ps.guj+' પોલીસ સ્ટેશન',ps.key+'ps'];
+  {for(const ps of PSTNS)if(!ps.hq&&Math.hypot(x-ps.x,z-ps.z)<34)return [ps.name+' Police Station','Police thana · '+ps.name,ps.guj+' પોલીસ સ્ટેશન',ps.key+'ps'];
    for(const [n,nm,sub,g] of [['nikol','Nikol','Nikol gam · East Ahmedabad','નિકોલ'],['naroda','Naroda','Naroda gam · GIDC','નરોડા'],['vastral','Vastral','Vastral · East Ahmedabad','વસ્ત્રાલ'],['vatva','Vatva','Vatva GIDC · industrial estate','વટવા']]){const a=EAST[n];if(!a)continue;const B=a.box;if(x>B[0]&&x<B[2]&&z>B[1]&&z<B[3]){
      if(n==='naroda'&&Math.hypot(x+4900,z+4457)<120)return ['Naroda Patiya Circle','Naroda','નરોડા પાટિયા','narodapat'];if(n==='naroda'&&Math.hypot(x+3369,z+5765)<170)return ['Naroda Lake','Naroda','નરોડા તળાવ','narodalake'];if(n==='naroda'&&x>-3200&&z<-6150)return ['Naroda GIDC','Industrial estate','નરોડા જીઆઈડીસી','narodagidc'];
      if(n==='vastral'&&Math.hypot(x+2342,z-2779)<170)return ['Vastral Lake','Vastral','વસ્ત્રાલ તળાવ','vastrallake'];if(n==='vatva'&&x>-6300&&z<7000)return ['Vatva GIDC','Industrial estate · Phase 1','વટવા જીઆઈડીસી','vatvagidc'];
@@ -5397,14 +5397,16 @@ const psMake=(key,x,z,ry,name,guj,pi,cops,cctv)=>({key,x,z,ry,y:0,name,guj,pi,co
 const PSTNS=[psMake('vatva',-6480.6,5817.8,-.936,'Vatva','વટવા','Vikram',['Constable Dhaval','Constable Ravji','Constable Meena'],'Gate, lobby, GIDC road, lock-up. Constable Meena never blinks.'),
   psMake('nikol',-2000,-2512,-.005,'Nikol','નિકોલ','Rathod',['Constable Kanu','Constable Bhikha','Constable Jyoti'],'Gate, lobby, Nikol gam road, lock-up. Constable Jyoti is eating dhokla and still watching.'),
   psMake('naroda',-3240,-5248,.858,'Naroda','નરોડા','Solanki',['Constable Hasmukh','Constable Ramesh','Constable Pooja'],'Gate, lobby, Naroda Patiya road, lock-up. Constable Pooja zooms in on every rickshaw.'),
-  psMake('vastral',-3112,2580,3.016,'Vastral','વસ્ત્રાલ','Chauhan',['Constable Jignesh','Constable Mahesh','Constable Kinjal'],'Gate, lobby, Vastral lake road, lock-up. Constable Kinjal has named every stray dog on camera.')];
+  psMake('vastral',-3112,2580,3.016,'Vastral','વસ્ત્રાલ','Chauhan',['Constable Jignesh','Constable Mahesh','Constable Kinjal'],'Gate, lobby, Vastral lake road, lock-up. Constable Kinjal has named every stray dog on camera.'),
+  Object.assign(psMake('cb',RFX+292.1,RFZ+700,-Math.PI/2,'Crime Branch','ક્રાઇમ બ્રાન્ચ','Vikram',['Constable Popat','Constable Ramesh','Constable Hetal'],'Porch, lobby, Jamalpur road, lock-up. Constable Hetal knows every face on the wanted board.'),
+    {hq:1,y0:.5,sz:.87,full:'Crime Branch',sub:'Gaekwad Haveli · Jamalpur'})];   /* the same thana fitted inside Gaekwad Haveli (buildStation leaves its door open): no yard, porch or upper floor, 0.87 deep */
 let PSTN=PSTNS[0];   // Vatva first: the Season 6 story anchors are worked out against it at load
 const PS_CLEAR=PSTNS.map(q=>({x:q.x,z:q.z,r:30}));   // the map's own footprint on each thana lot is taken out (areaMerge)
-function psW(lx,lz){const c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry);return [PSTN.x+lx*c+lz*s,PSTN.z-lx*s+lz*c]}
-function psL(x,z){const c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry),dx=x-PSTN.x,dz=z-PSTN.z;return [dx*c-dz*s,dx*s+dz*c]}
+function psW(lx,lz){const c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry);lz*=PSTN.sz||1;return [PSTN.x+lx*c+lz*s,PSTN.z-lx*s+lz*c]}
+function psL(x,z){const c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry),dx=x-PSTN.x,dz=z-PSTN.z;return [dx*c-dz*s,(dx*s+dz*c)/(PSTN.sz||1)]}
 function psA(lx,lz,o){const p=psW(lx,lz);return Object.assign({x:p[0],z:p[1]},o||{})}   // a story anchor inside the thana (never moved by freeSpot)
 // a solid block in the local frame, for the walk and camera probes
-function psCol(x0,z0,x1,z1,h){const mx=(x0+x1)/2,mz=(z0+z1)/2,[cx,cz]=psW(mx,mz),c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry),hw=(x1-x0)/2,hd=(z1-z0)/2;
+function psCol(x0,z0,x1,z1,h){const mx=(x0+x1)/2,mz=(z0+z1)/2,[cx,cz]=psW(mx,mz),c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry),hw=(x1-x0)/2,hd=(z1-z0)/2*(PSTN.sz||1);
   let X0=1e9,X1=-1e9,Z0=1e9,Z1=-1e9;for(const [a,b] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]]){const p=psW(a,b);X0=Math.min(X0,p[0]);X1=Math.max(X1,p[0]);Z0=Math.min(Z0,p[1]);Z1=Math.max(Z1,p[1])}
   addCol({x0:X0,x1:X1,z0:Z0,z1:Z1,top:PSTN.y+h,c,s,cx,cz,hw,hd})}
 function psTex(w,h,draw,rep){const c=mk(w,h),g=c.getContext('2d');draw(g,w,h);const t=tex(c,rep||[1,1]);t.wrapS=t.wrapT=rep?T.RepeatWrapping:T.ClampToEdgeWrapping;return t}
@@ -5416,8 +5418,9 @@ function psSign(g,w,h,a,b,c,bg,fg){g.fillStyle=bg||'#1f3f8f';g.fillRect(0,0,w,h)
 // the beat board of a thana that is not running the story: its own notices, and the city's arrests so far
 const PS_BEAT={nikol:['Bike chori · Nikol gam road · lock your bike','Society parking jhagda · Bhaktinagar · resolved','Lost child found near Nikol lake · returned home','Navratri garba permits · apply by Friday'],
   naroda:['Truck parts theft · Naroda GIDC phase 2','Chain snatching · Naroda Patiya · 2 arrested','Helmet drive on Naroda road this week','Missing dog "Moti" · last seen near the lake'],
+  cb:['Wanted: Bullet Gang · reward ₹50,000','Chain snatching · Relief Road · CCTV with us','Cyber cell: never share your OTP','Khabri line: every tip is secret'],
   vastral:['New thana! Phone: write it down','Mobile theft · Vastral metro station','Late-night DJ complaint · Vastral lake road','Cycle rally for road safety · Sunday 7 am']};
-function psBeatBoard(g,w,h){const i=SY.i||0;g.textAlign='left';g.fillStyle='#1a237e';g.font='800 44px '+PS_FONT;g.fillText(PSTN.name.toUpperCase()+' POLICE STATION · BEAT BOARD',40,72);
+function psBeatBoard(g,w,h){const i=SY.i||0;g.textAlign='left';g.fillStyle='#1a237e';g.font='800 44px '+PS_FONT;g.fillText((PSTN.full||PSTN.name+' Police Station').toUpperCase()+' · BEAT BOARD',40,72);
   g.fillStyle='#555';g.font='600 22px '+PS_FONT;g.fillText(PSTN.guj+' પોલીસ સ્ટેશન · Inspector '+PSTN.pi,44,106);
   g.fillStyle='#b71c1c';g.font='800 28px '+PS_FONT;g.fillText('NOTICES',44,160);g.font='600 24px '+PS_FONT;let y=200;
   for(const n of PS_BEAT[PSTN.key]||[]){g.fillStyle='#fff8c4';g.fillRect(40,y-28,560,40);g.fillStyle='#222';g.fillText('📌 '+n,50,y);y+=56}
@@ -5445,8 +5448,8 @@ function psBoardDraw(g,w,h){g.fillStyle='#efe9dc';g.fillRect(0,0,w,h);g.strokeSt
   // pinned map strip: the four areas
   g.fillStyle='#c8e6c9';g.fillRect(w-330,h-200,290,150);g.fillStyle='#2e7d32';g.font='700 18px '+PS_FONT;[['Naroda',w-300,h-170],['Nikol',w-200,h-140],['Vastral',w-250,h-100],['Vatva',w-140,h-70]].forEach(a=>g.fillText(a[0],a[1],a[2]))}
 function psBoardKey(){return SY.i+'.'+SY.leg+'.'+SY.phase}
-function pstnBuild(){if(PSTN.built||!CITYD)return;PSTN.built=true;PSTN.y=0;const y0=PSTN.y;
-  const G0=new T.Group();G0.position.set(PSTN.x,y0,PSTN.z);G0.rotation.y=PSTN.ry;scene.add(G0);PSTN.grp=G0;
+function pstnBuild(){if(PSTN.built||!CITYD)return;PSTN.built=true;PSTN.y=PSTN.y0||0;const y0=PSTN.y;
+  const G0=new T.Group();G0.position.set(PSTN.x,y0,PSTN.z);G0.rotation.y=PSTN.ry;G0.scale.z=PSTN.sz||1;scene.add(G0);PSTN.grp=G0;
   const by=new Map(),mats={},M=(k,col,o)=>mats[k]||(mats[k]=new T.MeshLambertMaterial(Object.assign({color:C(col)},o||{}))),
     lit=(k,col,e)=>M(k,col,{emissive:C(col),emissiveIntensity:e===undefined?.32:e});
   const put=(geo,mat,x,y,z,ry,rx)=>{const m4=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx||0,ry||0,0));m4.setPosition(x,y,z);geo.applyMatrix4(m4);if(!by.has(mat))by.set(mat,[]);by.get(mat).push(geo)};
@@ -5464,7 +5467,7 @@ function pstnBuild(){if(PSTN.built||!CITYD)return;PSTN.built=true;PSTN.y=0;const
   const fl=new T.Mesh(new T.PlaneGeometry(26,18).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map:tileT,emissive:C('#d9d2c3'),emissiveIntensity:.18}));fl.position.y=.035;G0.add(fl);
   put(new T.PlaneGeometry(26,18),ceil,0,H-.05,0,0,Math.PI/2);
   // the yard: a paved apron and the compound
-  box(40,.03,31.5,road,0,0,1.75);
+  if(!PSTN.hq)box(40,.03,31.5,road,0,0,1.75);
   // ---- outer walls (with the dado inside and the maroon plinth outside) ----
   const wallX=(x0,x1,z,t,inSide)=>{box(x1-x0,H,t,inWall,(x0+x1)/2,0,z);box(x1-x0,1.15,.02,dado,(x0+x1)/2,0,z+inSide*(t/2+.01));psCol(x0,z-.35,x1,z+.35,8)};
   const wallZ=(z0,z1,x,t,inSide)=>{box(t,H,z1-z0,inWall,x,0,(z0+z1)/2);box(.02,1.15,z1-z0,dado,x+inSide*(t/2+.01),0,(z0+z1)/2);psCol(x-.35,z0,x+.35,z1,8)};
@@ -5478,6 +5481,8 @@ function pstnBuild(){if(PSTN.built||!CITYD)return;PSTN.built=true;PSTN.y=0;const
   skinX(-13.05,-1.6,8.85,.17);skinX(1.6,13.05,8.85,.17);skinX(-13.05,13.05,-8.85,-.17);skinZ(-9,9,-12.85,-.17);skinZ(-9,9,12.85,.17);
   const win=(x,z,ry,w,h,y)=>{const f=.08,cx=Math.sin(ry)*.19,cz=Math.cos(ry)*.19;box(w+.24,h+.24,.06,frame,x+cx,y-.12,z+cz,ry);box(w,h,.07,glass,x+cx*1.05,y,z+cz*1.05,ry);box(w,.06,.1,frame,x+cx*1.1,y+h/2,z+cz*1.1,ry);box(.06,h,.1,frame,x+cx*1.1,y,z+cz*1.1,ry)};
   for(const x of [-10.5,-7,7,10.5])win(x,8.85,0,1.6,1.3,1.3);for(const x of [-10.5,-7,-2,2,7,10.5])win(x,-8.85,Math.PI,1.4,1.1,1.5);for(const z of [-6,-2,4,7])win(-12.85,z,-Math.PI/2,1.4,1.2,1.4),win(12.85,z,Math.PI/2,1.4,1.2,1.4);
+  const flagT=psTex(192,128,(g,w,h)=>{g.fillStyle='#ff9933';g.fillRect(0,0,w,h/3);g.fillStyle='#fff';g.fillRect(0,h/3,w,h/3);g.fillStyle='#138808';g.fillRect(0,h*2/3,w,h/3);g.strokeStyle='#000080';g.lineWidth=2;g.beginPath();g.arc(w/2,h/2,h/7,0,7);g.stroke();for(let k=0;k<24;k++){const a=k/24*Math.PI*2;g.beginPath();g.moveTo(w/2,h/2);g.lineTo(w/2+Math.cos(a)*h/7,h/2+Math.sin(a)*h/7);g.stroke()}});
+  if(!PSTN.hq){   // the Crime Branch is inside the haveli: none of the outside below
   // ---- upper floor (offices, not open to you), roof, parapet, water tank and the wireless mast ----
   box(26.6,TOPH-H,18.6,cream,0,H,0);box(26.9,.22,18.9,trim,0,H,0);box(27,.5,19,cream,0,TOPH,0);box(27.1,.12,19.1,maroon,0,TOPH+.5,0);
   for(const x of [-10.5,-7,-3.5,3.5,7,10.5]){if(Math.abs(x)>5)win(x,9.31-.19+.02,0,1.5,1.4,H+1.4);win(x,-9.31+.19-.02,Math.PI,1.5,1.4,H+1.4)}for(const z of [-6,-2,2,6])win(-13.31+.19-.02,z,-Math.PI/2,1.4,1.4,H+1.4),win(13.31-.19+.02,z,Math.PI/2,1.4,1.4,H+1.4);
@@ -5496,7 +5501,6 @@ function pstnBuild(){if(PSTN.built||!CITYD)return;PSTN.built=true;PSTN.y=0;const
   const cw=(x0,z0,x1,z1)=>{box(Math.max(.25,x1-x0),1.5,Math.max(.25,z1-z0),cream,(x0+x1)/2,0,(z0+z1)/2);box(Math.max(.3,x1-x0+.05),.12,Math.max(.3,z1-z0+.05),maroon,(x0+x1)/2,1.5,(z0+z1)/2);psCol(x0,z0,Math.max(x1,x0+.25),Math.max(z1,z0+.25),3)};
   cw(-20,17.4,-4.5,17.65);cw(4.5,17.4,20,17.65);cw(-20,-14,-19.75,17.65);cw(19.75,-14,20,17.65);cw(-20,-14,20,-13.75);
   for(const x of [-4.6,4.6]){box(.7,2.4,.7,cream,x,0,17.5);box(.8,.2,.8,maroon,x,2.4,17.5);psCol(x-.35,17.15,x+.35,17.85,4)}
-  const flagT=psTex(192,128,(g,w,h)=>{g.fillStyle='#ff9933';g.fillRect(0,0,w,h/3);g.fillStyle='#fff';g.fillRect(0,h/3,w,h/3);g.fillStyle='#138808';g.fillRect(0,h*2/3,w,h/3);g.strokeStyle='#000080';g.lineWidth=2;g.beginPath();g.arc(w/2,h/2,h/7,0,7);g.stroke();for(let k=0;k<24;k++){const a=k/24*Math.PI*2;g.beginPath();g.moveTo(w/2,h/2);g.lineTo(w/2+Math.cos(a)*h/7,h/2+Math.sin(a)*h/7);g.stroke()}});
   cyl(.07,8.5,white,-8,0,14.5,8);box(1.2,.5,1.2,M('fb','#d7cfc0'),-8,0,14.5);
   const fg=new T.Mesh(new T.PlaneGeometry(2.1,1.4,8,1),new T.MeshLambertMaterial({map:flagT,side:T.DoubleSide,emissive:C('#ffffff'),emissiveIntensity:.15}));fg.position.set(-8+1.05,7.6,14.5);G0.add(fg);PSTN.flag=fg;fg.userData.p0=fg.geometry.attributes.position.array.slice();
   psCol(-8.6,13.9,-7.4,15.1,2);
@@ -5508,7 +5512,7 @@ function pstnBuild(){if(PSTN.built||!CITYD)return;PSTN.built=true;PSTN.y=0;const
     p=at(0,0);box(1.95,.2,4.45,JB,p[0],.85,p[1],ry);p=at(0,-.3);box(1.1,.16,.35,M('lbar','#ff2a2a',{emissive:C('#ff2a2a'),emissiveIntensity:.8}),p[0],2.3,p[1],ry);
     for(const [a,b] of [[.85,1.4],[-.85,1.4],[.85,-1.4],[-.85,-1.4]]){const q=at(a,b);put(new T.CylinderGeometry(.42,.42,.3,12).rotateZ(Math.PI/2),black,q[0],.42,q[1],ry)}
     psCol(lx-1.3,lz-2.4,lx+1.3,lz+2.4,2.2)};
-  jeepL(-14.5,12.5,.05);jeepL(-17.6,12.2,-.05);
+  jeepL(-14.5,12.5,.05);jeepL(-17.6,12.2,-.05);}
   // ---- inside: the rooms ----
   wallXi(-12.7,-9.7,3);wallXi(-8.3,-5,3);wallXi(5,8.3,3);wallXi(9.7,12.7,3);wallZi(3.1,8.7,-5);wallZi(3.1,8.7,5);
   wallXi(-12.7,-7.2,0);wallXi(-5.8,-1.2,0);wallXi(1.2,8.3,0);wallXi(9.7,12.7,0);wallZi(-8.7,-.1,-4);wallZi(-8.7,-.1,5);
@@ -5580,7 +5584,7 @@ function pstnBuild(){if(PSTN.built||!CITYD)return;PSTN.built=true;PSTN.y=0;const
   // ---- the people on duty (not part of any mission) ----
   const khaki={top:'#b59a6a',bottom:'#b59a6a',shoes:'#2b211b',hair:'#120d09',skin:'#a8714d'};
   const cop=(lx,lz,face,name,o)=>{const p=psW(lx,lz);const n=makeNpc(Object.assign({x:p[0],z:p[1],ry:PSTN.ry+face,name},PEOPLE.npc_trafficcop?{g:'man',kit:'npc_trafficcop'}:{g:'man',look:khaki},o||{}));if(n){n.root.position.y=PSTN.y;copMark(n,{rank:0,seed:31+lx*3|0})}return n};
-  PSTN.npc.duty=cop(0,4.75,0,PSTN.cops[0]);PSTN.npc.gate=cop(3.5,18.6,0,PSTN.cops[1]);PSTN.npc.wire=cop(-6.8,7.1,Math.PI,PSTN.cops[2],{g:'woman',kit:null,look:Object.assign({},khaki,{hair:'#0d0b09'})});
+  PSTN.npc.duty=cop(0,4.75,0,PSTN.cops[0]);if(!PSTN.hq)PSTN.npc.gate=cop(3.5,18.6,0,PSTN.cops[1]);PSTN.npc.wire=cop(-6.8,7.1,Math.PI,PSTN.cops[2],{g:'woman',kit:null,look:Object.assign({},khaki,{hair:'#0d0b09'})});
   PSTN.built=true}
 function psScreens(){const c=PSTN.scrC;if(!c)return;const g=c.getContext('2d'),w=c.width,h=c.height,t=G.time||0;g.fillStyle='#050807';g.fillRect(0,0,w,h);
   for(let k=0;k<4;k++){const x=(k%2)*w/2,y=Math.floor(k/2)*h/2;g.fillStyle=['#26332c','#2c2a24','#1f2a35','#2b2f26'][k];g.fillRect(x+4,y+4,w/2-8,h/2-8);g.fillStyle='rgba(255,255,255,.12)';
@@ -5593,7 +5597,7 @@ function pstnUpdate(dt){if(!CITYD||G.phase!=='play')return;let near=PSTNS[0],nd=
 function pstnUpdate1(dt){const d=Math.hypot(P.x-PSTN.x,P.z-PSTN.z);
   if(!PSTN.built){if(d<520&&PEOPLE&&PEOPLE.man)pstnBuild();return}
   PSTN.grp.visible=d<1100;const [lx,lz]=psL(P.x,P.z);PSTN.inside=Math.abs(lx)<12.75&&Math.abs(lz)<8.75&&Math.abs(P.y-PSTN.y)<2.5;
-  if(PSTN.inside&&!PSTN.was&&G.time-PSTN.revT>40){PSTN.revT=G.time;reveal(PSTN.name+' Police Station','Gujarat Police · Ahmedabad East',PSTN.guj+' પોલીસ સ્ટેશન')}PSTN.was=PSTN.inside;
+  if(PSTN.inside&&!PSTN.was&&G.time-PSTN.revT>40){PSTN.revT=G.time;reveal(PSTN.full||PSTN.name+' Police Station',PSTN.sub||'Gujarat Police · Ahmedabad East',PSTN.guj+(PSTN.hq?'':' પોલીસ સ્ટેશન'))}PSTN.was=PSTN.inside;
   if(d<90){for(const f of PSTN.fans)f.rotation.y+=dt*9;const fg=PSTN.flag;if(fg){const a=fg.geometry.attributes.position,p0=fg.userData.p0;for(let i=0;i<a.count;i++){const x=p0[i*3];a.array[i*3+2]=Math.sin(G.time*3+x*2.2)*.12*(x+1.05)}a.needsUpdate=true}}
   if(PSTN.inside||d<30){PSTN.tScr-=dt;if(PSTN.tScr<=0){PSTN.tScr=1;psScreens()}if(PSTN.boardKey!==psBoardKey())psBoardRedraw()}}
 // E inside the thana
@@ -6554,7 +6558,7 @@ function mapLabels(){const L=[];if(ES.ok)for(const e of ES.list)if(ES.found[e.id
   if(EAST.vastral)L.push({x:-2905,z:3277,t:'Vastral',g:'વસ્ત્રાલ',c:'#e9e6df',place:1},{x:-2342,z:2779,t:'Vastral Lake',g:'વસ્ત્રાલ તળાવ',c:'#6fc3df'});if(EAST.vatva)L.push({x:-7300,z:7000,t:'Vatva',g:'વટવા',c:'#e9e6df',place:1},{x:-5600,z:6200,t:'Vatva GIDC',g:'વટવા જીઆઈડીસી',c:'#e9e6df'});
   if(NAROL)L.push({x:NAROL.circle[0],z:NAROL.circle[1],t:'Narol Circle',g:'નારોલ સર્કલ',c:'#e9e6df',place:1},{x:-10700,z:6950,t:'Narol industrial estate',g:'નારોલ ઔદ્યોગિક વસાહત',c:'#e9e6df'},{x:-9733,z:7067,t:'Narol Talav',g:'નારોલ તળાવ',c:'#6fc3df'});
   // police stations, area by area (blue badge with a gold star). Vatva, Nikol, Naroda and Vastral are the walk-in thanas; the rest are real OSM stations
-  for(const q of [...PSTNS.map(q=>[q.x,q.z,q.name+' Police Station',q.guj+' પોલીસ સ્ટેશન']),
+  for(const q of [...PSTNS.filter(q=>!q.hq).map(q=>[q.x,q.z,q.name+' Police Station',q.guj+' પોલીસ સ્ટેશન']),
     [-1875,-159,'Odhav Police Station','ઓઢવ પોલીસ સ્ટેશન'],[-7200,-6184,'Sardarnagar Police Station','સરદારનગર પોલીસ સ્ટેશન'],[-6090,-877,'Bapunagar Police Station','બાપુનગર પોલીસ સ્ટેશન'],[-8045,386,'Gomtipur Police Station','ગોમતીપુર પોલીસ સ્ટેશન'],
     [-7285,2525,'Khokhra Police Station','ખોખરા પોલીસ સ્ટેશન'],[-9063,2880,'Maninagar Police Station','મણિનગર પોલીસ સ્ટેશન'],[-10165,-6712,'Sabarmati Police Station','સાબરમતી પોલીસ સ્ટેશન']])L.push({x:q[0],z:q[1],t:q[2],g:q[3],c:'#1f4fb0',police:1});
   if(TEA)L.push({x:TEA.x,z:TEA.z,t:'Cha ni kitli',g:'ચા',c:'#ffd23f',cat:1});
@@ -7240,10 +7244,10 @@ function buildStation(){
     box(1.5,1.0,.05,GLASS,sx,1.85,sz-.8,0,'g');box(1.5,1.0,.05,GLASS,sx,1.85,sz+.8,0,'g');box(.05,1.0,1.5,GLASS,sx-.8,1.85,sz,0,'g');
     box(1.8,.14,1.8,'#e7e2d6',sx,2.57,sz);pyr(2.3,.75,RED,sx,3.0,sz);stCol(sx-.9,sx+.9,sz-.9,sz+.9,2.6)}
   // ---- the main block ----
-  box(16.7,.5,48.7,STONE,292,.25,700);box(16.9,.14,48.9,'#766f63',292,.07,700);box(16,8,48,WALL,292,4.5,700);
+  box(16.7,.5,48.7,STONE,292,.25,700);box(16.9,.14,48.9,'#766f63',292,.07,700);box(16,8,22.6,WALL,292,4.5,687.3);box(16,8,22.6,WALL,292,4.5,712.7);box(16,5.1,2.8,WALL,292,5.95,700);   // the walls, with the doorway into the Crime Branch thana (pstnBuild, key cb) left open
   box(16.3,.12,48.3,TRIM,292,4.38,700);box(16.44,.14,48.44,RED,292,4.51,700);box(16.3,.1,48.3,TRIM,292,4.63,700);   // string course between the floors
   box(16.36,.16,48.36,TRIM,292,8.42,700);box(16.8,.2,48.8,TRIM,292,8.6,700);box(17.1,.12,49.1,RED,292,8.76,700);box(16.9,.1,48.9,ROOF,292,8.87,700);   // cornice
-  stCol(284,300,676,724,8.9);
+  stCol(284,300,676,724,.5);for(const [a,b,c,d] of [[284,284.6,676,698.6],[284,284.6,701.4,724],[299.4,300,676,724],[284,300,676,676.6],[284,300,723.4,724]])stCol(a,b,c,d,8.9);   // floor and walls: the rooms inside are the thana's own
   for(let z=676.4;z<724;z+=.62)box(.16,.15,.22,TRIM,283.86,8.27,z);for(const z of [675.86,724.14])for(let x=284.4;x<300;x+=.62)box(.22,.15,.16,TRIM,x,8.27,z);   // dentils
   // a face of the building: boxes are given by where they are along it, how high, and how far they stand out
   const face=(alongZ,s,W0)=>(w,h,d,col,t,y,o,k)=>alongZ?box(d,h,w,col,W0+s*o,y,t,0,k):box(w,h,d,col,t,y,W0+s*o,0,k);
@@ -7289,8 +7293,8 @@ function buildStation(){
   for(const [x,z] of [[278.7,691.85],[278.7,708.15],[278.7,694.6],[278.7,705.4]]){box(.4,1.05,.4,WALL2,x,6.7,z);box(.5,.1,.5,TRIM,x,7.27,z);ball(.17,TRIM,x,7.47,z)}
   tube(.02,1.0,IRON,281.4,4.7,700,5);box(.42,.55,.42,LAMP,281.4,4.0,700,0,'l');pyr(.6,.24,IRON,281.4,4.38,700);box(.5,.05,.5,IRON,281.4,3.71,700);   // the porch lantern
   // the door: wooden double doors with panels and brass, a fanlight over them, lamps and an enquiry board beside
-  box(.16,3.2,2.9,'#2a1a10',283.95,2.1,700);for(const sd of [-1,1]){const z=700+sd*.72;box(.2,3.06,1.36,WOOD,283.9,2.05,z);for(const y of [1.05,2.05,3.0])box(.24,y>2.5?.62:.74,1.0,'#6b4630',283.89,y,z);
-    box(.26,.3,1.36,GOLD,283.88,.68,z,0,'g');tube(.022,.5,GOLD,283.74,2.05,700+sd*.16,6,undefined,'g');box(.34,3.5,.3,TRIM,283.86,2.25,700+sd*1.6);box(.4,.3,.38,TRIM,283.84,.66,700+sd*1.6);
+  for(const sd of [-1,1]){const z=700+sd*1.62;box(.5,3.06,.25,WOOD,284.1,2.05,z);   /* the doors stand open against the jambs */
+    box(.34,3.5,.3,TRIM,283.86,2.25,700+sd*1.6);box(.4,.3,.38,TRIM,283.84,.66,700+sd*1.6);
     box(.12,.3,.12,IRON,283.82,3.05,700+sd*2.3);box(.26,.4,.26,LAMP,283.7,2.92,700+sd*2.3,0,'l');pyr(.36,.16,IRON,283.7,3.22,700+sd*2.3)}
   box(.36,.2,3.56,TRIM,283.85,3.66,700);bd.add('g',new T.CylinderGeometry(1.25,1.25,.08,18,1,false,0,Math.PI),GLASS,M4(283.94-CX,3.76,0,0,0,Math.PI/2));
   bd.add('c',new T.TorusGeometry(1.34,.11,6,18,Math.PI),TRIM,M4(283.86-CX,3.76,0,0,Math.PI/2,0));box(.3,.32,.3,RED,283.84,5.04,700);
