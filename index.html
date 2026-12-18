@@ -3603,7 +3603,7 @@ function setMode(m,quiet){if(quiet||G.phase!=='play'||MODE_SEEN[m]||!MODES[m]||M
   MODE_SEEN[m]=1;swNote(true,SWICON[m],'Getting the '+(MODES[m].label||m).toLowerCase()+' ready…');requestAnimationFrame(()=>requestAnimationFrame(()=>{try{setMode0(m,quiet)}finally{swNote(false)}}))}
 function setMode0(m,quiet){if(!MODES[m]||METRO.ride||BUSR.riding)return;if(modeHook(m,quiet))return;
   if(P.mode==='heli'&&m!=='heli'&&!P.onGround&&!quiet){toast(document.body.classList.contains('touch')?'Land first: tap Land, or hold Down':'Land first: hold Shift');return}P.mode=m;kitRide(m);for(const k of ['car','auto','scooter','bike','cycle','heli'])models[k].visible=k===m;
-  {const nb=typeof HMP!=='undefined'&&HMP&&!P.act&&(m==='walk'||!!RIDE_MP[m]);models.human.root.visible=m!=='car'&&m!=='heli'&&!nb;HMP&&(HMP.root.visible=nb)}   /* no one-frame flash of the old body when the mode changes */headSpot.visible=headBeam.visible=m!=='walk'&&m!=='cycle';headSpot.position.set(0,m==='auto'?.9:m==='car'?.7:1,m==='auto'?1.2:m==='scooter'?.7:m==='car'?1.8:1.5);
+  {const nb=typeof HMP!=='undefined'&&HMP&&(m==='walk'||(!P.act&&!!RIDE_MP[m]));models.human.root.visible=m!=='car'&&m!=='heli'&&!nb;HMP&&(HMP.root.visible=nb)}   /* no one-frame flash of the old body when the mode changes */headSpot.visible=headBeam.visible=m!=='walk'&&m!=='cycle';headSpot.position.set(0,m==='auto'?.9:m==='car'?.7:1,m==='auto'?1.2:m==='scooter'?.7:m==='car'?1.8:1.5);
   const mx2=MODES[m].max;const sp=Math.hypot(P.vx,P.vz);if(sp>mx2){P.vx*=mx2/sp;P.vz*=mx2/sp}
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   if(!quiet)toast(MODES[m].label+(m==='scooter'?' · Activa-style, the official vehicle of Ahmedabad':m==='auto'?' · Ahmedabad CNG rickshaw. H to honk, obviously':m==='walk'?' · Shift to run, Space to jump':m==='heli'?' · Space up, Shift down':m==='cycle'?' · H rings the bell':''))}
@@ -3676,10 +3676,10 @@ function updatePlayer(dt){
   const W2=wheels[P.mode];suspTick(dt,W2);if(W2)for(const w of W2){w.spin.rotation.x+=(w.dir||1)*P.fs*dt/w.r;if(w.front)w.piv.rotation.y=(w.base||0)-P.steer*(two?.25:.45)}
   if(W2&&W2.sw){const s=W2.sw;s.n.quaternion.copy(s.q).multiply(_swQ.setFromAxisAngle(_swY,s.dir*P.steer*2.4))}   /* the steering wheel: about 2.4 rad lock to lock each way */
   kitLampTick(W2);if(P.mode==='car')carDriver();
-  const H=models.human;if(HMP){const on=!P.act&&(P.mode==='walk'||!!RIDE_MP[P.mode]);HMP.root.visible=on;H.root.visible=!on&&P.mode!=='car'}   /* the new body only while walking, idling or running */
+  const H=models.human;if(HMP){const on=P.mode==='walk'||(!P.act&&!!RIDE_MP[P.mode]);HMP.root.visible=on;H.root.visible=!on&&P.mode!=='car'}   /* the new body only while walking, idling or running */
   // an action is pinned where it started: if something else moved Raju (restart, travel, reset), it is over
   if(P.act&&P.act.ax!==undefined&&Math.hypot(P.x-P.act.ax,P.z-P.act.az)>(P.act.k==='fall'?3:.6)){P.act=null;clipStop()}
-  if(P.act&&P.mode==='walk'){const a=P.act;clipTick(dt);if(P.act===a){P.vx=P.vz=0;P.h=a.ah}}
+  if(P.act&&P.mode==='walk'){const a=P.act;clipTick(dt);const nb=heroAct(dt);H.root.visible=!nb;if(HMP)HMP.root.visible=nb;if(P.act===a){P.vx=P.vz=0;P.h=a.ah}}
   else if(heroSeat(dt)){}
   else if(heroRide()){if(P.mode==='cycle'){clipPlay('Bicycle_Ride',{loop:true});const rps=P.fs*2.1/(2*Math.PI);clipTick(dt,rps*2);if(models.cycleCrank&&ACT.action)models.cycleCrank.rotation.x=-ACT.action.time*Math.PI}
     else{clipPlay('Motorbike_Ride',{loop:true});clipTick(dt);
@@ -6021,6 +6021,17 @@ function heroSeat(dt){const R=RIDE_MP[P.mode],m=R&&!P.act?heroMp():null;if(!m)re
   m.root.position.set(R[3]||0,R[1],R[2]);m.root.rotation.set(-(R[4]||0),0,0);m.root.scale.setScalar(PC.scale*m.scale);m.play(R[0],.2);
   if(R[0]==='Pedal'){P.ph+=P.fs*dt*2.1;if(models.cycleCrank)models.cycleCrank.rotation.x=P.ph;m.mixer.update(dt);/* finishes the crossfade from standing, else the pose stays Idle */const a=m.cur,d=a.getClip().duration;a.time=(((P.ph/(2*Math.PI))%1)+1)%1*d;m.mixer.update(0);heroHead(m)}   /* legs follow the crank */
   else m.mixer.update(dt);heroHead(m);heroHands(m);
+  return true}
+/* actions on foot stay on the new body (no flicker to the old one): the old body only times the action, hidden.
+   Sit and Talk use the new body's own clips; punches and kicks swing its arm or leg forward with the riders' two-bone IK. */
+function heroAct(dt){const m=P.mode==='walk'?heroMp():null;if(!m)return false;
+  m.root.position.set(0,0,0);m.root.rotation.set(0,0,0);m.root.scale.setScalar(PC.scale*m.scale);
+  const n=ACT.cur||'';m.play(/^Sit/.test(n)?'Sit':/^Talk/.test(n)?'Talk':'Idle',.2);m.mixer.update(dt);heroHead(m);
+  if(/^(Punch|Kick)/.test(n)&&ACT.action){const k=n[0]==='K',sd=n==='Punch_Jab'?'l':'r',b=m.byName,w=Math.sin(Math.PI*clamp(ACT.action.time/ACT.action.getClip().duration,0,1));
+    const A=b[(k?'thigh_':'upperarm_')+sd],B=b[(k?'calf_':'lowerarm_')+sd],C=b[(k?'foot_':'hand_')+sd];
+    if(A&&B&&C&&w>.01){player.updateMatrixWorld(true);const o=A.getWorldPosition(new T.Vector3()),fw=new T.Vector3(Math.sin(P.h),0,Math.cos(P.h)),L=k?.85:.6;
+      const tgt=o.clone().addScaledVector(fw,L*w).add(new T.Vector3(0,-L*(1-w)+(k?.25*w:.05*w),0));
+      mpTwoBone(A,B,C,tgt,o.clone().addScaledVector(fw,k?1:-.5).add(new T.Vector3(0,k?0:-1,0)))}}
   return true}
 function heroNew(dt,sp,talk){if(P.mode==='car')carDriver();if(P.mode!=='walk'&&RIDE_MP[P.mode]&&!P.act&&MPLIB){const ok=heroSeat(dt);if(HMP)HMP.root.visible=ok;models.human.root.visible=!ok;return ok}   /* riding during a cutscene */
   const m=P.mode==='walk'&&!P.act?heroMp():null;
