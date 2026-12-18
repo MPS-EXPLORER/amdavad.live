@@ -3714,6 +3714,7 @@ function updatePlayer(dt){
   if(ok(nx,nz)){P.x=nx;P.z=nz}
   else if(ok(nx,P.z)){P.x=nx;P.vz*=-.15;P.vx*=.85}
   else if(ok(P.x,nz)){P.z=nz;P.vx*=-.15;P.vz*=.85}
+  else if(P.mode==='walk'&&(()=>{const mx=nx-P.x,mz=nz-P.z;for(const t of [.6,-.6,1.15,-1.15]){const c=Math.cos(t),s=Math.sin(t),x=P.x+(mx*c+mz*s)*c,z=P.z+(-mx*s+mz*c)*c;if(ok(x,z)){P.x=x;P.z=z;return true}}return false})()){}   /* a wall at an angle (the turned thanas): slide along it instead of sticking */
   else{P.vx*=-.25;P.vz*=-.25}
   const sp1=Math.hypot(P.vx,P.vz);if(sp0-sp1>6&&P.mode!=='walk')crash(sp0-sp1);
   if(P.mode==='walk')ST.walk+=sp1*dt;else{ST.ride+=sp1*dt;if(sp1>ST.top)ST.top=sp1}
@@ -3803,17 +3804,18 @@ function updateCamera(dt){if(G.fixCam){const f=G.fixCam;camera.position.set(f[0]
   const des=_CD;
   if(P.mode==='heli')pitch+=.12+.3*clamp(P.y/150,0,1);   /* from the air, look down on the city and the river */
   if(CAM.mode===1){d*=1.9;hx*=2.4}
+  if(PSTN.inside){d*=.6;hx*=.7}   /* the thana rooms are small: come in close */
   if(CAM.mode===2){const fy=CAM.yaw;const eye=P.mode==='car'?1.25:P.mode==='walk'?1.62:1.7;
     des.set(P.x+Math.sin(P.h)*(P.mode==='car'?.2:.1),P.y+eye,P.z+Math.cos(P.h)*(P.mode==='car'?.2:.1));CAM.pos.copy(des);
     CAM.look.set(des.x+Math.sin(fy)*20,des.y-20*Math.sin(pitch-.15),des.z+Math.cos(fy)*20)}
   else if(CAM.mode===3){CAM.orbit+=dt*.18;des.set(P.x+Math.sin(CAM.orbit)*15,P.y+4.5+Math.sin(CAM.orbit*.6)*2,P.z+Math.cos(CAM.orbit)*15);CAM.pos.lerp(des,damp(3,dt));CAM.look.lerp(tgt,damp(8,dt))}
   else{const cp=Math.cos(pitch);des.set(tgt.x-Math.sin(CAM.yaw)*cp*d,tgt.y+Math.sin(pitch)*d+hx,tgt.z-Math.cos(CAM.yaw)*cp*d);
     // keep the camera out of walls: walk from the player towards the wanted spot and stop before the first solid thing thicker than a pole
-    let pull=false;{const ox=des.x-tgt.x,oy=des.y-tgt.y,oz=des.z-tgt.z,L=Math.hypot(ox,oy,oz)||1,n=Math.ceil(L/.35);let hit=0,tOK=1;
-      for(let i=1;i<=n;i++){const t=i/n;if(probe(tgt.x+ox*t,tgt.z+oz*t,tgt.y+oy*t-.25,0).blocked){if(++hit>=2){tOK=Math.max(0,(i-2)/n-.3/L);break}}else hit=0}
+    let pull=false;{const ox=des.x-tgt.x,oy=des.y-tgt.y,oz=des.z-tgt.z,L=Math.hypot(ox,oy,oz)||1,n=Math.ceil(L/.35),need=PSTN.inside?1:2;let hit=0,tOK=1;   /* indoors the thin room walls count at once */
+      for(let i=1;i<=n;i++){const t=i/n;if(probe(tgt.x+ox*t,tgt.z+oz*t,tgt.y+oy*t-.25,0).blocked){if(++hit>=need){tOK=Math.max(0,(i-need)/n-.3/L);break}}else hit=0}
       // with your back right against a wall there is no room behind you, so the camera rises and looks down instead
       if(tOK<1){des.set(tgt.x+ox*tOK,tgt.y+oy*tOK,tgt.z+oz*tOK);if(tOK*L<1.4)des.y=Math.max(des.y,tgt.y+.4+(1.4-tOK*L)*1.6);pull=true}}
-    if(PSTN.inside)des.y=Math.min(des.y,PSTN.y+3.1);   // inside the thana the camera stays under the ceiling
+    if(PSTN.inside){des.y=Math.min(des.y,PSTN.y+3.1);const [lx,lz]=psL(des.x,des.z),cx=clamp(lx,-12.4,12.4),cz=clamp(lz,-8.4,8.4);if(cx!==lx||cz!==lz){const w=psW(cx,cz);des.x=w[0];des.z=w[1]}}   // inside the thana the camera stays under the ceiling and inside the outer walls
     CAM.pos.lerp(des,damp(G.swoop>0?2.2:pull?26:11,dt));CAM.look.lerp(_CV.set(tgt.x+Math.sin(CAM.yaw)*2,tgt.y,tgt.z+Math.cos(CAM.yaw)*2),damp(G.swoop>0?3:16,dt))}
   if(G.swoop>0)G.swoop-=dt;
   if(CAM.mode!==2){const ty=terrainY(CAM.pos.x,CAM.pos.z);let minY=(ty===0?.9:ty+.5);if(P.y<minY-1.5)minY=P.y+.9;if(CAM.pos.y<minY)CAM.pos.y=minY}   /* below street level (the riverfront promenade) the camera may go down with Raju */
@@ -5539,7 +5541,7 @@ function pstnBuild(){if(PSTN.built||!CITYD)return;PSTN.built=true;PSTN.y=PSTN.y0
     g.fillStyle='#fffdf5';g.fillRect(28,215,456,140);g.fillStyle='#1a237e';g.font='700 20px '+PS_FONT;g.textAlign='left';g.fillText('NOTICE · સૂચના',40,245);g.fillStyle='#222';g.font='600 15px '+PS_FONT;
     ['Women help desk · Room 2 · 24 hrs','Cyber fraud? Call 1930 at once','Lost & found: Mal khana, 10 am to 5 pm','Traffic e-challan: pay online, not here'].forEach((t,k)=>g.fillText('• '+t,44,274+k*21))});
   const nb=new T.Mesh(new T.PlaneGeometry(1.9,1.42),new T.MeshLambertMaterial({map:notice,emissive:C('#ffffff'),emissiveIntensity:.25}));nb.position.set(-4.88,1.85,6.3);nb.rotation.y=Math.PI/2;G0.add(nb);
-  const plaque=psTex(512,256,(g,w,h)=>{g.fillStyle='#4e342e';g.fillRect(0,0,w,h);g.fillStyle='#ffe082';g.textAlign='center';g.font='800 46px '+PS_FONT;g.fillText('सत्यमेव जयते',w/2,90);g.font='700 30px '+PS_FONT;g.fillText('SERVICE · SECURITY · SERVE',w/2,150);g.font='600 22px '+PS_FONT;g.fillText('Gujarat Police · Vatva',w/2,200)});
+  const plaque=psTex(512,256,(g,w,h)=>{g.fillStyle='#4e342e';g.fillRect(0,0,w,h);g.fillStyle='#ffe082';g.textAlign='center';g.font='800 46px '+PS_FONT;g.fillText('सत्यमेव जयते',w/2,90);g.font='700 30px '+PS_FONT;g.fillText('SERVICE · SECURITY · SERVE',w/2,150);g.font='600 22px '+PS_FONT;g.fillText('Gujarat Police · '+PSTN.name,w/2,200)});
   const pq=new T.Mesh(new T.PlaneGeometry(2.2,1.1),new T.MeshLambertMaterial({map:plaque,emissive:C('#ffffff'),emissiveIntensity:.3}));pq.position.set(0,2.2,8.68);pq.rotation.y=Math.PI;G0.add(pq);
   const clockT=psTex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.strokeStyle='#222';g.lineWidth=5;g.stroke();g.lineWidth=4;g.beginPath();g.moveTo(64,64);g.lineTo(64,24);g.moveTo(64,64);g.lineTo(94,70);g.stroke()});
   const ck=new T.Mesh(new T.CircleGeometry(.32,20),new T.MeshBasicMaterial({map:clockT}));ck.position.set(4.88,2.6,5);ck.rotation.y=-Math.PI/2;G0.add(ck);
@@ -8563,7 +8565,7 @@ async function init(){
     applyGfx(false);   /* the saved Graphics settings */
     lpBar(1);   /* the heavy graphics work now runs in the background (bgWarm), so Start is ready at once */
     $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(bgWarm,800);   /* built while the home screen waits; Start only resumes it */
-    if(/[?&]debug/.test(location.search))window.SG={NAROL,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
+    if(/[?&]debug/.test(location.search))window.SG={NAROL,PSTNS,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
       rfBend,reveal,AU,get camera(){return camera},headSpot,headBeam,applyTime,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
