@@ -187,7 +187,8 @@ body.briefOn #legalNav{display:none}
 #brief .pg{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:4;background:rgba(255,255,255,.08)}#brief .pg i{display:block;height:100%;width:0;background:#ff9f1c;box-shadow:0 0 10px rgba(255,159,28,.8);transition:width .4s linear}
 #brief .ft{position:absolute;right:16px;top:calc(7vh + 12px);z-index:4;display:flex}
 #brief .snd{font:600 13px system-ui,sans-serif;color:#05070a;background:#ff9f1c;border:0;border-radius:20px;padding:8px 16px;cursor:pointer}
-body.bgLock #subHint,body.bgLock #subSkip,body.bgLock.touch #sub::after,body.introLock #subHint,body.introLock #subSkip,body.introLock.touch #sub::after{display:none}
+body.bgLock #subHint,body.bgLock #subSkip,body.bgLock.touch #sub::after,body.introLock #subHint,body.introLock.touch #sub::after{display:none}
+body.introLock #subSkip{display:block;position:absolute;right:0;top:-44px;padding:9px 18px;border:1px solid var(--line);border-radius:999px;background:rgba(12,14,19,.7);font:700 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--paper);pointer-events:auto;cursor:pointer}
 #mres .m0{font-size:clamp(54px,9vw,96px);line-height:1}
 #mres .m1{font-size:clamp(30px,5.4vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1}
 #mres.ok .m0,#mres.ok .m1{color:#3ddc84}#mres.bad .m0,#mres.bad .m1{color:var(--kite)}
@@ -2158,7 +2159,8 @@ function bgWarm(){if(!BG.on){BG.on=true;bgNext()}}
 /* on Start: if the story intro is about to play, the player listens while the queue finishes; otherwise finish it now */
 function bgStart(){if(BG.done)return;if(SY.ok&&!SY.intro&&SY.i===0){lockSkip(true);setTimeout(()=>lockSkip(false),30000);bgWarm()}
   else{BG.on=true;while(BG.i<BGSTEPS.length)try{BGSTEPS[BG.i++]()}catch(e){console.warn('startup step',e)}BG.done=true}}
-function canSkip(){return !G.bgLock&&!(SY.phase==='intro'&&G.time-(SY.introT||0)<150)}   /* the opening story is always heard in full (a 150 s limit so a fault cannot trap the player) */
+function canSkip(){return !G.bgLock}
+function userSkip(){if(SY.phase==='intro')SY.skipI=1;endScene()}   /* Skip in the 3D opening skips all of it, not one part */
 function lockSkip(on){G.bgLock=on;document.body.classList.toggle("bgLock",on)}
 function upgradeTraffic(){
   for(const kd in TRHI){if(!trM[kd]||!TR.some(t=>t.kind===kd)||!HIGLB[TRHI[kd].f])continue;try{hiTraffic(kd,TRHI[kd],HIGLB[TRHI[kd].f])}catch(e){console.warn('traffic model',kd,e)}}}
@@ -3924,7 +3926,7 @@ function updateHUD(dt){updateHint();drawBubbles(dt);if(G.cardCls!==!!G.cardOpen)
 G.revealCount=0;
 
 // ================= INPUT =================
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(METRO.ride&&e.code==='Digit3'){if(!e.repeat){METRO.fast=!METRO.fast;metroInfo();toast(METRO.fast?'Train at 3× · press 3 for normal':'Train at normal speed')}return}if(G.scene){e.preventDefault();if(!e.repeat&&canSkip()&&['Space','KeyE','Enter','NumpadEnter'].includes(e.code))nextLine();if(e.code==='Escape'&&canSkip())endScene();return}if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(keys[e.code])return;keys[e.code]=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(METRO.ride&&e.code==='Digit3'){if(!e.repeat){METRO.fast=!METRO.fast;metroInfo();toast(METRO.fast?'Train at 3× · press 3 for normal':'Train at normal speed')}return}if(G.scene){e.preventDefault();if(!e.repeat&&canSkip()&&['Space','KeyE','Enter','NumpadEnter'].includes(e.code))nextLine();if(e.code==='Escape'&&canSkip())userSkip();return}if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(keys[e.code])return;keys[e.code]=true;
   if(G.phase!=='play'){if(e.code==='Enter'&&!$('#go').disabled)start();return}
   if(G.cardOpen){if(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Escape')closeDayCard();return}
   if(G.paused){if(e.code==='Escape')pausePanel(false);return}
@@ -7801,12 +7803,12 @@ function storyBegin(){if(!SY.ok){setTimeout(greet,900);return}
   cityBuildAround(P.x,P.z);stCast();
   if(SY.phase==='done'){setTimeout(()=>reveal('Crime Branch · ક્રાઇમ બ્રાન્ચ','All cases closed','Free roam · Amdavad is yours'),900);return}
   const m=MISS[SY.i];setTimeout(()=>reveal('Crime Branch · ક્રાઇમ બ્રાન્ચ','Level '+m.lvl+' · '+LV[m.lvl].name,LV[m.lvl].guj),900);legStart()}
-function storyIntro(){SY.phase='intro';SY.introT=G.time;document.body.classList.add('introLock');const f=$('#fadeOv');f.classList.add('on');
+function storyIntro(){SY.phase='intro';SY.introT=G.time;SY.skipI=0;document.body.classList.add('introLock');const f=$('#fadeOv');f.classList.add('on');
   setTimeout(()=>{if(P.mode!=='walk')setMode('walk',true);const q=RL(238,727);Object.assign(P,{x:q.x,y:0,z:q.z,h:Math.PI/2,vx:0,vz:0,vy:0,fs:0});player.position.set(P.x,P.y,P.z);player.visible=false;
     stCast();const I=NP.insp,Cn=NP.popat;stHome(I);stHome(Cn);I.face=[Cn.root.position.x,Cn.root.position.z];Cn.face=[I.root.position.x,I.root.position.z];
     cityBuildAround(P.x,P.z);updateLOD(true);f.classList.remove('on');
-    (SY.briefed?(a,o,f)=>f():stScene)(INTRO_A,{noRaju:true,pair:[I,Cn]},()=>{   /* already heard on the opening screen */I.face=Cn.face=null;const r=SA.rajuIn;Object.assign(P,{x:r.x,z:r.z,y:0,h:Math.PI/2});player.position.set(P.x,0,P.z);player.rotation.y=P.h;player.visible=true;
-      (SY.briefed?(a,o,f)=>f():stScene)(INTRO_B,{npc:I},()=>{SY.intro=true;document.body.classList.remove('introLock');SY.leg=1;stSave();P.safe={x:P.x,y:P.y,z:P.z,h:P.h};reveal('Level 1 · Bullet Gang','Pehli Khabar','પહેલી ખબર');legStart()})})},430)}
+    (SY.briefed||SY.skipI?(a,o,f)=>f():stScene)(INTRO_A,{noRaju:true,pair:[I,Cn]},()=>{   /* already heard on the opening screen */I.face=Cn.face=null;const r=SA.rajuIn;Object.assign(P,{x:r.x,z:r.z,y:0,h:Math.PI/2});player.position.set(P.x,0,P.z);player.rotation.y=P.h;player.visible=true;
+      (SY.briefed||SY.skipI?(a,o,f)=>f():stScene)(INTRO_B,{npc:I},()=>{SY.intro=true;document.body.classList.remove('introLock');SY.leg=1;stSave();P.safe={x:P.x,y:P.y,z:P.z,h:P.h};reveal('Level 1 · Bullet Gang','Pehli Khabar','પહેલી ખબર');legStart()})})},430)}
 function storyReset(){if(!SY.ok)return false;runnerStop(true);goonStop();stakeStop();SY.psL=null;SY.ps=null;for(const k in NP)NP[k].gone=false;SY.i=0;SY.leg=0;SY.intro=false;SY.fails=0;SY.phase='idle';SY.duty=false;stSave();cbWanted();
   for(const m of MISS)for(const l of m.legs)if(l.list)for(const q of l.list){q.got=false;if(q.mesh)q.mesh.visible=false}
   $('#obj').hidden=true;if(WP.story)clearWaypoint();storyIntro();return true}
@@ -8011,7 +8013,7 @@ function closeCase(){const c=$('#caseCard');if(c.hidden)return;c.hidden=true;G.c
   else if(SY.phase==='done')reveal('All cases closed','Khabri No. 1','Free roam · Amdavad is yours')}
 $('#cNext').addEventListener('click',closeCase);
 $('#cAgain').addEventListener('click',()=>{$('#caseCard').hidden=true;G.cardOpen=false;newDay()});
-$('#subSkip').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(G.scene&&canSkip())endScene()});
+$('#subSkip').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(G.scene&&canSkip())userSkip()});
 // on a phone a tap on the words (or anywhere on the picture) is the next line
 for(const el of [$('#sub'),canvas])el.addEventListener('pointerdown',e=>{if(!isTouch||!G.scene||G.scene.t<.25||!canSkip())return;e.preventDefault();nextLine()});
 
