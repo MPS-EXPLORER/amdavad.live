@@ -8619,7 +8619,7 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
   el.addEventListener('pointerdown',e=>{e.preventDefault();unlock()});
   addEventListener('keydown',e=>{if(!BRIEF_ON)return;e.stopImmediatePropagation();e.preventDefault();unlock()},true);
   /* the script: [start second, scene] and [start second, who, line] */
-  const SC=[[0,'v'],[16,'s3'],[42,'s4']],CAP={v:'Nikol · Amdavad',s3:'Inspector Vikram ki cabin',s4:''},
+  const SC=[[0,'v'],[16,'s3'],[42,'s4']],CAP={v:'Nikol · Amdavad',s3:'Inspector Vikram ki cabin',s4:''},VT=20.53,   /* VT: the second of ride.mp4 where Raju stands in the Inspector's cabin */
     NM={insp:'Inspector Vikram',popat:'Constable Popat',raju:'Raju'},
     LN=[[18,'insp','Aao Raju, aao. Tumhara hi intezaar tha.'],
       [21.5,'insp','Shehar mein crime badh raha hai. Chain snatching, chori, gang... roz ek naya case.'],
@@ -8627,16 +8627,16 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
       [30,'insp','Hamare liye kaam karoge, Raju? Bina wardi ke, informally. Shehar ka crime kam karna hai.'],
       [34.5,'raju','Sahab... yeh toh mere liye honour ki baat hai!'],
       [38,'insp','Toh pakka! Welcome to the team, Khabri No. 1.']];
-  let lt=performance.now(),T=0;const vd=el.querySelector('.ride'),w0=performance.now();let vEnd=0;vd.onended=vd.onerror=()=>{vEnd=1};vd.play().catch(()=>{});
+  let lt=performance.now(),T=0;const vd=el.querySelector('.ride'),w0=performance.now();let vEnd=0,vErr=0,vm=1,Tt=0;vd.onended=()=>{vEnd=1};vd.onerror=()=>{vErr=1};vd.play().catch(()=>{});
   const dlg=el.querySelector('.dlg'),nm=dlg.firstChild,tx=dlg.lastChild,cap=el.querySelector('.cap'),pg=el.querySelector('.pg i'),ld=el.querySelector('.ld');let cur=-1;
-  const tick=setInterval(()=>{const now=performance.now();{const dt=(now-lt)/1000;T+=dt<1?dt:.25}lt=now;
-    /* first the ride, recorded from the game (ride.mp4): the story waits at 0 until it ends, then the cabin starts at 16 s.
-       If the video cannot play (autoplay refused, no file) or stalls, the cabin starts anyway. */
-    if(T<16){const w=(now-w0)/1000;T=vEnd||(w>5&&vd.currentTime<.1)||w>75?16:0}   /* story time: a long freeze (the city being built) counts as a moment, so no line is skipped */
-    const t=T,ready=!$('#go').disabled;
+  const tick=setInterval(()=>{const now=performance.now();const dt=(now-lt)/1000,d=dt<1?dt:.25;T+=d;lt=now;
+    /* the video (recorded in the game) holds the ride to Nikol thana and the talk in its Inspector cabin. The lines start when he is in the cabin (VT) and run on the story clock, so a long freeze cannot skip one; if the video ends first its last frame holds.
+       If it cannot play (autoplay refused, no file) or stalls, the drawn cabin (s3) tells the same talk. */
+    if(vm){const w=(now-w0)/1000;if(vErr||(!Tt&&(w>5&&vd.currentTime<.1||w>150))){vm=0;T=16;vd.pause()}else if(Tt)Tt+=d;else if(vd.currentTime>=VT||vEnd)Tt=18+Math.min(.25,Math.max(0,vd.currentTime-VT));if(Tt>=42&&(vEnd||Tt>=44)){vm=0;T=42}}   /* the cabin talk is in the video; after it the title card. If the video cannot play, the drawn cabin plays instead */
+    const t=vm?Tt:T,ready=!$('#go').disabled;
     if(/^Could not/.test($('#status').textContent)){clearInterval(tick);BRIEF_ON=false;el.remove();document.body.classList.remove('briefOn');return}   /* let the home screen show the error and its Reload */
-    let s='s1';for(const c of SC)if(t>=c[0])s=c[1];
-    if(el.dataset.s!==s){el.dataset.s=s;cap.textContent=CAP[s];cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in')}
+    let s='s1';for(const c of SC)if(t>=c[0])s=c[1];if(vm)s='v';
+    const ck=vm&&vd.currentTime>=VT-2.5?'s3':s;el.dataset.s=s;if(el.dataset.c!==ck){el.dataset.c=ck;cap.textContent=CAP[ck];cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in')}
     let li=-1;if(s!=='s4')for(let i=0;i<LN.length;i++)if(t>=LN[i][0])li=i;
     dlg.hidden=li<0;el.dataset.talk='';
     if(li>=0){const L=LN[li],n=Math.min(L[2].length,Math.floor((t-L[0])*38));
