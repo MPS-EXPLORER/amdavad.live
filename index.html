@@ -2967,7 +2967,7 @@ function kitFrame(dt){if(!KIT.on)return;ENV.update(dt);
   scene.fog.density=Math.max(G.fogD||0,1.73/Math.max(60,s.visibility));stars.material.opacity=nt*.95*(1-cov);moonSpr.material.opacity=nt*(1-.85*cov);
   if(s.stamp!==KIT.stamp&&G.time-KIT.stampT>1){KIT.stamp=s.stamp;KIT.stampT=G.time;sampleHorizon();scene.fog.color.copy(fogCol).lerp(new T.Color(.012,.016,.03),sstep(.3,.9,nt));
     const n=pmrem.fromScene(skyScene,0,.1,100);if(envRT)envRT.dispose();envRT=n;scene.environment=n.texture}
-  if(s.rain&&(BUSR.riding||METRO.ride))s.rain.visible=false;
+  if(s.rain&&(BUSR.riding||METRO.ride||PSTN.inside))s.rain.visible=false;   /* no rain indoors */
   // rain darkens the game's own streets and makes them shine; they dry slowly after
   const wet=s.wet||0;if(Math.abs(wet-KIT.wet)>.02||(wet!==KIT.wet&&(wet===0||wet===1))){KIT.wet=wet;for(const m of KIT.wetMats.concat(CITY.mats?CITY.mats.road:[])){const d=m.userData.dry||(m.userData.dry={r:m.roughness,c:m.color.clone()});m.roughness=d.r+(.3-d.r)*wet*.85;m.color.copy(d.c).multiplyScalar(1-.32*wet)}}}
 
@@ -5482,6 +5482,7 @@ const PSTNS=[psMake('vatva',-6480.6,5817.8,-.936,'Vatva','વટવા','Vikram'
     {hq:1,y0:.5,sz:.87,full:'Crime Branch',sub:'Gaekwad Haveli · Jamalpur'})];   /* the same thana fitted inside Gaekwad Haveli (buildStation leaves its door open): no yard, porch or upper floor, 0.87 deep */
 let PSTN=PSTNS[0];   // Vatva first: the Season 6 story anchors are worked out against it at load
 const PS_CLEAR=PSTNS.map(q=>({x:q.x,z:q.z,r:30}));   // the map's own footprint on each thana lot is taken out (areaMerge)
+function inThana(x,z){for(const q of PSTNS){if(!q.built)continue;const c=Math.cos(q.ry),s=Math.sin(q.ry),dx=x-q.x,dz=z-q.z;if(Math.abs(dx*c-dz*s)<13.4&&Math.abs((dx*s+dz*c)/(q.sz||1))<9.4)return true}return false}
 function psW(lx,lz){const c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry);lz*=PSTN.sz||1;return [PSTN.x+lx*c+lz*s,PSTN.z-lx*s+lz*c]}
 function psL(x,z){const c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry),dx=x-PSTN.x,dz=z-PSTN.z;return [dx*c-dz*s,(dx*s+dz*c)/(PSTN.sz||1)]}
 function psA(lx,lz,o){const p=psW(lx,lz);return Object.assign({x:p[0],z:p[1]},o||{})}   // a story anchor inside the thana (never moved by freeSpot)
@@ -6483,7 +6484,7 @@ function heroNew(dt,sp,talk){if(P.mode==='car')carDriver();if(P.mode!=='walk'&&R
 function drawPeds(dt){const cx=camera.position.x,cz=camera.position.z;pedT-=dt;
   /* desktop: only the new characters are drawn (none until they arrive); phones keep only the light kit people. Never both. */
   const NEWP=!isTouch&&!!window.NPC&&!MPFAIL;if(NEWP&&!MPLIB)return;
-  if(pedT<0){pedT=.4;for(const p of PED)p.d2=(p.x-cx)**2+(p.z-cz)**2;
+  if(pedT<0){pedT=.4;for(const p of PED){p.d2=(p.x-cx)**2+(p.z-cz)**2;const th=p.d2<250000&&inThana(p.x,p.z);if(th&&!p.hide){p.hide=true;p.thH=1}else if(!th&&p.thH){p.hide=false;p.thH=0}}   /* street people never walk through a thana's rooms (the Crime Branch haveli is hollow now) */
     const cap={man:0,woman:0};for(const r of RIGS)if(!NEWP||r.mp)cap[r.g]++;const want=new Set();
     for(const p of PED.filter(p=>!p.hide&&p.d2<(p.rig?115*115:100*100)).sort((a,b)=>(a.rig?a.d2*.6:a.d2)-(b.rig?b.d2*.6:b.d2)))   /* sticky: no swapping back and forth */if(cap[p.g]>0){cap[p.g]--;want.add(p)}
     for(const r of RIGS)if(r.ped&&!want.has(r.ped)){r.ped.rig=null;r.ped=null;r.root.visible=false;if(r.mp)r.mp.root.visible=false}
