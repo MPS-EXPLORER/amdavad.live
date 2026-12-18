@@ -2720,7 +2720,7 @@ function updateWorld(dt){const t=G.time;updateLandmarks(dt);zooTick();updateCity
     else{tr.s=clamp(tr.s+tr.v*tr.dir*dt,0,tr.pl.L);const toEnd=tr.dir>0?tr.pl.L-tr.s:tr.s,nx=tr.nx;
       if(nx){if(toEnd<=Math.min(nx.d0,tr.pl.L/2))startJunction(tr)}else if(toEnd<=Math.min(UTR[tr.kind]||5,tr.pl.L/2))startUturn(tr)}
     const ddx=x-ccx,ddz=z-ccz,dd2=ddx*ddx+ddz*ddz;
-    if(dd2<TDRAW2&&(!TRHI[tr.kind]||HIGLB[TRHI[tr.kind].f]!==undefined)&&inView(ddx,ddz,Math.sqrt(dd2),tr.len)){const far=dd2>HILOD2&&!!trM[tr.kind+'Lo'],vk=far?tr.kind+'Lo':tr.kind,rk=tr.kind+(far?'RLo':'R'),s=far&&TRLS[tr.kind]||ONE3;
+    if(dd2<TDRAW2&&(!TRHI[tr.kind]||HIGLB[TRHI[tr.kind].f]!==undefined)&&inView(ddx,ddz,Math.sqrt(dd2),tr.len)){const far=(tr.far=dd2>(tr.far?HILOD2*.7:HILOD2*1.3))&&!!trM[tr.kind+'Lo']   /* a gap between switching out and back in */,vk=far?tr.kind+'Lo':tr.kind,rk=tr.kind+(far?'RLo':'R'),s=far&&TRLS[tr.kind]||ONE3;
       const k=TK[vk]++;for(const m of trM[vk]){setI(m,k,x,0,z,ry,s[0],s[1],s[2]);if(m.instanceColor)m.setColorAt(k,tr.col)}
       const R=trM[rk];if(R&&(!far||tr.kind==='scoot'||tr.kind==='auto')){const j=TK[rk]++;for(const m of R)setI(m,j,x,0,z,ry,s[0],s[1],s[2]);if(R.tint){R[0].setColorAt(j,tr.shirt);R[1].setColorAt(j,tr.skin)}}}
     if(G.phase==='play'&&P.state==='ok'&&P.y<2.5&&Math.abs(lv)<tr.len/2+3&&Math.abs(lu)<hw+3)hitVehicle(x,z,fx,fz,hw,tr.len/2,tr.v)}
@@ -6050,7 +6050,7 @@ function heroNew(dt,sp,talk){if(P.mode==='car')carDriver();if(P.mode!=='walk'&&R
 function drawPeds(dt){const cx=camera.position.x,cz=camera.position.z;pedT-=dt;
   if(pedT<0){pedT=.4;for(const p of PED)p.d2=(p.x-cx)**2+(p.z-cz)**2;
     const cap={man:0,woman:0};for(const r of RIGS)cap[r.g]++;const want=new Set();
-    for(const p of PED.filter(p=>p.d2<100*100).sort((a,b)=>a.d2-b.d2))if(cap[p.g]>0){cap[p.g]--;want.add(p)}
+    for(const p of PED.filter(p=>p.d2<(p.rig?115*115:100*100)).sort((a,b)=>(a.rig?a.d2*.6:a.d2)-(b.rig?b.d2*.6:b.d2)))   /* sticky: no swapping back and forth */if(cap[p.g]>0){cap[p.g]--;want.add(p)}
     for(const r of RIGS)if(r.ped&&!want.has(r.ped)){r.ped.rig=null;r.ped=null;r.root.visible=false;if(r.mp)r.mp.root.visible=false}
     for(const p of want)if(!p.rig){const r=RIGS.find(r=>!r.ped&&r.g===p.g&&r.mp)||RIGS.find(r=>!r.ped&&r.g===p.g);if(r){r.ped=p;p.rig=r;if(!r.kit)r.mesh.material=p.mat;r.root.visible=true;if(r.mp&&MPLIB.dress){const L=pedLook(p);if(r.mp.look!==L){MPLIB.dress(r.mp,L);r.mp.look=L}r.mp.scale=p.msc||r.mp.scale}}}}
   const k={};
