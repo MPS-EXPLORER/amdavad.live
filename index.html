@@ -185,7 +185,7 @@ body.briefOn #legalNav{display:none}
 #brief .card .sub{font:600 13px var(--mono);letter-spacing:.3em;text-transform:uppercase;color:rgba(246,239,227,.75)}
 #brief .card .ld{margin-top:28px;font:600 14px var(--mono);letter-spacing:.12em;color:#ff9f1c}
 #brief .pg{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:4;background:rgba(255,255,255,.08)}#brief .pg i{display:block;height:100%;width:0;background:#ff9f1c;box-shadow:0 0 10px rgba(255,159,28,.8);transition:width .4s linear}
-#brief .ft{position:absolute;right:16px;top:calc(7vh + 12px);z-index:4;display:flex}
+#brief .ft{position:absolute;right:16px;top:calc(7vh + 12px);z-index:4;display:flex;gap:8px}#brief .skp{font:700 13px system-ui,sans-serif;letter-spacing:.06em;color:#fff;background:rgba(10,12,16,.72);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:8px 18px;cursor:pointer}#brief .skp[hidden]{display:none}
 #brief .snd{font:600 13px system-ui,sans-serif;color:#05070a;background:#ff9f1c;border:0;border-radius:20px;padding:8px 16px;cursor:pointer}
 body.bgLock #subHint,body.bgLock #subSkip,body.bgLock.touch #sub::after,body.introLock #subHint,body.introLock.touch #sub::after{display:none}
 body.introLock #subSkip{display:block;position:absolute;right:0;top:-44px;padding:9px 18px;border:1px solid var(--line);border-radius:999px;background:rgba(12,14,19,.7);font:700 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--paper);pointer-events:auto;cursor:pointer}
@@ -8865,11 +8865,11 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
 </defs>${s3}</svg><video class="ride" src="assets/ui/home/ride${IS_PHONE?720:1080}.mp4" poster="assets/ui/home/ride.jpg" muted playsinline autoplay preload="auto"></video><div class="lbx t"></div><div class="lbx b"></div><div class="cap"></div>
 <div class="dlg" hidden><b></b><span></span></div>
 <div class="card"><div class="gu">ખબરી નં. ૧</div><h1>Khabri No. 1</h1><div class="sub">Crime Branch · Amdavad</div><div class="ld"></div></div>
-<div class="pg"><i></i></div><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button></div>`;
+<div class="pg"><i></i></div><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button><button class="skp" type="button" hidden>Skip ▸▸</button></div>`;
   document.body.appendChild(el);document.body.classList.add('briefOn');
   const unlock=()=>{const b=el.querySelector('.snd');if(b)b.remove();try{initAudio();if(AU.ctx)AU.ctx.resume();const a=new Audio();a.muted=true;a.play().catch(()=>{})}catch(e){}};
   el.addEventListener('pointerdown',e=>{e.preventDefault();unlock()});
-  addEventListener('keydown',e=>{if(!BRIEF_ON)return;e.stopImmediatePropagation();e.preventDefault();unlock()},true);
+  addEventListener('keydown',e=>{if(!BRIEF_ON)return;e.stopImmediatePropagation();e.preventDefault();if(e.code==='Escape'&&!skp.hidden){fin();return}unlock()},true);
   /* the script: [start second, scene] and [start second, who, line] */
   const SC=[[0,'v'],[16,'s3'],[42,'s4']],CAP={v:'Nikol · Amdavad',s3:'Inspector Vikram ki cabin',s4:''},VT=20.53,   /* VT: the second of ride.mp4 where Raju stands in the Inspector's cabin */
     NM={insp:'Inspector Vikram',popat:'Constable Popat',raju:'Raju'},
@@ -8880,6 +8880,8 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
       [34.5,'raju','Sahab... yeh toh mere liye honour ki baat hai!'],
       [38,'insp','Toh pakka! Welcome to the team, Khabri No. 1.']];
   let lt=performance.now(),T=0;const vd=el.querySelector('.ride'),w0=performance.now();let vEnd=0,vErr=0,vm=1,Tt=0;vd.onended=()=>{vEnd=1};vd.onerror=()=>{vErr=1};vd.play().catch(()=>{});
+  const skp=el.querySelector('.skp'),fin=()=>{if(!BRIEF_ON)return;clearInterval(tick);BRIEF_ON=false;vd.pause();$('#go').click();el.classList.add('out');setTimeout(()=>{el.remove();document.body.classList.remove('briefOn')},900)};   /* Skip shows once the city is ready */
+  skp.addEventListener('pointerdown',e=>{e.stopPropagation();if(!skp.hidden)fin()});
   const dlg=el.querySelector('.dlg'),nm=dlg.firstChild,tx=dlg.lastChild,cap=el.querySelector('.cap'),pg=el.querySelector('.pg i'),ld=el.querySelector('.ld');let cur=-1;
   const tick=setInterval(()=>{const now=performance.now();const dt=(now-lt)/1000,d=dt<1?dt:.25;T+=d;lt=now;
     /* the video (recorded in the game) holds the ride to Nikol thana and the talk in its Inspector cabin. The lines start when he is in the cabin (VT) and run on the story clock, so a long freeze cannot skip one; if the video ends first its last frame holds.
@@ -8897,7 +8899,7 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
     el.classList.toggle('heart',t>=34.5);el.classList.toggle('smile',t>=37.6);
     const p=Math.min(99,Math.round(LPF*100));pg.style.width=(ready?100:p)+'%';ld.textContent=ready?'Chalo, Amdavad!':'Shehar taiyaar ho raha hai… '+p+'%';
     /* the story always plays to the end; then, as soon as the game is ready, it starts by itself and the 3D story plays */
-    if(t>=45&&ready){clearInterval(tick);BRIEF_ON=false;$('#go').click();el.classList.add('out');setTimeout(()=>{el.remove();document.body.classList.remove('briefOn')},900)}},50)}
+    skp.hidden=!ready;if(t>=45&&ready)fin()},50)}
 brief();
 if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){lpBar(.5+.25*i/Math.max(1,n))}};
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
