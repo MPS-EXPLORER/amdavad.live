@@ -1253,7 +1253,7 @@ const inZ=(x,z,Z)=>x>Z.x0&&x<Z.x1&&z>Z.z0&&z<Z.z1;
 const canvas=$('#c');
 const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});renderer.info.autoReset=false;
 const DPR=window.devicePixelRatio||1;
-let PRX=Math.min(DPR,1.5);
+let PRX=Math.min(DPR,IS_PHONE?1:1.5);   /* phones draw at one pixel per screen point: a phone screen is small and sharp enough, and it is about 2x fewer pixels than 1.5 */
 renderer.setPixelRatio(PRX); renderer.setSize(innerWidth,innerHeight,false);
 renderer.outputEncoding=T.LinearEncoding; renderer.toneMapping=T.NoToneMapping;
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=false;
@@ -1648,6 +1648,9 @@ const V=(x,y,z)=>new T.Vector3(x,y,z);
 // Water's mirror is a second full render of the scene whenever the water is on screen. On phones it is redrawn every
 // other frame (the last reflection stays in between; it lines up because it keeps the camera it was drawn from).
 // a water mirror re-renders the whole scene: phones do it every other frame, and nobody does it when the water is out of view (vis)
+function phoneWater(w){if(!IS_PHONE||!w)return;w._thr=true;w.onBeforeRender=function(){};   /* phones: no reflection render at all (it drew the whole scene again); the water keeps its ripples, sun sparkle and night dimming, and shows a sky-blue tint instead of the mirrored scene */
+  w.material.uniforms.skyRefl={value:new T.Color('#7fa6c4')};const f=w.material.fragmentShader,a='vec3 reflectionSample = vec3( texture2D( mirrorSampler, mirrorCoord.xy / mirrorCoord.w + distortion ) );';if(f.indexOf(a)<0)return;
+  w.material.fragmentShader=f.replace('uniform sampler2D mirrorSampler;','uniform sampler2D mirrorSampler;\nuniform vec3 skyRefl;').replace(a,'vec3 reflectionSample = skyRefl * waterAmb * ( 0.85 + 3.0 * distortion.x );')}
 function throttleMirror(w,vis){if(!w||w._thr)return;w._thr=true;const ob=w.onBeforeRender;let k=0;w.onBeforeRender=function(r,sc,c){if((k++)%(IS_PHONE?3:2))return;   /* the reflection is a whole second scene render (about a sixth of the frame on a laptop): every other frame on a computer, every third on a phone; the ripples hide the lag */if(vis&&!vis(c))return;ob.call(this,r,sc,c)}}
 function extrudeProfile(pts,depth,bevel=.05){const s=new T.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);s.closePath();
   const g=new T.ExtrudeGeometry(s,{depth,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel,bevelSegments:3,steps:1});g.translate(0,0,-depth/2);g.rotateY(-Math.PI/2);return g}
@@ -1760,7 +1763,7 @@ function buildGround(){
     const ws=new T.Shape();p.forEach((q,i)=>i?ws.lineTo(q[0],-q[1]):ws.moveTo(q[0],-q[1]));ws.closePath();
     const wgeo=new T.ShapeGeometry(ws);wgeo.rotateX(-Math.PI/2);
     water=new T.Water(wgeo,{textureWidth:IS_PHONE?256:512,textureHeight:IS_PHONE?256:512,waterNormals:waterNormals(),sunDirection:new T.Vector3(0,1,0),sunColor:0xffffff,waterColor:C('#3c5a3a'),distortionScale:.25,fog:true,alpha:1});
-    water.position.y=-.55;water.material.uniforms.size.value=4;scene.add(water);
+    water.position.y=-.55;water.material.uniforms.size.value=4;scene.add(water);phoneWater(water);
     water.material.uniforms.waterAmb={value:1};
     water.material.fragmentShader=water.material.fragmentShader.replace('uniform vec3 waterColor;','uniform vec3 waterColor;\nuniform float waterAmb;').replace('( vec3( 0.1 ) +','( vec3( 0.1 )*waterAmb +').replace('* waterColor;','* waterColor * waterAmb;');
     // walkway ring + railing posts
@@ -3014,7 +3017,7 @@ function buildGround(){
     const bank=new T.Mesh(wg,new T.MeshStandardMaterial({map:stone,roughness:.95,side:T.DoubleSide}));bank.receiveShadow=true;scene.add(bank);
     const ws=new T.Shape();p.forEach((q,i)=>i?ws.lineTo(q[0],-q[1]):ws.moveTo(q[0],-q[1]));ws.closePath();const wgeo=new T.ShapeGeometry(ws);wgeo.rotateX(-Math.PI/2);
     water=new T.Water(wgeo,{textureWidth:IS_PHONE?256:512,textureHeight:IS_PHONE?256:512,waterNormals:waterNormals(),sunDirection:new T.Vector3(0,1,0),sunColor:0xffffff,waterColor:C('#2f4a3a'),distortionScale:.25,fog:true,alpha:1});
-    water.position.y=-2.9;water.material.uniforms.size.value=4;scene.add(water);
+    water.position.y=-2.9;water.material.uniforms.size.value=4;scene.add(water);phoneWater(water);
     water.material.uniforms.waterAmb={value:1};
     water.material.fragmentShader=water.material.fragmentShader.replace('uniform vec3 waterColor;','uniform vec3 waterColor;\nuniform float waterAmb;').replace('( vec3( 0.1 ) +','( vec3( 0.1 )*waterAmb +').replace('* waterColor;','* waterColor * waterAmb;');
     const ring=new T.Shape();const out=p.map(q=>{const dx=q[0]-cx,dz=q[1]-cz,L=Math.hypot(dx,dz)||1;return [q[0]+dx/L*4.5,q[1]+dz/L*4.5]});
@@ -4169,7 +4172,7 @@ function greet(){const h=((G.hourT%24)+24)%24;const g=h<11.5?['Good morning','рк
 let quality='high';
 // bloom: lower base strength and a high threshold by day, so only real light sources glow, not the whole midday frame
 const BLOOM_BASE=.28,BLOOM_THRESH_DAY=1.6,BLOOM_THRESH_NIGHT=1.10;
-function prxTop(q){const r=typeof GFX!=='undefined'?+GFX.res:1;if(r>=2)return Math.min(DPR,2);return Math.min(DPR,1.5)*r}   // a computer in performance mode keeps its pixels: it saves on multisampling instead
+function prxTop(q){const r=typeof GFX!=='undefined'?+GFX.res:1;if(r>=2)return Math.min(DPR,2);return Math.min(DPR,IS_PHONE?1:1.5)*r}   // a computer in performance mode keeps its pixels: it saves on multisampling instead
 // shaders are built for the lights as they are: when the sun's shadows switch on or off, every material needs new ones, so
 // build them all at that moment instead of one by one (a stall each) as things come into view
 function warmShaders(){if(G.phase!=='play')return;try{renderer.compile(scene,camera)}catch(e){console.warn('shader warm-up',e)}}
@@ -4268,7 +4271,7 @@ const inZ=(x,z,Z)=>x>Z.x0&&x<Z.x1&&z>Z.z0&&z<Z.z1;
 
 const BRT=[],BRT_ST=[-900,-150,550,1150],BRT_X=-300;let brtMesh=[];
 const rwater=new T.Water(new T.PlaneGeometry(W.RIVER*2+6,ZLEN+800),{textureWidth:IS_PHONE?512:1024,textureHeight:IS_PHONE?512:1024,waterNormals:waterNormals(),sunDirection:new T.Vector3(0,1,0),sunColor:0xffffff,waterColor:C('#1f3442'),distortionScale:1.7,fog:true,alpha:1});  // was .3 - almost a flat mirror, which is why the Sabarmati read as a grey band in the opening swoop
-rwater.rotation.x=-Math.PI/2; rwater.material.uniforms.size.value=14; scene.add(rwater);  // size was 6: larger ripples read at river scale (the add had slipped into this comment on Dec 11, hiding the river)
+rwater.rotation.x=-Math.PI/2; rwater.material.uniforms.size.value=14; scene.add(rwater); phoneWater(rwater);  // size was 6: larger ripples read at river scale (the add had slipped into this comment on Dec 11, hiding the river)
 // the river is one plane kilometres long, so it always passed the view test: only reflect when its stretch near the camera is in view
 const _rwF=new T.Frustum(),_rwM=new T.Matrix4(),_rwB=new T.Box3();
 rwater.material.vertexShader=rwater.material.vertexShader.replace(/\}\s*$/,'vec4 bw=modelMatrix*vec4(position,1.0); bw.x+=rfBend(bw.xz); gl_Position=projectionMatrix*viewMatrix*bw; worldPosition=bw; mirrorCoord=textureMatrix*bw; }');
