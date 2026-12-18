@@ -1,0 +1,299 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage Grotesque"; src: url("assets/fonts/BricolageGrotesque.ttf"); font-weight: 200 800; }
+    #root { position: absolute; inset: 0; font-family: "Bricolage Grotesque", sans-serif; color: #f6efe3; }
+    .grp { position: absolute; left: 124px; width: 800px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+    .grp.top { top: 330px; }
+    .grp.bot { bottom: 640px; }
+    .grp.mid { top: 610px; }
+    .grp.end { top: 470px; }
+    .plate { display: inline-block; background: #07080a; color: #f6efe3; border-radius: 20px; padding: 0.12em 0.42em 0.2em; font-weight: 800; line-height: 1.2; white-space: nowrap; letter-spacing: -0.01em; }
+    .plate.saf { background: #ff9f1c; color: #0b0d11; }
+    .bare { font-weight: 800; line-height: 1.05; white-space: nowrap; letter-spacing: -0.02em; }
+    .chip { font-family: "IBM Plex Mono", monospace; font-weight: 600; letter-spacing: 0.16em; color: #ff9f1c; background: #07080a; border-radius: 12px; padding: 0.28em 0.6em; white-space: nowrap; }
+    .slot { position: relative; width: 800px; }
+    .cap { position: absolute; left: 0; top: 0; }
+    .kite { position: absolute; overflow: visible; }
+    .card { position: absolute; left: 20px; top: 450px; width: 760px; height: 537px; }
+    .card img { display: block; width: 760px; height: 537px; border-radius: 22px; }
+    .ring { position: absolute; left: 36px; top: 278px; width: 688px; height: 56px; border: 5px solid #ff9f1c; border-radius: 12px; }
+    .defs { position: absolute; width: 0; height: 0; }
+  </style>
+
+  <div id="root" data-composition-id="titles" data-width="1080" data-height="1920">
+    <svg class="defs" aria-hidden="true">
+      <symbol id="kite" viewBox="0 0 100 150" overflow="visible">
+        <path d="M50 4 L94 52 L50 108 L6 52 Z" stroke-width="3" stroke-linejoin="round" />
+        <path d="M50 4 L50 108 M6 52 Q50 30 94 52" fill="none" stroke-width="2" />
+        <path d="M50 108 q-10 12 0 22 q10 10 0 20" fill="none" stroke-width="2.5" stroke-linecap="round" />
+      </symbol>
+    </svg>
+    <!-- 0–5.75 s -->
+    <div id="g-hook" class="clip grp top" data-start="0" data-duration="5.75" data-track-index="0">
+      <div id="t-hook-1" class="plate saf" style="font-size: 132px">Amdavad!</div>
+      <div id="t-hook-2" class="plate" style="font-size: 70px">Aapne jo area maange</div>
+      <div id="t-hook-3" class="plate saf" style="font-size: 66px">saare jaldi aa rahe hain</div>
+    </div>
+    <!-- 5.75–9.35 s -->
+    <div id="g-story" class="clip grp bot" data-start="5.75" data-duration="3.6" data-track-index="1">
+      <div id="t-story-1" class="plate" style="font-size: 64px">Lekin usse pehle…</div>
+      <div id="t-story-2" class="plate saf" style="font-size: 78px">Nayi story aa gayi!</div>
+    </div>
+    <!-- 9.35–12.3 s -->
+    <div id="g-title" class="clip grp mid" data-start="9.35" data-duration="2.95" data-track-index="0" data-layout-allow-overflow>
+      <svg id="kite-a" class="kite" style="left:690px;top:-250px;width:210px" viewBox="0 0 100 150"><use href="#kite" fill="#2ec4b6" stroke="#07080a"/></svg><svg id="kite-b" class="kite" style="left:560px;top:520px;width:150px" viewBox="0 0 100 150"><use href="#kite" fill="#ff9f1c" stroke="#07080a"/></svg>
+      <div id="t-title-1" class="chip" style="font-size: 44px">SEASON 4</div>
+      <div id="t-title-2" class="plate saf" style="font-size: 138px">Uttarayan</div>
+      <div id="t-title-3" class="plate" style="font-size: 138px">Heist</div>
+    </div>
+    <!-- 12.3–14.65 s -->
+    <div id="g-days" class="clip grp bot" data-start="12.3" data-duration="2.35" data-track-index="1">
+      <div id="t-days-1" class="plate" style="font-size: 70px">Uttarayan mein</div>
+      <div id="t-days-2" class="plate saf" style="font-size: 70px">bas kuch hi din bache</div>
+    </div>
+    <!-- 14.65–18.2 s -->
+    <div id="g-kites" class="clip grp top" data-start="14.65" data-duration="3.55" data-track-index="0" data-layout-allow-overflow>
+      <svg id="fall-0" class="kite fall" style="left:650px;top:0;width:170px" viewBox="0 0 100 150"><use href="#kite" fill="#0b0d11" stroke="#f6efe3"/></svg><svg id="fall-1" class="kite fall" style="left:180px;top:0;width:120px" viewBox="0 0 100 150"><use href="#kite" fill="#0b0d11" stroke="#f6efe3"/></svg><svg id="fall-2" class="kite fall" style="left:820px;top:0;width:140px" viewBox="0 0 100 150"><use href="#kite" fill="#0b0d11" stroke="#f6efe3"/></svg><svg id="fall-3" class="kite fall" style="left:420px;top:0;width:110px" viewBox="0 0 100 150"><use href="#kite" fill="#0b0d11" stroke="#f6efe3"/></svg>
+      <div id="t-kites-1" class="plate" style="font-size: 52px">Purane shehar ki chhaton par</div>
+      <div id="t-kites-2" class="plate" style="font-size: 92px">kaali patangein</div>
+      <div id="t-kites-3" class="plate saf" style="font-size: 70px">gir rahi hain</div>
+    </div>
+    <!-- 18.2–23.7 s -->
+    <div id="g-maya" class="clip grp top" data-start="18.2" data-duration="5.5" data-track-index="1">
+      <div id="t-maya-1" class="plate saf" style="font-size: 124px">Maya Didi</div>
+      <div id="t-maya-2" class="plate" style="font-size: 62px">Uttarayan ki subah 6 baje</div>
+      <div id="t-maya-3" class="plate" style="font-size: 64px">poora Manek Chowk loot!</div>
+    </div>
+    <!-- 23.7–26.3 s -->
+    <div id="g-who" class="clip grp top" data-start="23.7" data-duration="2.6" data-track-index="0">
+      <div id="t-who-1" class="plate" style="font-size: 72px">Aur use rokega kaun?</div>
+      <div id="t-who-2" class="plate saf" style="font-size: 190px">AAP.</div>
+    </div>
+    <!-- 26.3–28.45 s -->
+    <div id="g-khabri" class="clip grp top" data-start="26.3" data-duration="2.15" data-track-index="1">
+      <div id="t-khabri-1" class="plate" style="font-size: 68px">Crime Branch ke</div>
+      <div id="t-khabri-2" class="plate saf" style="font-size: 104px">Khabri No. 1</div>
+    </div>
+    <!-- 28.45–30.6 s -->
+    <div id="g-five" class="clip grp top" data-start="28.45" data-duration="2.15" data-track-index="0">
+      <div id="t-five-1" class="plate saf" style="font-size: 150px">5 din</div>
+      <div id="t-five-2" class="plate" style="font-size: 150px">5 mission</div>
+    </div>
+    <!-- 30.6–37.8 s -->
+    <div id="g-m1" class="clip grp top" data-start="30.6" data-duration="7.2" data-track-index="1">
+      <div id="t-m1-1" class="chip" style="font-size: 44px">DIN 1 / 5</div>
+      <div id="t-m1-2" class="plate saf" style="font-size: 92px">Udti Khabar</div>
+      <div class="slot" style="height: 91px" data-layout-allow-overlap>
+        <div id="c-m1-1" class="plate cap" style="font-size: 54px">4 kaali patang ikatthi karo</div>
+        <div id="c-m1-2" class="plate cap" style="font-size: 54px">Rasikbhai se code padhwao</div>
+      </div>
+    </div>
+    <!-- 37.8–47.9 s -->
+    <div id="g-m2" class="clip grp top" data-start="37.8" data-duration="10.1" data-track-index="0">
+      <div id="t-m2-1" class="chip" style="font-size: 44px">DIN 2 / 5</div>
+      <div id="t-m2-2" class="plate saf" style="font-size: 92px">Kaali Patang</div>
+      <div class="slot" style="height: 91px" data-layout-allow-overlap>
+        <div id="c-m2-1" class="plate cap" style="font-size: 54px">Tempo ka peecha karo</div>
+        <div id="c-m2-2" class="plate cap" style="font-size: 54px">Shahpur workshop par nazar</div>
+        <div id="c-m2-3" class="plate cap" style="font-size: 54px">Andar ki photo kheecho</div>
+        <div id="c-m2-4" class="plate cap" style="font-size: 54px">Maya ke bikers se bacho</div>
+      </div>
+    </div>
+    <!-- 47.9–55.1 s -->
+    <div id="g-m3" class="clip grp top" data-start="47.9" data-duration="7.2" data-track-index="1">
+      <div id="t-m3-1" class="chip" style="font-size: 44px">DIN 3 / 5</div>
+      <div id="t-m3-2" class="plate saf" style="font-size: 92px">Chhat ka Naksha</div>
+      <div class="slot" style="height: 91px" data-layout-allow-overlap>
+        <div id="c-m3-1" class="plate cap" style="font-size: 54px">4 chhaton ke nishaan dekho</div>
+        <div id="c-m3-2" class="plate cap" style="font-size: 54px">Nishaan wale ko pakdo</div>
+      </div>
+    </div>
+    <!-- 55.1–62.9 s -->
+    <div id="g-m4" class="clip grp top" data-start="55.1" data-duration="7.8" data-track-index="0">
+      <div id="t-m4-1" class="chip" style="font-size: 44px">DIN 4 / 5</div>
+      <div id="t-m4-2" class="plate saf" style="font-size: 92px">Tunnel</div>
+      <div class="slot" style="height: 91px" data-layout-allow-overlap>
+        <div id="c-m4-1" class="plate cap" style="font-size: 54px">Chhupi tunnel dhoondo</div>
+        <div id="c-m4-2" class="plate cap" style="font-size: 54px">Trucks ki photo kheecho</div>
+        <div id="c-m4-3" class="plate cap" style="font-size: 54px">Raat mein gang par nazar</div>
+      </div>
+    </div>
+    <!-- 62.9–73.35 s -->
+    <div id="g-m5" class="clip grp top" data-start="62.9" data-duration="10.45" data-track-index="1">
+      <div id="t-m5-1" class="chip" style="font-size: 44px">DIN 5 / 5</div>
+      <div id="t-m5-2" class="plate saf" style="font-size: 92px">Kai Po Che</div>
+      <div class="slot" style="height: 91px" data-layout-allow-overlap>
+        <div id="c-m5-1" class="plate cap" style="font-size: 54px">Uttarayan ki subah</div>
+        <div id="c-m5-2" class="plate cap" style="font-size: 54px">Dhuen ke 3 dibbe band karo</div>
+        <div id="c-m5-3" class="plate cap" style="font-size: 54px">Maya Didi ki gaadi roko!</div>
+      </div>
+    </div>
+    <!-- 73.35–76.45 s -->
+    <div id="g-reward" class="clip grp top" data-start="73.35" data-duration="3.1" data-track-index="0">
+      <div id="t-reward-1" class="plate" style="font-size: 72px">Mission poore karo</div>
+      <div id="t-reward-2" class="plate saf" style="font-size: 92px">Lakhon ka inaam!</div>
+    </div>
+    <!-- 76.45–79.95 s -->
+    <div id="g-buy" class="clip grp top" data-start="76.45" data-duration="3.5" data-track-index="1">
+      <div id="t-buy-1" class="plate" style="font-size: 64px">Us paise ka kya karoge?</div>
+      <div id="t-buy-2" class="plate saf" style="font-size: 54px">Ab game mein ghar khareedo</div>
+    </div>
+    <!-- 79.95–82.25 s -->
+    <div id="g-cheap" class="clip grp bot" data-start="79.95" data-duration="2.3" data-track-index="0">
+      <div id="t-cheap-1" class="plate saf" style="font-size: 132px">₹20 lakh</div>
+      <div id="t-cheap-2" class="plate" style="font-size: 66px">gaon ke ghar se…</div>
+    </div>
+    <!-- 82.25–84.65 s -->
+    <div id="g-rich" class="clip grp top" data-start="82.25" data-duration="2.4" data-track-index="1">
+      <div id="t-rich-1" class="plate saf" style="font-size: 132px">₹4 crore</div>
+      <div id="t-rich-2" class="plate" style="font-size: 64px">…Bodakdev Villa tak</div>
+    </div>
+    <!-- 84.65–88.18 s -->
+    <div id="g-loan" class="clip grp top" data-start="84.65" data-duration="3.53" data-track-index="0" data-layout-allow-overflow>
+      <div id="loan-card" class="card"><img src="assets/card_haveli.png" alt="" /><div id="loan-ring" class="ring"></div></div>
+      <div id="t-loan-1" class="plate" style="font-size: 62px">Paise kam pad rahe hain?</div>
+      <div id="t-loan-2" class="plate saf" style="font-size: 124px">20% bharo</div>
+      <div id="t-loan-3" class="plate" style="font-size: 76px">baaki bank loan</div>
+    </div>
+    <!-- 88.18–90.65 s -->
+    <div id="g-rent" class="clip grp top" data-start="88.18" data-duration="2.47" data-track-index="1">
+      <div id="t-rent-1" class="plate" style="font-size: 72px">Ghar kiraye par do</div>
+      <div id="t-rent-2" class="plate saf" style="font-size: 72px">roz kiraya kamao</div>
+    </div>
+    <!-- 90.65–97.6 s -->
+    <div id="g-invest" class="clip grp top" data-start="90.65" data-duration="6.95" data-track-index="0">
+      <div id="t-invest-1" class="plate saf" style="font-size: 84px">Ya invest karo</div>
+      <div class="slot" style="height: 96px" data-layout-allow-overlap>
+        <div id="c-invest-1" class="plate cap" style="font-size: 58px">Chai ki kitli</div>
+        <div id="c-invest-2" class="plate cap" style="font-size: 58px">Patang ki dukaan</div>
+        <div id="c-invest-3" class="plate cap" style="font-size: 58px">Manek Chowk ka food stall</div>
+        <div id="c-invest-4" class="plate cap" style="font-size: 58px">Partner bano, roz kamai lo</div>
+      </div>
+    </div>
+    <!-- 97.6–102.15 s -->
+    <div id="g-emi" class="clip grp top" data-start="97.6" data-duration="4.55" data-track-index="1">
+      <div id="t-emi-1" class="plate" style="font-size: 70px">Lekin dhyaan rakhna</div>
+      <div id="t-emi-2" class="plate saf" style="font-size: 104px">3 EMI chhooti</div>
+      <div id="t-emi-3" class="plate" style="font-size: 58px">toh bank ghar wapas le lega</div>
+    </div>
+    <!-- 102.15–109 s -->
+    <div id="g-end" class="clip grp end" data-start="102.15" data-duration="6.85" data-track-index="0">
+      <div id="t-end-1" class="chip" style="font-size: 34px">AHMEDABAD · ONE DAY</div>
+      <div id="t-end-2" class="plate" style="font-size: 72px">Game abhi khelo</div>
+      <div id="t-end-3" class="plate saf" style="font-size: 124px">amdavad.life</div>
+      <div id="t-end-4" class="plate" style="font-size: 60px">Comment mein batao</div>
+      <div id="t-end-5" class="plate saf" style="font-size: 70px">Agla area kaun sa?</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const OPEN = "inset(0% 0% 0% 0% round 20px)";
+    const SHUT = "inset(0% 100% 0% 0% round 20px)";
+    // A plate is printed left to right, landing on its spoken word.
+    const wipe = (id, at) => tl.fromTo(id, { clipPath: SHUT }, { clipPath: OPEN, duration: 0.3, ease: "power3.out" }, at);
+    // A name or number is stamped: it lands slightly large and settles.
+    const stamp = (id, at) => tl.fromTo(id, { opacity: 0, scale: 1.3, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.28, ease: "power4.out" }, at);
+    const rise = (id, at) => tl.fromTo(id, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, at);
+    const settle = (id, at) => tl.fromTo(id, { scale: 1.12, transformOrigin: "0% 100%" }, { scale: 1, duration: 0.6, ease: "expo.out" }, at);
+
+    // Times are film seconds (this layer starts at 0 s); each is the start of the spoken word.
+    settle("#t-hook-1", 0.00);
+    wipe("#t-hook-2", 1.10);
+    wipe("#t-hook-3", 3.62);
+    wipe("#t-story-1", 5.80);
+    stamp("#t-story-2", 7.84);
+    rise("#t-title-1", 9.40);
+    stamp("#t-title-2", 10.68);
+    stamp("#t-title-3", 11.28);
+    wipe("#t-days-1", 12.32);
+    wipe("#t-days-2", 13.08);
+    wipe("#t-kites-1", 14.70);
+    stamp("#t-kites-2", 16.32);
+    wipe("#t-kites-3", 16.90);
+    stamp("#t-maya-1", 18.22);
+    wipe("#t-maya-2", 19.48);
+    wipe("#t-maya-3", 21.02);
+    wipe("#t-who-1", 23.78);
+    stamp("#t-who-2", 25.56);
+    wipe("#t-khabri-1", 26.34);
+    stamp("#t-khabri-2", 27.08);
+    stamp("#t-five-1", 28.54);
+    stamp("#t-five-2", 29.54);
+    rise("#t-m1-1", 30.66);
+    stamp("#t-m1-2", 31.74);
+    wipe("#c-m1-1", 32.94);
+    wipe("#c-m1-2", 35.68);
+    tl.set("#c-m1-1", { opacity: 0 }, 35.68);
+    rise("#t-m2-1", 37.90);
+    stamp("#t-m2-2", 38.88);
+    wipe("#c-m2-1", 39.94);
+    wipe("#c-m2-2", 42.00);
+    tl.set("#c-m2-1", { opacity: 0 }, 42.00);
+    wipe("#c-m2-3", 44.36);
+    tl.set("#c-m2-2", { opacity: 0 }, 44.36);
+    wipe("#c-m2-4", 45.84);
+    tl.set("#c-m2-3", { opacity: 0 }, 45.84);
+    rise("#t-m3-1", 48.00);
+    stamp("#t-m3-2", 49.06);
+    wipe("#c-m3-1", 50.24);
+    wipe("#c-m3-2", 52.84);
+    tl.set("#c-m3-1", { opacity: 0 }, 52.84);
+    rise("#t-m4-1", 55.20);
+    stamp("#t-m4-2", 56.28);
+    wipe("#c-m4-1", 56.96);
+    wipe("#c-m4-2", 59.04);
+    tl.set("#c-m4-1", { opacity: 0 }, 59.04);
+    wipe("#c-m4-3", 60.52);
+    tl.set("#c-m4-2", { opacity: 0 }, 60.52);
+    rise("#t-m5-1", 62.96);
+    stamp("#t-m5-2", 64.38);
+    wipe("#c-m5-1", 65.56);
+    wipe("#c-m5-2", 66.86);
+    tl.set("#c-m5-1", { opacity: 0 }, 66.86);
+    wipe("#c-m5-3", 69.92);
+    tl.set("#c-m5-2", { opacity: 0 }, 69.92);
+    wipe("#t-reward-1", 73.46);
+    stamp("#t-reward-2", 74.78);
+    wipe("#t-buy-1", 76.52);
+    wipe("#t-buy-2", 78.24);
+    stamp("#t-cheap-1", 80.05);
+    wipe("#t-cheap-2", 80.75);
+    stamp("#t-rich-1", 82.30);
+    wipe("#t-rich-2", 83.05);
+    wipe("#t-loan-1", 84.75);
+    stamp("#t-loan-2", 86.05);
+    wipe("#t-loan-3", 87.00);
+    wipe("#t-rent-1", 88.20);
+    stamp("#t-rent-2", 89.35);
+    stamp("#t-invest-1", 90.75);
+    wipe("#c-invest-1", 91.95);
+    wipe("#c-invest-2", 92.96);
+    tl.set("#c-invest-1", { opacity: 0 }, 92.96);
+    wipe("#c-invest-3", 93.76);
+    tl.set("#c-invest-2", { opacity: 0 }, 93.76);
+    wipe("#c-invest-4", 95.58);
+    tl.set("#c-invest-3", { opacity: 0 }, 95.58);
+    wipe("#t-emi-1", 97.70);
+    stamp("#t-emi-2", 98.92);
+    wipe("#t-emi-3", 100.16);
+    rise("#t-end-1", 102.24);
+    wipe("#t-end-2", 102.30);
+    stamp("#t-end-3", 103.44);
+    wipe("#t-end-4", 104.98);
+    stamp("#t-end-5", 106.18);
+
+    // The game's own property card rises in on "20% bharo"; the bank-loan row is ringed on "bank loan".
+    tl.fromTo("#loan-card", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 85.6);
+    tl.fromTo("#loan-ring", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power3.out" }, 87.1);
+    // Title card: two kites climb in beside the name.
+    tl.fromTo("#kite-a", { y: 520, rotation: -28 }, { y: 0, rotation: 12, duration: 1.5, ease: "power3.out" }, 9.45);
+    tl.fromTo("#kite-b", { y: 620, rotation: 30 }, { y: 0, rotation: -14, duration: 1.7, ease: "power3.out" }, 9.6);
+    // "Kaali patangein gir rahi hain": black kites drift down past the rooftops.
+    [[14.7, 3.4, -24, 60], [15.2, 3.0, 30, -80], [15.9, 2.4, -40, 40], [16.5, 1.8, 22, -50]].forEach(([at, d, r, dx], k) => {
+      tl.fromTo("#fall-" + k, { y: -560, x: 0, rotation: r }, { y: 1500 * (d / 3.4) + 300, x: dx, rotation: -r, duration: d, ease: "none" }, at);
+    });
+
+    window.__timelines["titles"] = tl;
+  </script>
+</template>

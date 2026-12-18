@@ -1,0 +1,138 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage Grotesque"; src: url("assets/fonts/BricolageGrotesque.ttf"); font-weight: 200 800; }
+    #root { position: absolute; inset: 0; font-family: "Bricolage Grotesque", sans-serif; color: #f6efe3; }
+    .grp { position: absolute; left: 124px; width: 800px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+    .grp.top { top: 330px; }
+    .grp.bot { bottom: 640px; }
+    .grp.mid { top: 610px; }
+    .grp.end { top: 470px; }
+    .plate { display: inline-block; background: #07080a; color: #f6efe3; border-radius: 20px; padding: 0.12em 0.42em 0.2em; font-weight: 800; line-height: 1.2; white-space: nowrap; letter-spacing: -0.01em; }
+    .plate.saf { background: #ff9f1c; color: #0b0d11; }
+    .bare { font-weight: 800; line-height: 1.05; white-space: nowrap; letter-spacing: -0.02em; }
+    .chip { font-family: "IBM Plex Mono", monospace; font-weight: 600; letter-spacing: 0.16em; color: #ff9f1c; background: #07080a; border-radius: 12px; padding: 0.28em 0.6em; white-space: nowrap; }
+    .slot { position: relative; width: 800px; }
+    .cap { position: absolute; left: 0; top: 0; }
+  </style>
+
+  <div id="root" data-composition-id="titles" data-width="1080" data-height="1920">
+    <!-- 0–4.25 s -->
+    <div id="g-hook" class="clip grp top" data-start="0" data-duration="4.25" data-track-index="0">
+      <div id="t-hook-1" class="chip" style="font-size: 40px">NAYA AREA UNLOCK</div>
+      <div id="t-hook-2" class="plate saf" style="font-size: 190px">Narol</div>
+      <div id="t-hook-3" class="plate" style="font-size: 70px">ab game mein!</div>
+    </div>
+    <!-- 4.25–6 s -->
+    <div id="g-circle" class="clip grp top" data-start="4.25" data-duration="1.75" data-track-index="1">
+      <div id="t-circle-1" class="plate saf" style="font-size: 96px">Narol Circle</div>
+      <div id="t-circle-2" class="plate" style="font-size: 60px">ki dukaanein</div>
+    </div>
+    <!-- 6–7.78 s -->
+    <div id="g-talav" class="clip grp top" data-start="6" data-duration="1.78" data-track-index="0">
+      <div id="t-talav-1" class="plate saf" style="font-size: 96px">Narol Talav</div>
+      <div id="t-talav-2" class="plate" style="font-size: 60px">ki shaam</div>
+    </div>
+    <!-- 7.78–9.36 s -->
+    <div id="g-gam" class="clip grp top" data-start="7.78" data-duration="1.58" data-track-index="1">
+      <div id="t-gam-1" class="plate" style="font-size: 60px">purana</div>
+      <div id="t-gam-2" class="plate saf" style="font-size: 96px">Narol Gam</div>
+    </div>
+    <!-- 9.36–12.2 s -->
+    <div id="g-estate" class="clip grp top" data-start="9.36" data-duration="2.84" data-track-index="0">
+      <div id="t-estate-1" class="plate saf" style="font-size: 84px">Industrial Estate</div>
+      <div id="t-estate-2" class="plate" style="font-size: 60px">godown hi godown</div>
+    </div>
+    <!-- 12.2–14.75 s -->
+    <div id="g-explore" class="clip grp top" data-start="12.2" data-duration="2.55" data-track-index="1">
+      <div id="t-explore-1" class="plate" style="font-size: 66px">Bike uthao aur</div>
+      <div id="t-explore-2" class="plate saf" style="font-size: 76px">poora Narol ghoomo</div>
+    </div>
+    <!-- 14.75–19.05 s -->
+    <div id="g-title" class="clip grp top" data-start="14.75" data-duration="4.3" data-track-index="0">
+      <div id="t-title-1" class="chip" style="font-size: 40px">NAYI STORY · SEASON 5</div>
+      <div id="t-title-2" class="plate saf" style="font-size: 124px">Teen Dhande</div>
+    </div>
+    <!-- 19.05–22.2 s -->
+    <div id="g-phone" class="clip grp top" data-start="19.05" data-duration="3.15" data-track-index="1">
+      <div id="t-phone-1" class="plate saf" style="font-size: 66px">Smartphone khareedo</div>
+      <div id="t-phone-2" class="plate" style="font-size: 58px">khabar seedha phone pe</div>
+    </div>
+    <!-- 22.2–30.9 s -->
+    <div id="g-m12" class="clip grp top" data-start="22.2" data-duration="8.7" data-track-index="0">
+      <div id="t-m12-1" class="chip" style="font-size: 44px">LEVEL 12</div>
+      <div id="t-m12-2" class="plate saf" style="font-size: 92px">Mobile Mafia</div>
+      <div class="slot" style="height: 91px" data-layout-allow-overlap>
+        <div id="c-m12-1" class="plate cap" style="font-size: 54px">Phone snatcher Chiku ko pakdo</div>
+        <div id="c-m12-2" class="plate cap" style="font-size: 54px">Pappu Mobile ka raaz kholo</div>
+        <div id="c-m12-3" class="plate cap" style="font-size: 54px">Tempo ka peecha, Narol tak</div>
+      </div>
+    </div>
+    <!-- 30.9–37.2 s -->
+    <div id="g-m13" class="clip grp top" data-start="30.9" data-duration="6.3" data-track-index="1">
+      <div id="t-m13-1" class="chip" style="font-size: 44px">LEVEL 13</div>
+      <div id="t-m13-2" class="plate saf" style="font-size: 92px">Highway Loot</div>
+      <div class="slot" style="height: 91px" data-layout-allow-overlap>
+        <div id="c-m13-1" class="plate cap" style="font-size: 54px">Raat ko Narol Circle par nazar</div>
+        <div id="c-m13-2" class="plate cap" style="font-size: 54px">Loot ki gaadi ka peecha karo</div>
+      </div>
+    </div>
+    <!-- 37.2–43.6 s -->
+    <div id="g-end" class="clip grp end" data-start="37.2" data-duration="6.4" data-track-index="0">
+      <div id="t-end-1" class="chip" style="font-size: 34px">AHMEDABAD · ONE DAY</div>
+      <div id="t-end-2" class="plate" style="font-size: 72px">Game abhi khelo</div>
+      <div id="t-end-3" class="plate saf" style="font-size: 124px">amdavad.life</div>
+      <div id="t-end-4" class="plate" style="font-size: 60px">Comment mein batao</div>
+      <div id="t-end-5" class="plate saf" style="font-size: 70px">Agla area kaun sa?</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const OPEN = "inset(0% 0% 0% 0% round 20px)";
+    const SHUT = "inset(0% 100% 0% 0% round 20px)";
+    // A plate is printed left to right, landing on its spoken word.
+    const wipe = (id, at) => tl.fromTo(id, { clipPath: SHUT }, { clipPath: OPEN, duration: 0.3, ease: "power3.out" }, at);
+    // A name or number is stamped: it lands slightly large and settles.
+    const stamp = (id, at) => tl.fromTo(id, { opacity: 0, scale: 1.3, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.28, ease: "power4.out" }, at);
+    const rise = (id, at) => tl.fromTo(id, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, at);
+    const settle = (id, at) => tl.fromTo(id, { scale: 1.1, transformOrigin: "0% 0%" }, { scale: 1, duration: 0.6, ease: "expo.out" }, at);
+
+    // Times are film seconds (this layer starts at 0 s).
+    tl.to("#t-hook-2", { scale: 1.035, duration: 0.12, ease: "power2.out" }, 3.38).to("#t-hook-2", { scale: 1, duration: 0.4, ease: "power3.out" }, 3.5);
+    settle("#t-hook-2", 0.00);
+    wipe("#t-hook-3", 1.16);
+    stamp("#t-circle-1", 4.36);
+    wipe("#t-circle-2", 5.20);
+    stamp("#t-talav-1", 6.10);
+    wipe("#t-talav-2", 6.90);
+    wipe("#t-gam-1", 7.86);
+    stamp("#t-gam-2", 8.42);
+    stamp("#t-estate-1", 9.72);
+    wipe("#t-estate-2", 10.88);
+    wipe("#t-explore-1", 12.30);
+    stamp("#t-explore-2", 13.36);
+    rise("#t-title-1", 15.70);
+    stamp("#t-title-2", 17.96);
+    stamp("#t-phone-1", 19.14);
+    wipe("#t-phone-2", 20.30);
+    rise("#t-m12-1", 22.22);
+    stamp("#t-m12-2", 22.30);
+    wipe("#c-m12-1", 23.70);
+    wipe("#c-m12-2", 26.14);
+    tl.set("#c-m12-1", { opacity: 0 }, 26.14);
+    wipe("#c-m12-3", 28.00);
+    tl.set("#c-m12-2", { opacity: 0 }, 28.00);
+    rise("#t-m13-1", 30.92);
+    stamp("#t-m13-2", 31.00);
+    wipe("#c-m13-1", 32.20);
+    wipe("#c-m13-2", 34.50);
+    tl.set("#c-m13-1", { opacity: 0 }, 34.50);
+    rise("#t-end-1", 37.22);
+    wipe("#t-end-2", 37.33);
+    stamp("#t-end-3", 38.60);
+    wipe("#t-end-4", 40.30);
+    stamp("#t-end-5", 41.35);
+
+    window.__timelines["titles"] = tl;
+  </script>
+</template>

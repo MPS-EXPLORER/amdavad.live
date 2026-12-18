@@ -1,0 +1,100 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage Grotesque"; src: url("assets/fonts/BricolageGrotesque.ttf"); font-weight: 200 800; }
+    #root { position: absolute; inset: 0; font-family: "Bricolage Grotesque", sans-serif; color: #f6efe3; }
+    .grp { position: absolute; left: 124px; width: 800px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+    .grp.top { top: 330px; }
+    .grp.bot { bottom: 640px; }
+    .grp.mid { top: 610px; }
+    .grp.end { top: 470px; }
+    .plate { display: inline-block; background: #07080a; color: #f6efe3; border-radius: 20px; padding: 0.12em 0.42em 0.2em; font-weight: 800; line-height: 1.2; white-space: nowrap; letter-spacing: -0.01em; }
+    .plate.saf { background: #ff9f1c; color: #0b0d11; }
+    .bare { font-weight: 800; line-height: 1.05; white-space: nowrap; letter-spacing: -0.02em; }
+    .chip { font-family: "IBM Plex Mono", monospace; font-weight: 600; letter-spacing: 0.16em; color: #ff9f1c; background: #07080a; border-radius: 12px; padding: 0.28em 0.6em; white-space: nowrap; }
+    .slot { position: relative; width: 800px; }
+    .cap { position: absolute; left: 0; top: 0; }
+  </style>
+
+  <div id="root" data-composition-id="titles" data-width="1080" data-height="1920">
+    <!-- 0–3.5 s -->
+    <div id="g-hook" class="clip grp top" data-start="0" data-duration="3.5" data-track-index="0">
+      <div id="t-hook-1" class="chip" style="font-size: 40px">NAYA · GAME MEIN</div>
+      <div id="t-hook-2" class="plate saf" style="font-size: 190px">Nikol</div>
+      <div id="t-hook-3" class="plate" style="font-size: 88px">Police Station</div>
+    </div>
+    <!-- 3.5–7.6 s -->
+    <div id="g-andar" class="clip grp top" data-start="3.5" data-duration="4.1" data-track-index="1">
+      <div id="t-andar-1" class="plate" style="font-size: 66px">Is baar aap</div>
+      <div id="t-andar-2" class="plate saf" style="font-size: 78px">andar ja sakte ho!</div>
+      <div id="t-andar-3" class="plate" style="font-size: 62px">Gate se andar aao</div>
+    </div>
+    <!-- 7.6–9.9 s -->
+    <div id="g-duty" class="clip grp top" data-start="7.6" data-duration="2.3" data-track-index="0">
+      <div id="t-duty-1" class="plate saf" style="font-size: 100px">Duty Desk</div>
+      <div id="t-duty-2" class="plate" style="font-size: 58px">Constable se baat karo</div>
+    </div>
+    <!-- 9.9–12.55 s -->
+    <div id="g-cctv" class="clip grp top" data-start="9.9" data-duration="2.65" data-track-index="1">
+      <div id="t-cctv-1" class="plate saf" style="font-size: 96px">Control Room</div>
+      <div id="t-cctv-2" class="plate" style="font-size: 62px">Live CCTV dekho</div>
+    </div>
+    <!-- 12.55–15.75 s -->
+    <div id="g-lock" class="clip grp top" data-start="12.55" data-duration="3.2" data-track-index="0">
+      <div id="t-lock-1" class="plate saf" style="font-size: 110px">Lock-up</div>
+      <div id="t-lock-2" class="plate" style="font-size: 62px">andar kaun hai?</div>
+    </div>
+    <!-- 15.75–18.55 s -->
+    <div id="g-board" class="clip grp top" data-start="15.75" data-duration="2.8" data-track-index="1">
+      <div id="t-board-1" class="plate saf" style="font-size: 100px">Beat Board</div>
+      <div id="t-board-2" class="plate" style="font-size: 60px">Nikol ki har khabar</div>
+    </div>
+    <!-- 18.55–21.8 s -->
+    <div id="g-vatva" class="clip grp top" data-start="18.55" data-duration="3.25" data-track-index="0">
+      <div id="t-vatva-1" class="chip" style="font-size: 44px">AGLA AREA</div>
+      <div id="t-vatva-2" class="plate saf" style="font-size: 180px">Vatva</div>
+      <div id="t-vatva-3" class="plate" style="font-size: 84px">Coming Soon</div>
+    </div>
+    <!-- 21.8–26.4 s -->
+    <div id="g-end" class="clip grp end" data-start="21.8" data-duration="4.6" data-track-index="1">
+      <div id="t-end-1" class="chip" style="font-size: 34px">AHMEDABAD · ONE DAY</div>
+      <div id="t-end-2" class="plate" style="font-size: 72px">Game abhi khelo</div>
+      <div id="t-end-3" class="plate saf" style="font-size: 124px">amdavad.life</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const OPEN = "inset(0% 0% 0% 0% round 20px)";
+    const SHUT = "inset(0% 100% 0% 0% round 20px)";
+    // A plate is printed left to right, landing on its spoken word.
+    const wipe = (id, at) => tl.fromTo(id, { clipPath: SHUT }, { clipPath: OPEN, duration: 0.3, ease: "power3.out" }, at);
+    // A name or number is stamped: it lands slightly large and settles.
+    const stamp = (id, at) => tl.fromTo(id, { opacity: 0, scale: 1.3, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.28, ease: "power4.out" }, at);
+    const rise = (id, at) => tl.fromTo(id, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, at);
+    const settle = (id, at) => tl.fromTo(id, { scale: 1.1, transformOrigin: "0% 0%" }, { scale: 1, duration: 0.6, ease: "expo.out" }, at);
+
+    // Times are film seconds (this layer starts at 0 s).
+    tl.to("#t-hook-2", { scale: 1.04, duration: 0.12, ease: "power2.out" }, 1.16).to("#t-hook-2", { scale: 1, duration: 0.4, ease: "power3.out" }, 1.28);
+    settle("#t-hook-2", 0.00);
+    wipe("#t-hook-3", 2.10);
+    wipe("#t-andar-1", 3.86);
+    stamp("#t-andar-2", 4.78);
+    wipe("#t-andar-3", 5.90);
+    stamp("#t-duty-1", 7.66);
+    wipe("#t-duty-2", 8.45);
+    stamp("#t-cctv-1", 9.93);
+    wipe("#t-cctv-2", 10.95);
+    stamp("#t-lock-1", 12.81);
+    wipe("#t-lock-2", 14.61);
+    stamp("#t-board-1", 15.81);
+    wipe("#t-board-2", 16.67);
+    rise("#t-vatva-1", 18.76);
+    stamp("#t-vatva-2", 19.88);
+    wipe("#t-vatva-3", 20.68);
+    rise("#t-end-1", 21.82);
+    wipe("#t-end-2", 21.86);
+    stamp("#t-end-3", 23.26);
+
+    window.__timelines["titles"] = tl;
+  </script>
+</template>
