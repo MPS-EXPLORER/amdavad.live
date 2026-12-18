@@ -2071,7 +2071,7 @@ const TRHI={car:{f:'taxi',drop:/^(taxi head|lamp_front)/,d:[[.35,-.04],[.16,.9,.
   pickup:{f:'pickup',d:[[.85,.25],[.17,1.3,.68],[.6,1.1],.4]},
   jeep:{f:'jeep',d:[[.68,-.05],[.17,1.1,.4],[.45,.85],.37]},
   lorry:{f:'lorry',d:[[1.85,6.95],[.22,2.3,7.45],[1.45,7.8],.62]}};   /* the five cars, the city bus and the lorry: BlendSwap models (credits in Menu) */
-const HILOD2=(IS_PHONE?40:95)**2,TRLS={},ONE3=[1,1,1];
+const HILOD2=Infinity,   /* traffic always draws the new model: the old one is never seen next to it */TRLS={},ONE3=[1,1,1];
 /* the detailed traffic models are fetched with the other assets before the game starts (loadAssets), so traffic is built with them at once:
    it used to start with the simple ones and swap them in a moment later, which showed as a pop and a stutter */
 const HIGLB={};   /* f -> model; false if it failed. Fetched after the game is ready (loadHiTraffic); a vehicle kind is not drawn until its model is here, so nothing swaps on screen */
@@ -5955,7 +5955,7 @@ function knockDown(rel,fx,fz){if(P.mode!=='walk'||(P.act&&P.act.k==='fall')||!ha
   clipPlay('Bumped_Fall',{then:()=>{if(P.act===a)clipPlay('Get_Up',{then:()=>{if(P.act===a){P.act=null;clipStop()}}})}});toast(pick(['Ouch! Watch the traffic.','Down on the road… slowly back up.']))}
 
 // ---------- villagers: 40 posed rigs near the camera, cheap standing figures further out ----------
-const RIGS=[],pedFar={};let pedT=0;
+const RIGS=[],pedFar={};let pedT=0,MPFAIL=0;
 function buildPeds(){POLYS=MAPV.roads.map(polyOf);const lanes=POLYS.filter(p=>['res','liv','unc','ser','ter'].includes(p.k)&&p.L>25);
   for(const g of ['man','woman'])for(let i=0;i<14;i++)PMATS[g].push(palMat(g));
   for(let i=0;i<260;i++){const pl=pick(lanes),g=rnd()<.45?'woman':'man';
@@ -5978,13 +5978,13 @@ function buildPeds(){POLYS=MAPV.roads.map(polyOf);const lanes=POLYS.filter(p=>['
 var MPLIB=null,HMP=null,HMPK='';   /* var: setMode reads HMP before this line has run */
 /* each playable character gets its own fixed look (role picks the clothes, seed the face, hair and outfit); Boy and Girl also take PC.scale and PC.head */
 const PC_LOOK={gents:{role:'casual',seed:11},ladies:{role:'evening',seed:7},boy:{role:'student',seed:23},girl:{role:'student',seed:31}};
-const MP_NEAR=6;   /* new characters per sex among the nearest walkers */
+const MP_NEAR=9;   /* new characters per sex among the nearest walkers */
 /* every walker gets its own look the first time a new character stands in for it: role, face, skin, hair and clothes from its seed */
 function pedLook(p){if(p.look)return p.look;const sex=p.g==='woman'?'female':'male',R=MPLIB.ROLES,rand=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(p.seed||1);
   let w=0,role='casual';for(const k in R)w+=R[k].weight||0;let x=rand()*w;for(const k in R){x-=R[k].weight||0;if(x<=0){role=k;break}}
   p.look=MPLIB.makeLook(sex,role,rand);p.msc=(sex==='male'?.95+rand()*.09:.95+rand()*.08);return p.look}
 function mpfbCrowd(){NPC.load({female:'characters_vehicles_web/mpfb_female.glb',male:'characters_vehicles_web/mpfb_male.glb'}).then(lib=>{MPLIB=lib;
-  const n={man:0,woman:0};for(const r of RIGS){if(n[r.g]++>=MP_NEAR)continue;const m=lib.create({sex:r.g==='woman'?'female':'male'});m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});m.root.visible=false;scene.add(m.root);r.mp=m}   /* only the 8 nearest walkers are new characters (each one is heavy to draw); no shadows from them */}).catch(e=>console.warn('new characters failed, keeping the kit people',e))}
+  const n={man:0,woman:0};for(const r of RIGS){if(n[r.g]++>=MP_NEAR)continue;const m=lib.create({sex:r.g==='woman'?'female':'male'});m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});m.root.visible=false;scene.add(m.root);r.mp=m}   /* only the 8 nearest walkers are new characters (each one is heavy to draw); no shadows from them */}).catch(e=>{MPFAIL=1;console.warn('new characters failed, keeping the kit people',e)})}
 /* The hero on foot is a new character too: idle, walk and run only. Every other action (sitting, fighting, falling, riding, the bicycle and
    motorbike clips) still plays on the old body, which is swapped in for that moment. Ladies and Girl get the female body, Gents and Boy the male one. */
 /* phones: fetch only the hero's own body (10-13 MB), on first need; the old body stands in until it arrives */
@@ -6041,17 +6041,19 @@ function heroNew(dt,sp,talk){if(P.mode==='car')carDriver();if(P.mode!=='walk'&&R
   m.mixer.update(dt);heroHead(m);if(!P.gait)P.gait={ph:0,w:0};const a=m.cur;if(a&&(m.curName==='Walk'||m.curName==='Run'))P.gait.ph=(a.time/a.getClip().duration)%1;   /* footstep sounds follow the clip */
   return true}
 function drawPeds(dt){const cx=camera.position.x,cz=camera.position.z;pedT-=dt;
+  /* desktop: only the new characters are drawn (none until they arrive); phones keep only the light kit people. Never both. */
+  const NEWP=!isTouch&&!!window.NPC&&!MPFAIL;if(NEWP&&!MPLIB)return;
   if(pedT<0){pedT=.4;for(const p of PED)p.d2=(p.x-cx)**2+(p.z-cz)**2;
-    const cap={man:0,woman:0};for(const r of RIGS)cap[r.g]++;const want=new Set();
+    const cap={man:0,woman:0};for(const r of RIGS)if(!NEWP||r.mp)cap[r.g]++;const want=new Set();
     for(const p of PED.filter(p=>p.d2<(p.rig?115*115:100*100)).sort((a,b)=>(a.rig?a.d2*.6:a.d2)-(b.rig?b.d2*.6:b.d2)))   /* sticky: no swapping back and forth */if(cap[p.g]>0){cap[p.g]--;want.add(p)}
     for(const r of RIGS)if(r.ped&&!want.has(r.ped)){r.ped.rig=null;r.ped=null;r.root.visible=false;if(r.mp)r.mp.root.visible=false}
-    for(const p of want)if(!p.rig){const r=RIGS.find(r=>!r.ped&&r.g===p.g&&r.mp)||RIGS.find(r=>!r.ped&&r.g===p.g);if(r){r.ped=p;p.rig=r;if(!r.kit)r.mesh.material=p.mat;r.root.visible=true;if(r.mp&&MPLIB.dress){const L=pedLook(p);if(r.mp.look!==L){MPLIB.dress(r.mp,L);r.mp.look=L}r.mp.scale=p.msc||r.mp.scale}}}}
+    for(const p of want)if(!p.rig){const r=RIGS.find(r=>!r.ped&&r.g===p.g&&r.mp)||(!NEWP&&RIGS.find(r=>!r.ped&&r.g===p.g));if(r){r.ped=p;p.rig=r;if(!r.kit)r.mesh.material=p.mat;r.root.visible=true;if(r.mp&&MPLIB.dress){const L=pedLook(p);if(r.mp.look!==L){MPLIB.dress(r.mp,L);r.mp.look=L}r.mp.scale=p.msc||r.mp.scale}}}}
   const k={};
   for(const p of PED){if(p.rig){const H=p.rig;if(H.mp){const m=H.mp;H.root.visible=false;m.root.visible=true;m.root.position.set(p.x,p.y||0,p.z);m.root.rotation.y=p.hd;m.root.scale.setScalar(p.sc*m.scale);
         if(p.stop>0)m.play('Idle');else m.play('Walk',.3,clamp(p.v/m.clipSpeed.Walk,.5,1.5),true);m.mixer.update(dt);continue}
       H.root.position.set(p.x,p.y||0,p.z);H.root.rotation.y=p.hd;H.root.scale.setScalar(p.sc);
       if(!p.gait)p.gait={ph:rnd(),w:p.stop>0?0:1};gait(H,p.gait,p.stop>0?0:p.v,dt);if(p.stop>0){H.armL.rotation.z=-.06;H.armR.rotation.z=.06;H.head.rotation.x=Math.sin(G.time*.4+p.ph)*.12}else H.head.rotation.x=0;continue}
-    if(p.d2>(IS_PHONE?200*200:480*480)||!inView(p.x-cx,p.z-cz,Math.sqrt(p.d2),2))continue;const kk=k[p.g]||(k[p.g]=[]);setI(pedFar[p.g][p.mi],(kk[p.mi]=(kk[p.mi]||0)+1)-1,p.x,p.y||0,p.z,p.hd,p.sc,p.sc,p.sc)}
+    if(NEWP||p.d2>(IS_PHONE?200*200:480*480)||!inView(p.x-cx,p.z-cz,Math.sqrt(p.d2),2))continue;const kk=k[p.g]||(k[p.g]=[]);setI(pedFar[p.g][p.mi],(kk[p.mi]=(kk[p.mi]||0)+1)-1,p.x,p.y||0,p.z,p.hd,p.sc,p.sc,p.sc)}
   for(const g in pedFar)pedFar[g].forEach((im,i)=>{im.count=(k[g]&&k[g][i])||0;im.instanceMatrix.needsUpdate=true})
 }
 
