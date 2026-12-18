@@ -1767,7 +1767,9 @@ let PONDS=[];
 function pip(poly,x,z){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],zi=poly[i][1],xj=poly[j][0],zj=poly[j][1];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))c=!c}return c}
 function inPond(x,z){for(const p of PONDS)if(pip(p,x,z))return true;if(kankWater(x,z))return true;if(RF&&Math.abs(x-RFX)<RF.W.RIVER&&Math.abs(z-RFZ)<RF.ZL)return true;return false}
 function probe(x,z,y,step){if(RF){const lx=x-RFX,lz=z-RFZ;if(Math.abs(lx)<1600&&Math.abs(lz)<RF.ZL+600){
-    if(Math.abs(lx)<RF.W.XMAX&&Math.abs(lz)<RF.W.ZMAX){const r=RF.probe(lx,lz,y-RFY,step);PB.ground=r.ground+RFY;PB.blocked=r.blocked;return PB}
+    if(Math.abs(lx)<RF.W.XMAX&&Math.abs(lz)<RF.W.ZMAX){const r=RF.probe(lx,lz,y-RFY,step);let g=r.ground+RFY,bl=r.blocked;const top=y+step,arr=grid.get(gk(Math.floor(x/GRID),Math.floor(z/GRID)));   /* plus the city boxes here: the Crime Branch thana walls */
+      if(arr)for(const b of arr)if(!b.off&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&(b.c===undefined||(Math.abs((x-b.cx)*b.c-(z-b.cz)*b.s)<b.hw&&Math.abs((x-b.cx)*b.s+(z-b.cz)*b.c)<b.hd))){if(b.top<=top){if(b.top>g)g=b.top}else bl=true}
+      PB.ground=g;PB.blocked=bl;return PB}
     if(Math.abs(lx)<RF.W.WALL_END+1){PB.ground=y;PB.blocked=true;return PB}}}
   if(x>W.XMAX||x<W.XMIN||Math.abs(z)>W.ZMAX){PB.ground=y;PB.blocked=true;return PB}
   let g=-Infinity,bl=false;const top=y+step;
