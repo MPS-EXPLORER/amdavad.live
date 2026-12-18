@@ -12,6 +12,7 @@ const C=[ // [component, file, [text that must exist]]
  ['Visitor tracker + bot blocking','live/loader.js',['window.__BOT','tracker.js']],
  ['Narol area','index.html',['areaMerge','map/narol.json','map/sabarmati.json']],
  ['About / contact / legal links, SEO','index.html',['id="legalNav"','application/ld+json','rel="canonical"']],
+ ['Compressed models (meshopt decoder + loader wrapper)','index.html',['vendor/meshopt_decoder.js','setMeshoptDecoder(MeshoptDecoder)']],
  ['Site files for agents','robots.txt',['Sitemap:']],
 ];
 let bad=0;for(const [name,file,need] of C){let t='';try{t=R(file)}catch(e){}

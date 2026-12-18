@@ -1164,6 +1164,15 @@ body.homeOn #title{visibility:hidden}
 <script src="vendor/three/examples/js/objects/Water.js"></script>
 <script src="vendor/three/examples/js/utils/BufferGeometryUtils.js"></script>
 <script src="vendor/three/examples/js/loaders/GLTFLoader.js"></script>
+<script src="vendor/meshopt_decoder.js"></script>
+<script>/* The .glb models are compressed (meshopt geometry, webp textures up to 1024 px: about 55 MB down to 24 MB). Every GLTFLoader gets the
+   decoder, and the packed vertex data is turned back into plain floats after loading, because the game edits and merges geometry by hand. */
+(function(){const G0=THREE.GLTFLoader;if(!G0||!window.MeshoptDecoder)return;
+  const deq=a=>{if(a.array instanceof Float32Array&&!a.isInterleavedBufferAttribute)return a;const n=a.count,s=a.itemSize,f=new Float32Array(n*s);
+    for(let i=0;i<n;i++)for(let c=0;c<s;c++)f[i*s+c]=c===0?a.getX(i):c===1?a.getY(i):c===2?a.getZ(i):a.getW(i);return new THREE.BufferAttribute(f,s)};
+  THREE.GLTFLoader=class extends G0{constructor(m){super(m);this.setMeshoptDecoder(MeshoptDecoder)}
+    parse(d,p,ok,err){return super.parse(d,p,g=>{if(g.scene)g.scene.traverse(o=>{const ge=o.geometry;if(!ge||ge.userData.deq)return;ge.userData.deq=1;
+      for(const k in ge.attributes)if(k!=='skinIndex')ge.setAttribute(k,deq(ge.attributes[k]));for(const k in ge.morphAttributes)ge.morphAttributes[k]=ge.morphAttributes[k].map(deq)});ok(g)},err)}}})();</script>
 <script src="assets/env/env.js"></script>
 <script src="assets/env/weather.js"></script>
 <script src="vendor/three/examples/js/shaders/CopyShader.js"></script>
