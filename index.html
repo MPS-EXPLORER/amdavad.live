@@ -2159,8 +2159,8 @@ function bgWarm(){if(!BG.on){BG.on=true;bgNext()}}
 /* on Start: if the story intro is about to play, the player listens while the queue finishes; otherwise finish it now */
 function bgStart(){if(BG.done)return;if(SY.ok&&!SY.intro&&SY.i===0){lockSkip(true);setTimeout(()=>lockSkip(false),30000);bgWarm()}
   else{BG.on=true;while(BG.i<BGSTEPS.length)try{BGSTEPS[BG.i++]()}catch(e){console.warn('startup step',e)}BG.done=true}}
-function canSkip(){return !G.bgLock}
-function userSkip(){if(SY.phase==='intro')SY.skipI=1;endScene()}   /* Skip in the 3D opening skips all of it, not one part */
+function canSkip(){return !G.bgLock||SY.phase==='intro'}
+function userSkip(){if(SY.phase==='intro'){SY.skipI=1;if(!BG.done){BG.on=true;while(BG.i<BGSTEPS.length)try{BGSTEPS[BG.i++]()}catch(e){console.warn('startup step',e)}BG.done=true;lockSkip(false)}}endScene()}   /* Skip in the 3D opening skips all of it (finishing the startup queue it was covering), not one part */
 function lockSkip(on){G.bgLock=on;document.body.classList.toggle("bgLock",on)}
 function upgradeTraffic(){
   for(const kd in TRHI){if(!trM[kd]||!TR.some(t=>t.kind===kd)||!HIGLB[TRHI[kd].f])continue;try{hiTraffic(kd,TRHI[kd],HIGLB[TRHI[kd].f])}catch(e){console.warn('traffic model',kd,e)}}}
@@ -3926,7 +3926,7 @@ function updateHUD(dt){updateHint();drawBubbles(dt);if(G.cardCls!==!!G.cardOpen)
 G.revealCount=0;
 
 // ================= INPUT =================
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(METRO.ride&&e.code==='Digit3'){if(!e.repeat){METRO.fast=!METRO.fast;metroInfo();toast(METRO.fast?'Train at 3× · press 3 for normal':'Train at normal speed')}return}if(G.scene){e.preventDefault();if(!e.repeat&&canSkip()&&['Space','KeyE','Enter','NumpadEnter'].includes(e.code))nextLine();if(e.code==='Escape'&&canSkip())userSkip();return}if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(keys[e.code])return;keys[e.code]=true;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(METRO.ride&&e.code==='Digit3'){if(!e.repeat){METRO.fast=!METRO.fast;metroInfo();toast(METRO.fast?'Train at 3× · press 3 for normal':'Train at normal speed')}return}if(G.scene){e.preventDefault();if(!e.repeat&&SY.phase==='intro'&&canSkip()&&['Space','Enter','NumpadEnter','Escape'].includes(e.code)){userSkip();return}if(!e.repeat&&canSkip()&&['Space','KeyE','Enter','NumpadEnter'].includes(e.code))nextLine();if(e.code==='Escape'&&canSkip())userSkip();return}if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(keys[e.code])return;keys[e.code]=true;
   if(G.phase!=='play'){if(e.code==='Enter'&&!$('#go').disabled)start();return}
   if(G.cardOpen){if(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Escape')closeDayCard();return}
   if(G.paused){if(e.code==='Escape')pausePanel(false);return}
@@ -8869,7 +8869,7 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
   document.body.appendChild(el);document.body.classList.add('briefOn');
   const unlock=()=>{const b=el.querySelector('.snd');if(b)b.remove();try{initAudio();if(AU.ctx)AU.ctx.resume();const a=new Audio();a.muted=true;a.play().catch(()=>{})}catch(e){}};
   el.addEventListener('pointerdown',e=>{e.preventDefault();unlock()});
-  addEventListener('keydown',e=>{if(!BRIEF_ON)return;e.stopImmediatePropagation();e.preventDefault();if(e.code==='Escape'&&!skp.hidden){fin();return}unlock()},true);
+  addEventListener('keydown',e=>{if(!BRIEF_ON)return;e.stopImmediatePropagation();e.preventDefault();if(['Escape','Space','Enter','NumpadEnter'].includes(e.code)&&!skp.hidden){if(document.activeElement)document.activeElement.blur();addEventListener('keyup',u=>{u.stopImmediatePropagation();u.preventDefault()},{capture:true,once:true});fin();return}   /* the key's keyup must not press a button behind */unlock()},true);
   /* the script: [start second, scene] and [start second, who, line] */
   const SC=[[0,'v'],[16,'s3'],[42,'s4']],CAP={v:'Nikol · Amdavad',s3:'Inspector Vikram ki cabin',s4:''},VT=20.53,   /* VT: the second of ride.mp4 where Raju stands in the Inspector's cabin */
     NM={insp:'Inspector Vikram',popat:'Constable Popat',raju:'Raju'},
