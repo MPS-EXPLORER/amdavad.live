@@ -1487,19 +1487,19 @@ const tintGlows=[];
 const FANART=true;
 const GARAGE=[
  {id:'hatch',name:'Ahmedabad hatchback',short:'Hatchback',file:null,max:46,accel:12},
- {id:'chiron',name:'Bugatti Chiron',short:'Chiron',file:'characters_vehicles_web/vehicle_chiron.glb',kit:true,show:true,nc:true,max:62,accel:19.5,pal:['#3aa6dd','#c8102e','#e8e8e8','#f2b600','#0f3d8a','#5b6066']},
- {id:'lambo',name:'Lamborghini Aventador',short:'Aventador',file:'characters_vehicles_web/vehicle_aventador.glb',kit:true,show:true,nc:true,max:58,accel:18.5,pal:['#7fbf2a','#f2a900','#d22d1e','#1c1c1e','#e9e9e9','#2a5fb0']},
- {id:'ferrari',name:'Ferrari 458 Italia',short:'458 Italia',file:'characters_vehicles_web/vehicle_ferrari.glb',kit:true,show:true,max:56,accel:17.5,pal:['#d0141d','#f6c500','#ececec','#1b1b1d','#1f3c88','#9aa0a6']},
- {id:'porsche',name:'Porsche 911 GT3',short:'911 GT3',file:'characters_vehicles_web/vehicle_porsche.glb',kit:true,show:true,max:53,accel:16.5,pal:['#eeeeee','#c4161c','#f2c200','#1f3f7a','#a8acb0','#1c1c1e']},
- {id:'audi',name:'Audi R8',short:'R8',file:'characters_vehicles_web/vehicle_audi.glb',kit:true,show:true,max:54,accel:16.5,pal:['#f0f0f0','#b31b1b','#1c1c1e','#3d5a80','#9aa0a6','#e3b505']},
+ {id:'chiron',price:10000000,name:'Bugatti Chiron',short:'Chiron',file:'characters_vehicles_web/vehicle_chiron.glb',kit:true,show:true,nc:true,max:62,accel:19.5,pal:['#3aa6dd','#c8102e','#e8e8e8','#f2b600','#0f3d8a','#5b6066']},
+ {id:'lambo',price:6000000,name:'Lamborghini Aventador',short:'Aventador',file:'characters_vehicles_web/vehicle_aventador.glb',kit:true,show:true,nc:true,max:58,accel:18.5,pal:['#7fbf2a','#f2a900','#d22d1e','#1c1c1e','#e9e9e9','#2a5fb0']},
+ {id:'ferrari',price:4500000,name:'Ferrari 458 Italia',short:'458 Italia',file:'characters_vehicles_web/vehicle_ferrari.glb',kit:true,show:true,max:56,accel:17.5,pal:['#d0141d','#f6c500','#ececec','#1b1b1d','#1f3c88','#9aa0a6']},
+ {id:'porsche',price:3500000,name:'Porsche 911 GT3',short:'911 GT3',file:'characters_vehicles_web/vehicle_porsche.glb',kit:true,show:true,max:53,accel:16.5,pal:['#eeeeee','#c4161c','#f2c200','#1f3f7a','#a8acb0','#1c1c1e']},
+ {id:'audi',price:3000000,name:'Audi R8',short:'R8',file:'characters_vehicles_web/vehicle_audi.glb',kit:true,show:true,max:54,accel:16.5,pal:['#f0f0f0','#b31b1b','#1c1c1e','#3d5a80','#9aa0a6','#e3b505']},
  {id:'bmw',name:'BMW M4',short:'M4',file:'characters_vehicles_web/vehicle_bmw.glb',kit:true,show:true,nc:true,max:50,accel:15,pal:['#f2f2f2','#1e5bb8','#d9b300','#1c1c1e','#8a8f96','#b01e23']},
- {id:'mustang',name:'Ford Mustang GT Fastback 1968',short:'Mustang',file:'characters_vehicles_web/vehicle_mustang.glb',kit:true,show:true,max:45,accel:13,pal:['#34452f','#b3121b','#1b1d22','#e9e4d6','#2b4f8c','#c9a227']},
- {id:'karosa',name:'City bus',short:'Bus',file:'assets/singarva/karosa.glb',show:true,paint:'#1d5fa8',max:22,accel:4.2,bus:true,cam:[18,3.8],turn:1.05},
+ {id:'mustang',price:1200000,name:'Ford Mustang GT Fastback 1968',short:'Mustang',file:'characters_vehicles_web/vehicle_mustang.glb',kit:true,show:true,max:45,accel:13,pal:['#34452f','#b3121b','#1b1d22','#e9e4d6','#2b4f8c','#c9a227']},
+ {id:'karosa',price:800000,name:'City bus',short:'Bus',file:'assets/singarva/karosa.glb',show:true,paint:'#1d5fa8',max:22,accel:4.2,bus:true,cam:[18,3.8],turn:1.05},
  /* the other kit vehicles keep their own materials and are in the picker only (no showroom bay, so no download until one is chosen) */
  {id:'suv',name:'4x4 SUV',short:'SUV',file:'characters_vehicles_web/vehicle_suv.glb',kit:true,max:44,accel:11,cam:[9.4,1.8]},
- {id:'taxi',name:'Hatchback taxi',short:'Taxi',file:'characters_vehicles_web/vehicle_taxi.glb',kit:true,max:40,accel:10},
- {id:'tempo',name:'Tempo three-wheeler',short:'Tempo',file:'characters_vehicles_web/vehicle_tempo.glb',kit:true,max:19,accel:4,cam:[7.6,1.7],turn:1.9},
- {id:'minibus',name:'Mini bus',short:'Mini bus',file:'characters_vehicles_web/vehicle_bus.glb',kit:true,paint:'#b52a26',max:20,accel:3.6,cam:[13,3],turn:1.3}].filter(c=>FANART||!c.nc);
+ {id:'taxi',price:400000,name:'Hatchback taxi',short:'Taxi',file:'characters_vehicles_web/vehicle_taxi.glb',kit:true,max:40,accel:10},
+ {id:'tempo',price:200000,name:'Tempo three-wheeler',short:'Tempo',file:'characters_vehicles_web/vehicle_tempo.glb',kit:true,max:19,accel:4,cam:[7.6,1.7],turn:1.9},
+ {id:'minibus',price:600000,name:'Mini bus',short:'Mini bus',file:'characters_vehicles_web/vehicle_bus.glb',kit:true,paint:'#b52a26',max:20,accel:3.6,cam:[13,3],turn:1.3}].filter(c=>FANART||!c.nc);
 if(!FANART)document.querySelectorAll('.ncCred').forEach(e=>e.remove());
 /* paint chosen in the garage, by car id; kept for next time */
 const PAINT=(()=>{try{return JSON.parse(localStorage.getItem('carPaint')||'{}')}catch(e){return {}}})();
@@ -1629,7 +1629,15 @@ function loadCar(i,cb){const c=GARAGE[i];if(carCache[c.id])return cb(carCache[c.
   if(!T.GLTFLoader){toast('This browser could not load the car models');return}
   carWaiters[c.id]=[cb];
   new T.GLTFLoader().load(c.file,gl=>{const k=prepCar(gl.scene,c);carCache[c.id]=k;const w=carWaiters[c.id]||[];delete carWaiters[c.id];for(const f of w)f(k)},undefined,()=>{delete carWaiters[c.id];toast('Could not load '+c.name)})}
-function selectCar(i,quiet){const c=GARAGE[i];G.carWant=i;
+/* only the hatchback, the BMW and the 4x4 are free; every other car is bought once (kept in the browser) and its model downloads only after that */
+const CARKEY='amd_cars_v1';let CARS_OWN=[];try{CARS_OWN=JSON.parse(localStorage.getItem(CARKEY))||[]}catch(e){}
+function carOwned(c){return !c.price||CARS_OWN.includes(c.id)}
+function selectCar(i,quiet){const c=GARAGE[i];
+  if(!carOwned(c)){if(quiet)return;const p='₹'+c.price.toLocaleString('en-IN');
+    if((G.money||0)<c.price){toast(c.name+' costs '+p+' · earn it with missions or auto fares');return}
+    if(!confirm('Buy the '+c.name+' for '+p+'?'))return;
+    addMoney(-c.price);CARS_OWN.push(c.id);try{localStorage.setItem(CARKEY,JSON.stringify(CARS_OWN))}catch(e){}toast('You bought the '+c.name)}
+  G.carWant=i;
   if(!c.file){showCar(i,{obj:models.hatch,wl:wheels.hatch});if(!quiet)toast(c.name);return}
   if(!carCache[c.id]&&!quiet)toast('Loading '+c.name+'…');
   loadCar(i,k=>{if(G.carWant===i){showCar(i,k);if(!quiet)toast(c.name+' · top speed '+Math.round(c.max*3.6)+' km/h')}})}
@@ -1652,7 +1660,7 @@ function buildShowroom(){const Z=ZONES.showroom;
   for(const xx of [sx-6.5,sx+6.5])for(const zz of [z0-3,z0+5*dz+3])B.add('steel',cyl(V(xx,W.CITY_Y,zz),V(xx,W.CITY_Y+5.1,zz),.14,8),'#c8ced2');
   for(let k=0;k<6;k++)B.add('glowE',new T.BoxGeometry(10,.08,.4),'#fff4e0',M4(sx,W.CITY_Y+5.0,z0+(k)*dz));
   SPECIAL.push({x0:Z.x0,x1:Z.x1,z0:Z.z0,z1:Z.z1})}
-function loadShowroom(){let k=0;const next=()=>{if(k>=SHOW.length)return;const s=SHOW[k++];
+function loadShowroom(){let k=0;const next=()=>{if(k>=SHOW.length)return;const s=SHOW[k++];if(!carOwned(GARAGE[s.i]))return next();
   loadCar(s.i,c=>{const o=c.obj.clone(true);o.position.set(s.x,W.CITY_Y,s.z);o.rotation.set(0,s.h,0);o.traverse(m=>{if(m.isMesh){m.castShadow=true}});scene.add(o);s.obj=o;
     s.col={x0:s.x-2.5,x1:s.x+2.5,z0:s.z-1.15,z1:s.z+1.15,top:W.CITY_Y+1.3};addCol(s.col);setTimeout(next,IS_PHONE?4000:200)})};next()}
 function updateShowroom(){nearShow=null;let best=6;
@@ -1662,7 +1670,7 @@ function updateShowroom(){nearShow=null;let best=6;
 function useShowroom(){if(!nearShow)return;const s=nearShow;setMode('car',true);selectCar(s.i,false);Object.assign(P,{x:s.x,z:s.z,y:W.CITY_Y,h:s.h,vx:0,vz:0,vy:0,fs:0});CAM.yaw=s.h;CAM.off=0}
 function toggleGarage(force){const gp=$('#garage');const show=force!==undefined?force:gp.hidden;document.body.classList.toggle('garageOpen',!!show);if(isTouch)$('#gClose').textContent='Close';
   if(show){const L=$('#gList');L.innerHTML='';GARAGE.forEach((c,i)=>{const b=document.createElement('button');b.className=(P.mode==='car'&&carIdx===i)?'on':'';
-    const n=document.createElement('span');n.textContent=c.name;const sm=document.createElement('small');sm.textContent=Math.round(c.max*3.6)+' km/h';b.append(n,sm);
+    const n=document.createElement('span');n.textContent=c.name;const sm=document.createElement('small');sm.textContent=Math.round(c.max*3.6)+' km/h'+(carOwned(c)?'':' · ₹'+c.price.toLocaleString('en-IN'));b.append(n,sm);
     b.onclick=()=>{setMode('car',true);selectCar(i);toggleGarage(false);canvas.focus()};L.append(b)});
     const PB=$('#gPaint'),cc=GARAGE[carIdx];PB.innerHTML='';PB.hidden=!(P.mode==='car'&&cc.pal);
     if(!PB.hidden){const l=document.createElement('span');l.textContent='Paint';PB.append(l);
@@ -4044,7 +4052,7 @@ const PRESETS=[7.4,12,17.78,20.6];
 function nextTime(){const h=((G.hourT%24)+24)%24;let nx=PRESETS.find(p=>p>h+.05);let target=nx===undefined?PRESETS[0]+24:nx;G.hourT=G.hourT+(target-h);
   toast(['Morning in the gam','Afternoon heat','Golden hour over the fields','Night · street lights and lanterns'][nx===undefined?0:PRESETS.indexOf(nx)]||'')}
 function toggleSound(){if(!AU.ctx)initAudio();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();G.muted=!G.muted;if(G.muted)cbStop();if(AU.master)AU.master.gain.value=G.muted?0:.75;$('#sndName').textContent=G.muted?'Sound off':'Sound on';try{localStorage.setItem('singarva_sound',G.muted?'off':'on')}catch(e){}toast(G.muted?'Sound off':'Sound on')}
-function nextCar(){if(P.mode!=='car')setMode('car',true);selectCar((carIdx+1)%GARAGE.length)}
+function nextCar(){if(P.mode!=='car')setMode('car',true);let i=carIdx;do i=(i+1)%GARAGE.length;while(!carOwned(GARAGE[i]));selectCar(i)}
 $('#bCar').onclick=()=>toggleGarage();$('#gClose').onclick=()=>toggleGarage(false);$('#bTime').onclick=nextTime;$('#bSky').onclick=nextWeather;$('#bCam').onclick=cycleCam;$('#bPhoto').onclick=()=>photoMode(true);$('#dRoam').onclick=()=>closeDayCard();$('#dAgain').onclick=()=>newDay();$('#bSound').onclick=toggleSound;
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $('#phCam').onclick=cycleCam;$('#phTime').onclick=nextTime;$('#phSnap').onclick=()=>{G.snap=true};$('#phDone').onclick=()=>photoMode(false);
@@ -4904,7 +4912,7 @@ function buildShowroom(){const Z=ZONES.showroom;
   for(let k=0;k<NB;k++)B.add('glowE',new T.BoxGeometry(10,.08,.4),'#fff4e0',M4(sx,W.CITY_Y+5.0,z0+(k)*dz));
   SPECIAL.push({x0:Z.x0,x1:Z.x1,z0:Z.z0,z1:Z.z1})}
 /* the cars ride their turntables (a long bus does not turn: it would sweep the next bays) */
-function loadShowroom(){let k=0;const next=()=>{if(k>=SHOW.length)return;const s=SHOW[k++];
+function loadShowroom(){let k=0;const next=()=>{if(k>=SHOW.length)return;const s=SHOW[k++];if(!carOwned(GARAGE[s.i]))return next();
   loadCar(s.i,c=>{const o=c.obj.clone(true);o.traverse(m=>{if(m.isMesh){m.castShadow=true}});
     if(s.tt){o.position.set(0,.22,0);o.rotation.set(0,0,0);s.tt.add(o);s.tt.rotation.y=s.ang;s.spin=true}else{o.position.set(s.x,W.CITY_Y,s.z);o.rotation.set(0,s.h,0);scene.add(o)}s.obj=o;
     s.col=s.spin?{x0:s.x-2.6,x1:s.x+2.6,z0:s.z-2.6,z1:s.z+2.6,top:W.CITY_Y+1.3}:{x0:s.x-2.5,x1:s.x+2.5,z0:s.z-1.15,z1:s.z+1.15,top:W.CITY_Y+1.3};addCol(s.col);setTimeout(next,IS_PHONE?4000:200)})};next()}
@@ -8611,7 +8619,7 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
   el.addEventListener('pointerdown',e=>{e.preventDefault();unlock()});
   addEventListener('keydown',e=>{if(!BRIEF_ON)return;e.stopImmediatePropagation();e.preventDefault();unlock()},true);
   /* the script: [start second, scene] and [start second, who, line] */
-  const SC=[[0,'v'],[16,'s3'],[42,'s4']],CAP={v:'Jamalpur · Amdavad',s3:'Inspector Vikram ki cabin',s4:''},
+  const SC=[[0,'v'],[16,'s3'],[42,'s4']],CAP={v:'Nikol · Amdavad',s3:'Inspector Vikram ki cabin',s4:''},
     NM={insp:'Inspector Vikram',popat:'Constable Popat',raju:'Raju'},
     LN=[[18,'insp','Aao Raju, aao. Tumhara hi intezaar tha.'],
       [21.5,'insp','Shehar mein crime badh raha hai. Chain snatching, chori, gang... roz ek naya case.'],
