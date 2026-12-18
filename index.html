@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
-<link rel="preload" href="map/singarva.json" as="fetch" crossorigin><link rel="preload" href="map/region.json" as="fetch" crossorigin><link rel="preload" href="map/riverfront.json" as="fetch" crossorigin><link rel="preload" href="map/city.json" as="fetch" crossorigin><link rel="preload" href="map/narol.json" as="fetch" crossorigin><link rel="preload" href="map/sabarmati.json" as="fetch" crossorigin><link rel="preload" href="map/btypes.json" as="fetch" crossorigin>
+<link rel="preload" href="map/singarva.json" as="fetch" crossorigin><link rel="preload" href="map/region.json" as="fetch" crossorigin><link rel="preload" href="map/riverfront.json" as="fetch" crossorigin><link rel="preload" href="map/city.json" as="fetch" crossorigin><link rel="preload" href="map/narol.json" as="fetch" crossorigin><link rel="preload" href="map/sabarmati.json" as="fetch" crossorigin><link rel="preload" href="map/nikol.json" as="fetch" crossorigin><link rel="preload" href="map/naroda.json" as="fetch" crossorigin><link rel="preload" href="map/vastral.json" as="fetch" crossorigin><link rel="preload" href="map/vatva.json" as="fetch" crossorigin><link rel="preload" href="map/btypes.json" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Ahmedabad: one day as an 18-year-old, from the Sabarmati Riverfront to a village on the city's eastern edge. A free 3D game that runs in your browser, on computers, Android phones and iPhones.">
 <meta name="theme-color" content="#07080a">
@@ -272,6 +272,7 @@ body.touch.heli #hpad{display:flex;flex-direction:column;align-items:center;gap:
 body.touch.heli #tbtns #tJump{justify-content:center;background:radial-gradient(110% 110% at 30% 18%,rgba(255,255,255,.16),rgba(255,255,255,0) 58%),rgba(12,14,19,.6);box-shadow:inset 0 0 0 1.5px rgba(127,240,230,.45)}   /* in a car this button sits under the speedometer */
 body.touch.heli #tbtns #tJump svg{display:block;transform:rotate(180deg)}body.touch.heli #tbtns #tJump .tl{color:#7ff0e6;margin-bottom:0}
 body.touch.heli #tbtns #tJump.dn{background:#2ec4b6;box-shadow:0 0 22px rgba(46,196,182,.5)}body.touch.heli #tbtns #tJump.dn .tl{color:#0b1512}
+#tbtns #tPunch{display:none}body.touch.fight:not(.metro) #tbtns #tPunch{display:flex;width:calc(70px*var(--k));height:calc(70px*var(--k));box-shadow:inset 0 0 0 1.5px rgba(255,90,70,.7)}
 #tbtns{position:absolute;right:calc(var(--cr) + env(safe-area-inset-right,0px));bottom:calc(var(--cb) + env(safe-area-inset-bottom,0px));width:calc(80px*var(--k));display:flex;flex-direction:column;align-items:center;gap:calc(10px*var(--k));pointer-events:none}
 #tbtns button{position:relative;flex:none;width:calc(54px*var(--k));height:calc(54px*var(--k));padding:0;border:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1.5px*var(--k));color:var(--c,var(--paper));background:radial-gradient(110% 110% at 30% 18%,rgba(255,255,255,.16),rgba(255,255,255,0) 58%),rgba(12,14,19,.6);box-shadow:inset 0 0 0 1.5px var(--r,rgba(255,244,228,.3)),0 6px 16px rgba(0,0,0,.32);pointer-events:auto;touch-action:none;transition:transform .09s ease-out,box-shadow .15s}
 #tbtns svg{width:calc(21px*var(--k));height:calc(21px*var(--k));fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -819,6 +820,7 @@ body.ios:not(.standalone) #iosHint{display:block}
          (Jump on foot; in a vehicle it is the speedometer, press to brake). To use something, tap the prompt. -->
     <button id="tCam" aria-label="Change camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5h3.6L8.8 6h6.4l1.7 2.5h3.6V19h-17z"/><circle cx="12" cy="13.4" r="3.4"/></svg><span class="tl">View</span></button>
     <button id="tHorn" aria-label="Horn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5.5 4V6L7 10zM16 9.5a3.6 3.6 0 0 1 0 5M18.6 7a7.2 7.2 0 0 1 0 10"/></svg><span class="tl">Horn</span></button>
+    <button id="tPunch" aria-label="Punch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7.5a1.5 1.5 0 0 1 3 0V10m0-3a1.5 1.5 0 0 1 3 0v3m0-2.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6v-2.5A1.5 1.5 0 0 1 7 10z"/></svg><span class="tl">Punch</span></button>
     <button id="tJump" aria-label="Jump, or brake in a vehicle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12 12 6.5 17.5 12M6.5 18.5 12 13l5.5 5.5"/></svg><span class="tl">Jump</span></button>
   </div>
 </div>
@@ -829,10 +831,14 @@ body.ios:not(.standalone) #iosHint{display:block}
     <div class="eyebrow">Ahmedabad · 23.0245° N, 72.6908° E</div>
     <h1>Ahmedabad</h1>
     <div class="guj">અમદાવાદ · એક દિવસ</div>
-    <div id="buildTag" style="font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:#ffb43a;margin:.5em 0 .1em">NEW BUILD · 17 Dec 2026 · Season 5 Teen Dhande, a smartphone, and Sabarmati</div>
+    <div id="buildTag" style="font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:#ffb43a;margin:.5em 0 .1em">NEW BUILD · 18 Dec 2026 · Season 6 Kaali Raat, east Ahmedabad, and police stations you can walk into</div>
     <details id="whatsNew" style="margin:.2em 0 .9em;font-size:13px;line-height:1.45;max-width:36em;color:inherit">
       <summary style="cursor:pointer;color:#ffb43a;font-weight:600">What's new in this build</summary>
       <ul style="margin:.5em 0 0;padding-left:1.2em">
+        <li><b>Season 6 · Kaali Raat:</b> seven missions across Vatva, Vastral, Nikol and Naroda. Stolen chemical tankers, a poisoned lake, a traitor inside the thana and a night attack on the station, with rewards up to ₹25 lakh</li>
+        <li><b>Four police stations you can walk into:</b> Vatva, Nikol, Naroda and Vastral, each with its own inspector and constables, and a police star on the map. Duty desk, control room with live CCTV, the Inspector's cabin, a briefing room with the case board, the lock-up and the mal khana</li>
+        <li><b>Fist fights:</b> J to punch, K to kick. On phones, a Punch button appears when a fight starts</li>
+        <li><b>Nikol, Naroda, Vastral and Vatva</b> now have real streets and buildings, from Naroda GIDC to the Vatva industrial estate</li>
         <li><b>Season 5 · Teen Dhande:</b> three new cases across the city, from CG Road and Maninagar to Narol and Chandkheda. Stolen phones, highway truck loot and a fake-brand factory, with rewards up to ₹15 lakh</li>
         <li><b>Buy a smartphone:</b> ₹25,000 at Relief Road Mobile Bazaar. Once you own one, the Inspector and your khabris brief you by phone, wherever you are</li>
         <li><b>Sabarmati and Chandkheda</b> now have real streets and buildings, and Narol has its own area</li>
@@ -855,7 +861,7 @@ body.ios:not(.standalone) #iosHint{display:block}
         <li>Pause → <b>Showcase</b> demonstrates each of these on demand</li>
       </ul>
     </details>
-    <p class="lede"><b>Crime Branch · Khabri No. 1.</b> You are 18 and you know every gali of Ahmedabad, so Inspector Vikram makes you his informer. Four seasons of cases, from the Bullet Gang to the Uttarayan Heist. Talk to people, photograph the evidence, tail the tempo, win the chase, and collect your inaam from the police. Then spend it: buy a house, rent one out, or take a share in a shop.</p>
+    <p class="lede"><b>Crime Branch · Khabri No. 1.</b> You are 18 and you know every gali of Ahmedabad, so Inspector Vikram makes you his informer. Six seasons of cases, from the Bullet Gang to the Uttarayan Heist. Talk to people, photograph the evidence, tail the tempo, win the chase, and collect your inaam from the police. Then spend it: buy a house, rent one out, or take a share in a shop.</p>
     <p id="ficNote" style="opacity:.7;font-size:11.5px;line-height:1.4;margin:.2em 0 .7em;max-width:64ch">The Crime Branch story is a work of fiction. Every character, name and event in it is made up, and any likeness to a real person, living or dead, is a coincidence. The game is not connected with, or approved by, any police force.</p>
     <div class="pick" id="pickMode"><span>Start</span>
       <button class="chip on" data-v="walk">On foot</button><button class="chip" data-v="scooter">Scooter</button><button class="chip" data-v="cycle">Cycle</button><button class="chip" data-v="bike">Bike</button>
@@ -1096,7 +1102,7 @@ body.homeOn #title{visibility:hidden}
     var f=v.first;h+='<div class="hm-lb hm-first" data-s="s5" style="left:'+f[0]+'px;top:'+f[1]+'px"><span class="hm-ring" aria-hidden="true"></span><span class="hm-dot" aria-hidden="true"></span><span class="s" aria-hidden="true" style="top:'+(-f[2])+'px;height:'+f[2]+'px;background:linear-gradient(rgba(255,159,28,0),#ff9f1c)"></span><span class="t" style="left:10px;top:'+(-f[2]-6)+'px">FIRST STOP · RIVERFRONT</span></div>';
     h+='</div></div><div class="hm-top" aria-hidden="true"></div>';
     h+='<div class="hm-name">'+(k==='d'?'<div style="display:flex;align-items:baseline;gap:16px"><span class="hm-gu" lang="gu">અમદાવાદ · એક દિવસ</span><span class="hm-co">23.0245° N, 72.6908° E</span></div>':'<span class="hm-gu" lang="gu">અમદાવાદ · એક દિવસ</span>')+'<h1>Ahmedabad</h1></div>';
-    h+='<div class="hm-info"><span class="hm-mono hm-tag"></span><span class="hm-head">'+esc(head)+'</span><p class="hm-lede">Four seasons of cases, one city. First the case, then the jalebi.</p><span class="hm-osm">Map data © OpenStreetMap contributors</span>'+
+    h+='<div class="hm-info"><span class="hm-mono hm-tag"></span><span class="hm-head">'+esc(head)+'</span><p class="hm-lede">Six seasons of cases, one city. First the case, then the jalebi.</p><span class="hm-osm">Map data © OpenStreetMap contributors</span>'+
        '<div class="hm-links"><button class="hm-link" data-a="new" aria-expanded="false">WHAT\'S NEW</button>'+(document.body.classList.contains('canfs')?'<button class="hm-link" data-a="fs">FULL SCREEN</button>':'')+'</div></div>';
     h+='<div class="hm-bar"><span class="hm-prog" aria-hidden="true"></span>'+[24,36,72,86].map(function(x){return '<span class="hm-tick" aria-hidden="true" style="left:'+x+'%"></span>'}).join('')+'<div class="hm-slot"></div></div>';
     home.innerHTML=h;
@@ -1208,7 +1214,7 @@ const STANDALONE=matchMedia('(display-mode: standalone)').matches||matchMedia('(
 const CAN_FS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 {const b=document.body.classList;if(isTouch)b.add('touch');if(IS_PHONE)b.add('phone');if(IS_IOS)b.add('ios');if(STANDALONE)b.add('standalone');if(CAN_FS&&isTouch)b.add('canfs')}
 if(isTouch){const q=s=>document.getElementById(s),w=document.querySelector('#title .tWrap'),btns=w.querySelector('.tBtns');
-  const hook=document.createElement('p');hook.id='lede2';hook.textContent="Explore real Ahmedabad as Inspector Vikram's young informer. Solve eleven crime cases over four seasons, earn your inaam and buy a house with it.";
+  const hook=document.createElement('p');hook.id='lede2';hook.textContent="Explore real Ahmedabad as Inspector Vikram's young informer. Solve seventeen crime cases over six seasons, earn your inaam and buy a house with it.";
   q('pickMode').before(hook);
   const sh=document.createElement('div');sh.id='optSheet';['pickMode','pickWho','pickTime'].forEach(id=>sh.append(q(id)));q('title').append(sh);
   const ob=document.createElement('button');ob.id='optBtn';btns.insertBefore(ob,q('fsBtn'));
@@ -2250,7 +2256,7 @@ function updateDiscover(dt){
     if(DISC.i>=DISC.list.length){DISC.ret=true;toast('All five found. Back to '+DISC.start.n+' for the bonus.')}
     discHud()}}
 // (J used to start and stop the tour here too, but J is also punch: every punch toggled the tour. It starts from the menu: Discover.)
-function updateTasks(){const dt=G.dt||.016;updateNpcs(dt);updateStory(dt);updateEstate(dt);updateFares(dt);updateJob(dt);updatePolice(dt);updateCops(dt);updateShops(dt);updateDiscover(dt);
+function updateTasks(){const dt=G.dt||.016;updateNpcs(dt);updateStory(dt);updateEstate(dt);updateFares(dt);updateJob(dt);updatePolice(dt);updateCops(dt);updateShops(dt);pstnUpdate(dt);updateDiscover(dt);
   const ft=fareTarget();if(goalBeacon){goalBeacon.visible=!!ft;if(ft){goalBeacon.position.x=ft.x;goalBeacon.position.z=ft.z;goalBeacon.material.opacity=beaconFade(ft.x,ft.z,.3+.12*Math.sin(G.time*4))}}
   const tg=missionTarget();if(!tg){beacon.visible=beaconRing.visible=false;return}
   beacon.visible=beaconRing.visible=true;beacon.position.x=beaconRing.position.x=tg.x;beacon.position.z=beaconRing.position.z=tg.z;beaconRing.rotation.y+=.01;beacon.material.opacity=beaconFade(tg.x,tg.z,.16+.08*Math.sin(G.time*3));}
@@ -2573,6 +2579,7 @@ function updateNearby(){nearUse=null;const pr=$('#prompt');
     else for(const q of KIRANA)if(Math.hypot(P.x-q.fx,P.z-q.fz)<3){nearUse={k:'food',item:'snack',price:20,key:'E',txt:'buy a samosa · ₹20'};break}}
   {const tk=canTalk();if(tk)nearUse={k:'talk',t:tk,key:'E',txt:'talk to '+tk.m.who}}
   {const eu=estateUse();if(eu)nearUse=eu}   // right at a FOR SALE / TO LET board, the board comes first
+  {const pu=pstnNear();if(pu)nearUse=pu}   // inside the Vatva thana: the duty desk, the case board, the lock-up
   {const su=storyUse();if(su)nearUse=su}   // the story: talk to its people, photograph its evidence
   {const jd=jobOffer();if(jd)nearUse={k:'job',d:jd,key:'E',txt:'take a chai delivery from Kanu kaka'}}
   {const st=nearSeat();if(st&&(!nearUse||st.d<1))nearUse={k:'sit',s:st,key:'E',txt:'sit down'}}
@@ -2585,7 +2592,7 @@ function updateNearby(){nearUse=null;const pr=$('#prompt');
   if(BUSR.riding){const b=BUSR.riding,cur=b.r.stops[b.next].name;nearUse={k:'busride',key:'E',txt:b.state==='dwell'?'get off at '+cur:BUSR.req?'stay on the bus':'get off at the next stop · '+cur}}
   let si;if(nearUse&&G.phase==='play'&&!bmOpen){pr.textContent=(isTouch?'Tap here':'Press '+(nearUse.key||'E'))+' · '+nearUse.txt;pr.hidden=false}else pr.hidden=true;
   updateTasks()}
-function useNearby(){if(!nearUse)return;if(nearUse.k==='shop'){shopUse(nearUse.p);return}if(nearUse.k==='story'){storyDo(nearUse);return}if(nearUse.k==='estate'){estateOpen(nearUse.e);return}if(nearUse.k==='busstop'){busCall(nearUse.st);return}if(nearUse.k==='metro'){metroBoard(nearUse.mo);return}if(nearUse.k==='metroride'){metroRideUse();return}if(nearUse.k==='brts'){brtsRide(nearUse.i);return}if(nearUse.k==='sit'){sitDown(nearUse.s);return}if(nearUse.k==='stand'){standUp();return}if(nearUse.k==='busride'){busRideUse();return}if(nearUse.k==='bus'){boardBus(nearUse.b);return}if(nearUse.k==='food'){buyFood(nearUse);return}if(nearUse.k==='talk'){startMission(nearUse.t);return}if(nearUse.k==='job'){jobStart(nearUse.d);return}if(nearUse.k==='boat'){boardBoat();return}if(nearUse.k==='ashore'){leaveBoat();return}if(nearUse.k==='show'){RF.useShow(nearUse.s);return}if(nearUse.k==='vehicle'){enterParked(nearUse.v);return}if(nearUse.k==='exit'){exitVehicle();return}if(nearUse.k==='scooter'){parkedScooter.visible=false;setMode('scooter',true);P.x=parkedScooter.position.x;P.z=parkedScooter.position.z;P.h=parkedScooter.rotation.y;toast('Activa started. Helmet on.')}
+function useNearby(){if(!nearUse)return;if(nearUse.k==='pstn'){pstnUse(nearUse.act);return}if(nearUse.k==='shop'){shopUse(nearUse.p);return}if(nearUse.k==='story'){storyDo(nearUse);return}if(nearUse.k==='estate'){estateOpen(nearUse.e);return}if(nearUse.k==='busstop'){busCall(nearUse.st);return}if(nearUse.k==='metro'){metroBoard(nearUse.mo);return}if(nearUse.k==='metroride'){metroRideUse();return}if(nearUse.k==='brts'){brtsRide(nearUse.i);return}if(nearUse.k==='sit'){sitDown(nearUse.s);return}if(nearUse.k==='stand'){standUp();return}if(nearUse.k==='busride'){busRideUse();return}if(nearUse.k==='bus'){boardBus(nearUse.b);return}if(nearUse.k==='food'){buyFood(nearUse);return}if(nearUse.k==='talk'){startMission(nearUse.t);return}if(nearUse.k==='job'){jobStart(nearUse.d);return}if(nearUse.k==='boat'){boardBoat();return}if(nearUse.k==='ashore'){leaveBoat();return}if(nearUse.k==='show'){RF.useShow(nearUse.s);return}if(nearUse.k==='vehicle'){enterParked(nearUse.v);return}if(nearUse.k==='exit'){exitVehicle();return}if(nearUse.k==='scooter'){parkedScooter.visible=false;setMode('scooter',true);P.x=parkedScooter.position.x;P.z=parkedScooter.position.z;P.h=parkedScooter.rotation.y;toast('Activa started. Helmet on.')}
   else if(nearUse.k==='bell'){ST.bells++;if(AU.ctx){const t=AU.ctx.currentTime;for(let k=0;k<3;k++){bell(1180,t+k*.45,.18);bell(1770,t+k*.45,.08)}}}}
 
 // ---------- minimap ----------
@@ -2617,6 +2624,11 @@ function drawMap(){const c=$('#map'),g=c.getContext('2d'),W2=c.width,k=1.6,px=rf
 
 // ---------- location names ----------
 function locate(){const x=P.x,z=P.z;
+  {for(const ps of PSTNS)if(Math.hypot(x-ps.x,z-ps.z)<34)return [ps.name+' Police Station','Police thana · '+ps.name,ps.guj+' પોલીસ સ્ટેશન',ps.key+'ps'];
+   for(const [n,nm,sub,g] of [['nikol','Nikol','Nikol gam · East Ahmedabad','નિકોલ'],['naroda','Naroda','Naroda gam · GIDC','નરોડા'],['vastral','Vastral','Vastral · East Ahmedabad','વસ્ત્રાલ'],['vatva','Vatva','Vatva GIDC · industrial estate','વટવા']]){const a=EAST[n];if(!a)continue;const B=a.box;if(x>B[0]&&x<B[2]&&z>B[1]&&z<B[3]){
+     if(n==='naroda'&&Math.hypot(x+4900,z+4457)<120)return ['Naroda Patiya Circle','Naroda','નરોડા પાટિયા','narodapat'];if(n==='naroda'&&Math.hypot(x+3369,z+5765)<170)return ['Naroda Lake','Naroda','નરોડા તળાવ','narodalake'];if(n==='naroda'&&x>-3200&&z<-6150)return ['Naroda GIDC','Industrial estate','નરોડા જીઆઈડીસી','narodagidc'];
+     if(n==='vastral'&&Math.hypot(x+2342,z-2779)<170)return ['Vastral Lake','Vastral','વસ્ત્રાલ તળાવ','vastrallake'];if(n==='vatva'&&x>-6300&&z<7000)return ['Vatva GIDC','Industrial estate · Phase 1','વટવા જીઆઈડીસી','vatvagidc'];
+     return [nm,sub,g,'e'+n]}}}
   if(HOUSE&&Math.hypot(x-HOUSE.x,z-HOUSE.z)<19)return ['Rane Mansion','Home · society lane','રાણે મેન્શન','home'];
   for(const t of TEMPLES)if(Math.hypot(x-t.x,z-t.z)<14*t.s)return [t.name,'Singarva','મંદિર','t'+t.name];
   if(PONDS.some(p=>pip(p,x,z)||p.some(q=>Math.hypot(q[0]-x,q[1]-z)<14)))return ['Singarva Talav','AUDA lake · walking track','સિંગરવા તળાવ','pond'];
@@ -3758,6 +3770,7 @@ function updateCamera(dt){
       for(let i=1;i<=n;i++){const t=i/n;if(probe(tgt.x+ox*t,tgt.z+oz*t,tgt.y+oy*t-.25,0).blocked){if(++hit>=2){tOK=Math.max(0,(i-2)/n-.3/L);break}}else hit=0}
       // with your back right against a wall there is no room behind you, so the camera rises and looks down instead
       if(tOK<1){des.set(tgt.x+ox*tOK,tgt.y+oy*tOK,tgt.z+oz*tOK);if(tOK*L<1.4)des.y=Math.max(des.y,tgt.y+.4+(1.4-tOK*L)*1.6);pull=true}}
+    if(PSTN.inside)des.y=Math.min(des.y,PSTN.y+3.1);   // inside the thana the camera stays under the ceiling
     CAM.pos.lerp(des,damp(G.swoop>0?2.2:pull?26:11,dt));CAM.look.lerp(_CV.set(tgt.x+Math.sin(CAM.yaw)*2,tgt.y,tgt.z+Math.cos(CAM.yaw)*2),damp(G.swoop>0?3:16,dt))}
   if(G.swoop>0)G.swoop-=dt;
   if(CAM.mode!==2){const ty=terrainY(CAM.pos.x,CAM.pos.z);let minY=(ty===0?.9:ty+.5);if(P.y<minY-1.5)minY=P.y+.9;if(CAM.pos.y<minY)CAM.pos.y=minY}   /* below street level (the riverfront promenade) the camera may go down with Raju */
@@ -4067,6 +4080,7 @@ if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
   $('#modes').addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>document.body.classList.remove('modesOpen'),150)});
   // every action button shows it is held (and gives a short tick on phones that can vibrate)
   document.querySelectorAll('#tbtns button').forEach(b=>{const up=()=>b.classList.remove('dn');b.addEventListener('pointerdown',()=>{b.classList.add('dn');try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(8)}catch(err){}});['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,up))});
+  $('#tPunch').addEventListener('pointerdown',e=>{e.preventDefault();fightMove((PSTN.pk=(PSTN.pk||0)+1)%3===0)});   /* every third tap is a kick */
   const tj=$('#tJump');tj.addEventListener('pointerdown',()=>{if(P.mode==='heli'){HELI.x=1;return}TOUCH.jump=true;jumpPressed=true});   /* in the helicopter it is Land */tj.addEventListener('pointerup',()=>TOUCH.jump=false);tj.addEventListener('pointercancel',()=>TOUCH.jump=false);
   $('#tHorn').addEventListener('pointerdown',horn);
   for(const [id,k] of [['hUp','u'],['hDn','d']]){const b=$('#'+id),on=v=>e=>{HELI[k]=v;b.classList.toggle('dn',!!v);if(v)try{b.setPointerCapture(e.pointerId)}catch(err){}};b.addEventListener('pointerdown',on(1));for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,on(0))}
@@ -5320,11 +5334,253 @@ function cityInBox(x,z,pad=0){const b=CITYD&&CITYD.bbox;if(!b)return false;if(x>
   if(CITYD.boxes)for(const q of CITYD.boxes)if(x>q[0]-pad&&x<q[2]+pad&&z>q[1]-pad&&z<q[3]+pad)return true;return false}   /* the city's own box, and the areas added beside it (Narol) */
 /* Narol (map/narol.json): its OpenStreetMap streets and outlines, with houses, old gam houses and godowns laid along those streets. It joins the city's lists,
    so it is built, mapped and driven like any other part of the city; its trees replace the region's, which the city's box clears */
-let NAROL=null,SABAR=null;   /* Sabarmati and Chandkheda (map/sabarmati.json) are built the same way */
+let NAROL=null,SABAR=null,EAST={};   /* EAST: Nikol, Naroda, Vastral, Vatva (map/<name>.json), built the same way */
+const EAST_AREAS=['nikol','naroda','vastral','vatva'];   /* Sabarmati and Chandkheda (map/sabarmati.json) are built the same way */
 function areaMerge(n){if(!n||!n.b||!CITYD)return null;const b0=CITYD.b.length;
+  {const B=n.box,cl=PS_CLEAR.filter(q=>q.x>B[0]&&q.x<B[2]&&q.z>B[1]&&q.z<B[3]);if(cl.length){const keep=[],nb=[],nt=[],nn={};n.b.forEach((b,i)=>{const x=b[2]/10,z=b[3]/10;if(cl.some(q=>Math.hypot(x-q.x,z-q.z)<q.r))return;if(n.n&&n.n[i]!==undefined)nn[nb.length]=n.n[i];nb.push(b);nt.push(n.t[i])});n.b=nb;n.t=nt;n.n=nn;
+    if(n.trees)n.trees=n.trees.filter(t=>!cl.some(q=>Math.hypot((t.x!==undefined?t.x:t[0])-q.x,(t.z!==undefined?t.z:t[1])-q.z)<q.r+4))}}   /* the thana's own lot (Vatva police station) */
   if(BTYPE){BTYPE.t=(typeof BTYPE.t==='string'?BTYPE.t.split(''):BTYPE.t).concat(n.t);BTYPE.n=BTYPE.n||{};for(const k in n.n)BTYPE.n[b0+(+k)]=n.n[k]}
   for(const b of n.b)CITYD.b.push(b);if(CITYD.w)for(let i=0;i<n.r.length;i++)CITYD.w.push(0);for(const r of n.r)CITYD.r.push(r);
   CITYD.boxes=(CITYD.boxes||[]).concat([n.box]);return n}
+// ================= VATVA POLICE STATION · a thana you can walk into =================
+// Built at the real Vatva police station, facing its road. Ground floor: lobby with the duty desk, control room, the
+// Inspector's cabin, a briefing room with the case board, the lock-up and the mal khana (evidence room). Real walls:
+// you walk the corridors, the camera stays under the ceiling, and the lock-up holds whoever the story has arrested.
+// Local frame: x across the front (-13..13), z from the back (-9) to the front (+9); the entrance faces the road (+z).
+// Four thanas share this one building, one per east-Ahmedabad area. Vatva is the story's station; Nikol, Naroda and Vastral
+// stand on main-road lots near each area's circle. PSTN always points at the one being built, updated or walked in.
+const psMake=(key,x,z,ry,name,guj,pi,cops,cctv)=>({key,x,z,ry,y:0,name,guj,pi,cops,cctv,built:false,inside:false,was:false,grp:null,fans:[],flag:null,scr:null,board:null,boardKey:'',revT:-99,tScr:0,npc:{}});
+const PSTNS=[psMake('vatva',-6480.6,5817.8,-.936,'Vatva','વટવા','Vikram',['Constable Dhaval','Constable Ravji','Constable Meena'],'Gate, lobby, GIDC road, lock-up. Constable Meena never blinks.'),
+  psMake('nikol',-2000,-2512,-.005,'Nikol','નિકોલ','Rathod',['Constable Kanu','Constable Bhikha','Constable Jyoti'],'Gate, lobby, Nikol gam road, lock-up. Constable Jyoti is eating dhokla and still watching.'),
+  psMake('naroda',-3240,-5248,.858,'Naroda','નરોડા','Solanki',['Constable Hasmukh','Constable Ramesh','Constable Pooja'],'Gate, lobby, Naroda Patiya road, lock-up. Constable Pooja zooms in on every rickshaw.'),
+  psMake('vastral',-3112,2580,3.016,'Vastral','વસ્ત્રાલ','Chauhan',['Constable Jignesh','Constable Mahesh','Constable Kinjal'],'Gate, lobby, Vastral lake road, lock-up. Constable Kinjal has named every stray dog on camera.')];
+let PSTN=PSTNS[0];   // Vatva first: the Season 6 story anchors are worked out against it at load
+const PS_CLEAR=PSTNS.map(q=>({x:q.x,z:q.z,r:30}));   // the map's own footprint on each thana lot is taken out (areaMerge)
+function psW(lx,lz){const c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry);return [PSTN.x+lx*c+lz*s,PSTN.z-lx*s+lz*c]}
+function psL(x,z){const c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry),dx=x-PSTN.x,dz=z-PSTN.z;return [dx*c-dz*s,dx*s+dz*c]}
+function psA(lx,lz,o){const p=psW(lx,lz);return Object.assign({x:p[0],z:p[1]},o||{})}   // a story anchor inside the thana (never moved by freeSpot)
+// a solid block in the local frame, for the walk and camera probes
+function psCol(x0,z0,x1,z1,h){const mx=(x0+x1)/2,mz=(z0+z1)/2,[cx,cz]=psW(mx,mz),c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry),hw=(x1-x0)/2,hd=(z1-z0)/2;
+  let X0=1e9,X1=-1e9,Z0=1e9,Z1=-1e9;for(const [a,b] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]]){const p=psW(a,b);X0=Math.min(X0,p[0]);X1=Math.max(X1,p[0]);Z0=Math.min(Z0,p[1]);Z1=Math.max(Z1,p[1])}
+  addCol({x0:X0,x1:X1,z0:Z0,z1:Z1,top:PSTN.y+h,c,s,cx,cz,hw,hd})}
+function psTex(w,h,draw,rep){const c=mk(w,h),g=c.getContext('2d');draw(g,w,h);const t=tex(c,rep||[1,1]);t.wrapS=t.wrapT=rep?T.RepeatWrapping:T.ClampToEdgeWrapping;return t}
+const PS_FONT='"Segoe UI","Noto Sans Gujarati","Noto Sans",system-ui,sans-serif';
+function psSign(g,w,h,a,b,c,bg,fg){g.fillStyle=bg||'#1f3f8f';g.fillRect(0,0,w,h);g.strokeStyle='#f4d35e';g.lineWidth=h*.05;g.strokeRect(h*.05,h*.05,w-h*.1,h-h*.1);
+  g.fillStyle=fg||'#fff';g.textAlign='center';g.textBaseline='middle';g.font='800 '+Math.round(h*.3)+'px '+PS_FONT;g.fillText(a,w/2,h*.36);
+  if(b){g.font='600 '+Math.round(h*.2)+'px '+PS_FONT;g.fillText(b,w/2,h*.7)}if(c){g.font='600 '+Math.round(h*.11)+'px '+PS_FONT;g.globalAlpha=.85;g.fillText(c,w/2,h*.89);g.globalAlpha=1}}
+// the case board: what the story knows so far, redrawn whenever the story moves on
+// the beat board of a thana that is not running the story: its own notices, and the city's arrests so far
+const PS_BEAT={nikol:['Bike chori · Nikol gam road · lock your bike','Society parking jhagda · Bhaktinagar · resolved','Lost child found near Nikol lake · returned home','Navratri garba permits · apply by Friday'],
+  naroda:['Truck parts theft · Naroda GIDC phase 2','Chain snatching · Naroda Patiya · 2 arrested','Helmet drive on Naroda road this week','Missing dog "Moti" · last seen near the lake'],
+  vastral:['New thana! Phone: write it down','Mobile theft · Vastral metro station','Late-night DJ complaint · Vastral lake road','Cycle rally for road safety · Sunday 7 am']};
+function psBeatBoard(g,w,h){const i=SY.i||0;g.textAlign='left';g.fillStyle='#1a237e';g.font='800 44px '+PS_FONT;g.fillText(PSTN.name.toUpperCase()+' POLICE STATION · BEAT BOARD',40,72);
+  g.fillStyle='#555';g.font='600 22px '+PS_FONT;g.fillText(PSTN.guj+' પોલીસ સ્ટેશન · Inspector '+PSTN.pi,44,106);
+  g.fillStyle='#b71c1c';g.font='800 28px '+PS_FONT;g.fillText('NOTICES',44,160);g.font='600 24px '+PS_FONT;let y=200;
+  for(const n of PS_BEAT[PSTN.key]||[]){g.fillStyle='#fff8c4';g.fillRect(40,y-28,560,40);g.fillStyle='#222';g.fillText('📌 '+n,50,y);y+=56}
+  g.fillStyle='#1b5e20';g.font='800 28px '+PS_FONT;g.fillText('ARRESTED BY CRIME BRANCH',680,160);g.font='600 22px '+PS_FONT;y=200;const got=[];
+  for(const k of Object.keys(LV).map(Number).sort((a,b)=>a-b)){const ms=MISS.filter(m=>m.lvl===k);if(ms.length&&ms.every(m=>MISS.indexOf(m)<i))got.push(LV[k].who+' · '+LV[k].name)}
+  if(!got.length){g.fillStyle='#777';g.fillText('Nobody yet. The khabri is new.',680,y)}else for(const t of got.slice(-12)){g.fillStyle='#222';g.fillText('✔ '+t,680,y);y+=34}}
+function psBoardDraw(g,w,h){g.fillStyle='#efe9dc';g.fillRect(0,0,w,h);g.strokeStyle='#8d6e4a';g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);
+  if(PSTN.key!=='vatva'){psBeatBoard(g,w,h);return}   // Nikol, Naroda and Vastral keep their own beat board; the Kaali Raat case is run from Vatva
+  const i=SY.i||0,s6=MISS[i]&&MISS[i].lvl>=15,done=SY.phase==='done'||i>=MISS.length;g.fillStyle='#b71c1c';g.font='800 46px '+PS_FONT;g.textAlign='left';
+  if(!s6&&!done){g.fillText('CLOSED CASES · બંધ કેસ',40,70);g.fillStyle='#222';g.font='600 26px '+PS_FONT;let y=120;
+    for(const k of Object.keys(LV).map(Number).sort((a,b)=>a-b)){const v=LV[k];const ms=MISS.filter(m=>m.lvl===k),shut=ms.length>0&&ms.every(m=>MISS.indexOf(m)<i);
+      g.fillStyle=shut?'#1b5e20':'#777';g.fillText((shut?'✔ ':'· ')+'Level '+k+' · '+v.name+(shut?' · '+v.who+' arrested':''),46,y);y+=34;if(y>h-30)break}return}
+  const st=s6?i:MISS.length,lvOf=k=>MISS.findIndex(m=>m.lvl===k);
+  g.fillText('OPERATION KAALI RAAT',40,74);g.fillStyle='#333';g.font='600 22px '+PS_FONT;g.fillText('Ahmedabad East · run from Vatva Police Station · case 06/26',44,106);
+  const card=(x,y,nm,role,shown,caught)=>{g.save();g.translate(x,y);g.rotate((x%7-3)*.012);g.fillStyle='#fff';g.fillRect(-90,-110,180,220);g.fillStyle=shown?'#5d4037':'#9e9e9e';g.fillRect(-72,-92,144,120);
+    g.fillStyle=shown?'#d7a57a':'#bdbdbd';g.beginPath();g.arc(0,-46,30,0,7);g.fill();g.fillRect(-46,-14,92,42);g.fillStyle='#111';g.font='800 22px '+PS_FONT;g.textAlign='center';g.fillText(shown?nm:'?',0,58);
+    g.font='600 15px '+PS_FONT;g.fillStyle='#555';g.fillText(shown?role:'unknown',0,82);if(caught){g.strokeStyle='#c62828';g.lineWidth=7;g.beginPath();g.moveTo(-80,-100);g.lineTo(80,100);g.moveTo(80,-100);g.lineTo(-80,100);g.stroke()}
+    g.fillStyle='#e53935';g.beginPath();g.arc(0,-104,8,0,7);g.fill();g.restore()};
+  const L15=lvOf(15),L16=lvOf(16),L17=lvOf(17);
+  const P1=[200,300],P2=[470,250],P3=[760,300],P4=[1050,260];
+  g.strokeStyle='#c62828';g.lineWidth=3;g.beginPath();g.moveTo(P1[0],P1[1]-104);g.lineTo(P2[0],P2[1]-104);g.lineTo(P3[0],P3[1]-104);g.lineTo(P4[0],P4[1]-104);g.stroke();
+  card(P1[0],P1[1],'Pintya','tanker driver',st>L15,st>=L16);card(P2[0],P2[1],'Bhura','the leak in our thana',st>=L16+1,st>=L17);
+  card(P3[0],P3[1],'Bhairav','Kaali Raat boss',st>=L17+1,done);card(P4[0],P4[1],'Tankers','Vatva GIDC → Vastral → Naroda',st>L15-1,done);
+  g.fillStyle='#1a237e';g.font='700 24px '+PS_FONT;g.textAlign='left';const todo=done?'ALL CLOSED. Shabaash, Raju.':MISS[i]?('NOW: '+MISS[i].title+' · '+(MISS[i].legs[SY.leg]||{}).txt||''):'';g.fillText(String(todo).slice(0,70),44,h-36);
+  // pinned map strip: the four areas
+  g.fillStyle='#c8e6c9';g.fillRect(w-330,h-200,290,150);g.fillStyle='#2e7d32';g.font='700 18px '+PS_FONT;[['Naroda',w-300,h-170],['Nikol',w-200,h-140],['Vastral',w-250,h-100],['Vatva',w-140,h-70]].forEach(a=>g.fillText(a[0],a[1],a[2]))}
+function psBoardKey(){return SY.i+'.'+SY.leg+'.'+SY.phase}
+function pstnBuild(){if(PSTN.built||!CITYD)return;PSTN.built=true;PSTN.y=0;const y0=PSTN.y;
+  const G0=new T.Group();G0.position.set(PSTN.x,y0,PSTN.z);G0.rotation.y=PSTN.ry;scene.add(G0);PSTN.grp=G0;
+  const by=new Map(),mats={},M=(k,col,o)=>mats[k]||(mats[k]=new T.MeshLambertMaterial(Object.assign({color:C(col)},o||{}))),
+    lit=(k,col,e)=>M(k,col,{emissive:C(col),emissiveIntensity:e===undefined?.32:e});
+  const put=(geo,mat,x,y,z,ry,rx)=>{const m4=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx||0,ry||0,0));m4.setPosition(x,y,z);geo.applyMatrix4(m4);if(!by.has(mat))by.set(mat,[]);by.get(mat).push(geo)};
+  const box=(w,h,d,mat,x,y,z,ry)=>put(new T.BoxGeometry(w,h,d),mat,x,y+h/2,z,ry);
+  const cyl=(r,h,mat,x,y,z,n)=>put(new T.CylinderGeometry(r,r,h,n||10),mat,x,y+h/2,z);
+  const H=3.6,TOPH=7.2;
+  // ---- materials ----
+  const cream=M('cream','#efe6cf'),maroon=M('maroon','#7a2e22'),trim=M('trim','#2f4f9a'),glass=M('glass','#36505f',{emissive:C('#1d2b33'),emissiveIntensity:.5}),
+    frame=M('frame','#e9e2d0'),grey=M('grey','#8d8f93'),dark=M('dark','#2b2d31'),steel=lit('steel','#9aa3ad',.18),wood=lit('wood','#7b5233',.25),
+    inWall=lit('inwall','#eee6cf',.38),dado=lit('dado','#3f6f52',.3),ceil=M('ceil','#f4f1ea',{emissive:C('#f4f1ea'),emissiveIntensity:.55,side:T.DoubleSide}),
+    tube=M('tube','#ffffff',{emissive:C('#ffffff'),emissiveIntensity:1}),khakiM=lit('khakim','#9c8458',.2),bars=lit('bars','#55595f',.2),cardb=lit('cardb','#b58d5f',.25),
+    blue=lit('bluei','#2c4f8f',.3),red=M('redp','#c62828'),white=M('whitep','#fafafa'),black=M('blackp','#151515'),road=M('lotg','#a7a39a'),green=M('grn','#3c7a3f');
+  // ---- floor, ceiling ----
+  const tileT=psTex(256,256,(g,w,h)=>{g.fillStyle='#d9d2c3';g.fillRect(0,0,w,h);g.fillStyle='#cfc6b4';g.fillRect(0,0,w/2,h/2);g.fillRect(w/2,h/2,w/2,h/2);g.strokeStyle='#a99f8b';g.lineWidth=3;g.strokeRect(0,0,w/2,h/2);g.strokeRect(w/2,0,w/2,h/2);g.strokeRect(0,h/2,w/2,h/2);g.strokeRect(w/2,h/2,w/2,h/2)},[13,9]);
+  const fl=new T.Mesh(new T.PlaneGeometry(26,18).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map:tileT,emissive:C('#d9d2c3'),emissiveIntensity:.18}));fl.position.y=.035;G0.add(fl);
+  put(new T.PlaneGeometry(26,18),ceil,0,H-.05,0,0,Math.PI/2);
+  // the yard: a paved apron and the compound
+  box(40,.03,31.5,road,0,0,1.75);
+  // ---- outer walls (with the dado inside and the maroon plinth outside) ----
+  const wallX=(x0,x1,z,t,inSide)=>{box(x1-x0,H,t,inWall,(x0+x1)/2,0,z);box(x1-x0,1.15,.02,dado,(x0+x1)/2,0,z+inSide*(t/2+.01));psCol(x0,z-.35,x1,z+.35,8)};
+  const wallZ=(z0,z1,x,t,inSide)=>{box(t,H,z1-z0,inWall,x,0,(z0+z1)/2);box(.02,1.15,z1-z0,dado,x+inSide*(t/2+.01),0,(z0+z1)/2);psCol(x-.35,z0,x+.35,z1,8)};
+  const wallXi=(x0,x1,z)=>{box(x1-x0,H,.2,inWall,(x0+x1)/2,0,z);box(x1-x0,1.15,.24,dado,(x0+x1)/2,0,z);psCol(x0,z-.28,x1,z+.28,8)};   /* thicker than it looks: the camera ignores anything thinner than a pole */
+  const wallZi=(z0,z1,x)=>{box(.2,H,z1-z0,inWall,x,0,(z0+z1)/2);box(.24,1.15,z1-z0,dado,x,0,(z0+z1)/2);psCol(x-.28,z0,x+.28,z1,8)};
+  wallX(-13,-1.6,8.85,.3,-1);wallX(1.6,13,8.85,.3,-1);wallX(-13,13,-8.85,.3,1);wallZ(-9,9,-12.85,.3,1);wallZ(-9,9,12.85,.3,-1);
+  box(3.2,H-2.9,.3,inWall,0,2.9,8.85);   // over the entrance
+  // outside skin: cream over a maroon plinth, blue band, windows with frames
+  const skinX=(x0,x1,z,o)=>{box(x1-x0,.9,.06,maroon,(x0+x1)/2,0,z+o);box(x1-x0,.25,.06,trim,(x0+x1)/2,H-.35,z+o)};
+  const skinZ=(z0,z1,x,o)=>{box(.06,.9,z1-z0,maroon,x+o,0,(z0+z1)/2);box(.06,.25,z1-z0,trim,x+o,H-.35,(z0+z1)/2)};
+  skinX(-13.05,-1.6,8.85,.17);skinX(1.6,13.05,8.85,.17);skinX(-13.05,13.05,-8.85,-.17);skinZ(-9,9,-12.85,-.17);skinZ(-9,9,12.85,.17);
+  const win=(x,z,ry,w,h,y)=>{const f=.08,cx=Math.sin(ry)*.19,cz=Math.cos(ry)*.19;box(w+.24,h+.24,.06,frame,x+cx,y-.12,z+cz,ry);box(w,h,.07,glass,x+cx*1.05,y,z+cz*1.05,ry);box(w,.06,.1,frame,x+cx*1.1,y+h/2,z+cz*1.1,ry);box(.06,h,.1,frame,x+cx*1.1,y,z+cz*1.1,ry)};
+  for(const x of [-10.5,-7,7,10.5])win(x,8.85,0,1.6,1.3,1.3);for(const x of [-10.5,-7,-2,2,7,10.5])win(x,-8.85,Math.PI,1.4,1.1,1.5);for(const z of [-6,-2,4,7])win(-12.85,z,-Math.PI/2,1.4,1.2,1.4),win(12.85,z,Math.PI/2,1.4,1.2,1.4);
+  // ---- upper floor (offices, not open to you), roof, parapet, water tank and the wireless mast ----
+  box(26.6,TOPH-H,18.6,cream,0,H,0);box(26.9,.22,18.9,trim,0,H,0);box(27,.5,19,cream,0,TOPH,0);box(27.1,.12,19.1,maroon,0,TOPH+.5,0);
+  for(const x of [-10.5,-7,-3.5,3.5,7,10.5]){if(Math.abs(x)>5)win(x,9.31-.19+.02,0,1.5,1.4,H+1.4);win(x,-9.31+.19-.02,Math.PI,1.5,1.4,H+1.4)}for(const z of [-6,-2,2,6])win(-13.31+.19-.02,z,-Math.PI/2,1.4,1.4,H+1.4),win(13.31-.19+.02,z,Math.PI/2,1.4,1.4,H+1.4);
+  cyl(1.1,1.6,M('tank','#2a2a2a'),8,TOPH+.5,-4,14);box(2.6,.25,2.6,grey,8,TOPH+.5,-4);
+  cyl(.09,9,grey,-9,TOPH+.5,-5,6);for(let k=1;k<=4;k++)box(1.6-k*.25,.06,.06,grey,-9,TOPH+.5+k*2,-5);box(.5,.5,.06,M('dish','#dcdcdc'),-9,TOPH+7.4,-4.95);
+  // ---- porch, steps, pillars, the station's name ----
+  box(7.4,.25,3.6,cream,0,H-.35,10.7);box(7.5,.12,3.7,trim,0,H-.1,10.7);for(const x of [-3.3,3.3]){box(.45,H-.35,.45,cream,x,0,12.2);box(.55,.6,.55,maroon,x,0,12.2);psCol(x-.25,11.95,x+.25,12.45,8)}
+  box(6,.12,3,M('step','#b9b2a3'),0,0,10.4);box(6.4,.06,3.4,M('step2','#9f988a'),0,0,10.4);
+  const signA=psTex(1024,256,(g,w,h)=>psSign(g,w,h,PSTN.name.toUpperCase()+' POLICE STATION',PSTN.guj+' પોલીસ સ્ટેશન','GUJARAT POLICE · ગુજરાત પોલીસ · Ahmedabad City'));
+  const sg=new T.Mesh(new T.PlaneGeometry(9,2.25),new T.MeshBasicMaterial({map:signA}));sg.position.set(0,H+1.55,9.4);G0.add(sg);
+  const signB=psTex(512,128,(g,w,h)=>psSign(g,w,h,'POLICE · પોલીસ','Dial 100 · 112',null,'#b71c1c'));
+  const sb=new T.Mesh(new T.PlaneGeometry(3.4,.85),new T.MeshBasicMaterial({map:signB}));sb.position.set(0,H-.22,12.57);G0.add(sb);
+  // red and blue light bars over the door
+  box(.7,.16,.16,M('lr','#ff3030',{emissive:C('#ff2020'),emissiveIntensity:.9}),-2.45,H-.42,12.62);box(.7,.16,.16,M('lb','#2f6bff',{emissive:C('#2060ff'),emissiveIntensity:.9}),2.45,H-.42,12.62);
+  // ---- compound wall, gate, flag, barricades, two police jeeps ----
+  const cw=(x0,z0,x1,z1)=>{box(Math.max(.25,x1-x0),1.5,Math.max(.25,z1-z0),cream,(x0+x1)/2,0,(z0+z1)/2);box(Math.max(.3,x1-x0+.05),.12,Math.max(.3,z1-z0+.05),maroon,(x0+x1)/2,1.5,(z0+z1)/2);psCol(x0,z0,Math.max(x1,x0+.25),Math.max(z1,z0+.25),3)};
+  cw(-20,17.4,-4.5,17.65);cw(4.5,17.4,20,17.65);cw(-20,-14,-19.75,17.65);cw(19.75,-14,20,17.65);cw(-20,-14,20,-13.75);
+  for(const x of [-4.6,4.6]){box(.7,2.4,.7,cream,x,0,17.5);box(.8,.2,.8,maroon,x,2.4,17.5);psCol(x-.35,17.15,x+.35,17.85,4)}
+  const flagT=psTex(192,128,(g,w,h)=>{g.fillStyle='#ff9933';g.fillRect(0,0,w,h/3);g.fillStyle='#fff';g.fillRect(0,h/3,w,h/3);g.fillStyle='#138808';g.fillRect(0,h*2/3,w,h/3);g.strokeStyle='#000080';g.lineWidth=2;g.beginPath();g.arc(w/2,h/2,h/7,0,7);g.stroke();for(let k=0;k<24;k++){const a=k/24*Math.PI*2;g.beginPath();g.moveTo(w/2,h/2);g.lineTo(w/2+Math.cos(a)*h/7,h/2+Math.sin(a)*h/7);g.stroke()}});
+  cyl(.07,8.5,white,-8,0,14.5,8);box(1.2,.5,1.2,M('fb','#d7cfc0'),-8,0,14.5);
+  const fg=new T.Mesh(new T.PlaneGeometry(2.1,1.4,8,1),new T.MeshLambertMaterial({map:flagT,side:T.DoubleSide,emissive:C('#ffffff'),emissiveIntensity:.15}));fg.position.set(-8+1.05,7.6,14.5);G0.add(fg);PSTN.flag=fg;fg.userData.p0=fg.geometry.attributes.position.array.slice();
+  psCol(-8.6,13.9,-7.4,15.1,2);
+  const barrier=(x,z,ry)=>{box(2.2,.18,.08,red,x,.75,z,ry);box(2.2,.18,.08,white,x,.55,z,ry);for(const s of [-1,1])box(.08,.95,.5,grey,x+Math.cos(ry)*s*1,0,z-Math.sin(ry)*s*1,ry)};
+  barrier(-2.2,19.2,0);barrier(2.6,19.4,.12);
+  // jeeps stand in local space: draw them in the local frame directly
+  const jeepL=(lx,lz,ry)=>{const J=M('jeepw','#f2f2f2'),JB=M('jeepb','#1e3c8c'),c=Math.cos(ry),s=Math.sin(ry),at=(a,b)=>[lx+a*c+b*s,lz-a*s+b*c];
+    let p=at(0,0);box(1.9,1,4.4,J,p[0],.45,p[1],ry);p=at(0,-.4);box(1.85,.85,2.8,J,p[0],1.45,p[1],ry);p=at(0,.97);box(1.7,.62,.06,glass,p[0],1.5,p[1],ry);
+    p=at(0,0);box(1.95,.2,4.45,JB,p[0],.85,p[1],ry);p=at(0,-.3);box(1.1,.16,.35,M('lbar','#ff2a2a',{emissive:C('#ff2a2a'),emissiveIntensity:.8}),p[0],2.3,p[1],ry);
+    for(const [a,b] of [[.85,1.4],[-.85,1.4],[.85,-1.4],[-.85,-1.4]]){const q=at(a,b);put(new T.CylinderGeometry(.42,.42,.3,12).rotateZ(Math.PI/2),black,q[0],.42,q[1],ry)}
+    psCol(lx-1.3,lz-2.4,lx+1.3,lz+2.4,2.2)};
+  jeepL(-14.5,12.5,.05);jeepL(-17.6,12.2,-.05);
+  // ---- inside: the rooms ----
+  wallXi(-12.7,-9.7,3);wallXi(-8.3,-5,3);wallXi(5,8.3,3);wallXi(9.7,12.7,3);wallZi(3.1,8.7,-5);wallZi(3.1,8.7,5);
+  wallXi(-12.7,-7.2,0);wallXi(-5.8,-1.2,0);wallXi(1.2,8.3,0);wallXi(9.7,12.7,0);wallZi(-8.7,-.1,-4);wallZi(-8.7,-.1,5);
+  for(const [x0,x1,z] of [[-9.7,-8.3,3],[8.3,9.7,3],[-7.2,-5.8,0],[-1.2,1.2,0],[8.3,9.7,0]])box(x1-x0,H-2.4,.2,inWall,(x0+x1)/2,2.4,z);   // over the doorways
+  // door frames
+  for(const [x,z,w] of [[-9,3,1.4],[9,3,1.4],[-6.5,0,1.4],[0,0,2.4],[9,0,1.4],[0,8.85,3.2]]){box(.1,2.4,.3,wood,x-w/2,0,z);box(.1,2.4,.3,wood,x+w/2,0,z);box(w+.2,.1,.3,wood,x,2.4,z)}
+  // room boards over the doors (seen from the corridor)
+  const roomSign=(t,g2,x,z,ry)=>{const tx=psTex(512,128,(g,w,h)=>psSign(g,w,h,t,g2,null,'#263238'));const m=new T.Mesh(new T.PlaneGeometry(1.9,.48),new T.MeshBasicMaterial({map:tx}));m.position.set(x,2.82,z);m.rotation.y=ry;G0.add(m)};
+  roomSign('CONTROL ROOM','કંટ્રોલ રૂમ',-9,2.88,Math.PI);roomSign('INSPECTOR','પોલીસ ઇન્સ્પેક્ટર',9,2.88,Math.PI);roomSign('LOCK-UP','હવાલાત',-6.5,.12,0);roomSign('BRIEFING ROOM','બ્રીફિંગ રૂમ',0,.12,0);roomSign('MAL KHANA','મુદ્દામાલ રૂમ',9,.12,0);
+  // tube lights and fans
+  for(const [x,z] of [[-9,6],[0,6],[9,6],[-6,1.5],[6,1.5],[-8.5,-4],[0,-4],[9,-4],[0,-7.5]])box(1.2,.06,.1,tube,x,H-.14,z);
+  const fanG=new T.Group();{const hub=new T.Mesh(new T.CylinderGeometry(.12,.12,.12,10),steel);fanG.add(hub);const rod=new T.Mesh(new T.CylinderGeometry(.025,.025,.5,6),steel);rod.position.y=.28;fanG.add(rod);
+    for(let k=0;k<3;k++){const b=new T.Mesh(new T.BoxGeometry(.62,.02,.13),M('fanb','#8a8f96'));b.position.set(Math.cos(k*2.094)*.38,0,Math.sin(k*2.094)*.38);b.rotation.y=-k*2.094;fanG.add(b)}}
+  for(const [x,z] of [[-9,6],[9,6],[0,5.5],[0,-4.5],[-8.5,-2],[9,-4.5]]){const f=fanG.clone();f.position.set(x,H-.62,z);G0.add(f);PSTN.fans.push(f)}
+  // -- lobby: duty desk, benches, notice board, clock, water cooler, the plaque
+  box(4.6,1,.7,wood,0,0,5.6);box(4.7,.06,.8,M('desktop','#5a3b23'),0,1,5.6);box(1.2,.35,.6,M('reg','#2e4d7a'),-1.2,1.06,5.55);psCol(-2.35,5.2,2.35,6,1.1);
+  box(.5,.03,.35,white,.9,1.06,5.6);cyl(.04,.3,dark,1.6,1.06,5.4,6);
+  const bench=(x,z,ry,L)=>{const c=Math.cos(ry),s=Math.sin(ry);box(L,.08,.45,wood,x,.45,z,ry);box(L,.5,.06,wood,x-s*.22,.5,z-c*.22,ry);for(const k of [-1,1])box(.06,.45,.42,steel,x+c*k*(L/2-.1),0,z-s*k*(L/2-.1),ry);
+    const hw=Math.abs(c)*L/2+Math.abs(s)*.25,hd=Math.abs(s)*L/2+Math.abs(c)*.25;psCol(x-hw,z-hd,x+hw,z+hd,.6)};
+  bench(-4.45,6.2,Math.PI/2,3);bench(4.45,6.2,-Math.PI/2,3);bench(-2.8,1.5,0,2.2);
+  const notice=psTex(512,384,(g,w,h)=>{g.fillStyle='#8a6a43';g.fillRect(0,0,w,h);g.fillStyle='#c9a77a';g.fillRect(12,12,w-24,h-24);
+    const poster=(x,y,a,b,c2)=>{g.fillStyle='#fffdf5';g.fillRect(x,y,140,170);g.fillStyle='#b71c1c';g.font='800 22px '+PS_FONT;g.textAlign='center';g.fillText(a,x+70,y+28);g.fillStyle='#6d4c41';g.fillRect(x+35,y+40,70,70);g.fillStyle='#222';g.font='700 15px '+PS_FONT;g.fillText(b,x+70,y+132);g.font='600 13px '+PS_FONT;g.fillText(c2,x+70,y+155)};
+    poster(28,30,'WANTED','Bhairav','₹ 5,00,000');poster(185,30,'MISSING','Child, 9 yrs','Call 100');poster(342,30,'WANTED','Pintya','tanker theft');
+    g.fillStyle='#fffdf5';g.fillRect(28,215,456,140);g.fillStyle='#1a237e';g.font='700 20px '+PS_FONT;g.textAlign='left';g.fillText('NOTICE · સૂચના',40,245);g.fillStyle='#222';g.font='600 15px '+PS_FONT;
+    ['Women help desk · Room 2 · 24 hrs','Cyber fraud? Call 1930 at once','Lost & found: Mal khana, 10 am to 5 pm','Traffic e-challan: pay online, not here'].forEach((t,k)=>g.fillText('• '+t,44,274+k*21))});
+  const nb=new T.Mesh(new T.PlaneGeometry(1.9,1.42),new T.MeshLambertMaterial({map:notice,emissive:C('#ffffff'),emissiveIntensity:.25}));nb.position.set(-4.88,1.85,6.3);nb.rotation.y=Math.PI/2;G0.add(nb);
+  const plaque=psTex(512,256,(g,w,h)=>{g.fillStyle='#4e342e';g.fillRect(0,0,w,h);g.fillStyle='#ffe082';g.textAlign='center';g.font='800 46px '+PS_FONT;g.fillText('सत्यमेव जयते',w/2,90);g.font='700 30px '+PS_FONT;g.fillText('SERVICE · SECURITY · SERVE',w/2,150);g.font='600 22px '+PS_FONT;g.fillText('Gujarat Police · Vatva',w/2,200)});
+  const pq=new T.Mesh(new T.PlaneGeometry(2.2,1.1),new T.MeshLambertMaterial({map:plaque,emissive:C('#ffffff'),emissiveIntensity:.3}));pq.position.set(0,2.2,8.68);pq.rotation.y=Math.PI;G0.add(pq);
+  const clockT=psTex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.strokeStyle='#222';g.lineWidth=5;g.stroke();g.lineWidth=4;g.beginPath();g.moveTo(64,64);g.lineTo(64,24);g.moveTo(64,64);g.lineTo(94,70);g.stroke()});
+  const ck=new T.Mesh(new T.CircleGeometry(.32,20),new T.MeshBasicMaterial({map:clockT}));ck.position.set(4.88,2.6,5);ck.rotation.y=-Math.PI/2;G0.add(ck);
+  box(.45,1.1,.45,M('cooler','#cfd8dc'),4.3,0,3.6);cyl(.16,.45,M('cbot','#81d4fa',{transparent:true,opacity:.7}),4.3,1.1,3.6,10);psCol(4.05,3.35,4.55,3.85,1.4);
+  // -- control room: long desk, CCTV screens, wireless set, the city map
+  box(6.2,.78,.8,wood,-8.9,0,8.1);box(6.3,.05,.9,M('desktop','#5a3b23'),-8.9,.78,8.1);psCol(-12,7.65,-5.8,8.6,1);
+  const scrT=(()=>{const c=mk(512,256);PSTN.scrC=c;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t})();PSTN.scr=scrT;psScreens();
+  for(const x of [-11,-8.9,-6.8]){box(.08,.35,.08,dark,x,.8,8.35);const s=new T.Mesh(new T.PlaneGeometry(1.5,.78),new T.MeshBasicMaterial({map:scrT}));s.position.set(x,1.55,8.32);s.rotation.y=Math.PI;G0.add(s);box(1.6,.88,.06,dark,x,1.11,8.39)}
+  box(.7,.35,.4,M('wls','#37474f'),-12,.8,7.6);cyl(.015,.9,dark,-12.2,1.15,7.6,5);
+  for(const x of [-11,-8.9,-6.8]){box(.5,.45,.5,M('chair','#263238'),x,0,7.1);box(.5,.55,.08,M('chair','#263238'),x,.45,6.85)}
+  const mapT=psTex(1024,640,(g,w,h)=>{g.fillStyle='#f3efe4';g.fillRect(0,0,w,h);const X0=-14000,X1=2000,Z0=-9000,Z1=10000,sx=w/(X1-X0),sz=h/(Z1-Z0),tx=x=>(x-X0)*sx,tz=z=>(z-Z0)*sz;
+    g.strokeStyle='#b7ad97';g.lineWidth=1;if(MAPR&&MAPR.roads)for(const r of MAPR.roads){if(r[0]<2)continue;g.beginPath();for(let j=2;j<r.length-1;j+=2){const a=tx(r[j]),b=tz(r[j+1]);j===2?g.moveTo(a,b):g.lineTo(a,b)}g.stroke()}
+    g.strokeStyle='#6fa8dc';g.lineWidth=6;g.beginPath();g.moveTo(tx(-11300),0);g.lineTo(tx(-11000),h);g.stroke();
+    g.font='800 30px '+PS_FONT;g.fillStyle='#b71c1c';g.textAlign='center';for(const [n,x,z] of [['NARODA',-4095,-5391],['NIKOL',-2250,-2450],['VASTRAL',-2905,3277],['VATVA',-6800,6600],['NAROL',-10300,6680]]){g.beginPath();g.arc(tx(x),tz(z),10,0,7);g.fill();g.fillText(n,tx(x),tz(z)-16)}
+    g.fillStyle='#1a237e';g.font='800 34px '+PS_FONT;g.textAlign='left';g.fillText('AHMEDABAD EAST · ZONE 6',24,44);g.strokeStyle='#5d4037';g.lineWidth=14;g.strokeRect(0,0,w,h)});
+  const mp=new T.Mesh(new T.PlaneGeometry(4.6,2.9),new T.MeshLambertMaterial({map:mapT,emissive:C('#ffffff'),emissiveIntensity:.3}));mp.position.set(-12.68,1.95,5.4);mp.rotation.y=Math.PI/2;G0.add(mp);
+  // -- inspector's cabin: desk, chairs, almirahs, flag, the frame
+  box(2.4,.78,1.1,wood,9,0,7);box(2.5,.06,1.2,M('desktop','#5a3b23'),9,.78,7);psCol(7.75,6.4,10.25,7.6,1);box(.7,.05,.5,white,8.5,.84,6.8);box(.5,.35,.05,dark,9.7,.84,7.2);
+  cyl(.012,.5,steel,8.1,.84,7.3,5);const fl2=new T.Mesh(new T.PlaneGeometry(.3,.2),new T.MeshBasicMaterial({map:flagT,side:T.DoubleSide}));fl2.position.set(8.25,1.25,7.3);G0.add(fl2);
+  box(.65,1.05,.65,M('ichair','#1b1b1b'),9,0,8.05);box(.65,.7,.1,M('ichair','#1b1b1b'),9,1.05,8.35);
+  for(const x of [8.3,9.7]){box(.48,.45,.48,M('vchair','#5d4037'),x,0,5.7);box(.48,.5,.07,M('vchair','#5d4037'),x,.45,5.46)}
+  for(const z of [3.8,4.75]){box(.55,2,.9,steel,12.35,0,z);psCol(12,z-.45,12.7,z+.45,2.2)}
+  const fr=psTex(512,256,(g,w,h)=>{g.fillStyle='#3e2723';g.fillRect(0,0,w,h);g.fillStyle='#fff8e1';g.fillRect(20,20,w-40,h-40);g.fillStyle='#1a237e';g.textAlign='center';g.font='800 40px '+PS_FONT;g.fillText('INSPECTOR '+PSTN.pi.toUpperCase(),w/2,100);g.font='600 26px '+PS_FONT;g.fillText('Police Inspector · '+PSTN.name,w/2,150);g.fillText('પોલીસ ઇન્સ્પેક્ટર',w/2,190)});
+  const fm=new T.Mesh(new T.PlaneGeometry(1.6,.8),new T.MeshLambertMaterial({map:fr,emissive:C('#ffffff'),emissiveIntensity:.3}));fm.position.set(9,2.4,8.68);fm.rotation.y=Math.PI;G0.add(fm);
+  // -- briefing room: the case board, a long table, chairs, a projector
+  const bc=mk(1280,640);PSTN.boardC=bc;const bt=new T.CanvasTexture(bc);bt.encoding=T.sRGBEncoding;PSTN.board=bt;psBoardRedraw();
+  const bm=new T.Mesh(new T.PlaneGeometry(6.4,3.2),new T.MeshLambertMaterial({map:bt,emissive:C('#ffffff'),emissiveIntensity:.42}));bm.position.set(.5,1.95,-8.67);G0.add(bm);box(6.6,.08,.15,wood,.5,.3,-8.62);
+  box(4.2,.76,1.3,wood,.5,0,-4.2);box(4.3,.05,1.4,M('desktop','#5a3b23'),.5,.76,-4.2);psCol(-1.65,-4.9,2.65,-3.5,1);
+  for(const x of [-1,0,1,2])for(const z of [-5.2,-3.2]){box(.45,.45,.45,M('bchair','#455a64'),x,0,z);box(.45,.5,.06,M('bchair','#455a64'),x,.45,z+(z<-4?-.2:.2))}
+  box(.4,.2,.4,dark,.5,.81,-4.2);
+  // -- lock-up: two cells behind bars
+  const barsRow=(x0,x1,z)=>{for(let x=x0;x<=x1+1e-3;x+=.16)cyl(.025,2.6,bars,x,0,z,6);box(x1-x0,.08,.08,bars,(x0+x1)/2,2.6,z);box(x1-x0,.08,.08,bars,(x0+x1)/2,1.2,z);psCol(x0,z-.08,x1,z+.08,8)};
+  barsRow(-12.7,-4.1,-4.6);wallZi(-8.7,-4.6,-8.4);box(.15,2.7,.15,bars,-10.6,0,-4.6);box(.15,2.7,.15,bars,-6.2,0,-4.6);
+  for(const x of [-11.6,-5.1]){box(1.6,.4,.8,M('bunk','#6d6d6d'),x,0,-8.1);psCol(x-.8,-8.5,x+.8,-7.7,.5)}
+  box(1.6,.75,.6,wood,-7.5,0,-1.2);psCol(-8.3,-1.5,-6.7,-.9,1);box(1.2,.05,.4,M('reg2','#3e2723'),-7.5,.76,-1.2);   // the lock-up register
+  // -- mal khana: racks of sealed boxes, a safe, the evidence table
+  for(const z of [-8.2]){for(const x of [6.2,8.4,10.6]){box(2,2.2,.6,steel,x,0,z);for(let lv=0;lv<3;lv++)for(let k=0;k<3;k++)box(.5,.42,.45,cardb,x-.65+k*.65,.12+lv*.72,z)}psCol(5.2,-8.6,11.7,-7.8,2.4)}
+  box(.6,2.2,4,steel,12.35,0,-4.5);for(let lv=0;lv<3;lv++)for(let k=0;k<5;k++)box(.45,.42,.5,cardb,12.35,.12+lv*.72,-6.2+k*.8);psCol(12,-6.6,12.7,-2.4,2.4);
+  box(.9,1.1,.8,M('safe','#37474f'),6,0,-1);psCol(5.5,-1.45,6.5,-.55,1.2);box(2,.78,1,wood,9,0,-4.4);psCol(8,-4.9,10,-3.9,1);for(const k of [0,1,2])box(.35,.12,.28,M('bag','#e0e0e0',{transparent:true,opacity:.85}),8.4+k*.6,.82,-4.4);
+  // ---- merge it all ----
+  for(const [m,gs] of by){const g=gs.length>1?T.BufferGeometryUtils.mergeBufferGeometries(gs,false):gs[0];const me=new T.Mesh(g,m);const outer=m===cream||m===maroon||m===trim||m===frame||m===glass;me.castShadow=outer;me.receiveShadow=m===road;G0.add(me)}
+  // ---- the people on duty (not part of any mission) ----
+  const khaki={top:'#b59a6a',bottom:'#b59a6a',shoes:'#2b211b',hair:'#120d09',skin:'#a8714d'};
+  const cop=(lx,lz,face,name,o)=>{const p=psW(lx,lz);const n=makeNpc(Object.assign({x:p[0],z:p[1],ry:PSTN.ry+face,name},PEOPLE.npc_trafficcop?{g:'man',kit:'npc_trafficcop'}:{g:'man',look:khaki},o||{}));if(n){n.root.position.y=PSTN.y;copMark(n,{rank:0,seed:31+lx*3|0})}return n};
+  PSTN.npc.duty=cop(0,4.75,0,PSTN.cops[0]);PSTN.npc.gate=cop(3.5,18.6,0,PSTN.cops[1]);PSTN.npc.wire=cop(-6.8,7.1,Math.PI,PSTN.cops[2],{g:'woman',kit:null,look:Object.assign({},khaki,{hair:'#0d0b09'})});
+  PSTN.built=true}
+function psScreens(){const c=PSTN.scrC;if(!c)return;const g=c.getContext('2d'),w=c.width,h=c.height,t=G.time||0;g.fillStyle='#050807';g.fillRect(0,0,w,h);
+  for(let k=0;k<4;k++){const x=(k%2)*w/2,y=Math.floor(k/2)*h/2;g.fillStyle=['#26332c','#2c2a24','#1f2a35','#2b2f26'][k];g.fillRect(x+4,y+4,w/2-8,h/2-8);g.fillStyle='rgba(255,255,255,.12)';
+    for(let i=0;i<5;i++)g.fillRect(x+10+((i*53+k*29+(t*20|0))%(w/2-40)),y+20+i*18,30,6);g.fillStyle='#9fe8a0';g.font='14px monospace';g.fillText('CAM '+(k+1)+' · '+['GATE','LOBBY','GIDC RD','LOCK-UP'][k],x+10,y+h/2-14)}
+  g.fillStyle=(t*2|0)%2?'#ff3b30':'#5a0f0c';g.beginPath();g.arc(w-18,16,7,0,7);g.fill();if(PSTN.scr)PSTN.scr.needsUpdate=true}
+function psBoardRedraw(){const c=PSTN.boardC;if(!c)return;try{psBoardDraw(c.getContext('2d'),c.width,c.height)}catch(e){}if(PSTN.board)PSTN.board.needsUpdate=true;PSTN.boardKey=psBoardKey()}
+function pstnUpdate(dt){if(!CITYD||G.phase!=='play')return;let near=PSTNS[0],nd=1e9;
+  for(const st of PSTNS){PSTN=st;pstnUpdate1(dt);const d=Math.hypot(P.x-st.x,P.z-st.z);if(d<nd){nd=d;near=st}}
+  PSTN=near;document.body.classList.toggle('indoor',PSTN.inside)}   // prompts, the camera and the case board use the nearest thana
+function pstnUpdate1(dt){const d=Math.hypot(P.x-PSTN.x,P.z-PSTN.z);
+  if(!PSTN.built){if(d<520&&PEOPLE&&PEOPLE.man)pstnBuild();return}
+  PSTN.grp.visible=d<1100;const [lx,lz]=psL(P.x,P.z);PSTN.inside=Math.abs(lx)<12.75&&Math.abs(lz)<8.75&&Math.abs(P.y-PSTN.y)<2.5;
+  if(PSTN.inside&&!PSTN.was&&G.time-PSTN.revT>40){PSTN.revT=G.time;reveal(PSTN.name+' Police Station','Gujarat Police · Ahmedabad East',PSTN.guj+' પોલીસ સ્ટેશન')}PSTN.was=PSTN.inside;
+  if(d<90){for(const f of PSTN.fans)f.rotation.y+=dt*9;const fg=PSTN.flag;if(fg){const a=fg.geometry.attributes.position,p0=fg.userData.p0;for(let i=0;i<a.count;i++){const x=p0[i*3];a.array[i*3+2]=Math.sin(G.time*3+x*2.2)*.12*(x+1.05)}a.needsUpdate=true}}
+  if(PSTN.inside||d<30){PSTN.tScr-=dt;if(PSTN.tScr<=0){PSTN.tScr=1;psScreens()}if(PSTN.boardKey!==psBoardKey())psBoardRedraw()}}
+// E inside the thana
+function pstnNear(){if(G.cardOpen&&$('#psBoard')&&$('#psBoard').style.display!=='none')return {k:'pstn',act:'close',key:'E',txt:'close the case board'};if(!PSTN.built||P.mode!=='walk'||G.phase!=='play'||G.scene)return null;const [lx,lz]=psL(P.x,P.z);if(Math.abs(lx)>20||Math.abs(lz)>20)return null;
+  if(Math.abs(lx)<2.3&&lz>6.05&&lz<7.4)return {k:'pstn',act:'duty',key:'E',txt:'talk to the duty officer'};
+  if(lx>-2&&lx<3&&lz<-6.6&&lz>-8.6)return {k:'pstn',act:'board',key:'E',txt:'read the case board'};
+  if(lx>-12.5&&lx<-4.3&&lz>-4.5&&lz<-3.1)return {k:'pstn',act:'lock',key:'E',txt:'look into the lock-up'};
+  if(lx>-12&&lx<-6&&lz>6.6&&lz<7.7)return {k:'pstn',act:'cctv',key:'E',txt:'watch the CCTV screens'};
+  return null}
+// the other thanas: AREA and PI are filled in with the station's area and its inspector
+const PS_DUTY2=[[['Constable Dhaval','Jai Hind. AREA thana mein swagat hai. FIR, NOC, passport verification, sab yahin. Line mein lagiye.'],['Raju','Line kahan hai?'],['Constable Dhaval','Aap hi line ho. Aaj shanti hai.']],
+  [['Constable Dhaval','PI sahab round pe gaye hain. Vatva wale Vikram sahab ka khabri? Arre, bolna tha! Baitho, chai aati hai.']],
+  [['Constable Dhaval','AREA mein sabse zyada case? Bike chori aur society ki parking ke jhagde. Aur shaadi ke DJ, raat ke baarah baje.']],
+  [['Constable Dhaval','Helmet pehen ke aaye ho? Shabash. Aaj ka pehla aadmi jisko challan nahi kaatna pada.']]];
+const PS_DUTY=[[['Constable Dhaval','Namaste. FIR likhwani hai? Pehle naam, phir pata, phir problem. Is order mein.'],['Raju','Bas dekhne aaya tha, sahab.'],['Constable Dhaval','Dekhne? Yeh thana hai, Kankaria nahi. Chalo, chai pi ke jao.']],
+  [['Constable Dhaval','Phone chori? Cyber ka case hai to 1930. Bike chori to yahin. Dil chori to... mandir jao.']],
+  [['Constable Dhaval','Vikram sahab andar cabin mein hain. Bina appointment ke mat ghusna, pichhli baar ek aadmi ghus gaya tha, abhi bhi lock-up mein hai.']],
+  [['Constable Dhaval','Raat ko GIDC road pe tankers bahut chalte hain. Dhyan se chalana. Aur helmet!']]];
+function pstnUse(act){
+  if(act==='duty'){const D=PSTN.key==='vatva'?PS_DUTY:PS_DUTY2,cn=PSTN.cops[0],L=D[(PSTN.dk=(PSTN.dk||0)+1)%D.length].map(a=>[a[0]==='Constable Dhaval'?cn:a[0],a[1].replace(/AREA/g,PSTN.name).replace(/PI/g,PSTN.pi)]);
+    playScene(PSTN.npc.duty||null,stLines(L),()=>{},{cast:{[cn]:PSTN.npc.duty},camFn:storyCam,lastSpk:PSTN.npc.duty});return}
+  if(act==='close'){psBoardHide();return}
+  if(act==='board'){psBoardRedraw();psBoardShow();return}
+  if(act==='lock'){const caught=[];for(const k of Object.keys(LV).map(Number).sort((a,b)=>a-b)){const ms=MISS.filter(m=>m.lvl===k);if(ms.length&&ms.every(m=>MISS.indexOf(m)<SY.i))caught.push(LV[k].who)}
+    toast(caught.length?'In the lock-up records: '+caught.slice(-4).join(', ')+(caught.length>4?' and '+(caught.length-4)+' more':''):'The lock-up is empty today. The register says: "Sab shaanti."');return}
+  if(act==='cctv'){toast(PSTN.cctv);return}}
+function psBoardShow(){let el=$('#psBoard');if(!el){el=document.createElement('div');el.id='psBoard';el.style.cssText='position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);cursor:pointer';
+    const im=document.createElement('canvas');im.style.cssText='max-width:94vw;max-height:80vh;border-radius:6px;box-shadow:0 12px 40px rgba(0,0,0,.6)';el.appendChild(im);const cap=document.createElement('div');cap.style.cssText='position:absolute;bottom:4vh;left:0;right:0;text-align:center;color:#fff;font:600 13px ui-monospace,monospace;letter-spacing:.1em;opacity:.8';cap.textContent=(isTouch?'TAP':'CLICK OR PRESS E')+' TO CLOSE';el.appendChild(cap);
+    el.addEventListener('click',()=>psBoardHide());document.body.appendChild(el)}
+  const im=el.querySelector('canvas'),c=PSTN.boardC;im.width=c.width;im.height=c.height;im.getContext('2d').drawImage(c,0,0);el.hidden=false;el.style.display='flex';G.cardOpen=true}
+function psBoardHide(){const el=$('#psBoard');if(el){el.style.display='none';el.hidden=true}G.cardOpen=false}
 // facade textures: one repeat = 2 window bays x 2 floors (7 m x 6.4 m), drawn light so each building's wall colour tints it
 function cityFacade(style){const S=256,c=mk(S,S),g=c.getContext('2d');g.fillStyle='#f4f1ea';g.fillRect(0,0,S,S);
   g.fillStyle='rgba(0,0,0,.05)';for(let i=0;i<90;i++)g.fillRect(Math.random()*S,Math.random()*S,6+Math.random()*30,1+Math.random()*3);   // weathering
@@ -5945,8 +6201,10 @@ function standUp(){const a=P.act;if(!a||a.k!=='sit'||a.phase!=='idle')return;a.p
 const FIGHT_HIT=['Aaa! Shu kare che?','Maar-maari nahi, bhai!','Police ne bolavu?','Gando thai gayo che ke?','Arre, mazak nahi!'];
 function fightMove(kick){if(P.mode!=='walk'||P.act||METRO.ride||BUSR.riding||!P.onGround||G.scene||G.phase!=='play')return;
   const L=kick?['Kick_Front','Kick_Roundhouse']:['Punch_Jab','Punch_Cross','Punch_Heavy'],n=L[(P.combo=(P.combo||0)+1)%L.length];if(!clipPlay(n,{restart:true}))return;
+  if(GO.on&&GO.l&&GO.l.goons&&GO.l.goons.foot){let bq=null,bd=2.5;for(const q of GO.list){if(q.ko)continue;const d=Math.hypot(q.x-P.x,q.z-P.z);if(d<bd){bd=d;bq=q}}if(bq)P.h=Math.atan2(bq.x-P.x,bq.z-P.z)}   // auto-aim: swing at the nearest gang member in reach
   const a=pinAct({k:'move'});ACT.end=()=>{if(P.act===a){P.act=null;clipStop()}};
   setTimeout(()=>{if(P.act!==a)return;const fx=Math.sin(P.h),fz=Math.cos(P.h);let hit=null;
+    if(GO.on&&GO.l&&GO.l.goons&&GO.l.goons.foot){let best=null,bd=9;for(const q of GO.list){if(q.ko)continue;const dx=q.x-P.x,dz=q.z-P.z,f=dx*fx+dz*fz,sd=Math.abs(dx*fz-dz*fx);if(f>-.3&&f<2.1&&sd<1.1&&f<bd){bd=f;best=q}}if(best){goonHit(best,kick);return}}   // a gang member in reach takes it
     for(const p of PED){const dx=p.x-P.x,dz=p.z-P.z,f=dx*fx+dz*fz;if(f>0&&f<1.5&&Math.abs(dx*fz-dz*fx)<.7){hit=p;break}}
     if(hit){hit.stop=Math.max(hit.stop,3);hit.bumpT=G.time+8;hit.hd=Math.atan2(P.x-hit.x,P.z-hit.z);say(hit,pick(FIGHT_HIT));CAM.shake=.25;thud(.4);ST.punches=(ST.punches||0)+1}
     else if(AU.ctx)noiseHit(AU.ctx.currentTime,.08,1800,400,.05)},kick?380:230)}
@@ -6248,7 +6506,13 @@ function mapLabels(){const L=[];if(ES.ok)for(const e of ES.list)if(ES.found[e.id
     else if(p.k==='chowk')L.push({x:p.x,z:p.z,t:'Gam Chowk',g:'ગામ ચોક',c:'#e9e6df'});
     else if(p.k==='cricket')L.push({x:p.x,z:p.z,t:'Balaji Cricket Academy',g:'ક્રિકેટ',c:'#7bd389'})}
   for(const p of PONDS){let cx=0,cz=0;p.forEach(q=>{cx+=q[0];cz+=q[1]});L.push({x:cx/p.length,z:cz/p.length,t:'Singarva Talav',g:'તળાવ',c:'#6fc3df'})}
+  if(EAST.nikol)L.push({x:-2250,z:-2450,t:'Nikol',g:'નિકોલ',c:'#e9e6df',place:1});if(EAST.naroda)L.push({x:-4095,z:-5391,t:'Naroda',g:'નરોડા',c:'#e9e6df',place:1},{x:-4900,z:-4457,t:'Naroda Patiya',g:'નરોડા પાટિયા',c:'#e9e6df'},{x:-3369,z:-5765,t:'Naroda Lake',g:'નરોડા તળાવ',c:'#6fc3df'},{x:-2600,z:-6700,t:'Naroda GIDC',g:'નરોડા જીઆઈડીસી',c:'#e9e6df'});
+  if(EAST.vastral)L.push({x:-2905,z:3277,t:'Vastral',g:'વસ્ત્રાલ',c:'#e9e6df',place:1},{x:-2342,z:2779,t:'Vastral Lake',g:'વસ્ત્રાલ તળાવ',c:'#6fc3df'});if(EAST.vatva)L.push({x:-7300,z:7000,t:'Vatva',g:'વટવા',c:'#e9e6df',place:1},{x:-5600,z:6200,t:'Vatva GIDC',g:'વટવા જીઆઈડીસી',c:'#e9e6df'});
   if(NAROL)L.push({x:NAROL.circle[0],z:NAROL.circle[1],t:'Narol Circle',g:'નારોલ સર્કલ',c:'#e9e6df',place:1},{x:-10700,z:6950,t:'Narol industrial estate',g:'નારોલ ઔદ્યોગિક વસાહત',c:'#e9e6df'},{x:-9733,z:7067,t:'Narol Talav',g:'નારોલ તળાવ',c:'#6fc3df'});
+  // police stations, area by area (blue badge with a gold star). Vatva, Nikol, Naroda and Vastral are the walk-in thanas; the rest are real OSM stations
+  for(const q of [...PSTNS.map(q=>[q.x,q.z,q.name+' Police Station',q.guj+' પોલીસ સ્ટેશન']),
+    [-1875,-159,'Odhav Police Station','ઓઢવ પોલીસ સ્ટેશન'],[-7200,-6184,'Sardarnagar Police Station','સરદારનગર પોલીસ સ્ટેશન'],[-6090,-877,'Bapunagar Police Station','બાપુનગર પોલીસ સ્ટેશન'],[-8045,386,'Gomtipur Police Station','ગોમતીપુર પોલીસ સ્ટેશન'],
+    [-7285,2525,'Khokhra Police Station','ખોખરા પોલીસ સ્ટેશન'],[-9063,2880,'Maninagar Police Station','મણિનગર પોલીસ સ્ટેશન'],[-10165,-6712,'Sabarmati Police Station','સાબરમતી પોલીસ સ્ટેશન']])L.push({x:q[0],z:q[1],t:q[2],g:q[3],c:'#1f4fb0',police:1});
   if(TEA)L.push({x:TEA.x,z:TEA.z,t:'Cha ni kitli',g:'ચા',c:'#ffd23f',cat:1});
   for(const st of BUSR.stops)L.push({x:st.x,z:st.z,t:st.name+' bus stop',g:'બસ',c:'#6fb6ff',bus:1,cat:1});
   if(MKT.stalls.length)L.push({x:CHOWK.x,z:CHOWK.z+16,t:'Khau galli',g:'ખાઉ ગલી',c:'#ff9f1c'});
@@ -6354,7 +6618,7 @@ function drawBig(){const c=$('#bm'),g=c.getContext('2d'),w=c.width,h=c.height,u=
   const hw=POLYS.find(r=>r.k==='tru'&&r.L>400);if(hw&&k>.3){const m=hw.pts[Math.floor(hw.pts.length/2)],tx=X(m[0],m[1]),ty=Y(m[1])-8*u;g.lineWidth=4*u;g.strokeStyle=INK;g.strokeText('Zalod–Ahmedabad Highway',tx,ty);g.fillStyle='#8a5a12';g.fillText('Zalod–Ahmedabad Highway',tx,ty)}
   if(!MAPL)MAPL=mapLabels();
   const placed=[[X(P.x,P.z)-11*u,Y(P.z)-11*u,X(P.x,P.z)+11*u,Y(P.z)+11*u]];const hit=r=>placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
-  const vis=l=>!(l.road&&k>1.2)&&!(!l.place&&!l.road&&!l.home&&k<.12);
+  const vis=l=>l.police?k>=.035:!(l.road&&k>1.2)&&!(!l.place&&!l.road&&!l.home&&k<.12);
   // every kind of place has its own round badge (BM_CATS); the important ones are drawn first, and a badge that would
   // sit on another waits until you zoom in. Names follow in the gaps: badges' names when zoomed in, then towns and landmarks.
   const kk=k/u,drawn=[];BMDRAWN=drawn;const R=10.5*u;
@@ -6370,6 +6634,8 @@ function drawBig(){const c=$('#bm'),g=c.getContext('2d'),w=c.width,h=c.height,u=
   for(const q of drawn){const ct=BM_CATS[q.p.c];if(q.p.c==='mission'||q.p.c==='home'||kk>=ct.zl)lab(q.p.t,kk>=ct.zl*2.2?q.p.g:'',q.x,q.y,q.r,ct.ink,12.5)}
   for(const l of MAPL){if(l.cat)continue;const x=X(l.x,l.z),y=Y(l.z);if(x<-50||y<-50||x>w+50||y>h+50||!vis(l)||(l.bus&&k<.45))continue;
     if(l.road){g.font=`600 ${11*u}px ${SANS}`;const tw=g.measureText(l.t).width,r=[x-tw/2,y-8*u,x+tw/2,y+6*u];if(hit(r))continue;placed.push(r);g.textAlign='center';g.lineWidth=4*u;g.strokeStyle=HALO;g.strokeText(l.t,x,y+4*u);g.fillStyle='#8a5a12';g.fillText(l.t,x,y+4*u);continue}
+    if(l.police){const r=7*u;g.fillStyle='#1f4fb0';g.strokeStyle='#fff';g.lineWidth=1.8*u;g.beginPath();g.roundRect?g.roundRect(x-r,y-r,2*r,2*r,3*u):g.rect(x-r,y-r,2*r,2*r);g.fill();g.stroke();g.fillStyle='#ffd23f';g.beginPath();for(let i=0;i<10;i++){const an=-Math.PI/2+i*Math.PI/5,rr=(i%2?2.1:4.9)*u;g.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}g.closePath();g.fill();   // gold police star
+      lab(l.t,k>=.7?l.g:'',x,y,r,'#1f4fb0',12.5);continue}   // police stations: always drawn, name once zoomed in a little
     if(lab(l.t,l.g,x,y,3.5*u,l.place?'#2d2a5e':TXT,l.place?14:12.5)){g.fillStyle=l.place?'#5b4fc4':'#7d8291';g.strokeStyle='#fff';g.lineWidth=1.5*u;g.beginPath();g.arc(x,y,3.2*u,0,7);g.fill();g.stroke()}}
   // metro trains, where they are right now
   for(const tr of METRO.trains){if(!tr.cars[1].visible)continue;const q=tr.cars[1].position,x=X(q.x,q.z),y=Y(q.z);if(x<0||y<0||x>w||y>h)continue;g.fillStyle=METRO_COL[tr.ln.c];g.strokeStyle='#fff';g.lineWidth=1.6*u;g.beginPath();g.rect(x-5*u,y-5*u,10*u,10*u);g.fill();g.stroke()}
@@ -6465,7 +6731,7 @@ const inRF=(x,z,m=0)=>RF&&Math.abs(x-RFX)<1120+m&&Math.abs(z-RFZ)<RF.ZL+80+m;
 function prepRegion(){W.XMAX=MAPR.bounds[0]-150;W.ZMAX=MAPR.bounds[1]-150;
   W.XMIN=Math.min(-W.XMAX,CITYD?CITYD.bbox[0]+400:0);MAPR.west=150-W.XMIN;   /* the west edge: 400 m short of where the city data ends (that last strip is scenery); MAPR.west is bounds[0]'s twin for that side */
   if(CITYD){const inC=(x,z)=>cityInBox(x,z,30);MAPR.buildings=MAPR.buildings.filter(b=>!inC(b[0],b[1]));MAPR.trees=MAPR.trees.filter(t=>!inC(t[0],t[1]));if(MAPR.fields)MAPR.fields=MAPR.fields.filter(f=>!inC(f[0],f[1]))}   /* the real city replaces them */
-  for(const A of [NAROL,SABAR])if(A&&A.trees)for(const t of A.trees)MAPR.trees.push(t);
+  for(const A of [NAROL,SABAR,...Object.values(EAST)])if(A&&A.trees)for(const t of A.trees)MAPR.trees.push(t);
   if(RF){// the riverfront brings its own streets, buildings and river: clear the highway-map versions underneath it
     MAPR.buildings=MAPR.buildings.filter(b=>!inRF(b[0],b[1],30));MAPR.trees=MAPR.trees.filter(t=>!inRF(t[0],t[1],10));if(MAPR.fields)MAPR.fields=MAPR.fields.filter(f=>!inRF(f[0],f[1],40));
     MAPR.water=joinRiver(MAPR.water);
@@ -7212,7 +7478,7 @@ function stLoad(){try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');if(
 function stLines(L){const n=PC.name,f=PC.g==='woman'||PC.g==='girl';
   return L.map(a=>{let t=a[1];if(f)t=t.replace('Raju bhai','Raju ben').replace('ek ladka hai','ek ladki hai').replace('sabko jaanta hai','sabko jaanti hai').replace('Beta,','Beti,');
     return [a[0]==='Raju'?n:a[0],t.replace(/\bRaju\b/g,n),a[2]]})}
-function stScene(lines,o,onEnd){o=o||{};const cast={};for(const k in NP)cast[SNAME[k]]=NP[k];
+function stScene(lines,o,onEnd){o=o||{};const cast={};for(const k in NP){const nm=SNAME[k];if(!cast[nm]||(NP[k].root.visible&&!cast[nm].root.visible))cast[nm]=NP[k]}   // two of a person (Crime Branch and Vatva): the one on stage speaks
   playScene(o.npc||null,stLines(lines),onEnd,{cast,camFn:storyCam,noRaju:!!o.noRaju,pair:o.pair||null,lastSpk:o.npc||null})}
 function heroShot(eye){for(const a of [.45,-.45,1.1,-1.1,2.2,-2.2,Math.PI]){const x=P.x+Math.sin(P.h+a)*2.7,z=P.z+Math.cos(P.h+a)*2.7,y=eye+.25;
     if(camOpen(x,y,z)&&camSees(x,y,z,P.x,eye,P.z))return [x,y,z,P.x,eye-.1,P.z,42]}return [P.x+2,eye+1.2,P.z+2,P.x,eye,P.z,50]}
@@ -7253,7 +7519,7 @@ function storyReset(){if(!SY.ok)return false;runnerStop(true);goonStop();stakeSt
 function stHome(n){if(!n||!n.home)return;n.riding=false;n.root.position.set(n.home.x,groundAt(n.home.x,n.home.z),n.home.z)}
 // who and what is on stage for the current mission
 function stCast(){const m=MISS[SY.i],on=new Set(['insp','popat','chhotu']);
-  if(m&&m.cast)for(const c of m.cast){const [id,from]=c.split('@');if(SY.leg>=(+from||0))on.add(id)}   // 'firki@2': on stage from leg 2
+  if(m&&m.cast)for(const c of m.cast){const [id,rg]=c.split('@'),[from,to]=(rg||'0').split('-');if(SY.leg>=(+from||0)&&(to===undefined||SY.leg<=+to))on.add(id)}   // 'firki@2': from leg 2 · 'bhura@0-3': legs 0 to 3   // 'firki@2': on stage from leg 2
   for(const id in NP){const n=NP[id];if(RUN.on&&RUN.rig===n)continue;const v=on.has(id)&&!n.gone;if(v&&!n.root.visible)stHome(n);n.root.visible=v}
   for(const k of SOPT)if(SA[k])SA[k].visible=!!(m&&m.sets&&m.sets.includes(k));
   if(m)for(const l of m.legs)if(l.k==='items')for(const q of l.list)q.mesh.visible=!q.got&&SY.leg<=m.legs.indexOf(l)&&SY.leg>=m.legs.indexOf(l)-1}
@@ -7336,6 +7602,14 @@ function updateStory(dt){if(!SY.ok||G.phase!=='play')return;
       if(!left){legDone();return}}}
   else if(l.k==='tail'||l.k==='chase')runnerUpdate(l,dt);
   else if(l.k==='stake')stakeUpdate(l,dt);
+  else if(l.k==='brawl'){document.body.classList.add('fight');if(P.mode!=='walk')setMode('walk',true);   /* off the bike: fists only */
+    if(!GO.on){goonStart(l);if(!GO.on){legDone();return}}
+    if(!GO.placed&&l.spawn){GO.placed=true;GO.list.forEach((q,i)=>{const s=l.spawn[i%l.spawn.length];q.x=s.x+(i>=l.spawn.length?1.2:0);q.z=s.z;q.y=goonY(q.x,q.z,P.y);q.ti=GO.trail.length-1})}
+    GO.ko=GO.ko||0;const alive=GO.list.filter(q=>!q.ko).length,need=l.ko-GO.ko;GO.respT=(GO.respT||0)-dt;
+    if(l.spawn)for(const q of GO.list){if(q.ko)continue;const d=Math.hypot(P.x-q.x,P.z-q.z);if(d<1.7||q.stun>0){q.stuckT=0;q.bestD=d;continue}   // a goon caught on furniture comes back in from the corridor
+      if(q.bestD===undefined||d<q.bestD-.3){q.bestD=d;q.stuckT=0}else if((q.stuckT=(q.stuckT||0)+dt)>2.5){let sp=l.spawn[0],sd=1e9;for(const a of l.spawn){const e=Math.hypot(a.x-P.x,a.z-P.z);if(e>3&&e<sd){sd=e;sp=a}}Object.assign(q,{x:sp.x,z:sp.z,y:goonY(sp.x,sp.z,P.y),v:0,stuckT:0,bestD:undefined,ti:GO.trail.length-1})}}
+    if(need<=0){goonStop();GO.ko=0;GO.placed=false;toast(l.done||'That is all of them');legDone();return}
+    if(alive<Math.min(need,l.goons.n)&&GO.respT<=0){const q=GO.list.find(q=>q.ko);if(q){const s=l.spawn?l.spawn[(GO.ko+GO.list.indexOf(q))%l.spawn.length]:{x:P.x+9,z:P.z};Object.assign(q,{ko:false,hp:l.goons.hp||3,x:s.x,z:s.z,y:goonY(s.x,s.z,P.y),stun:0,cool:1.5,v:0,ti:GO.trail.length-1});q.u.H.root.visible=true;q.u.mark.visible=true;GO.respT=1.4}}}
   else if(l.k==='lose'){if(!GO.on){legDone();return}if(GO.minD>l.far)GO.farT+=dt;else GO.farT=Math.max(0,GO.farT-dt*1.5);
     if(GO.farT>=l.hold){goonStop();toast(l.done||'You lost them');legDone();return}}
   stHud(dt)}
@@ -7352,6 +7626,7 @@ function stHud(dt){SY.hudT-=dt;if(SY.hudT>0)return;SY.hudT=.2;const e=$('#obj'),
   else if(l.a){const d=Math.hypot(P.x-l.a.x,P.z-l.a.z);if(d>14)tx+=' · '+dirArrow(l.a.x,l.a.z)+' '+(d<950?Math.round(d)+' m':(d/1000).toFixed(1)+' km')}
   if(l.k==='stake'&&SK.on&&SK.ready){bar=clamp(SK.prog/l.hold,0,1);hot=SK.sus>.35;tx=l.txt+(SK.seen?' · HE SEES YOU!':SK.ride?' · too loud, get off your ride!':!SK.inside?' · step inside the ring':' · good, stay out of his sight')}
   if(l.k==='lose'&&GO.on){bar=clamp(GO.farT/l.hold,0,1);tx=l.txt+' · nearest '+Math.round(GO.minD||0)+' m'}
+  if(l.k==='brawl'&&GO.on){bar=clamp((GO.ko||0)/l.ko,0,1);hot=GO.hits>=GO.max-1;tx=l.txt+' · down '+(GO.ko||0)+' of '+l.ko+' · grabbed '+GO.hits+' of '+GO.max+(isTouch?' · tap Punch':' · J punch · K kick')}
   if(GO.on&&GO.l===l&&GO.hits)tx+=' · hit '+GO.hits+'/'+GO.max;
   if(SY.phase==='fail')tx='Mission failed · trying again…';
   const late=!!l.time&&SY.left<15,tm=l.time&&SY.phase==='run'?' <b>⏱ '+fmtT(SY.left)+'</b>':'';
@@ -7466,7 +7741,7 @@ function goonMake(key,cop,foot,k){if(GO.pool[key])return GO.pool[key];
   const mark=new T.Mesh(new T.ConeGeometry(.38,.8,4).rotateX(Math.PI),new T.MeshBasicMaterial({color:C(cop?'#3b82f6':'#ff3b30')}));mark.visible=false;scene.add(mark);
   return GO.pool[key]={H,veh,mark}}
 function goonStart(l){const g=l.goons,n=g.n||2,foot=!!g.foot;goonStop();
-  Object.assign(GO,{on:true,l,hits:0,max:g.hits||4,grace:g.grace===undefined?3.5:g.grace,farT:0,minD:99,pv:0,px:P.x,pz:P.z,trail:[[P.x,P.z]],list:[]});
+  Object.assign(GO,{on:true,l,ko:0,placed:false,respT:0,hits:0,max:g.hits||4,grace:g.grace===undefined?3.5:g.grace,farT:0,minD:99,pv:0,px:P.x,pz:P.z,trail:[[P.x,P.z]],list:[]});
   for(let k=0;k<n;k++){const u=goonMake((g.cop?'c':'g')+(foot?'f':'b')+k,!!g.cop,foot,k);if(!u)continue;
     const a=P.h+Math.PI+(k-(n-1)/2)*.42,r=(g.dist||(foot?15:42))+k*4,sp=freeSpot(P.x+Math.sin(a)*r,P.z+Math.cos(a)*r);
     u.H.root.visible=true;u.H.riding=true;if(u.veh)u.veh.visible=true;u.mark.visible=true;
@@ -7477,14 +7752,18 @@ function goonStart(l){const g=l.goons,n=g.n||2,foot=!!g.foot;goonStop();
 function goonY(x,z,y){const g=probe(x,z,y,1.2).ground;return g>-50?g:y}
 // one step for a goon: walls, kerbs higher than a wheel can climb and water stop him, and he slides along what he hits
 function goonStep(q,nx,nz){const r=probe(nx,nz,q.y,.75);if(r.blocked||!(r.ground>-50)||r.ground<q.y-2.5||inPond(nx,nz))return false;q.x=nx;q.z=nz;q.y=r.ground;return true}
-function goonStop(){if(!GO.on&&!GO.list.length)return;GO.on=false;for(const q of GO.list){q.u.H.root.visible=false;if(q.u.veh)q.u.veh.visible=false;q.u.mark.visible=false}GO.list=[];GO.l=null}
-function goonPose(dt){for(const q of GO.list){const y=q.y,H=q.u.H;H.root.position.set(q.x,y,q.z);H.root.rotation.y=q.h;
+function goonStop(){document.body.classList.remove('fight');if(!GO.on&&!GO.list.length)return;GO.on=false;for(const q of GO.list){q.u.H.root.visible=false;if(q.u.veh)q.u.veh.visible=false;q.u.mark.visible=false}GO.list=[];GO.l=null}
+// a punch (1) or a kick (2) on a gang member on foot: he reels back, and after enough of them he stays down
+function goonHit(q,kick){const g=GO.l.goons;if(q.hp===undefined)q.hp=g.hp||3;q.hp-=kick?2:1;q.stun=kick?2.2:1.5;q.cool=Math.max(q.cool,1.6);CAM.shake=kick?.4:.28;thud(kick?.7:.5);
+  const dx=q.x-P.x,dz=q.z-P.z,L=Math.hypot(dx,dz)||1,nx=q.x+dx/L*(kick?2.2:1.3),nz=q.z+dz/L*(kick?2.2:1.3);if(!probe(nx,nz,q.y+.5,.5).blocked){q.x=nx;q.z=nz}
+  if(q.hp<=0){q.ko=true;q.u.H.root.visible=false;q.u.mark.visible=false;GO.ko=(GO.ko||0)+1;const need=GO.l.ko||GO.list.length;toast((kick?'Kicked down!':'Knocked out!')+' '+Math.min(GO.ko,need)+' of '+need)}}
+function goonPose(dt){for(const q of GO.list){if(q.ko)continue;const y=q.y,H=q.u.H;H.root.position.set(q.x,y,q.z);H.root.rotation.y=q.h;
     if(q.u.veh){q.u.veh.position.set(q.x,y,q.z);q.u.veh.rotation.set(0,q.h,0);poseRide(H,.92,-.24,.38);rideHands(H,'bike',q.u.veh)}else gait(H,H.gaitS,q.v,dt||.016);
     q.u.mark.position.set(q.x,y+(q.u.veh?2.9:2.4)+Math.sin(G.time*5+q.ph)*.1,q.z);q.u.mark.rotation.y+=(dt||0)*3}}
 function goonUpdate(dt){const l=GO.l,g=l.goons,foot=!!g.foot,TR_=GO.trail,last=TR_[TR_.length-1];
   if(Math.hypot(P.x-last[0],P.z-last[1])>(foot?1.6:3.5)){TR_.push([P.x,P.z]);if(TR_.length>900){TR_.splice(0,300);for(const q of GO.list)q.ti=Math.max(0,q.ti-300)}}
   GO.pv=Math.hypot(P.x-GO.px,P.z-GO.pz)/Math.max(dt,.001);GO.px=P.x;GO.pz=P.z;GO.grace=Math.max(0,GO.grace-dt);let minD=1e9;
-  for(const q of GO.list){const d=Math.hypot(P.x-q.x,P.z-q.z);q.d=d;if(d<minD)minD=d;q.stun=Math.max(0,q.stun-dt);q.cool=Math.max(0,q.cool-dt);
+  for(const q of GO.list){if(q.ko)continue;const d=Math.hypot(P.x-q.x,P.z-q.z);q.d=d;if(d<minD)minD=d;q.stun=Math.max(0,q.stun-dt);q.cool=Math.max(0,q.cool-dt);
     let tx=P.x,tz=P.z;
     if(d>(foot?6:15)&&q.ti<TR_.length-1){let p=TR_[q.ti];if(Math.hypot(p[0]-q.x,p[1]-q.z)<(foot?1.4:4.5)){q.ti++;p=TR_[q.ti]}tx=p[0];tz=p[1]}else q.ti=TR_.length-1;
     const want=Math.atan2(tx-q.x,tz-q.z),turn=Math.abs(Math.atan2(Math.sin(want-q.h),Math.cos(want-q.h)));
@@ -7492,11 +7771,11 @@ function goonUpdate(dt){const l=GO.l,g=l.goons,foot=!!g.foot,TR_=GO.trail,last=T
     if(!foot&&d>95&&l.k!=='lose')top*=1.3;                       // they catch up, except when the job is to shake them off
     if(d<(foot?1.6:5))top=Math.min(top,GO.pv+(foot?.6:2));       // alongside you, not through you
     q.v=lerp(q.v,top,damp(foot?3.2:1.2,dt));q.h=angLerp(q.h,want,damp(foot?9:4.5,dt));
-    {let mx=Math.sin(q.h)*q.v*dt,mz=Math.cos(q.h)*q.v*dt;for(const o of GO.list)if(o!==q){const ex=q.x-o.x,ez=q.z-o.z,e=Math.hypot(ex,ez);if(e<2.2&&e>.01){mx+=ex/e*(2.2-e)*.5;mz+=ez/e*(2.2-e)*.5}}
+    {let mx=Math.sin(q.h)*q.v*dt,mz=Math.cos(q.h)*q.v*dt;for(const o of GO.list)if(o!==q&&!o.ko){const ex=q.x-o.x,ez=q.z-o.z,e=Math.hypot(ex,ez);if(e<2.2&&e>.01){mx+=ex/e*(2.2-e)*.5;mz+=ez/e*(2.2-e)*.5}}
       if(goonStep(q,q.x+mx,q.z+mz))q.bl=Math.max(0,q.bl-dt*.5);else if(goonStep(q,q.x+mx,q.z)||goonStep(q,q.x,q.z+mz)){q.v*=.92;q.bl+=dt*.35}else{q.v*=.3;q.bl+=dt}
       if(q.bl>1.6&&d>40){const j=Math.max(0,TR_.length-(foot?26:14)),p=TR_[j],gy=goonY(p[0],p[1],P.y);   // boxed in out of sight: he comes round by the way you went
         if(Math.hypot(p[0]-P.x,p[1]-P.z)>(foot?18:32)&&!probe(p[0],p[1],gy,.75).blocked){q.x=p[0];q.z=p[1];q.y=gy;q.ti=j;q.v=0;q.bl=0}else q.bl=1}}
-    if(d<(foot?1.15:2.5)&&Math.abs(q.y-P.y)<1.6&&!q.cool&&!GO.grace&&!q.stun){GO.hits++;GO.grace=foot?1.8:2.4;q.cool=foot?2.6:3.4;q.stun=foot?1.4:2;q.v*=.3;P.fs*=.45;P.vx*=.45;P.vz*=.45;thud(.6);
+    if(d<(foot?1.15:2.5)&&Math.abs(q.y-P.y)<1.6&&!q.cool&&!GO.grace&&!q.stun){GO.hits++;GO.grace=foot?(GO.l.k==='brawl'?2.6:1.8):2.4;q.cool=foot?2.6:3.4;q.stun=foot?1.4:2;q.v*=.3;P.fs*=.45;P.vx*=.45;P.vz*=.45;thud(.6);
       if(GO.hits>=GO.max){GO.minD=minD;goonPose(dt);storyFail(g.fail||(g.cop?'The police caught you':'They got you'));return}
       toast((g.cop?'Caught! ':foot?'Grabbed! ':'Rammed! ')+GO.hits+' of '+GO.max+' · shake them off')}}
   GO.minD=minD;goonPose(dt)}
@@ -7759,7 +8038,8 @@ function buildSeasons(){
       caught:[['Maya Didi','Firki ko pakda, ab mujhe? Ek hi ghar se do-do?'],['Raju','Family package hai, Didi. Crime Branch ki taraf se.'],['Maya Didi','Agle saal Uttarayan phir aayegi, khabri.'],['Raju','Aur khabri number one bhi yahin milega. Chhat pe.']]},
     T0('insp','Report to Inspector Vikram at Crime Branch',[['Inspector Vikram','Manek Chowk ka ek tola sona nahi gaya. Maya Didi andar. Shehar ne patang udayi, aur kisi ko pata bhi nahi chala.'],
       ['ACP Anand','Crime Branch ki taraf se das lakh ka inaam. Aur ye: wardi nahi, par tumhara apna ID card.'],['Constable Popat','Sir, ab toh jalebi?'],['Inspector Vikram','Aaj undhiyu aur jalebi, dono. Meri taraf se.'],['Raju','Kai po che, sahab!'],['Constable Popat','Lapet!']])],{end:true,cast:['acp']});
-  buildSeason5(A,Lz,off,T0,CALL,M,marks)}
+  buildSeason5(A,Lz,off,T0,CALL,M,marks);
+  buildSeason6(A,Lz,off,T0,CALL,M,marks)}
 // ===== Season 5 · Teen Dhande (levels 12–14) =====
 // Three rackets, all over the city, none in the old walled city where the first four seasons played:
 //   Level 12 · Mobile Mafia   phones snatched on CG Road, sold in Maninagar, stocked in a house in Narol gam
@@ -7803,6 +8083,134 @@ function cityRoute(a,b){const g=cityRouteGraph(),{X,Z,adj}=g,near=p=>{let best=-
     for(const [v,L] of adj[u]){const nd=du+L;if(nd<(D.has(v)?D.get(v):1e18)){D.set(v,nd);prev.set(v,u);push([nd+Math.hypot(X[v]-X[t],Z[v]-Z[t]),v])}}}
   if(!D.has(t))return null;const out=[];for(let u=t;u!==undefined;u=prev.get(u))out.push({x:X[u],z:Z[u]});out.reverse();if(Math.hypot(out[0].x-a.x,out[0].z-a.z)<40)out.unshift({x:a.x,z:a.z});const e=out[out.length-1];if(Math.hypot(e.x-b.x,e.z-b.z)<40)out.push({x:b.x,z:b.z});return out}   /* never through a block to reach a point off the street */
 
+// ===== Season 6 · Kaali Raat (levels 15–17) =====
+// Inspector Vikram is posted to the new Vatva Police Station, and Raju gets a desk there. Chemical tankers vanish from
+// Vatva GIDC at night and their poison goes into the Vastral lake drain. The gang always seems to know about the raids
+// before they happen: someone inside the thana is talking. Vatva, Vastral, Nikol and Naroda, and a station you walk into.
+function buildSeason6(A,Lz,off,T0,CALL,M,marks){
+  SEAS[6]=['Kaali Raat','કાળી રાત'];
+  Object.assign(LV,{
+    15:{sn:6,name:'Tanker Raaj',guj:'ટેન્કર રાજ',who:'Pintya',crime:'Chemical tankers stolen, poison in Vastral lake',reward:1600000,file:'The tanker driver is in the Vatva lock-up'},
+    16:{sn:6,name:'Gaddar',guj:'ગદ્દાર',who:'Bhura',crime:'Selling police raids to the gang',reward:1800000,file:'The leak in the control room is plugged'},
+    17:{sn:6,fin:1,name:'Raja ki Raat',guj:'રાજાની રાત',who:'Bhairav',crime:'Boss of the Kaali Raat chemical mafia',reward:2500000,file:'Bhairav is behind bars. Vastral lake runs clean'}});
+  Object.assign(SNAME,{insp6:'Inspector Vikram',popat6:'Constable Popat',popat6b:'Constable Popat',pintya:'Pintya',pintyaC:'Pintya',pintya2:'Pintya',bhura:'Bhura',bhuraC:'Bhura',bhura2:'Bhura',bhairav:'Bhairav'});
+  const TI=(who,txt,lines)=>Object.assign(T0(who,txt,lines),{inPerson:true});   // face to face, even with a phone in your pocket
+  // places: inside the thana (exact), and real streets in Vatva, Vastral, Nikol and Naroda
+  const GIDC={x:-5800,z:6100},RAMOL={x:-4600,z:4172},VLAKE={x:-2450,z:2650},VMAIN={x:-4300,z:4000},NTEA={x:-2200,z:-2550},NGIDC={x:-2500,z:-6600},
+    VGAM={x:-7300,z:6900},VGIDC2={x:-5200,z:7500},NFARM={x:-1500,z:-3300},NPAT={x:-3600,z:-4300},GATE=psA(0,24),RAMOL2={x:-4600,z:4172};
+  Object.assign(A,{psGate:psA(0,16),psCabin:psA(9,4.6),psBoard:psA(.5,-6.4),psLock:psA(-8.4,-3.4),psCtrl:psA(-10.4,6.2),psLobby:psA(0,2),
+    gidc:Lz(GIDC.x,GIDC.z),ramol:Lz(RAMOL.x,RAMOL.z),vlake:Lz(VLAKE.x,VLAKE.z),ntea:Lz(NTEA.x,NTEA.z),ngidc:Lz(NGIDC.x,NGIDC.z),vgam:Lz(VGAM.x,VGAM.z,{npc:'bhura2'}),
+    nfarm:Lz(NFARM.x,NFARM.z,{npc:'bhairav'}),ngodown:Lz(NGIDC.x+40,NGIDC.z-30)});
+  A.gidcPh=marks(A.gidc,[[6,-3],[-5,4]]);
+  A.vlakePh=marks(A.vlake,[[5,3],[-6,2]]);
+  A.samples=marks(A.vlake,[[12,-8],[-13,7],[16,10]],['Sample 1: the water smells of thinner','Sample 2: an oily rainbow on top','Sample 3: dead fish in the reeds']);
+  A.clues=marks(A.ngodown,[[8,-5],[-9,6],[5,11],[-6,-10]],['A burnt challan: "VATVA · 2 AM"','A chit: "Control Room 2 · channel 7"','A cheap phone, one number saved: "B"','A cash wrapper from a Vatva bank']);
+  A.nteaPh=marks(A.ntea,[[5,-3],[-4,5]]);
+  A.drums=marks(A.ngidc,[[7,-4],[-6,5],[3,9]]);
+  A.ledger=marks(A.ngidc,[[14,8],[-12,-9]],['The ledger: every tanker, every buyer','Keys to a farmhouse in Nikol']);
+  const nP=(id,a,o)=>{stNpc(id,a,o);if(!NP[id])throw new Error('story person missing: '+id)};
+  const khaki={top:'#b59a6a',bottom:'#b59a6a',shoes:'#2b211b',hair:'#120d09',skin:'#a8714d'},face=f=>PSTN.ry+f;
+  nP('insp6',psA(9,7.75),{g:'man',look:khaki,pal:{9:'#b59a6a',12:'#120d09'},sc:1.05,ry:face(Math.PI)});if(NP.insp6){try{stCap(NP.insp6,'#a88d5c')}catch(e){}copMark(NP.insp6,{rank:3,seed:5,face:'Square'})}
+  nP('popat6',psA(-2.6,-7.2),PEOPLE.npc_trafficcop?{g:'man',kit:'npc_trafficcop',ry:face(.6)}:{g:'man',look:khaki,sc:.95,ry:face(.6)});copMark(NP.popat6,{rank:0,seed:12,face:'Round',skin:'Wheatish',hair:'short01'});
+  nP('popat6b',psA(7.3,5.2),PEOPLE.npc_trafficcop?{g:'man',kit:'npc_trafficcop',ry:face(Math.PI/2)}:{g:'man',look:khaki,sc:.95,ry:face(Math.PI/2)});copMark(NP.popat6b,{rank:0,seed:12,face:'Round',skin:'Wheatish',hair:'short01'});
+  nP('bhura',psA(-11,7.1),{g:'man',look:Object.assign({},khaki,{hair:'#3a3a3a'}),pal:{9:'#3b2a1a',12:'#2a2a2a'},sc:1.02,ry:face(Math.PI)});if(NP.bhura)copMark(NP.bhura,{rank:1,seed:44,face:'Round'});
+  nP('bhuraC',psA(-6.2,-6.6),{g:'man',look:{top:'#e8e2d0',bottom:'#5d5d5d',shoes:'#222',hair:'#3a3a3a'},sc:1.02,ry:face(0)});
+  nP('bhura2',A.vgam,{g:'man',look:Object.assign({},khaki,{hair:'#3a3a3a'}),sc:1.02});
+  const pin={g:'man',look:{top:'#455a64',bottom:'#212121',shoes:'#111',hair:'#0d0b09'},sc:.97};
+  nP('pintya',VLAKE,pin);nP('pintyaC',psA(-10.6,-6.6),Object.assign({},pin,{ry:face(0)}));nP('pintya2',GATE,pin);
+  nP('bhairav',A.nfarm,{g:'man',kit:'npc_man_kurta',look:{top:'#111111',bottom:'#111111'},sc:1.1});
+
+  // ----- Level 15 · Tanker Raaj -----
+  M(15,1,'Nayi Chowki','નવી ચોકી',220000,[
+    CALL([['📞 Inspector Vikram','Raju! Transfer ho gaya. Naya thana: Vatva Police Station, GIDC ke paas. Aur tumhare liye bhi ek desk hai.'],['Raju','Desk? Mere liye? Sahab, main to khabri hoon.'],['📞 Inspector Vikram','Ab khabri nahi, "civilian informer". Kursi bhi hai. Aao, dikhata hoon.']]),
+    {k:'go',a:A.psGate,r:12,txt:'Go to the new Vatva Police Station (east Ahmedabad, by Vatva GIDC)'},
+    {k:'go',a:A.psCabin,r:2.3,txt:"Walk in and find Inspector Vikram's cabin"},
+    TI('insp6','Talk to Inspector Vikram',[['Inspector Vikram','Swagat hai. Naya thana, nayi chowki, purani museebat.'],['Inspector Vikram','Teen hafte mein GIDC se saat chemical tanker gayab. Driver bhi gayab. Aur Vastral talav mein machhliyan mar rahi hain.'],
+      ['Raju','Tanker chori aur talav... ek hi kahani hai?'],['Inspector Vikram','Yahi pata karna hai. Popat briefing room mein board bana raha hai. Jao, dekho.']]),
+    {k:'go',a:A.psBoard,r:2.5,txt:'Go to the briefing room'},
+    TI('popat6','Hear the briefing at the case board',[['Constable Popat','Raju! Dekho mera board. Laal dhaaga, photo, sab. Bilkul film jaisa.'],['Constable Popat','Gang ka naam: Kaali Raat. Sirf raat ko kaam. Boss ka naam koi nahi jaanta, bas "Raja" kehte hain.'],
+      ['Raju','Aur ye tanker kahan jaate hain?'],['Constable Popat','Wahi to sawaal hai. Aaj raat GIDC ke tanker yard pe ek aur uthne wala hai. Khabar pakki hai.'],['Raju','Phir aaj raat main wahan.']]),
+    CALL([['📞 Bullet Bablu','Raju bhai, naya thana! Party? Baad mein. GIDC yard number 3, raat gyarah baje. Ek safed tanker, number plate pe mitti.'],['Raju','Mitti?'],['📞 Bullet Bablu','Jaan boojh ke. Taaki camera na padhe.']])],
+    {cast:['insp6','popat6'],hour:11});
+  M(15,2,'Kaali Raat','કાળી રાત',260000,[
+    {k:'go',a:A.gidc,r:40,hour:22,txt:'Go to the tanker yard in Vatva GIDC'},
+    {k:'stake',a:A.gidc,r:14,hold:24,txt:'Watch the tanker yard',seen:'The yard guard saw you',done:'They are hooking up the tanker. Photograph it!'},
+    {k:'photos',list:A.gidcPh,r:3.4,time:50,late:'The tanker rolled out',goons:{n:2,foot:true,speed:5.2,hits:4},use:'photograph the tanker',txt:'Photograph the tanker and its muddy plate'},
+    CALL([['📞 Constable Popat','Raju! Tanker ring road pe Ramol ki taraf. Aage ek kaali SUV chal rahi hai, pilot car. Uske peeche raho, tanker apne aap mil jayega.'],['Raju','Ramol crossing pe pakadta hoon.']]),
+    {k:'go',a:A.ramol,r:45,pace:11,give:'bike',txt:'Get to the Ramol crossing before the pilot car'},
+    {k:'tail',city:true,veh:'car',from:RAMOL2,to:VLAKE,speed:14,close:14,far:100,txt0:'The black pilot car waits at the crossing',txt:'Tail the pilot car north to Vastral',seen:'The pilot car spotted you',lost:'You lost the pilot car',
+      tell:'There it is. Get a ride and follow it',goTxt:'The pilot car is moving. Keep your distance',waitTxt:'Get a ride, the pilot car is about to move'},
+    {k:'photos',list:A.vlakePh,r:3.4,time:50,late:'The tanker emptied out and left',goons:{n:2,foot:true,speed:5.3,hits:4},use:'photograph the dumping',txt:'Photograph the tanker emptying into the Vastral lake drain'},
+    {k:'items',list:A.samples,time:80,late:'The pump washed the drain out',say:'Sample',txt:'Take three water samples from the lake edge'},
+    {k:'chase',city:true,quick:true,who:'pintya',veh:'bike',give:'bike',from:VLAKE,to:VMAIN,speed:22,far:210,rad:9,hold:6,txt:'The driver is running · stop him',lost:'The driver got away',
+      caught:[['Pintya','Chhodo! Main sirf driver hoon! Tanker chalata hoon, paise milte hain, bas!'],['Raju','Kiske paise?'],['Pintya','Naam nahi pata... Raja. Sab Raja kehte hain. Aur suno, tum log kuch nahi kar paoge. Tumhare thane mein kaan hain.']]},
+    CALL([['Raju','Sahab, driver pakda. Naam Pintya. Kehta hai thane mein kaan hain.'],['📞 Inspector Vikram','Kaan? Hmm. Use lock-up mein daalo. Aur ye baat abhi kisi ko mat batana. Kisi ko bhi.']])],
+    {end:true,cast:['pintya'],hour:22});
+
+  // ----- Level 16 · Gaddar -----
+  M(16,1,'Poochhtaachh','પૂછપરછ',280000,[
+    {k:'go',a:A.psLock,r:2.4,txt:'Go to the lock-up at Vatva Police Station'},
+    TI('pintyaC','Question Pintya through the bars',[['Pintya','Phir aa gaye? Chai bhi nahi milti yahan.'],['Raju','Tanker kahan bikte hain?'],['Pintya','...Naroda GIDC. Godown bayalis. Wahan ek seth sab kharidta hai.'],
+      ['Pintya','Par jao, jao. Kuch nahi milega. Raid se pehle unhe khabar ho jaati hai. Hamesha.']]),
+    {k:'go',a:A.psCabin,r:2.3,txt:"Tell Inspector Vikram in his cabin"},
+    TI('insp6','Plan the raid with Inspector Vikram',[['Inspector Vikram','Naroda, godown 42. Main team bhejta hoon, wireless pe. Tum aage jao, dekho kaun nikalta hai.'],['Raju','Sahab, agar Pintya sach keh raha hai...'],['Inspector Vikram','Tab to aaj pata chal jayega. Jao. Jaldi.']]),
+    {k:'go',a:A.ngodown,r:45,pace:10,give:'bike',txt:'Race to godown 42 in Naroda GIDC before the raid'},
+    {k:'items',list:A.clues,time:110,late:'The fire took the rest',goons:{n:2,foot:true,speed:5,hits:4},say:'Clue',txt:'The godown is empty and burning · grab four clues'},
+    CALL([['Raju','Sahab, godown khaali. Aag lagi hai. Woh jaante the.'],['📞 Inspector Vikram','Raid ki baat sirf wireless pe hui thi. Sirf humara control room.'],['Raju','Aur yahan ek chit mili hai: "Control Room 2, channel 7".'],['📞 Inspector Vikram','...Chup raho. Kisi ko kuch mat bolo.']]),
+    CALL([['📞 Bullet Bablu','Raju bhai, ek baat. Nikol mein ek chai ki kitli hai. Roz shaam ek pulis wala aata hai, Kaali Raat ke aadmi se milta hai. Aaj bhi aayega.'],['Raju','Kaun pulis wala?'],['📞 Bullet Bablu','Wardi mein tha, chehra nahi dekha. Tum dekh lo.']]),
+    {k:'go',a:A.ntea,r:45,hour:18,txt:'Go to the tea stall in Nikol'},
+    {k:'stake',a:A.ntea,r:14,hold:24,txt:'Watch the tea stall',seen:'The gang man saw you',done:'A man in khaki sits down with the gang. Photograph them!'},
+    {k:'photos',list:A.nteaPh,r:3.4,time:40,late:'They split up',use:'photograph the meeting',txt:'Photograph the man in khaki and the gang'},
+    CALL([['Raju','Sahab... photo bhej raha hoon. Dekhiye.'],['📞 Inspector Vikram','...Bhura. Control room ka Bhura. Bees saal ki naukri.'],['Raju','Isliye har raid se pehle unhe pata chal jaata tha.'],['📞 Inspector Vikram','Kal subah thane aao. Use hum pakdenge nahi, abhi nahi. Pehle uska jaal, phir hamara.']])],
+    {cast:['pintyaC','insp6','bhura'],hour:9});
+  M(16,2,'Jaal','જાળ',300000,[
+    {k:'go',a:A.psCabin,r:2.3,txt:"Go to Inspector Vikram's cabin"},
+    TI('insp6','Set the trap with Inspector Vikram',[['Inspector Vikram','Plan simple hai. Tum control room jao, Bhura ko "galti se" batao ki aaj raat do baje Vastral ke godown pe raid hai.'],
+      ['Inspector Vikram','Woh khabar dene jayega. Tum uske peeche. Jahan woh jaye, wahan gang.'],['Raju','Aur agar woh samajh gaya?'],['Inspector Vikram','Tab bhaagega. Aur bhaagne wala apna gunaah khud maan leta hai.']]),
+    {k:'go',a:A.psCtrl,r:2.3,txt:'Go to the control room'},
+    TI('bhura','Let the fake tip slip to Bhura',[['Bhura','Arre Raju! Aaj kya khabar? Chai piyo, baitho.'],['Raju','Bas, thak gaya. Raat do baje Vastral wale godown pe raid hai. Sahab ne mana kiya kisi ko batane ko... aapko to bata sakta hoon na?'],
+      ['Bhura','Haan haan, main to ghar ka aadmi hoon. Accha, main zara... bahar jaa ke aata hoon. Sigarette.']]),
+    {k:'go',a:A.psGate,r:12,txt:'Get outside before Bhura leaves'},
+    {k:'tail',city:true,veh:'bike',from:psA(40,22),to:VGAM,speed:12,close:12,far:95,txt0:"Bhura's bike is parked down the road",txt:'Tail Bhura · he must not see you',seen:'Bhura saw you',lost:'You lost Bhura',
+      tell:'Bhura is on his bike. Get a ride and follow him',goTxt:'Bhura is leaving. Keep your distance',waitTxt:'Get a ride, Bhura is about to leave'},
+    {k:'chase',city:true,quick:true,who:'bhura2',veh:'bike',give:'bike',from:VGAM,to:VGIDC2,speed:24,far:220,rad:9,hold:6,goons:{n:2,speed:24,hits:6,dist:52},txt:'He has seen you! Stop Bhura',lost:'Bhura got away',
+      caught:[['Bhura','Raju... beta. Bees saal. Bees saal mein kya mila? Ek scooter aur ek kamra.'],['Raju','Aur aaj se ek lock-up.'],['Bhura','Tum samajhte ho main akela hoon? Raja ko tum kabhi nahi pakad paoge. Woh tumhe pehle pakdega.']]},
+    CALL([['📞 Inspector Vikram','Bhura pakda gaya? ...Accha kiya. Bura laga, par accha kiya.'],['📞 Inspector Vikram','Ab thana saaf hai. Ab Raja ki baari.']])],
+    {end:true,cast:['insp6','bhura@0-3','bhura2@5'],hour:18});
+
+  // ----- Level 17 · Raja ki Raat -----
+  M(17,1,'Hamla','હુમલો',320000,[
+    CALL([['📞 Constable Popat','RAJU! Thane pe hamla! Das-baarah aadmi, lathi, rod! Lock-up todne aaye hain, Pintya aur Bhura ko chhudane!'],['Raju','Aa raha hoon! Darwaza band karo!'],['📞 Constable Popat','Darwaza unhone hi tod diya hai! JALDI!']]),
+    {k:'go',a:A.psLobby,r:3.5,pace:12,give:'bike',txt:'Get to Vatva Police Station · fast'},
+    {k:'brawl',ko:6,spawn:[psA(-11,1.5),psA(11,1.5),psA(-8.5,1.5),psA(8.5,1.5)],goons:{n:3,foot:true,speed:4,hits:10,hp:2,dist:9,grace:1.5,fail:'They overpowered you'},txt:"Fight off Bhairav's men in the thana",done:'The thana is clear!'},
+    CALL([['📞 Inspector Vikram','Raju! Main raste mein hoon. Thana bacha?'],['Raju','Thana bacha, sahab. Par woh Pintya ko pichhle darwaze se le gaye! Kaali van, gate se nikli!'],['📞 Inspector Vikram','Peeche jao! Woh Ramol ki taraf jayenge!']]),
+    {k:'chase',city:true,quick:true,who:'pintya2',veh:'car',give:'bike',from:GATE,to:RAMOL,speed:27,far:250,rad:11,hold:7,goons:{n:2,speed:25,hits:6,dist:52},txt:'Stop the van with Pintya',lost:'The van got away',
+      caught:[['Pintya','Ruko ruko! Main khud nahi bhaga, woh mujhe utha ke laaye!'],['Raju','Kahan le ja rahe the?'],['Pintya','Naroda. GIDC mein Raja ka asli godown. Wahan sab hai. Ab mujhe bachao, woh mujhe zinda nahi chhodenge.']]},
+    CALL([['📞 Inspector Vikram','Naroda. Kal subah paanch baje. Poori team. Aur is baar wireless band.']])],
+    {cast:['bhuraC','pintyaC@0-2','pintya2@4','popat6'],hour:23});
+  M(17,2,'Naroda','નરોડા',340000,[
+    {k:'go',a:A.psCabin,r:2.3,hour:5,txt:"Dawn briefing in Inspector Vikram's cabin"},
+    TI('insp6','Hear the plan',[['Inspector Vikram','Koi wireless nahi. Koi phone nahi. Teen gaadiyan, teen raaste. Raju aage, akela, bike pe.'],['Constable Popat','Sir, main?'],['Inspector Vikram','Tum thane pe. Lock-up. Aur is baar darwaza band.'],
+      ['Constable Popat','Darwaza naya lag gaya hai sir. Steel ka.'],['Raju','Chalo. Raja ki subah.']]),
+    {k:'go',a:A.ngidc,r:45,give:'bike',txt:"Ride to Raja's godown in Naroda GIDC"},
+    {k:'stake',a:A.ngidc,r:14,hold:26,txt:'Watch the godown gate',seen:'The godown guard saw you',done:'They are loading drums. Photograph them!'},
+    {k:'photos',list:A.drums,r:3.4,time:55,late:'The truck left with the drums',goons:{n:2,foot:true,speed:5.4,hits:4},use:'photograph the drums',txt:'Photograph the stolen chemical drums'},
+    {k:'items',list:A.ledger,time:70,late:'They burned the office',goons:{n:2,foot:true,speed:5.4,hits:4,keep:true},say:'Found',txt:'Grab the ledger and the keys from the office'},
+    {k:'lose',give:'bike',far:140,hold:6,goons:{n:3,speed:25,hits:5},txt:"Raja's bikers are after you · lose them"},
+    CALL([['📞 Bullet Bablu','Raju bhai! Woh chaabi Nikol ke farmhouse ki hai. Raja wahin hai. Aur sun: aaj raat Dubai ki flight hai uski.'],['Raju','Raja ka naam?'],['📞 Bullet Bablu','Bhairav. Bhairav naam hai uska.']])],
+    {cast:['insp6','popat6b@0-1'],hour:5});
+  M(17,3,'Bhairav','ભૈરવ',400000,[
+    {k:'go',a:A.nfarm,r:40,hour:20,txt:'Go to the farmhouse in Nikol'},
+    TI('bhairav','Face Bhairav',[['Bhairav','Aao, Raju. Baitho. Main tumhara intezaar kar raha tha. Pintya, Bhura, godown... achha kaam kiya.'],['Bhairav','Jaante ho ye shehar kaun chalata hai? Na police, na neta. Raat. Aur raat meri hai.'],
+      ['Raju','Raat bhi khatam hoti hai, Bhairav.'],['Bhairav','Haha. Filmi. Accha laga. Par meri flight hai.']]),
+    {k:'chase',city:true,quick:true,who:'bhairav',veh:'car',give:'bike',from:NFARM,to:NPAT,speed:28,far:260,rad:11,hold:8,goons:{n:2,speed:25,hits:6,dist:52},txt:'Bhairav is running for the airport · stop him',lost:'Bhairav got away',
+      caught:[['Bhairav','...Ek khabri. Mujhe ek khabri ne pakda.'],['Raju','Khabri nahi. Civilian informer. Desk bhi hai, kursi bhi.']]},
+    {k:'go',a:A.psCabin,r:2.3,txt:'Bring Bhairav to Vatva Police Station · Inspector Vikram is waiting'},
+    TI('insp6','Close the case with Inspector Vikram',[['Inspector Vikram','Bhairav lock-up mein. Tanker, godown, talav, Bhura, sab ek file mein. Commissioner sahab ka phone aaya tha.'],
+      ['Inspector Vikram','Pachchees lakh ka inaam. Aur ye.'],['Raju','Ye kya hai, sahab?'],['Inspector Vikram','Tumhari kursi ka naam. "Raju · Vatva Police Station". Ab yeh tumhara bhi thana hai.'],
+      ['Constable Popat','Aur sir, jalebi?'],['Inspector Vikram','Popat. ...Haan. Aaj jalebi. Sabke liye.'],['Raju','Kai po che!']])],
+    {end:true,cast:['bhairav@0-2','insp6','popat6b@3','bhuraC'],hour:20});
+}
 function buildSeason5(A,Lz,off,T0,CALL,M,marks){
   SEAS[5]=['Teen Dhande','ત્રણ ધંધા'];LV[11].fin=1;
   Object.assign(LV,{
@@ -8122,7 +8530,7 @@ function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw 
       parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(need)throw e;return null})}
 if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){lpBar(.5+.25*i/Math.max(1,n))}};
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
-else Promise.all([Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json'),fetchJSON('map/narol.json'),fetchJSON('map/sabarmati.json')]),new Promise(r=>loadAssets(r)),new Promise(r=>loadPeople(r))]).then(([[sv,rd,rfd,cd,bt,nr,sb]])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;NAROL=areaMerge(nr);SABAR=areaMerge(sb);$('#status').textContent='Getting things ready…';lpBar(.8);setTimeout(init,40)}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
+else Promise.all([Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json'),fetchJSON('map/narol.json'),fetchJSON('map/sabarmati.json'),...EAST_AREAS.map(n=>fetchJSON('map/'+n+'.json'))]),new Promise(r=>loadAssets(r)),new Promise(r=>loadPeople(r))]).then(([[sv,rd,rfd,cd,bt,nr,sb,...ea]])=>{MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;NAROL=areaMerge(nr);SABAR=areaMerge(sb);EAST_AREAS.forEach((n,i)=>{const a=areaMerge(ea[i]);if(a)EAST[n]=a});$('#status').textContent='Getting things ready…';lpBar(.8);setTimeout(init,40)}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
 </script>
 <div id="swL" hidden role="status"><div class="swRoad"><i id="swI">🚗</i></div><span id="swT"></span></div>
