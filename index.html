@@ -1643,7 +1643,7 @@ function selectCar(i,quiet){const c=GARAGE[i];
     if((G.money||0)<c.price){toast(c.name+' costs '+p+' · earn it with missions or auto fares');return}
     if(!confirm('Buy the '+c.name+' for '+p+'?'))return;
     addMoney(-c.price);CARS_OWN.push(c.id);try{localStorage.setItem(CARKEY,JSON.stringify(CARS_OWN))}catch(e){}toast('You bought the '+c.name)}
-  G.carWant=i;
+  G.carWant=i;try{localStorage.setItem('amd_car_last',c.id)}catch(e){}
   if(!c.file){showCar(i,{obj:models.hatch,wl:wheels.hatch});if(!quiet)toast(c.name);return}
   if(!carCache[c.id]&&!quiet)toast('Loading '+c.name+'…');
   loadCar(i,k=>{if(G.carWant===i){showCar(i,k);if(!quiet)toast(c.name+' · top speed '+Math.round(c.max*3.6)+' km/h')}})}
@@ -4288,7 +4288,7 @@ document.querySelectorAll('#pickMode .chip').forEach(b=>b.onclick=()=>{document.
 document.querySelectorAll('#pickTime .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pickTime .chip').forEach(c=>c.classList.toggle('on',c===b));G.hourT=parseFloat(b.dataset.v)});
 document.querySelectorAll('#pickWho .chip').forEach(b=>b.onclick=()=>pcSet(b.dataset.v,true));
 pcSet(PC.key,true);   // reflect whatever was chosen last time
-let startCar=0;
+let startCar=0;try{const j=GARAGE.findIndex(c=>c.id===localStorage.getItem('amd_car_last'));if(j>0&&carOwned(GARAGE[j]))startCar=j}catch(e){}   // last car you drove (by id, so reordering GARAGE is safe)
 document.querySelectorAll('#pickCar .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pickCar .chip').forEach(c=>c.classList.toggle('on',c===b));startCar=+b.dataset.v;
   startMode='car';document.querySelectorAll('#pickMode .chip').forEach(c=>c.classList.toggle('on',c.dataset.v==='car'));selectCar(startCar,true)});
 $('#go').onclick=start;
