@@ -2923,6 +2923,161 @@ function kitStyle(h,east,glass,seed){if(glass)return 'glass';const r=seed%7;
 const GODOWN_TINT=['#a9b1b6','#9aa6ad','#b8b2a2','#8f9ea8','#c2bcae','#a3a89c'];   /* godowns: cement grey, faded blue, dusty cream */
 function kitTileStyle(b,bs){const t=b.ty,h=b.h;if(t==='G'){if(typeof ENV!=='undefined'&&ENV.styles&&!ENV.styles.godown)ENV.styles.godown={fac:['fac_plain'],side:'fac_plain',gf:['gf_shops','gf_shops_b'],fh:3.6,bw:4.5,gh:4.8,sw:5.5,parapet:.5,ptint:'#8b9299'};return 'godown'}   /* one tall floor of shutters */if(bs.s===2)return 'glass';if(t==='O'||t==='T'||t==='L'||t==='H'||t==='h')return h>18?'office':'shops';
   if(t==='M'||t==='F'||t==='N')return 'shops';if(t==='S'||t==='C')return 'brick';if(bs.s===1)return 'old';if(h>16)return 'flats';return h<=7?(bs.s===3?'old':'house'):'mixed'}
+// ================= FACADE DETAIL (from city.js): balconies, sunshades, ACs, shop boards, roof rooms =================
+// The kit dresses every building with flat walls. Near the camera, a building also gets the things that stick out of a wall
+// in Ahmedabad: a slab edge at every floor, a sunshade (chajja) over the windows, balconies with railings and clothes drying,
+// AC boxes, wooden jharokhas in the old city, fins and crowns on towers, a shop board over the shutters, a stair room on the
+// roof, and here and there a rooftop hoarding or a mobile mast. Each design is one InstancedMesh, refilled with the buildings
+// within FD.R of the camera (like the trees). A design's parts are in floors: a vertex shader stacks each part on the
+// building's own floor (its ground-floor height, floor height and floor count come with the instance) and drops the parts
+// of floors the building does not have, so one design fits a 3-floor shop and a 14-floor block. Visual only: no colliders.
+const FD={on:false,grid:new Map(),cell:120,R:IS_PHONE?160:240,last:{x:1e9,z:1e9},t:0,kits:{},sets:{},list:[],n:0,signs:null,ex:null,mats:null};
+const FD_SHOPS=[['JAY AMBE HARDWARE','#c0392b'],['શ્રી ગણેશ સ્વીટ્સ','#e67e22'],['PATEL TEXTILES','#1f6fb5'],['NEW MOBILE ZONE','#16a085'],['RAJ MEDICAL','#27ae60'],['ગણેશ કિરાણા','#8e44ad'],
+  ['ASHAPURA TAILORS','#d35400'],['ચા ની કીટલી','#b03a2e'],['SAI ELECTRICALS','#2c3e50'],['HARI OM PAN','#117a65'],['DEV FOOTWEAR','#a93226'],['ભાગ્યોદય સાડી','#6c3483'],
+  ['SHIV AUTO PARTS','#1a5276'],['MAHALAXMI JEWELLERS','#b7950b'],['KRISHNA DAIRY','#2874a6'],['UMIYA STEEL','#566573']];
+const FD_ADS=[['#ff7a00','#fff','UTTARAYAN','Kite festival · 14 January'],['#14306b','#fff','NIRUPAM HEIGHTS','2 & 3 BHK · near metro'],['#c2186b','#fff','GARBA NIGHTS','Nine nights of Navratri'],['#ffd23f','#1a1a1a','FAFDA JALEBI','Sunday breakfast, done right']];
+// a design: boxes in three groups (0 painted, 1 glass). X, Y, Z = [unit min, metres min, unit max, metres max]: the unit part scales
+// with the building, the metres do not. lvl = the floor a part stands on (1 = the first floor above the ground floor; its Y is then
+// metres above that floor), or -1 (Y is a fraction of the height plus metres). minW: the part is left out on a building narrower than that.
+class FDKit{constructor(){this.G=[0,1].map(()=>({p:[],o:[],n:[],c:[],l:[],t:[]}))}
+  box(gi,X,Y,Z,col='#ffffff',tint=0,lvl=-1,minW=0){const G=this.G[gi],c=new T.Color(col),A=[X,Y,Z];
+    for(let ax=0;ax<3;ax++)for(let sd=0;sd<2;sd++){const o1=(ax+1)%3,o2=(ax+2)%3;let q=[[0,0],[1,0],[1,1],[0,1]];if(!sd)q=q.reverse();
+      for(const [a,b] of q){const s=[];s[ax]=sd;s[o1]=a;s[o2]=b;for(let k=0;k<3;k++){G.p.push(s[k]?A[k][2]:A[k][0]);G.o.push(s[k]?A[k][3]:A[k][1])}
+        G.n.push(ax===0?(sd?1:-1):0,ax===1?(sd?1:-1):0,ax===2?(sd?1:-1):0);G.c.push(c.r,c.g,c.b);G.l.push(lvl,minW);G.t.push(tint)}}}
+  geometry(cap){const geo=new T.BufferGeometry(),I=[];let P=[],O=[],N=[],C=[],L=[],Tn=[],base=0;
+    this.G.forEach((G,gi)=>{const nv=G.p.length/3;if(!nv)return;const i0=I.length;for(let q=0;q<nv;q+=4)I.push(base+q,base+q+1,base+q+2,base+q,base+q+2,base+q+3);
+      geo.addGroup(i0,I.length-i0,gi);P=P.concat(G.p);O=O.concat(G.o);N=N.concat(G.n);C=C.concat(G.c);L=L.concat(G.l);Tn=Tn.concat(G.t);base+=nv});
+    geo.setAttribute('position',new T.Float32BufferAttribute(P,3));geo.setAttribute('normal',new T.Float32BufferAttribute(N,3));geo.setAttribute('color',new T.Float32BufferAttribute(C,3));
+    geo.setAttribute('kitOff',new T.Float32BufferAttribute(O,3));geo.setAttribute('kitLvl',new T.Float32BufferAttribute(L,2));geo.setAttribute('kitTint',new T.Float32BufferAttribute(Tn,1));
+    const d=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);d.setUsage(T.DynamicDrawUsage);geo.setAttribute('fdD',d);geo.setIndex(I);return geo}}
+// the shader: parts on floors the building does not have, or wider than it, collapse to a point
+function fdPatch(mat,depth){mat.customProgramCacheKey=()=>'fd'+(depth?'D':'');
+  mat.onBeforeCompile=s=>{let v=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 kitOff;\nattribute vec2 kitLvl;\nattribute float kitTint;\nattribute vec3 fdD;');
+    v=v.replace('#include <begin_vertex>',`vec3 kSc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+vec3 kP=position*kSc+kitOff;if(kitLvl.x>.5)kP.y=fdD.x+(kitLvl.x-1.)*fdD.y+kitOff.y;
+vec3 transformed=kP/kSc;
+if((kitLvl.x>.5&&kitLvl.x>fdD.z+.5)||(kitLvl.y>0.&&kSc.x<kitLvl.y))transformed=vec3(0.);`);
+    if(!depth)v=v.replace('#include <color_vertex>',`#if defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
+vColor=vec3(1.);
+#endif
+#ifdef USE_COLOR
+vColor*=color.xyz;
+#endif
+#ifdef USE_INSTANCING_COLOR
+vColor*=mix(vec3(1.),instanceColor.xyz,kitTint);
+#endif`);
+    s.vertexShader=v};return mat}
+// the designs, from city.js, in floors
+let FDC=99;const FD_LOW=new Set(['sB','sC','aA','aB','oA','oB','tA','tB','tC','gA','gB','gC','gD']);   /* designs that also come in a low-rise variant (name+L: floors 1-4 only), so a 3-floor house does not draw 14 floors of parts */
+function fdKits(){const R0=mulberry(424242),R=(a,b)=>a+R0()*(b-a),ch=p=>R0()<p,pk=a=>a[Math.floor(R0()*a.length)];
+  const SLAB='#f2efe9',RAIL='#2f3336',CLOTH=['#c0392b','#2e86c1','#f1c40f','#ffffff','#8e44ad','#e67e22'],span=(u,w)=>[u,-w/2,u,w/2];
+  const slabs=(k,mx,proj,th)=>{for(let f=1;f<=Math.min(mx,FDC);f++){k.box(0,[-.5,-proj,.5,proj],[0,-th,0,0],[.5,0,.5,proj],SLAB,1,f);k.box(0,[-.5,-proj,.5,proj],[0,-th,0,0],[-.5,-proj,-.5,0],SLAB,1,f);
+    k.box(0,[-.5,-proj,-.5,0],[0,-th,0,0],[-.5,0,.5,0],SLAB,1,f);k.box(0,[.5,0,.5,proj],[0,-th,0,0],[-.5,0,.5,0],SLAB,1,f)}};
+  const shades=(k,mx,yT,proj,back=true)=>{for(let f=1;f<=Math.min(mx,FDC);f++){k.box(0,[-.5,.15,.5,-.15],[0,yT,0,yT+.09],[.5,0,.5,proj],SLAB,1,f);if(back)k.box(0,[-.5,.15,.5,-.15],[0,yT,0,yT+.09],[-.5,-proj,-.5,0],SLAB,1,f)}};
+  const balc=(k,f,X,dep,rail,dir=1,clothes=false,minW=0)=>{const Z=(a,b)=>dir>0?[.5,a,.5,b]:[-.5,-b,-.5,-a],ph=rail==='solid'?1:.5,at=t=>[X[0]+(X[2]-X[0])*t,X[1]+(X[3]-X[1])*t];
+    k.box(0,X,[0,-.16,0,.04],Z(0,dep),SLAB,1,f,minW);k.box(0,X,[0,.04,0,ph],Z(dep-.12,dep),'#f5f2ec',1,f,minW);
+    k.box(0,[X[0],X[1],X[0],X[1]+.12],[0,.04,0,ph],Z(0,dep-.12),'#f5f2ec',1,f,minW);k.box(0,[X[2],X[3]-.12,X[2],X[3]],[0,.04,0,ph],Z(0,dep-.12),'#f5f2ec',1,f,minW);
+    if(rail==='rail')k.box(0,X,[0,.97,0,1.03],Z(dep-.1,dep-.02),RAIL,0,f,minW);   /* the side walls hold it: no balusters (each box is 12 triangles on hundreds of buildings) */
+    if(rail==='glass'){k.box(1,[X[0],X[1]+.1,X[2],X[3]-.1],[0,.5,0,1.05],Z(dep-.08,dep-.05),'#ffffff',0,f,minW);k.box(0,X,[0,1.05,0,1.1],Z(dep-.1,dep-.02),'#c0c6ca',0,f,minW)}
+    if(clothes)for(let i=0;i<2;i++){const [u,m]=at(.2+i*.14);k.box(0,[u,m,u,m+.45],[0,.55,0,1.5],Z(dep-.45,dep-.4),pk(CLOTH),0,f,minW)}};
+  const ac=(k,f,u,dir=1,minW=0)=>{const y=R(1.1,1.9),Z=(a,b)=>dir>0?[.5,a,.5,b]:[-.5,-b,-.5,-a];
+    k.box(0,[u,-.42,u,.42],[0,y,0,y+.56],Z(0,.3),'#e8e7e1',0,f,minW);k.box(0,[u,-.3,u,.08],[0,y+.08,0,y+.48],Z(.3,.32),'#5b5f62',0,f,minW)};
+  const sideAC=(k,f,u,dir)=>{const y=R(1.1,1.9);k.box(0,dir>0?[.5,0,.5,.3]:[-.5,-.3,-.5,0],[0,y,0,y+.56],[u,-.42,u,.42],'#e8e7e1',0,f);k.box(0,dir>0?[.5,.3,.5,.32]:[-.5,-.32,-.5,-.3],[0,y+.08,0,y+.48],[u,-.3,u,.08],'#5b5f62',0,f)};
+  const def=(name,build)=>{for(const L of FD_LOW.has(name)?['L','']:['']){FDC=L?4:99;const k=new FDKit();build(k);FD.kits[name+L]={k}}};
+  // shops: deep slabs and chajjas, ACs hung on the front and back
+  def('sB',k=>{slabs(k,8,.6,.12);shades(k,8,2.6,.5);for(let f=1;f<=Math.min(8,FDC);f++)for(const u of [-.4,-.15,.1,.35]){if(ch(.3))ac(k,f,u,1,6);if(ch(.25))ac(k,f,u,-1,6)}});
+  def('sC',k=>{slabs(k,8,.3,.12);shades(k,8,2.6,.4);for(let f=1;f<=Math.min(8,FDC);f++){balc(k,f,[-.5,.3,.5,-.3],1.2,f%2?'solid':'rail',1,ch(.15));for(const u of [-.3,.3])if(ch(.35))sideAC(k,f,u,ch(.5)?1:-1)}});
+  // flats: front and back balconies, clothes drying, ACs on the side walls
+  def('aA',k=>{slabs(k,14,.3,.12);shades(k,14,2.4,.45);for(let f=1;f<=Math.min(14,FDC);f++){for(const u of [-.25,.25])balc(k,f,span(u,3.2),1.3,'rail',1,ch(.3),8);balc(k,f,span(0,3),1.1,'solid',-1,ch(.2),4);for(const u of [-.3,.2])if(ch(.4))sideAC(k,f,u,ch(.5)?1:-1)}});
+  def('aB',k=>{slabs(k,14,.25,.12);shades(k,14,2.4,.4);for(let f=1;f<=Math.min(14,FDC);f++){for(const u of [-.32,0,.32])balc(k,f,span(u,2.6),1.2,'solid',1,ch(.25),u?10:3.5);for(const u of [-.2,.2])balc(k,f,span(u,2.6),1,'rail',-1,false,8);for(const u of [-.25,.25])if(ch(.35))sideAC(k,f,u,ch(.5)?1:-1)}});
+  // a two- or three-floor house: a slab line, chajjas, one small front balcony
+  def('hA',k=>{slabs(k,3,.25,.12);shades(k,3,2.3,.45);balc(k,1,span(0,2.6),.9,'rail',1,ch(.4),4);for(let f=1;f<=Math.min(3,FDC);f++)if(ch(.5))sideAC(k,f,R(-.3,.3),ch(.5)?1:-1)});
+  // old city: carved wooden jharokha balconies under small roofs
+  const jharo=(k,f,u,w,minW)=>{const X=(m0,m1)=>[u,m0,u,m1],h=w/2,W1='#5a3a22',W2='#3f2816';
+    k.box(0,X(-h,h),[0,-.12,0,.08],[.5,0,.5,.75],W1,0,f,minW);k.box(0,X(-h,h),[0,.08,0,.85],[.5,.66,.5,.75],W2,0,f,minW);
+    for(let i=1;i<=3;i++){const m=-h+.06+i*(w-.12)/4;k.box(0,X(m-.04,m+.04),[0,.85,0,1.9],[.5,.68,.5,.74],W2,0,f,minW)}
+    for(const m of [-h,h-.1])k.box(0,X(m,m+.1),[0,.08,0,1.9],[.5,0,.5,.72],W2,0,f,minW);
+    k.box(0,X(-h-.2,h+.2),[0,1.9,0,2.06],[.5,0,.5,.95],'#6b4226',0,f,minW);k.box(0,X(-h,h),[0,-.42,0,-.12],[.5,0,.5,.3],W2,0,f,minW)};
+  def('oA',k=>{for(let f=1;f<=Math.min(5,FDC);f++){jharo(k,f,0,2.4,4);k.box(0,[-.5,0,.5,0],[0,-.1,0,.04],[.5,0,.5,.22],'#e3dccd',1,f)}});
+  def('oB',k=>{for(let f=1;f<=Math.min(5,FDC);f++){jharo(k,f,f%2?-.22:.22,1.8,7);k.box(0,[-.5,0,.5,0],[0,-.1,0,.04],[.5,0,.5,.22],'#e3dccd',1,f)}});
+  // tall flats: stacked balconies, coloured corner fins, a pergola crown
+  for(const [name,acc,rail] of [['tA','#b8613f','glass'],['tB','#6e757c','rail'],['tC','#c9a46b','solid']])def(name,k=>{const mx=24;slabs(k,mx,.22,.12);if(name==='tC')shades(k,mx,2.4,.45);
+    for(let f=1;f<=Math.min(mx,FDC);f++){for(const u of name==='tB'?[-.33,0,.33]:name==='tA'?[-.3,.3]:[0])balc(k,f,span(u,name==='tC'?5:3.4),1.5,rail,1,ch(.08),8);for(const u of [-.22,.22])balc(k,f,span(u,3),1.2,'solid',-1,ch(.12),9);if(ch(.4))sideAC(k,f,R(-.3,.3),ch(.5)?1:-1)}
+    for(const s of [-1,1])k.box(0,s<0?[-.5,-.4,-.5,1.1]:[.5,-1.1,.5,.4],[0,0,1,1.6],[.5,-1.4,.5,.7],acc,0);
+    for(const [ux,m2] of [[-.5,1.2],[.5,-1.2]])for(const [uz,mz] of [[-.5,1.2],[.5,-1.2]])k.box(0,[ux,m2-.25,ux,m2+.25],[1,0,1,4.2],[uz,mz-.25,uz,mz+.25],acc,0);
+    for(const [X,Z] of [[[-.5,.95,.5,-.95],[-.5,.95,-.5,1.45]],[[-.5,.95,.5,-.95],[.5,-1.45,.5,-.95]],[[-.5,.95,-.5,1.45],[-.5,.95,.5,-.95]],[[.5,-1.45,.5,-.95],[-.5,.95,.5,-.95]]])k.box(0,X,[1,3.7,1,4.3],Z,acc,0)});
+  // glass offices: spandrel bands, aluminium fins, a cladding frame (white, grey, orange or charcoal)
+  for(const [name,frame] of [['gA','#f2f2ef'],['gB','#8c939a'],['gC','#d9772c'],['gD','#2e3236']])def(name,k=>{const c='#26323a';
+    for(let f=1;f<=Math.min(30,FDC);f++){k.box(0,[-.5,-.05,.5,.05],[0,-.45,0,0],[.5,0,.5,.05],c,0,f);k.box(0,[-.5,-.05,.5,.05],[0,-.45,0,0],[-.5,-.05,-.5,0],c,0,f);k.box(0,[-.5,-.05,-.5,0],[0,-.45,0,0],[-.5,0,.5,0],c,0,f);k.box(0,[.5,0,.5,.05],[0,-.45,0,0],[-.5,0,.5,0],c,0,f)}
+    for(let i=1;i<7;i++){const u=-.5+i/7;k.box(0,[u,-.06,u,.06],[0,4.2,1,0],[.5,0,.5,.42],'#cdd3d6',0);k.box(0,[u,-.06,u,.06],[0,4.2,1,0],[-.5,-.42,-.5,0],'#cdd3d6',0)}
+    if(name==='gB')for(const ux of [-.5,.5])for(const uz of [-.5,.5])k.box(0,[ux,-.7,ux,.7],[0,0,1,1.8],[uz,-.7,uz,.7],frame,0);
+    else{k.box(0,[-.5,-.4,-.5,1.1],[0,0,1,2.4],[.5,-.3,.5,1],frame,0);k.box(0,[.5,-1.1,.5,.4],[0,0,1,2.4],[.5,-.3,.5,1],frame,0);k.box(0,[-.5,-.4,.5,.4],[1,-1.8,1,2.4],[.5,-.3,.5,1],frame,0);
+      if(name==='gC')k.box(0,[-.5,-.4,-.5,.4],[0,0,1,2.4],[-.5,0,.5,0],frame,0)}});
+  // concrete offices: tall fins, a crown band and an entrance canopy
+  def('xA',k=>{for(let i=1;i<10;i++){const u=-.5+i/10;k.box(0,[u,-.18,u,.18],[0,4,1,-.3],[.5,0,.5,.75],'#ece7de',1);k.box(0,[u,-.18,u,.18],[0,4,1,-.3],[-.5,-.75,-.5,0],'#ece7de',1)}
+    k.box(0,[-.5,-.3,.5,.3],[0,3.9,0,4.25],[.5,0,.5,1.4],'#3a4248',0)})}
+const FD_PICK={shops:['sB','sC'],mixed:['aA','aB'],flats:['aA','aB'],house:['hA'],old:['oA','oB'],glass:['gA','gB','gC','gD'],office:['xA']};
+function fdInit(){if(FD.on)return true;if(!KIT.on||typeof ENV==='undefined'||!ENV.styles)return false;
+  const capN=n=>n.endsWith('L')?(IS_PHONE?140:420):/^[tgx]/.test(n)?(IS_PHONE?40:140):(IS_PHONE?50:180);fdKits();
+  const paint=fdPatch(new T.MeshStandardMaterial({vertexColors:true,roughness:.72,envMapIntensity:.5}),false),glass=fdPatch(new T.MeshStandardMaterial({vertexColors:true,color:'#a9c6d0',roughness:.06,metalness:.3,transparent:true,opacity:.42,depthWrite:false}),false),
+    depth=fdPatch(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}),true);FD.mats=[paint,glass];
+  for(const n in FD.kits){const K=FD.kits[n];K.cap=capN(n);const m=new T.InstancedMesh(K.k.geometry(K.cap),[paint,glass],K.cap);K.k=null;
+    m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.setColorAt(0,new T.Color(1,1,1));m.count=0;m.frustumCulled=false;m.customDepthMaterial=depth;m.castShadow=false;   /* the slabs' shadows cost as much again; the kit's walls cast the shadow */
+   m.receiveShadow=true;m.layers.set(1);scene.add(m);K.mesh=m}
+  // shop boards over the shutters, and on a few roofs a hoarding: atlases, one picked per board by where it stands
+  const atl=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t};
+  const shopT=atl(1024,2048,g=>{g.fillStyle='#3a3530';g.fillRect(0,0,1024,2048);FD_SHOPS.forEach(([nm,col],i)=>{const y=i*128;g.fillStyle=col;g.fillRect(6,y+8,1012,112);g.fillStyle='rgba(255,255,255,.22)';g.fillRect(6,y+8,1012,6);
+    let fs=76;const fnt=s=>'800 '+s+'px "Noto Sans Gujarati","Nirmala UI",Shruti,"Segoe UI",Arial,sans-serif';g.font=fnt(fs);while(g.measureText(nm).width>930&&fs>34)g.font=fnt(fs-=4);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(nm,512,y+66)})});
+  const adT=atl(1024,512,g=>{g.fillStyle='#2b2b2b';g.fillRect(0,0,1024,512);FD_ADS.forEach(([bg,fg,a,b],k)=>{const x=(k%2)*512,y=(k>>1)*256;g.fillStyle=bg;g.fillRect(x+8,y+8,496,240);g.fillStyle=fg;g.textAlign='center';
+    g.font='900 60px "Segoe UI",Arial,sans-serif';g.fillText(a,x+256,y+118,470);g.font='600 30px "Segoe UI",Arial,sans-serif';g.fillText(b,x+256,y+178,470)})});
+  const uvPick=(mat,key,body)=>{mat.customProgramCacheKey=()=>key;mat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+#ifdef USE_INSTANCING
+{ vec3 ip=instanceMatrix[3].xyz; float h1=fract(sin(dot(ip.xz,vec2(12.9898,78.233)))*43758.5453); float h2=fract(h1*91.7+.13); ${body} }
+#endif`)};return mat};
+  const signM=uvPick(new T.MeshStandardMaterial({map:shopT,emissive:0xffffff,emissiveMap:shopT,emissiveIntensity:0,roughness:.6}),'fdSign','vUv = normal.z > .5 ? vec2(uv.x, (uv.y + floor(h1 * 16.)) / 16.) : vec2(.002, .998);');
+  const adM=uvPick(new T.MeshStandardMaterial({map:adT,emissive:0xffffff,emissiveMap:adT,emissiveIntensity:0,roughness:.6}),'fdAd','vUv = normal.z > .5 ? uv * .5 + vec2(floor(h1 * 2.) * .5, floor(h2 * 2.) * .5) : vec2(.002, .002);');
+  FD.night=[signM,adM];const UB=new T.BoxGeometry(1,1,1),UBf=new T.BoxGeometry(1,1,1).translate(0,.5,0);
+  const vc=parts=>{const g=T.BufferGeometryUtils.mergeBufferGeometries(parts.map(([w,h,d,col,x,y,z])=>{const b=new T.BoxGeometry(w,h,d).toNonIndexed().translate(x,y,z),c=new T.Color(col),n=b.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}b.setAttribute('color',new T.BufferAttribute(a,3));b.deleteAttribute('uv');return b}));return g};
+  const pool=(geo,mat,cap,cast=true,tinted=false)=>{const m=new T.InstancedMesh(geo,mat,cap);m.instanceMatrix.setUsage(T.DynamicDrawUsage);if(tinted)m.setColorAt(0,new T.Color(1,1,1));m.count=0;m.frustumCulled=false;m.castShadow=cast&&!IS_PHONE;m.receiveShadow=true;m.layers.set(1);scene.add(m);return {m,n:0}};
+  const vcm=new T.MeshStandardMaterial({vertexColors:true,roughness:.7});
+  FD.ex={sign:pool(UB,signM,IS_PHONE?220:900,false),ad:pool(UB,adM,IS_PHONE?30:120,true),pole:pool(UBf,new T.MeshStandardMaterial({color:'#6c7075',roughness:.5,metalness:.4}),IS_PHONE?60:240),
+    stair:pool(vc([[1,1,1,'#e7e3db',0,.5,0],[1.15,.06,1.15,'#d9d4ca',0,1.03,0],[.3,.72,.04,'#5a4632',0,.36,.51]]),new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),IS_PHONE?250:1000,true,true),
+    mast:pool(vc([...Array.from({length:8},(_,i)=>[1.3-i*.12,3,1.3-i*.12,i%2?'#f2f2f0':'#d23a2c',0,1.5+i*3,0]),[.18,1.4,1.4,'#e9e9e6',.9,15,0],[.15,1,1,'#e9e9e6',-.8,19,0],[.25,.25,.25,'#ff3020',0,24.2,0]]),vcm,IS_PHONE?20:70)};
+  FD.on=true;return true}
+// one building: x, z (world), w along its own x, d along its own z, ry, h, style (the kit's), col (its paint), hit(x, z) = is that a street?
+const FD_ST={shops:1,mixed:1,flats:1,house:1,old:1,glass:1,office:1};
+function fdAdd(o){if(!FD_ST[o.style]||!(o.h>=4)||o.w<4||o.d<4||typeof ENV==='undefined'||!ENV.styles)return;const st=ENV.styles[o.style];if(!st)return;
+  let gh=st.gf?st.gh:0,fl=Math.max(st.gf?0:1,Math.round((o.h-gh)/st.fh));if(st.gf&&o.h<gh+st.fh*.6){fl=0;gh=o.h}const fh=fl?(o.h-gh)/fl:st.fh;
+  const sd=Math.abs(Math.round(o.x*7.3+o.z*13.1)),P=FD_PICK[o.style],tall=(o.style==='flats'||o.style==='mixed')&&o.h>30,k=tall?['tA','tB','tC'][sd%3]:P[sd%P.length];
+  const e={x:o.x,z:o.z,w:o.w,d:o.d,ry:o.ry||0,h:o.h,k:fl<=4&&FD_LOW.has(k)?k+'L':k,gh,fh,fl,col:new T.Color(o.col||'#ffffff'),hit:o.hit,sd,st:o.style,stair:o.stair!==false,f:undefined};
+  const key=Math.floor(e.x/FD.cell)+','+Math.floor(e.z/FD.cell);let a=FD.grid.get(key);if(!a)FD.grid.set(key,a=[]);a.push(e);FD.n++;FD.dirty=true}
+// which wall faces the street (the board and the balconies go there): the nearest street out from each of the four walls
+function fdFront(e){const c=Math.cos(e.ry),s=Math.sin(e.ry),F=[[s,c,e.d/2,0],[-s,-c,e.d/2,Math.PI],[c,-s,e.w/2,Math.PI/2],[-c,s,e.w/2,-Math.PI/2]];let best=-1,bd=1e9;
+  if(e.hit)for(let i=0;i<4;i++){const [nx,nz,hf]=F[i];for(const dd of [2,4.5,8,12]){if(dd>=bd)break;let on=false;try{on=e.hit(e.x+nx*(hf+dd),e.z+nz*(hf+dd))}catch(_){}if(on){bd=dd;best=i;break}}}
+  const i=best<0?0:best;e.ry2=e.ry+F[i][3];e.w2=i<2?e.w:e.d;e.d2=i<2?e.d:e.w;e.road=best>=0&&bd<=8;
+  const r=(e.sd>>3)%100;e.sign=false;   /* the kit's ground floors (gf_shops) already carry shop signs */
+  e.mast=e.h>14&&e.st!=='glass'&&r<3;e.ad=!e.mast&&e.road&&(e.st==='shops'||e.st==='mixed')&&e.h<30&&e.w2>=10&&r>=94;
+  e.stair=e.stair&&!e.ad&&(e.st==='flats'||e.st==='mixed'||e.st==='house'||e.st==='old'||e.st==='shops')&&e.w2>=7&&e.d2>=7&&e.h<45;e.f=1}
+const _fdo=new T.Object3D();
+function fdPut(P,x,y,z,ry,sx,sy,sz,col){if(P.n>=P.m.instanceMatrix.count)return;_fdo.position.set(x,y,z);_fdo.rotation.set(0,ry,0);_fdo.scale.set(sx,sy,sz);_fdo.updateMatrix();P.m.setMatrixAt(P.n,_fdo.matrix);if(col)P.m.setColorAt(P.n,col);P.n++}
+function fdRefill(cx,cz){const R2=FD.R*FD.R,cr=Math.ceil(FD.R/FD.cell),ci=Math.floor(cx/FD.cell),cj=Math.floor(cz/FD.cell),L={};
+  for(let j=cj-cr;j<=cj+cr;j++)for(let i=ci-cr;i<=ci+cr;i++){const a=FD.grid.get(i+','+j);if(!a)continue;
+    for(const e of a){const d2=(e.x-cx)**2+(e.z-cz)**2;if(d2<R2)(L[e.k]||(L[e.k]=[])).push([d2,e])}}
+  const X=FD.ex;for(const k in X)X[k].n=0;const all=[];
+  for(const n in FD.kits){const K=FD.kits[n],m=K.mesh,l=L[n]||[];if(l.length>K.cap){l.sort((a,b)=>a[0]-b[0]);l.length=K.cap}const D=m.geometry.attributes.fdD;
+    l.forEach(([d2,e],i)=>{if(e.f===undefined)fdFront(e);_fdo.position.set(e.x,0,e.z);_fdo.rotation.set(0,e.ry2,0);_fdo.scale.set(e.w2,e.h,e.d2);_fdo.updateMatrix();m.setMatrixAt(i,_fdo.matrix);m.setColorAt(i,e.col);
+      D.array[i*3]=e.gh;D.array[i*3+1]=e.fh;D.array[i*3+2]=e.fl;all.push([d2,e])});
+    m.count=l.length;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;D.needsUpdate=true}
+  all.sort((a,b)=>a[0]-b[0]);
+  for(const [,e] of all){const c=Math.cos(e.ry2),s=Math.sin(e.ry2),at=(u,v)=>[e.x+u*c+v*s,e.z-u*s+v*c];
+    if(e.sign&&X.sign.n<X.sign.m.instanceMatrix.count){const w=Math.min(e.w2-.6,7.5),p=at(0,e.d2/2+.16);fdPut(X.sign,p[0],e.gh-.62,p[1],e.ry2,w,.92,.2)}
+    if(e.stair&&X.stair.n<X.stair.m.instanceMatrix.count){const p=at(e.w2*.22,-e.d2*.18);fdPut(X.stair,p[0],e.h,p[1],e.ry2,3,2.8,3.6,e.col)}
+    if(e.mast&&X.mast.n<X.mast.m.instanceMatrix.count){const p=at(-e.w2*.2,0),k=.7+(e.sd%5)*.08;fdPut(X.mast,p[0],e.h,p[1],e.ry2+e.sd,1,k,1)}
+    if(e.ad&&X.ad.n<X.ad.m.instanceMatrix.count&&X.pole.n+2<=X.pole.m.instanceMatrix.count){const p=at(0,e.d2/2-2);fdPut(X.ad,p[0],e.h+3.6,p[1],e.ry2,9,4.4,.35);for(const u of [-3,3]){const q=at(u,e.d2/2-2.1);fdPut(X.pole,q[0],e.h,q[1],0,.18,1.4,.18)}}}
+  for(const k in X){const P=X[k];P.m.count=P.n;P.m.instanceMatrix.needsUpdate=true;if(P.m.instanceColor)P.m.instanceColor.needsUpdate=true}}
+function fdFrame(dt){if(!FD.n||!fdInit())return;for(const m of FD.night)m.emissiveIntensity=(G.night||0)*1.1;
+  if((FD.t-=dt)>0)return;FD.t=.25;const cx=camera.position.x,cz=camera.position.z,moved=(cx-FD.last.x)**2+(cz-FD.last.z)**2>=900;   /* new tiles (dirty) refill at most every .75 s */
+  if(!moved&&!(FD.dirty&&(FD.dt=(FD.dt||0)+.25)>=.75))return;FD.dirty=false;FD.dt=0;FD.last.x=cx;FD.last.z=cz;fdRefill(cx,cz)}
 // Street lamps: [{x, y, z, h, ax, az}] (ax, az = the arm, if any) as the kit's lamps, in parent's coordinates. Each arm is cut to the
 // kit lamp's, so the caller's pool of light lands under the kit's lantern.
 function envLamps(L,parent,ox=0,oz=0){if(!KIT.on||!L.length)return false;const by={};
@@ -2966,7 +3121,7 @@ function kitSkyInit(){if(!KIT.on||typeof ENV.atmosphere!=='function')return;let 
 function nextWeather(){const s=KIT.sky;if(!s){toast('Weather needs the environment kit (assets/env)');return}const w=SKYW[(SKYW.indexOf(s.weather)+1)%SKYW.length],W2=ENV.weathers[w];
   s.set({weather:w});try{localStorage.setItem('skyW',w)}catch(e){}$('#skyName').textContent=W2.label;
   toast(W2.label+' · wind '+Math.max(8,W2.wind)+' km/h · air quality 110 '+ENV.aqiLabel(110))}
-function kitFrame(dt){if(!KIT.on)return;ENV.update(dt);
+function kitFrame(dt){if(!KIT.on)return;ENV.update(dt);fdFrame(dt);
   if((KIT.cellT-=dt)<=0){KIT.cellT=.3;const cx=camera.position.x,cz=camera.position.z,R=KIT_BR*Math.min(1.5,(typeof GFX!=='undefined'&&+GFX.view)||1);for(const c of KIT.cells)c.g.visible=Math.hypot(c.x-cx,c.z-cz)<R+c.r}
   const s=KIT.sky;if(!s)return;s.update(dt,camera);const cov=s.uniforms.uCover.value,nt=G.night||0;
   sun.intensity=(G.sunI||0)*s.dim.sun;hemi.intensity=(G.hemiI||0)*(.55+.45*s.dim.sky)+s.flash*1.6;
@@ -4587,7 +4742,8 @@ function buildCityData(){
   for(const [list,glass] of [[BLD,false],[GLS,true]]){const m=inst(box,bldMaterial(glass),list.length,{cast:true});
     list.forEach((b,i)=>{setI(m,i,b.cx,W.CITY_Y,b.cz,b.ry,Math.max(.4,b.w-2*ki),b.h-ki,Math.max(.4,b.d-2*ki));m.setColorAt(i,b.col)});
     // near buildings are the kit's (or else the old kit models): the box is only drawn beyond the detail ring (LOD distances are in world space, so add the riverfront offset)
-    if(kb||(!glass&&cityKit(list)))addLod([m],list.map(b=>({x:b.cx+RFX,z:b.cz+RFZ})),false)}
+    if(kb||(!glass&&cityKit(list)))addLod([m],list.map(b=>({x:b.cx+RFX,z:b.cz+RFZ})),false)
+    if(kb)for(const b of list)fdAdd({x:b.cx+RFX,z:b.cz+RFZ,w:b.w,d:b.d,ry:b.ry,h:b.h,style:kitStyle(b.h,b.cx>0,glass,Math.abs(Math.round(b.cx*7+b.cz*13))),col:glass?null:b.col,stair:!mums.some(q=>q[0]===b.cx&&q[2]===b.cz),hit:(x,z)=>rfRoadHit(x-RFX,z-RFZ,-1,.5)})}   /* facade detail near the camera (fdAdd) */
   const tg=new T.CylinderGeometry(.7,.7,1.5,8).translate(0,.75+.3,0);
   const tm=inst(tg,std('#1c1c1c',.6),tanks.length,{layer:1});tanks.forEach((t,i)=>setI(tm,i,t[0],t[1],t[2],0,1,1,1));
   const mm=inst(box,new T.MeshStandardMaterial({roughness:.9}),mums.length,{cast:true,layer:1});mums.forEach((t,i)=>{setI(mm,i,t[0],t[1],t[2],t[4],3.4,2.8,3.6);mm.setColorAt(i,t[3])});
@@ -5855,7 +6011,7 @@ function cityPrep(){const tiles=CITY.tiles,T2=CITY.T,key=(x,z)=>Math.floor(x/T2)
 // A tile is built a little at a time: the generator pauses whenever this frame's budget (CITY.dl) is spent, and after each
 // finished mesh (so its upload to the GPU gets a frame of its own). cityBuildTile runs one straight through.
 function* cityTileGen(t){const M=cityMats(),g=new T.Group(),rnd=mulberry(t.k.length*7919+Math.round(t.cx*13+t.cz*7)),
-    walls=[[],[],[],[]].map(()=>({p:[],n:[],u:[],c:[]})),roof={p:[],n:[],c:[]},prop={p:[],n:[],c:[]},signs=[],tanks=[],col=new T.Color(),KB=KIT.on?new ENV.Batch('buildings'):null;let nb=0;
+    walls=[[],[],[],[]].map(()=>({p:[],n:[],u:[],c:[]})),roof={p:[],n:[],c:[]},prop={p:[],n:[],c:[]},signs=[],tanks=[],col=new T.Color(),KB=KIT.on?new ENV.Batch('buildings'):null,fdl=[];let nb=0;
   scene.add(g);t.g=g;
   for(const b of t.b){if((++nb&15)===0&&performance.now()>CITY.dl)yield;const P=b.pts,n=P.length,h=b.h,bs=bstyle(b,rnd),tint=col.set(bs.c),W=walls[bs.s];
     if(KB)ENV.dress(KB,P,{height:h,style:kitTileStyle(b,bs),tint:bs.s===2?null:b.ty==='G'?GODOWN_TINT[(Math.abs(Math.round(b.cx*7+b.cz*13)))%GODOWN_TINT.length]:bs.c,tanks:false});else{   // the environment kit dresses the footprint; else the old textured box
@@ -5878,10 +6034,12 @@ function* cityTileGen(t){const M=cityMats(),g=new T.Group(),rnd=mulberry(t.k.len
     const q=P[(bi+1)%n],ry=Math.atan2(-(q[1]-P[bi][1]),q[0]-P[bi][0]),cs=Math.cos(ry),sn=Math.sin(ry);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
     for(const p of P){const dx=p[0]-b.cx,dz=p[1]-b.cz,u=dx*cs-dz*sn,v=dx*sn+dz*cs;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
     const uc=(u0+u1)/2,vc=(v0+v1)/2;orientedCol(b.cx+uc*cs+vc*sn,b.cz-uc*sn+vc*cs,(u1-u0)*.96,(v1-v0)*.96,ry,h);
+    if(KB&&b.ty!=='G'){let ar=0;for(let i=0;i<n;i++){const a=P[i],q2=P[(i+1)%n];ar+=a[0]*q2[1]-q2[0]*a[1]}if(Math.abs(ar)/2>.86*(u1-u0)*(v1-v0))   /* near-rectangular outlines only: their box is the walls */
+      fdl.push({x:b.cx+uc*cs+vc*sn,z:b.cz-uc*sn+vc*cs,w:u1-u0,d:v1-v0,ry,h,style:kitTileStyle(b,bs),col:bs.s===2?null:bs.c,hit:(x,z)=>!roadClear(x,z,.3)})}
     bprops(b,prop,signs,tanks,rnd,b.cx+uc*cs+vc*sn,b.cz-uc*sn+vc*cs,u1-u0,v1-v0,ry,h)}
   const mesh=(d,mat,uv)=>{if(!d.p.length)return;const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(d.p,3));geo.setAttribute('normal',new T.Float32BufferAttribute(d.n,3));
     if(uv)geo.setAttribute('uv',new T.Float32BufferAttribute(d.u,2));geo.setAttribute('color',new T.Float32BufferAttribute(d.c,3));geo.computeBoundingSphere();const m=new T.Mesh(geo,mat);m.castShadow=!IS_PHONE;m.receiveShadow=true;m.layers.set(1);g.add(m)};
-  if(KB){const G2=KB.build();G2.traverse(m=>{if(m.isMesh){m.layers.set(1);m.castShadow=!IS_PHONE;m.receiveShadow=true}});g.add(G2);yield 'mesh'}
+  if(KB){const G2=KB.build();G2.traverse(m=>{if(m.isMesh){m.layers.set(1);m.castShadow=!IS_PHONE;m.receiveShadow=true}});g.add(G2);for(const o of fdl)fdAdd(o);yield 'mesh'}
   for(let i=0;i<4;i++)if(walls[i].p.length){mesh(walls[i],M.wall[i],true);yield 'mesh'}
   mesh(roof,M.roof,false);yield 'mesh';
   if(prop.p.length){mesh(prop,M.roof,false);yield 'mesh'}
@@ -8817,7 +8975,7 @@ async function init(){
     applyGfx(false);   /* the saved Graphics settings */
     lpBar(1);   /* the heavy graphics work now runs in the background (bgWarm), so Start is ready at once */
     $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(bgWarm,800);   /* built while the home screen waits; Start only resumes it */
-    if(/[?&]debug/.test(location.search))window.SG={NAROL,PSTNS,RAB,endScene,METRO,MCROWD,updateMetro,LW,get JN(){return JN},bmStatic,GRIPS,RIDE_MP,heroMp,get playerObj(){return player},get inScene(){return G.scene},get MAPR(){return MAPR},get RPOLYS(){return RPOLYS},cityPts,CITY_RW,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
+    if(/[?&]debug/.test(location.search))window.SG={NAROL,PSTNS,RAB,endScene,FD,fdRefill,METRO,MCROWD,updateMetro,LW,get JN(){return JN},bmStatic,GRIPS,RIDE_MP,heroMp,get playerObj(){return player},get inScene(){return G.scene},get MAPR(){return MAPR},get RPOLYS(){return RPOLYS},cityPts,CITY_RW,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
       rfBend,reveal,AU,get camera(){return camera},headSpot,headBeam,applyTime,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
