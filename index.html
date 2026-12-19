@@ -145,7 +145,7 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #brief svg{position:absolute;inset:0;width:100%;height:100%}
 #brief .sc{opacity:0;transition:opacity .9s ease}
 #brief[data-s=s3] .s3,#brief[data-s=s4] .s3{opacity:1}
-#brief .ride{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05070a;transition:opacity .9s ease}#brief:not([data-s=v]) .ride{opacity:0;pointer-events:none}
+#brief .ride{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05070a;transition:opacity .9s ease}#brief:not([data-s=v]) .ride{opacity:0;pointer-events:none}#brief.vdone[data-s=s4] .ride{opacity:1}#brief.vdone[data-s=s4] .s3,#brief.vdone[data-s=s4] .rj{opacity:0!important;animation:none}   /* the title card sits over the recorded thana, not the drawn cabin */
 @media(orientation:portrait){#brief .ride{object-fit:contain}}
 body.briefOn #legalNav{display:none}
 #brief .pe,#brief .mT,#brief .ey{transform-box:fill-box;transform-origin:center}
@@ -8909,7 +8909,7 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
   const tick=setInterval(()=>{const now=performance.now();const dt=(now-lt)/1000,d=dt<1?dt:.25;T+=d;lt=now;
     /* the video (recorded in the game) holds the ride to Nikol thana and the talk in its Inspector cabin. The lines start when he is in the cabin (VT) and run on the story clock, so a long freeze cannot skip one; if the video ends first its last frame holds.
        If it cannot play (autoplay refused, no file) or stalls, the drawn cabin (s3) tells the same talk. */
-    if(vm){const w=(now-w0)/1000;if(vErr||(!Tt&&(w>5&&vd.currentTime<.1||w>150))){vm=0;T=16;vd.pause()}else if(Tt)Tt+=d;else if(vd.currentTime>=VT||vEnd)Tt=18+Math.min(.25,Math.max(0,vd.currentTime-VT));if(Tt>=42&&(vEnd||Tt>=44)){vm=0;T=42}}   /* the cabin talk is in the video; after it the title card. If the video cannot play, the drawn cabin plays instead */
+    if(vm){const w=(now-w0)/1000;if(vErr||(!Tt&&(w>5&&vd.currentTime<.1||w>150))){vm=0;T=16;vd.pause()}else if(Tt)Tt+=d;else if(vd.currentTime>=VT||vEnd)Tt=18+Math.min(.25,Math.max(0,vd.currentTime-VT));if(Tt>=42&&(vEnd||Tt>=44)){vm=0;T=42;el.classList.add('vdone')}}   /* the cabin talk is in the video; after it the title card. If the video cannot play, the drawn cabin plays instead */
     const t=vm?Tt:T,ready=!$('#go').disabled&&BG.done&&G.bwarm>=3;   /* ready only when the background warm-up (shaders, traffic, riverfront) is done too, so Skip opens the city at once */
     if(/^Could not/.test($('#status').textContent)){clearInterval(tick);BRIEF_ON=false;el.remove();document.body.classList.remove('briefOn');return}   /* let the home screen show the error and its Reload */
     let s='s1';for(const c of SC)if(t>=c[0])s=c[1];if(vm)s='v';
