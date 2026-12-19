@@ -1639,14 +1639,14 @@ function loadCar(i,cb){const c=GARAGE[i];if(carCache[c.id])return cb(carCache[c.
 const CARKEY='amd_cars_v1';let CARS_OWN=[];try{CARS_OWN=JSON.parse(localStorage.getItem(CARKEY))||[]}catch(e){}
 function carOwned(c){return !c.price||CARS_OWN.includes(c.id)}
 function selectCar(i,quiet){const c=GARAGE[i];
-  if(!carOwned(c)){if(quiet)return;const p='₹'+c.price.toLocaleString('en-IN');
-    if((G.money||0)<c.price){toast(c.name+' costs '+p+' · earn it with missions or auto fares');return}
-    if(!confirm('Buy the '+c.name+' for '+p+'?'))return;
+  if(!carOwned(c)){if(quiet)return false;const p='₹'+c.price.toLocaleString('en-IN');
+    if((G.money||0)<c.price){toast(c.name+' costs '+p+' · earn it with missions or auto fares');return false}
+    if(!confirm('Buy the '+c.name+' for '+p+'?'))return false;
     addMoney(-c.price);CARS_OWN.push(c.id);try{localStorage.setItem(CARKEY,JSON.stringify(CARS_OWN))}catch(e){}toast('You bought the '+c.name)}
   G.carWant=i;try{localStorage.setItem('amd_car_last',c.id)}catch(e){}
-  if(!c.file){showCar(i,{obj:models.hatch,wl:wheels.hatch});if(!quiet)toast(c.name);return}
+  if(!c.file){showCar(i,{obj:models.hatch,wl:wheels.hatch});if(!quiet)toast(c.name);return true}
   if(!carCache[c.id]&&!quiet)toast('Loading '+c.name+'…');
-  loadCar(i,k=>{if(G.carWant===i){showCar(i,k);if(!quiet)toast(c.name+' · top speed '+Math.round(c.max*3.6)+' km/h')}})}
+  loadCar(i,k=>{if(G.carWant===i){showCar(i,k);if(!quiet)toast(c.name+' · top speed '+Math.round(c.max*3.6)+' km/h')}});return true}
 const SHOW=[];let nearShow=null;
 function buildShowroom(){const Z=ZONES.showroom;
   const pm=new T.MeshStandardMaterial({map:tex(pavingCanvas(),[(Z.x1-Z.x0)/8,(Z.z1-Z.z0)/8]),roughness:.7,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-20});
@@ -1677,7 +1677,7 @@ function useShowroom(){if(!nearShow)return;const s=nearShow;setMode('car',true);
 function toggleGarage(force){const gp=$('#garage');const show=force!==undefined?force:gp.hidden;document.body.classList.toggle('garageOpen',!!show);if(isTouch)$('#gClose').textContent='Close';
   if(show){const L=$('#gList');L.innerHTML='';GARAGE.forEach((c,i)=>{const b=document.createElement('button');b.className=(P.mode==='car'&&carIdx===i)?'on':'';
     const n=document.createElement('span');n.textContent=c.name;const sm=document.createElement('small');sm.textContent=Math.round(c.max*3.6)+' km/h'+(carOwned(c)?'':' · ₹'+c.price.toLocaleString('en-IN'));b.append(n,sm);
-    b.onclick=()=>{setMode('car',true);selectCar(i);toggleGarage(false);canvas.focus()};L.append(b)});
+    b.onclick=()=>{if(!selectCar(i))return;setMode('car',true);toggleGarage(false);canvas.focus()}   /* not bought (short of money, or cancelled): stay in the garage instead of dropping into the old car */;L.append(b)});
     const PB=$('#gPaint'),cc=GARAGE[carIdx];PB.innerHTML='';PB.hidden=!(P.mode==='car'&&cc.pal);
     if(!PB.hidden){const l=document.createElement('span');l.textContent='Paint';PB.append(l);
       for(const h of cc.pal){const b=document.createElement('button');b.style.background=h;b.title=b.ariaLabel='Paint '+h;if(PAINT[cc.id]===h)b.className='on';b.onclick=()=>{paintCar(carIdx,h);toggleGarage(true)};PB.append(b)}}}
