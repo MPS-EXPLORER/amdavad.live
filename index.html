@@ -2903,7 +2903,7 @@ const KIT_TREE_H=[8,6.5,12,9.5];      /* metres tall at size 1, like the old tre
 function kitTrees(list,parent,o={}){if(!KIT.on||!list.length)return false;
   const items=list.map(t=>{const kd=Math.min(KIT_TREES.length-1,t[4]||0),ks=KIT_TREES[kd],hs=Math.abs(Math.sin(t[0]*12.9898+t[2]*78.233)*43758.5453),name=ks[Math.floor(hs)%ks.length];
     return {name,x:t[0],y:t[1]||0,z:t[2],ry:hs%6.283,s:(t[3]||1)*KIT_TREE_H[kd]/ENV.info(name).height*Math.min(kd===3?1:9,TREE_VARY[0]+(TREE_VARY[1]-TREE_VARY[0])*((hs*7.31)%1))}});   /* road trees never grow past size 1: bigger crowns hang over the road and the chase camera flickers through the leaves */
-  const S=ENV.scatter(items,{dists:IS_PHONE?[0,45,120]:[0,80,200],far:o.far||(IS_PHONE?520:1400),shadowLevels:1});
+  const S=ENV.scatter(items,{dists:IS_PHONE?[0,45,120]:[0,80,200],far:o.far||(IS_PHONE?800:2600)   /* where the fog hides a tree (97 %+): at the old 520/1400 m trees were still a third visible, so whole trees popped in and out at the edge as you drove */,shadowLevels:1});
   (parent||scene).add(S);return true}
 // Buildings: the kit dresses each footprint (facades floor by floor, shop fronts, parapets). They are melted together per
 // cell (600 m: every cell is a dozen draw calls), and a cell is drawn only near the camera; further out the old boxes stand in, set a little inside, so where both are
