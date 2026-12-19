@@ -3548,10 +3548,10 @@ function buildPlayer(){
   if(hasClipFile('Motorbike_Ride')){const hb=heroVehicle(models.bike,'Motorbike',.3);if(hb)wheels.bike=hb.W2}
   models.human=makeHuman({shirt:'#d9d2c4',pants:'#26365e'});body.add(models.human.root);actInit(models.human);
   body.traverse(o=>{if(o.isMesh)o.castShadow=true});
-  headSpot=new T.SpotLight(0xffe8c0,0,55,.34,.6,1.2);headSpot.position.set(0,.7,1.8);headSpot.target.position.set(0,-.3,16);   /* low beam: from the bumper, narrower, aimed down the road */player.add(headSpot,headSpot.target);RFLIGHTS.push(headSpot,headSpot.target);
+  headSpot=new T.SpotLight(0xffe8c0,0,55,.62,.7,1.2);headSpot.position.set(0,.7,1.8);headSpot.target.position.set(0,-.3,16);   /* low beam: from the bumper, narrower, aimed down the road */player.add(headSpot,headSpot.target);RFLIGHTS.push(headSpot,headSpot.target);
   /* the lit patch of road ahead, drawn on the ground in front of the vehicle: dark asphalt shows little of a spot light, this always shows */
   headBeam=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:C('#ffe2a8'),transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-12}));
-  headBeam.scale.set(6.5,1,17);headBeam.position.set(0,.09,10.5);headBeam.renderOrder=3;player.add(headBeam);
+  headBeam.scale.set(11,1,17);headBeam.position.set(0,.09,10.5);headBeam.renderOrder=3;player.add(headBeam);
   scene.add(player);
 
 }
@@ -4746,7 +4746,7 @@ function buildFloods(){
   for(const l of LAMPS){const x=l.x+(l.ax||0),y=(l.y===undefined?0:l.y)+(l.h||8)-.05,z=l.z+(l.az||0);lp.push(x,y,z);SRC.push(x,y,z)}
   for(const f of F){const x=f.x+f.ax,y=Y+f.h-.15,z=f.z+f.az;fh.push(x,y,z);SRC.push(x,y,z)}
   const hl=halo(lp,IS_PHONE?5:4.2),hf=halo(fh,14);
-  const NLN=IS_PHONE?0:4,lights=[];for(let i=0;i<NLN;i++){const L=new T.PointLight(0xffc88a,0,34,1.5);L.position.set(0,-50,0);scene.add(L);lights.push(L);RFLIGHTS.push(L)}
+  const NLN=0,lights=[];   /* off: 4 lights jumping to the nearest lamps made a lamp flare up as you drove past; the glow pools still show every lamp */for(let i=0;i<NLN;i++){const L=new T.PointLight(0xffc88a,0,34,1.5);L.position.set(0,-50,0);scene.add(L);lights.push(L);RFLIGHTS.push(L)}
   let n2=0,t=0;
   rfLightsToggle=on=>{for(const L of lights)L.visible=on};
   FLD={n:nF,F,
@@ -5848,7 +5848,8 @@ function cityPrep(){const tiles=CITY.tiles,T2=CITY.T,key=(x,z)=>Math.floor(x/T2)
    for(const t of tiles.values())for(const b of t.b){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of b.pts){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<z0)z0=q[1];if(q[1]>z1)z1=q[1]}b.bb=[x0,x1,z0,z1];
      for(let gx=Math.floor(x0/GC);gx<=Math.floor(x1/GC);gx++)for(let gz=Math.floor(z0/GC);gz<=Math.floor(z1/GC);gz++){const k=(gx+40000)*80000+gz+40000,a=grid.get(k);if(a)a.push(b);else grid.set(k,[b])}}
    const inP=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],q=P[j];if((a[1]>z)!==(q[1]>z)&&x<(q[0]-a[0])*(z-a[1])/(q[1]-a[1])+a[0])c=!c}return c};
-   for(const t of tiles.values())for(const r of t.r){const P=r.pts;for(let k=1;k<P.length;k++){const a=P[k-1],q=P[k],n=Math.max(1,Math.ceil(Math.hypot(q[0]-a[0],q[1]-a[1])/1.5));
+   /* the region and village roads too (same frame, width in r[0]), not the flyovers: the drivable main roads were left out before */const RR=[...[...tiles.values()].flatMap(t=>t.r),...[...MAPV.roads,...(MAPR?MAPR.roads:[])].filter(r=>!(ROADLV&&ROADLV.get(r)>0)).map(r=>{const p=[];for(let k=2;k<r.length-1;k+=2)p.push([r[k],r[k+1]]);return {pts:p,w:r[0]}})];
+   for(const r of RR){const P=r.pts;for(let k=1;k<P.length;k++){const a=P[k-1],q=P[k],n=Math.max(1,Math.ceil(Math.hypot(q[0]-a[0],q[1]-a[1])/1.5));
      for(let j=0;j<=n;j++){/* centre line and both edges of the carriageway (less 0.8 m: the two surveys disagree a little) */
        const L=Math.hypot(q[0]-a[0],q[1]-a[1])||1,e=Math.max(0,(r.w||CITY_RW[r.c])/2-.8);for(const o of [-e,0,e]){const x=a[0]+(q[0]-a[0])*j/n-(q[1]-a[1])/L*o,z=a[1]+(q[1]-a[1])*j/n+(q[0]-a[0])/L*o,ar=grid.get(gk(x,z));if(ar)for(const b of ar){const bb=b.bb;if(!b.onRoad&&x>bb[0]&&x<bb[1]&&z>bb[2]&&z<bb[3]&&inP(b.pts,x,z)){b.onRoad=true;cut++}}}}}}
    /* two outlines of one house (the surveys overlap): where a centre lies inside another, the smaller goes */
