@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="hi" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #07080a; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .shot { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      /* the phone: a 9:16 screen inside a dark bezel */
+      #phone-bg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: radial-gradient(ellipse 80% 55% at 50% 62%, #3a2408 0%, #120c05 45%, #07080a 100%); }
+      .screen { position: absolute; left: 255px; top: 560px; width: 570px; height: 1013px; object-fit: cover; border-radius: 46px; }
+      #bezel { position: absolute; left: 233px; top: 538px; width: 614px; height: 1057px; border: 22px solid #15171c; border-radius: 68px; box-shadow: 0 0 0 3px #2c2f36, 0 40px 120px rgba(0,0,0,.6); }
+      #notch { position: absolute; left: 470px; top: 578px; width: 140px; height: 34px; background: #15171c; border-radius: 20px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="76.4" data-width="1080" data-height="1920">
+      <!-- Game footage, one shot per line of the voiceover -->
+      <video id="shot-lone" class="clip shot" src="assets/footage/lone.mp4" muted playsinline data-start="0" data-duration="3.92" data-track-index="0" style="z-index: 1"></video>
+      <video id="shot-crane" class="clip shot" src="assets/footage/crane.mp4" muted playsinline data-start="3.92" data-duration="3.04" data-track-index="0" style="z-index: 2"></video>
+      <video id="shot-flower" class="clip shot" src="assets/footage/flower.mp4" muted playsinline data-start="6.96" data-duration="3.65" data-track-index="0" style="z-index: 3"></video>
+      <video id="shot-city" class="clip shot" src="assets/footage/city.mp4" muted playsinline data-start="10.61" data-duration="4.51" data-track-index="0" style="z-index: 4"></video>
+      <video id="shot-sign" class="clip shot" src="assets/footage/sign.mp4" muted playsinline data-start="15.12" data-duration="2.7" data-track-index="0" style="z-index: 5"></video>
+      <video id="shot-atal" class="clip shot" src="assets/footage/atal.mp4" muted playsinline data-start="17.82" data-duration="3.1" data-track-index="0" style="z-index: 6"></video>
+      <video id="shot-kank" class="clip shot" src="assets/footage/kank.mp4" muted playsinline data-start="20.92" data-duration="3.57" data-track-index="0" style="z-index: 7"></video>
+      <video id="shot-lane" class="clip shot" src="assets/footage/lane.mp4" muted playsinline data-start="24.49" data-duration="3.36" data-track-index="0" style="z-index: 8"></video>
+      <video id="shot-shops" class="clip shot" src="assets/footage/shops.mp4" muted playsinline data-start="27.85" data-duration="2.36" data-track-index="0" style="z-index: 9"></video>
+      <video id="shot-shops2" class="clip shot" src="assets/footage/shops2.mp4" muted playsinline data-start="30.21" data-duration="1.24" data-track-index="0" style="z-index: 10"></video>
+      <video id="shot-tower" class="clip shot" src="assets/footage/tower.mp4" muted playsinline data-start="31.45" data-duration="1.48" data-track-index="0" style="z-index: 11"></video>
+      <video id="shot-shops3" class="clip shot" src="assets/footage/shops3.mp4" muted playsinline data-start="32.93" data-duration="2.42" data-track-index="0" style="z-index: 12"></video>
+      <video id="shot-shopfront" class="clip shot" src="assets/footage/shopfront.mp4" muted playsinline data-start="35.35" data-duration="5.61" data-track-index="0" style="z-index: 13"></video>
+      <video id="shot-v-night" class="clip shot" src="assets/footage/v_night.mp4" muted playsinline data-start="40.96" data-duration="2.4" data-track-index="0" style="z-index: 14"></video>
+      <video id="shot-orbit" class="clip shot" src="assets/footage/orbit.mp4" muted playsinline data-start="54.13" data-duration="5.54" data-track-index="0" style="z-index: 15"></video>
+      <video id="shot-ataln" class="clip shot" src="assets/footage/atalN.mp4" muted playsinline data-start="59.67" data-duration="3.23" data-track-index="0" style="z-index: 16"></video>
+      <video id="shot-kankn" class="clip shot" src="assets/footage/kankN.mp4" muted playsinline data-start="62.9" data-duration="3.73" data-track-index="0" style="z-index: 17"></video>
+      <video id="shot-signn" class="clip shot" src="assets/footage/signN.mp4" muted playsinline data-start="66.63" data-duration="4.26" data-track-index="0" style="z-index: 18"></video>
+      <video id="shot-finale" class="clip shot" src="assets/footage/finale.mp4" muted playsinline data-start="70.89" data-duration="5.51" data-track-index="0" style="z-index: 19"></video>
+
+      <!-- 43.36–54.13 s: the reel on a phone (play, record, upload, tag, the views roll up) -->
+      <div id="phone-bg" class="clip" data-start="43.36" data-duration="10.77" data-track-index="2" style="z-index: 30"></div>
+      <video id="ph-chase" class="clip screen" src="assets/footage/v_chase.mp4" muted playsinline data-start="43.36" data-duration="2.67" data-track-index="3" style="z-index: 31"></video>
+      <video id="ph-fight" class="clip screen" src="assets/footage/v_fight.mp4" muted playsinline data-start="46.03" data-duration="3.5" data-track-index="3" style="z-index: 32"></video>
+      <video id="ph-end" class="clip screen" src="assets/footage/v_end.mp4" muted playsinline data-start="49.53" data-duration="4.6" data-track-index="3" style="z-index: 33"></video>
+      <div id="bezel" class="clip" data-start="43.36" data-duration="10.77" data-track-index="4" style="z-index: 40"></div>
+      <div id="notch" class="clip" data-start="43.36" data-duration="10.77" data-track-index="5" style="z-index: 41"></div>
+
+      <!-- Voiceover: every cut and line sits on its pauses -->
+      <audio id="vo" src="assets/vo.mp3" data-start="0" data-duration="75.572" data-track-index="1"></audio>
+
+      <!-- On-screen lines and phone UI -->
+      <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="76.4"
+        data-track-index="6" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 60"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

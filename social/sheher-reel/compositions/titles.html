@@ -1,0 +1,275 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage Grotesque"; src: url("assets/fonts/BricolageGrotesque.ttf"); font-weight: 200 800; }
+    #root { position: absolute; inset: 0; font-family: "Bricolage Grotesque", sans-serif; color: #f6efe3; }
+    .grp { position: absolute; left: 124px; width: 800px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+    .grp.top { top: 330px; }
+    .grp.bot { bottom: 640px; }
+    .grp.mid { top: 610px; }
+    .grp.end { top: 470px; }
+    .grp.ph { top: 296px; gap: 8px; }
+    .grp.low { top: auto; bottom: 300px; }
+    .ui { position: absolute; font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; color: #f6efe3; }
+    #rec { left: 290px; top: 640px; font-size: 30px; letter-spacing: .06em; background: rgba(7,8,10,.72); border-radius: 14px; padding: 6px 16px; }
+    #rec b { color: #ff3b30; }
+    #up { left: 285px; top: 1110px; width: 510px; background: rgba(7,8,10,.82); border-radius: 22px; padding: 22px 26px; }
+    #up .lab { font-size: 30px; margin-bottom: 14px; }
+    #up .bar { height: 14px; background: #33363d; border-radius: 7px; overflow: hidden; }
+    #up .fill { height: 100%; width: 100%; background: #ff9f1c; transform-origin: 0 50%; }
+    #upok { left: 285px; top: 1110px; width: 510px; background: #ff9f1c; color: #0b0d11; border-radius: 22px; padding: 22px 26px; font-size: 40px; }
+    #tag { left: 290px; top: 960px; font-size: 92px; background: #ff9f1c; color: #0b0d11; border-radius: 26px; padding: 6px 30px 14px; transform: rotate(-6deg); box-shadow: 0 18px 50px rgba(0,0,0,.5); white-space: nowrap; }
+    #views { left: 285px; top: 1180px; width: 510px; background: rgba(7,8,10,.85); border-radius: 26px; padding: 22px 30px 26px; text-align: left; }
+    #views .lab { font-size: 30px; letter-spacing: .16em; color: #ff9f1c; }
+    #views .num { font-size: 104px; line-height: 1.05; letter-spacing: -.02em; }
+    #slot { left: 170px; top: 760px; width: 740px; height: 560px; border: 8px dashed #ff9f1c; border-radius: 30px; }
+    #slotlab { left: 210px; top: 720px; font-size: 42px; background: #ff9f1c; color: #0b0d11; border-radius: 14px; padding: 4px 18px 8px; white-space: nowrap; }
+    #card { left: 124px; bottom: 300px; }
+
+    .plate { display: inline-block; background: #07080a; color: #f6efe3; border-radius: 20px; padding: 0.12em 0.42em 0.2em; font-weight: 800; line-height: 1.2; white-space: nowrap; letter-spacing: -0.01em; }
+    .plate.saf { background: #ff9f1c; color: #0b0d11; }
+    .bare { font-weight: 800; line-height: 1.05; white-space: nowrap; letter-spacing: -0.02em; }
+    .chip { font-family: "IBM Plex Mono", monospace; font-weight: 600; letter-spacing: 0.16em; color: #ff9f1c; background: #07080a; border-radius: 12px; padding: 0.28em 0.6em; white-space: nowrap; }
+    .slot { position: relative; width: 800px; }
+    .cap { position: absolute; left: 0; top: 0; }
+  </style>
+
+  <div id="root" data-composition-id="titles" data-width="1080" data-height="1920">
+    <!-- 0–3.92 s -->
+    <div id="g-sach" class="clip grp top" data-start="0" data-duration="3.92" data-track-index="0">
+      <div id="t-sach-1" class="chip" style="font-size: 40px">SACH KAHUN TO...</div>
+      <div id="t-sach-2" class="plate" style="font-size: 70px">Ye game humne</div>
+      <div id="t-sach-3" class="plate saf" style="font-size: 78px">akele shuru kiya tha</div>
+    </div>
+    <!-- 3.92–6.96 s -->
+    <div id="g-par" class="clip grp top" data-start="3.92" data-duration="3.04" data-track-index="1">
+      <div id="t-par-1" class="plate" style="font-size: 76px">Par Amdavad</div>
+      <div id="t-par-2" class="plate saf" style="font-size: 84px">akele banane ki</div>
+      <div id="t-par-3" class="plate" style="font-size: 70px">cheez hi nahi hai!</div>
+    </div>
+    <!-- 6.96–10.61 s -->
+    <div id="g-apna" class="clip grp top" data-start="6.96" data-duration="3.65" data-track-index="0">
+      <div id="t-apna-1" class="plate" style="font-size: 70px">Aapne ise itna</div>
+      <div id="t-apna-2" class="plate saf" style="font-size: 150px">apnaya!</div>
+    </div>
+    <!-- 10.61–15.12 s -->
+    <div id="g-poora" class="clip grp top" data-start="10.61" data-duration="4.51" data-track-index="1">
+      <div id="t-poora-1" class="plate" style="font-size: 50px">Shehar ko game mein laana hai?</div>
+      <div id="t-poora-2" class="plate saf" style="font-size: 96px">Poore shehar ko</div>
+      <div id="t-poora-3" class="plate" style="font-size: 70px">saath lena padega</div>
+    </div>
+    <!-- 15.12–17.82 s -->
+    <div id="g-awaz" class="clip grp top" data-start="15.12" data-duration="2.7" data-track-index="0">
+      <div id="t-awaz-1" class="chip" style="font-size: 40px">TOH AAJ HUM</div>
+      <div id="t-awaz-2" class="plate saf" style="font-size: 110px">Awaaz laga</div>
+      <div id="t-awaz-3" class="plate saf" style="font-size: 110px">rahe hain!</div>
+    </div>
+    <!-- 17.82–20.92 s -->
+    <div id="g-creat" class="clip grp top" data-start="17.82" data-duration="3.1" data-track-index="1">
+      <div id="t-creat-1" class="chip" style="font-size: 40px">SABSE PEHLE</div>
+      <div id="t-creat-2" class="plate" style="font-size: 76px">Amdavad ke</div>
+      <div id="t-creat-3" class="plate saf" style="font-size: 150px">Creators!</div>
+    </div>
+    <!-- 20.92–24.49 s -->
+    <div id="g-har" class="clip grp top" data-start="20.92" data-duration="3.57" data-track-index="0">
+      <div id="t-har-1" class="plate" style="font-size: 66px">Har tarah ke creators</div>
+      <div id="t-har-2" class="plate saf" style="font-size: 92px">jo Amdavad ko</div>
+      <div id="t-har-3" class="plate saf" style="font-size: 92px">banate hain</div>
+    </div>
+    <!-- 24.49–27.85 s -->
+    <div id="g-gali" class="clip grp top" data-start="24.49" data-duration="3.36" data-track-index="1">
+      <div id="t-gali-1" class="plate" style="font-size: 70px">Aaiye,</div>
+      <div id="t-gali-2" class="plate saf" style="font-size: 110px">galiyon mein</div>
+      <div id="t-gali-3" class="plate" style="font-size: 70px">saath chalte hain</div>
+    </div>
+    <!-- 27.85–30.21 s -->
+    <div id="g-karo" class="clip grp top" data-start="27.85" data-duration="2.36" data-track-index="0">
+      <div id="t-karo-1" class="chip" style="font-size: 40px">PHIR</div>
+      <div id="t-karo-2" class="plate" style="font-size: 70px">Amdavad ke</div>
+      <div id="t-karo-3" class="plate saf" style="font-size: 92px">har karobaar ko!</div>
+    </div>
+    <!-- 30.21–32.93 s -->
+    <div id="g-chai" class="clip grp top" data-start="30.21" data-duration="2.72" data-track-index="1">
+      <div id="t-chai-1" class="plate saf" style="font-size: 100px">Chai ki kitli</div>
+      <div id="t-chai-2" class="plate" style="font-size: 74px">ya bada showroom</div>
+    </div>
+    <!-- 32.93–35.35 s -->
+    <div id="g-dukan" class="clip grp top" data-start="32.93" data-duration="2.42" data-track-index="0">
+      <div id="t-dukan-1" class="plate saf" style="font-size: 100px">Chhoti dukaan</div>
+      <div id="t-dukan-2" class="plate" style="font-size: 74px">ya naami brand</div>
+    </div>
+    <!-- 35.35–40.96 s -->
+    <div id="g-pehch" class="clip grp top" data-start="35.35" data-duration="5.61" data-track-index="1">
+      <div id="t-pehch-1" class="plate" style="font-size: 62px">Aap sab is shehar ki</div>
+      <div id="t-pehch-2" class="plate saf" style="font-size: 100px">pehchaan ho</div>
+    </div>
+    <!-- 40.96–43.36 s -->
+    <div id="g-ab" class="clip grp top" data-start="40.96" data-duration="2.4" data-track-index="0">
+      <div id="t-ab-1" class="plate" style="font-size: 76px">Aur ab...</div>
+      <div id="t-ab-2" class="plate saf" style="font-size: 120px">har Amdavadi!</div>
+    </div>
+    <!-- 43.36–47.78 s -->
+    <div id="g-steps" class="clip grp ph" data-start="43.36" data-duration="4.42" data-track-index="1">
+      <div id="t-steps-1" class="plate saf" style="font-size: 68px">Game khelo</div>
+      <div id="t-steps-2" class="plate" style="font-size: 58px">Reel banao</div>
+      <div id="t-steps-3" class="plate" style="font-size: 50px">Insta pe upload karo</div>
+    </div>
+    <!-- 47.78–49.84 s -->
+    <div id="g-tagt" class="clip grp ph" data-start="47.78" data-duration="2.06" data-track-index="0">
+      <div id="t-tagt-1" class="plate" style="font-size: 74px">Bas humein</div>
+      <div id="t-tagt-2" class="plate saf" style="font-size: 70px">tag karna mat bhoolna!</div>
+    </div>
+    <!-- 49.84–54.13 s -->
+    <div id="g-baat" class="clip grp ph" data-start="49.84" data-duration="4.29" data-track-index="1">
+      <div id="t-baat-1" class="chip" style="font-size: 40px">AUR EK BAAT...</div>
+      <div id="t-baat-2" class="plate" style="font-size: 70px">Agar aapki reel pe</div>
+      <div id="t-baat-3" class="plate saf" style="font-size: 80px">1 lakh+ views aaye...</div>
+    </div>
+    <!-- 54.13–56.25 s -->
+    <div id="g-daal" class="clip grp top" data-start="54.13" data-duration="2.12" data-track-index="0">
+      <div id="t-daal-1" class="plate" style="font-size: 72px">Toh hum aapko hi</div>
+      <div id="t-daal-2" class="plate saf" style="font-size: 76px">game mein daalenge!</div>
+    </div>
+    <!-- 56.25–59.67 s -->
+    <div id="g-kird" class="clip grp top" data-start="56.25" data-duration="3.42" data-track-index="1">
+      <div id="t-kird-1" class="plate" style="font-size: 76px">Aap banoge</div>
+      <div id="t-kird-2" class="plate saf" style="font-size: 72px">is shehar ke game ka</div>
+      <div id="t-kird-3" class="plate saf" style="font-size: 140px">kirdaar!</div>
+    </div>
+    <!-- 59.67–62.9 s -->
+    <div id="g-log" class="clip grp top" data-start="59.67" data-duration="3.23" data-track-index="0">
+      <div id="t-log-1" class="plate" style="font-size: 76px">Aur jo log,</div>
+      <div id="t-log-2" class="plate saf" style="font-size: 100px">jo creators</div>
+      <div id="t-log-3" class="plate" style="font-size: 52px">is baat ko failana chahte hain</div>
+    </div>
+    <!-- 62.9–66.63 s -->
+    <div id="g-madad" class="clip grp top" data-start="62.9" data-duration="3.73" data-track-index="1">
+      <div id="t-madad-1" class="plate" style="font-size: 70px">aur shehar ko</div>
+      <div id="t-madad-2" class="plate saf" style="font-size: 100px">saath banana</div>
+      <div id="t-madad-3" class="plate" style="font-size: 70px">chahte hain</div>
+    </div>
+    <!-- 66.63–70.89 s -->
+    <div id="g-jud" class="clip grp top" data-start="66.63" data-duration="4.26" data-track-index="0">
+      <div id="t-jud-1" class="plate" style="font-size: 66px">Woh bhi jud sakte hain</div>
+      <div id="t-jud-2" class="chip" style="font-size: 40px">SAMPARK KARO YA</div>
+      <div id="t-jud-3" class="plate saf" style="font-size: 150px">DM karo!</div>
+    </div>
+    <!-- 70.89–76.4 s -->
+    <div id="g-end" class="clip grp end" data-start="70.89" data-duration="5.51" data-track-index="1">
+      <div id="t-end-1" class="chip" style="font-size: 40px">CHALIYE, AMDAVAD</div>
+      <div id="t-end-2" class="plate" style="font-size: 74px">Saath milkar</div>
+      <div id="t-end-3" class="plate" style="font-size: 66px">khel mein utaarte hain</div>
+      <div id="t-end-4" class="plate saf" style="font-size: 108px">amdavad.life</div>
+    </div>
+
+    <!-- 38.23–40.96 s: a frame on the shopfront, "your shop here" -->
+    <div id="slot" class="clip ui" data-start="38.23" data-duration="2.73" data-track-index="2"></div>
+    <div id="slotlab" class="clip ui" data-start="38.23" data-duration="2.73" data-track-index="3">AAPKI DUKAAN · GAME MEIN</div>
+    <!-- 44.44–49.53 s: recording on the phone -->
+    <div id="rec" class="clip ui" data-start="44.44" data-duration="5.09" data-track-index="2"><b>●</b> REC</div>
+    <!-- 45.73–47.78 s: uploading, then done -->
+    <div id="up" class="clip ui" data-start="45.73" data-duration="1.62" data-track-index="3"><div class="lab">Reel upload ho rahi hai...</div><div class="bar"><div id="fill" class="fill"></div></div></div>
+    <div id="upok" class="clip ui" data-start="47.35" data-duration="2.18" data-track-index="3">Uploaded ✓</div>
+    <!-- 47.78–49.84 s: the tag sticker -->
+    <div id="tag" class="clip ui" data-start="47.78" data-duration="2.06" data-track-index="4">@ TAG US</div>
+    <!-- 50.6–54.13 s: the views roll up to 1 lakh -->
+    <div id="views" class="clip ui" data-start="50.60" data-duration="3.53" data-track-index="2"><div class="lab">VIEWS</div><div id="num" class="num">0</div></div>
+    <!-- 57.1–59.67 s: the new character's card -->
+    <div id="card" class="clip grp" data-start="57.10" data-duration="2.57" data-track-index="2" style="bottom: 300px; top: auto">
+      <div id="t-card-1" class="chip" style="font-size: 36px">NAYA KIRDAAR · UNLOCKED</div>
+      <div id="t-card-2" class="plate" style="font-size: 72px">Naam: AAP</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const OPEN = "inset(0% 0% 0% 0% round 20px)";
+    const SHUT = "inset(0% 100% 0% 0% round 20px)";
+    // A plate is printed left to right, landing on its spoken word.
+    const wipe = (id, at) => tl.fromTo(id, { clipPath: SHUT }, { clipPath: OPEN, duration: 0.3, ease: "power3.out" }, at);
+    // A name or number is stamped: it lands slightly large and settles.
+    const stamp = (id, at) => tl.fromTo(id, { opacity: 0, scale: 1.3, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.28, ease: "power4.out" }, at);
+    const rise = (id, at) => tl.fromTo(id, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, at);
+    const settle = (id, at) => tl.fromTo(id, { scale: 1.1, transformOrigin: "0% 0%" }, { scale: 1, duration: 0.6, ease: "expo.out" }, at);
+
+    // Times are film seconds, on the voiceover's pauses.
+    rise("#t-sach-1", 0.20);
+    wipe("#t-sach-2", 1.64);
+    stamp("#t-sach-3", 2.50);
+    wipe("#t-par-1", 3.92);
+    stamp("#t-par-2", 4.85);
+    wipe("#t-par-3", 5.20);
+    wipe("#t-apna-1", 6.96);
+    stamp("#t-apna-2", 8.05);
+    wipe("#t-poora-1", 10.61);
+    stamp("#t-poora-2", 12.97);
+    wipe("#t-poora-3", 13.85);
+    rise("#t-awaz-1", 15.12);
+    stamp("#t-awaz-2", 16.07);
+    stamp("#t-awaz-3", 16.65);
+    rise("#t-creat-1", 17.82);
+    wipe("#t-creat-2", 18.95);
+    stamp("#t-creat-3", 19.55);
+    wipe("#t-har-1", 20.92);
+    stamp("#t-har-2", 22.30);
+    stamp("#t-har-3", 23.00);
+    wipe("#t-gali-1", 24.49);
+    stamp("#t-gali-2", 25.11);
+    wipe("#t-gali-3", 26.20);
+    rise("#t-karo-1", 27.85);
+    wipe("#t-karo-2", 28.10);
+    stamp("#t-karo-3", 28.90);
+    stamp("#t-chai-1", 30.21);
+    wipe("#t-chai-2", 31.45);
+    stamp("#t-dukan-1", 32.93);
+    wipe("#t-dukan-2", 34.00);
+    wipe("#t-pehch-1", 35.35);
+    stamp("#t-pehch-2", 36.49);
+    wipe("#t-ab-1", 40.96);
+    stamp("#t-ab-2", 41.73);
+    stamp("#t-steps-1", 43.36);
+    wipe("#t-steps-2", 44.44);
+    wipe("#t-steps-3", 45.73);
+    wipe("#t-tagt-1", 47.78);
+    stamp("#t-tagt-2", 48.40);
+    rise("#t-baat-1", 49.84);
+    wipe("#t-baat-2", 51.01);
+    stamp("#t-baat-3", 52.40);
+    wipe("#t-daal-1", 54.13);
+    stamp("#t-daal-2", 55.00);
+    wipe("#t-kird-1", 56.25);
+    stamp("#t-kird-2", 57.10);
+    stamp("#t-kird-3", 58.20);
+    wipe("#t-log-1", 59.67);
+    stamp("#t-log-2", 60.71);
+    wipe("#t-log-3", 60.95);
+    wipe("#t-madad-1", 62.90);
+    stamp("#t-madad-2", 63.80);
+    wipe("#t-madad-3", 65.30);
+    wipe("#t-jud-1", 66.63);
+    rise("#t-jud-2", 68.04);
+    stamp("#t-jud-3", 69.43);
+    rise("#t-end-1", 70.89);
+    wipe("#t-end-2", 72.59);
+    wipe("#t-end-3", 73.20);
+    stamp("#t-end-4", 73.95);
+
+    // the shop slot, the phone UI and the counter
+    tl.fromTo("#slot", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.35, ease: "expo.out" }, 38.23);
+    rise("#slotlab", 38.30);
+    rise("#rec", 44.44);
+    tl.fromTo("#rec b", { opacity: 1 }, { opacity: 0.15, duration: 0.4, repeat: 11, yoyo: true, ease: "none" }, 44.5);
+    rise("#up", 45.73);
+    tl.fromTo("#fill", { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: "power1.inOut" }, 45.80);
+    stamp("#upok", 47.35);
+    tl.fromTo("#tag", { opacity: 0, scale: 1.6, rotation: -14 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.35, ease: "back.out(2)" }, 47.80);
+    rise("#views", 50.60);
+    const cnt = { v: 0 }, fmt = n => { n = Math.round(n); const s = String(n); if (s.length <= 3) return s; const last = s.slice(-3), rest = s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ","); return rest + "," + last; };
+    tl.fromTo(cnt, { v: 0 }, { v: 100000, duration: 2.6, ease: "power2.in", onUpdate: () => { document.querySelector("#num").textContent = fmt(cnt.v); } }, 51.30);
+    tl.call(() => { document.querySelector("#num").textContent = "1,00,000+"; }, null, 53.92);
+    tl.fromTo("#num", { scale: 1 }, { scale: 1.12, duration: 0.12, yoyo: true, repeat: 1, transformOrigin: "0% 50%", ease: "power2.out" }, 53.92);
+    rise("#t-card-1", 57.10);
+    stamp("#t-card-2", 57.40);
+
+    window.__timelines["titles"] = tl;
+  </script>
+</template>

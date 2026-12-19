@@ -1,0 +1,1408 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": false,
+    "errorCount": 1,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "missing_local_asset",
+        "severity": "error",
+        "message": "<video> element references local file(s) not found in the project: assets/footage/flower.mp4, assets/footage/city.mp4, assets/footage/sign.mp4, assets/footage/atal.mp4, assets/footage/kank.mp4, assets/footage/tower.mp4, assets/footage/atalN.mp4, assets/footage/kankN.mp4, assets/footage/signN.mp4, assets/footage/finale.mp4. The renderer will silently skip these and produce a video with missing visuals.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/amdavad.live/social/sheher-reel/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add the missing files to the project directory, or update the src attributes to point to existing files. Captured asset filenames are unreliable. Verify against capture/contact-sheets/ and capture/extracted/asset-descriptions.md."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 30 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/amdavad.live/social/sheher-reel/compositions/titles.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      }
+    ],
+    "filesScanned": 2
+  },
+  "runtime": {
+    "ok": false,
+    "errorCount": 33,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/city.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 12.733,
+        "url": "http://127.0.0.1:37967/assets/footage/city.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kank.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 21.222,
+        "url": "http://127.0.0.1:37967/assets/footage/kank.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kankN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 63.667,
+        "url": "http://127.0.0.1:37967/assets/footage/kankN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/finale.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 72.156,
+        "url": "http://127.0.0.1:37967/assets/footage/finale.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/flower.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 7.015,
+        "url": "http://127.0.0.1:37967/assets/footage/flower.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/city.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 10.714,
+        "url": "http://127.0.0.1:37967/assets/footage/city.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/sign.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 15.178,
+        "url": "http://127.0.0.1:37967/assets/footage/sign.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/atal.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 17.856,
+        "url": "http://127.0.0.1:37967/assets/footage/atal.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kank.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 21.045,
+        "url": "http://127.0.0.1:37967/assets/footage/kank.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/tower.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 31.504,
+        "url": "http://127.0.0.1:37967/assets/footage/tower.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/atalN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 59.819,
+        "url": "http://127.0.0.1:37967/assets/footage/atalN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kankN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 63.008,
+        "url": "http://127.0.0.1:37967/assets/footage/kankN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/signN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 66.707,
+        "url": "http://127.0.0.1:37967/assets/footage/signN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/finale.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 70.916,
+        "url": "http://127.0.0.1:37967/assets/footage/finale.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/flower.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 6.829,
+        "timeRange": [
+          6.829,
+          9.817
+        ],
+        "url": "http://127.0.0.1:37967/assets/footage/flower.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/city.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 10.244,
+        "timeRange": [
+          10.244,
+          13.231
+        ],
+        "url": "http://127.0.0.1:37967/assets/footage/city.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/sign.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 13.658,
+        "timeRange": [
+          13.658,
+          16.646
+        ],
+        "url": "http://127.0.0.1:37967/assets/footage/sign.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/atal.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 17.073,
+        "timeRange": [
+          17.073,
+          20.06
+        ],
+        "url": "http://127.0.0.1:37967/assets/footage/atal.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kank.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 20.487,
+        "timeRange": [
+          20.487,
+          23.475
+        ],
+        "url": "http://127.0.0.1:37967/assets/footage/kank.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/tower.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 30.731,
+        "timeRange": [
+          30.731,
+          33.718
+        ],
+        "url": "http://127.0.0.1:37967/assets/footage/tower.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/atalN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 58.047,
+        "timeRange": [
+          58.047,
+          61.035
+        ],
+        "url": "http://127.0.0.1:37967/assets/footage/atalN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kankN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 61.461,
+        "timeRange": [
+          61.461,
+          64.449
+        ],
+        "url": "http://127.0.0.1:37967/assets/footage/kankN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/signN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 64.876,
+        "timeRange": [
+          64.876,
+          67.864
+        ],
+        "url": "http://127.0.0.1:37967/assets/footage/signN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/finale.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 68.291,
+        "timeRange": [
+          68.291,
+          71.278
+        ],
+        "url": "http://127.0.0.1:37967/assets/footage/finale.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/flower.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 6.983,
+        "url": "http://127.0.0.1:37967/assets/footage/flower.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/flower.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 5.732,
+        "url": "http://127.0.0.1:37967/assets/footage/flower.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/atalN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 61.923500000000004,
+        "url": "http://127.0.0.1:37967/assets/footage/atalN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kankN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 62.944,
+        "url": "http://127.0.0.1:37967/assets/footage/kankN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/atalN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 61.95525000000001,
+        "url": "http://127.0.0.1:37967/assets/footage/atalN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kankN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 62.912000000000006,
+        "url": "http://127.0.0.1:37967/assets/footage/kankN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/atalN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 61.971125,
+        "url": "http://127.0.0.1:37967/assets/footage/atalN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/kankN.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 62.904,
+        "url": "http://127.0.0.1:37967/assets/footage/kankN.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/finale.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "76.4",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 74.423,
+        "url": "http://127.0.0.1:37967/assets/footage/finale.mp4"
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 5,
+    "infoCount": 2,
+    "findings": [
+      {
+        "selector": "#t-poora-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 147.52,
+          "y": 336.72,
+          "width": 819.67,
+          "height": 67
+        },
+        "time": 12.733,
+        "rect": {
+          "left": 147.52,
+          "top": 336.72,
+          "right": 967.19,
+          "bottom": 403.72,
+          "width": 819.67,
+          "height": 67
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Shehar ko game mein laana hai?",
+        "message": "<div> \"Shehar ko game mein laana hai?\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 12.733,
+        "lastSeen": 12.733,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          12.733
+        ]
+      },
+      {
+        "selector": "#t-steps-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 159.27,
+          "y": 159.08,
+          "width": 438.62,
+          "height": 101
+        },
+        "time": 46.689,
+        "rect": {
+          "left": 159.27,
+          "top": 159.08,
+          "right": 597.89,
+          "bottom": 260.08,
+          "width": 438.62,
+          "height": 101
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Game khelo",
+        "message": "<div> \"Game khelo\" is outside the safe area: TikTok (top edge), Instagram Reels (top edge), YouTube Shorts (top edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 46.689,
+        "lastSeen": 46.689,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          46.689
+        ]
+      },
+      {
+        "selector": "#up > div:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 311,
+          "y": 1422,
+          "width": 351.58,
+          "height": 36
+        },
+        "time": 46.689,
+        "rect": {
+          "left": 311,
+          "top": 1422,
+          "right": 662.58,
+          "bottom": 1458,
+          "width": 351.58,
+          "height": 36
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "Reel upload ho rahi hai...",
+        "message": "<div> \"Reel upload ho rahi hai...\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 46.689,
+        "lastSeen": 46.689,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          46.689
+        ]
+      },
+      {
+        "selector": "#t-daal-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 161.08,
+          "y": 464.54,
+          "width": 823.27,
+          "height": 106.35
+        },
+        "time": 55.178,
+        "rect": {
+          "left": 161.08,
+          "top": 464.54,
+          "right": 984.35,
+          "bottom": 570.89,
+          "width": 823.27,
+          "height": 106.35
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "game mein daalenge!",
+        "message": "<div> \"game mein daalenge!\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 55.178,
+        "lastSeen": 55.178,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          55.178
+        ]
+      },
+      {
+        "selector": "#t-end-4",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 176.08,
+          "y": 820,
+          "width": 696.26,
+          "height": 148
+        },
+        "time": 76.367,
+        "rect": {
+          "left": 176.08,
+          "top": 820,
+          "right": 872.34,
+          "bottom": 968,
+          "width": 696.26,
+          "height": 148
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "amdavad.life",
+        "message": "<div> \"amdavad.life\" is outside the safe area: TikTok (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 76.367,
+        "lastSeen": 76.367,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          76.367
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 12.733,
+        "selector": "#t-poora-1",
+        "message": "Nowrap text is wider than its container.",
+        "rect": {
+          "left": 124,
+          "top": 330,
+          "right": 990.7,
+          "bottom": 415.09,
+          "width": 866.7,
+          "height": 85.09
+        },
+        "containerSelector": "#g-poora",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 124,
+          "top": 330,
+          "right": 924,
+          "bottom": 699.38,
+          "width": 800,
+          "height": 369.38
+        },
+        "overflow": {
+          "right": 66.7
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 124,
+          "y": 330,
+          "width": 866.7,
+          "height": 85.09
+        },
+        "firstSeen": 12.733,
+        "lastSeen": 12.733,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          12.733
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 55.178,
+        "selector": "#t-daal-2",
+        "message": "Nowrap text is wider than its container.",
+        "rect": {
+          "left": 124,
+          "top": 454.96,
+          "right": 1021.42,
+          "bottom": 589.14,
+          "width": 897.42,
+          "height": 134.18
+        },
+        "containerSelector": "#g-daal",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 124,
+          "top": 330,
+          "right": 924,
+          "bottom": 589.14,
+          "width": 800,
+          "height": 259.14
+        },
+        "overflow": {
+          "right": 97.42
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 124,
+          "y": 454.96,
+          "width": 897.42,
+          "height": 134.18
+        },
+        "firstSeen": 55.178,
+        "lastSeen": 55.178,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          55.178
+        ]
+      }
+    ],
+    "duration": 76.4,
+    "samples": [
+      4.244,
+      12.733,
+      21.222,
+      29.711,
+      38.2,
+      46.689,
+      55.178,
+      63.667,
+      72.156,
+      76.367
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 7,
+    "truncated": false,
+    "faceCheck": {
+      "ran": false,
+      "reason": "could not download opencv.js (fetch failed)"
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      4.244,
+      21.222,
+      38.2,
+      55.178,
+      72.156
+    ],
+    "checked": 7,
+    "passed": 7
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"cheez hi nahi hai!\" (4 words) is on screen 1.23 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "cheez hi nahi hai!",
+        "selector": "#t-par-3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 153.39,
+          "y": 613.55,
+          "width": 195,
+          "height": 84
+        },
+        "time": 5.74,
+        "words": 4,
+        "seconds": 1.227,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 5.357,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.484,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.612,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 5.74,
+            "opacity": 1,
+            "heightPx": 84
+          },
+          {
+            "time": 5.867,
+            "opacity": 1,
+            "heightPx": 84
+          },
+          {
+            "time": 5.995,
+            "opacity": 1,
+            "heightPx": 84
+          },
+          {
+            "time": 6.122,
+            "opacity": 1,
+            "heightPx": 84
+          },
+          {
+            "time": 6.505,
+            "opacity": 1,
+            "heightPx": 84
+          },
+          {
+            "time": 6.632,
+            "opacity": 1,
+            "heightPx": 84
+          },
+          {
+            "time": 6.76,
+            "opacity": 1,
+            "heightPx": 84
+          },
+          {
+            "time": 6.887,
+            "opacity": 1,
+            "heightPx": 84
+          },
+          {
+            "time": 7.015,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.143,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 7.27,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"is baat ko failana chahte hain\" (6 words) is on screen 0.93 s (±0.01 s), under its 1.72 s floor: hold it about 0.5 s + 0.3 s a word (2.30 s here) before it leaves or changes; see references/motion.md.",
+        "text": "is baat ko failana chahte hain",
+        "selector": "#t-log-3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 145.83,
+          "y": 635.72,
+          "width": 129.54999999999998,
+          "height": 62
+        },
+        "time": 61.971,
+        "words": 6,
+        "seconds": 0.933,
+        "floorSeconds": 1.725,
+        "measured": [
+          {
+            "time": 61.605,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 61.732,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 61.86,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 61.987,
+            "opacity": 1,
+            "heightPx": 62
+          },
+          {
+            "time": 62.115,
+            "opacity": 1,
+            "heightPx": 62
+          },
+          {
+            "time": 62.242,
+            "opacity": 1,
+            "heightPx": 62
+          },
+          {
+            "time": 62.37,
+            "opacity": 1,
+            "heightPx": 62
+          },
+          {
+            "time": 62.497,
+            "opacity": 1,
+            "heightPx": 62
+          },
+          {
+            "time": 62.625,
+            "opacity": 1,
+            "heightPx": 62
+          },
+          {
+            "time": 62.753,
+            "opacity": 1,
+            "heightPx": 62
+          },
+          {
+            "time": 62.88,
+            "opacity": 1,
+            "heightPx": 62
+          },
+          {
+            "time": 63.008,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 63.135,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 63.263,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"amdavad.life\" (2 words) is on screen 1.93 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "amdavad.life",
+        "selector": "#t-end-4",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 180.09,
+          "y": 806.63,
+          "width": 749.88,
+          "height": 159.39999999999998
+        },
+        "time": 74.471,
+        "words": 2,
+        "seconds": 1.933,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 74.104,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 74.232,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 74.359,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 74.487,
+            "opacity": 0.74,
+            "heightPx": 159
+          },
+          {
+            "time": 74.614,
+            "opacity": 1,
+            "heightPx": 148
+          },
+          {
+            "time": 74.742,
+            "opacity": 1,
+            "heightPx": 148
+          },
+          {
+            "time": 74.869,
+            "opacity": 1,
+            "heightPx": 148
+          },
+          {
+            "time": 75.89,
+            "opacity": 1,
+            "heightPx": 148
+          },
+          {
+            "time": 76.017,
+            "opacity": 1,
+            "heightPx": 148
+          },
+          {
+            "time": 76.145,
+            "opacity": 1,
+            "heightPx": 148
+          },
+          {
+            "time": 76.272,
+            "opacity": 1,
+            "heightPx": 148
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.1280000000000001,
+    "samples": 599
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}
