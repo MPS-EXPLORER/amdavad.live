@@ -1,0 +1,152 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage Grotesque"; src: url("assets/fonts/BricolageGrotesque.ttf"); font-weight: 200 800; }
+    #root { position: absolute; inset: 0; font-family: "Bricolage Grotesque", sans-serif; color: #f6efe3; }
+    .grp { position: absolute; left: 124px; width: 800px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+    .grp.top { top: 330px; }
+    .grp.bot { bottom: 640px; }
+    .grp.mid { top: 610px; }
+    .grp.end { top: 470px; }
+    .plate { display: inline-block; background: #07080a; color: #f6efe3; border-radius: 20px; padding: 0.12em 0.42em 0.2em; font-weight: 800; line-height: 1.2; white-space: nowrap; letter-spacing: -0.01em; }
+    .plate.saf { background: #ff9f1c; color: #0b0d11; }
+    .bare { font-weight: 800; line-height: 1.05; white-space: nowrap; letter-spacing: -0.02em; }
+    .chip { font-family: "IBM Plex Mono", monospace; font-weight: 600; letter-spacing: 0.16em; color: #ff9f1c; background: #07080a; border-radius: 12px; padding: 0.28em 0.6em; white-space: nowrap; }
+    .slot { position: relative; width: 800px; }
+    .cap { position: absolute; left: 0; top: 0; }
+  </style>
+
+  <div id="root" data-composition-id="titles" data-width="1080" data-height="1920">
+    <!-- 0–3.19 s -->
+    <div id="g-hook" class="clip grp top" data-start="0" data-duration="3.19" data-track-index="1">
+      <div id="t-hook-1" class="chip" style="font-size: 40px">AAPNE POOCHHA THA</div>
+      <div id="t-hook-2" class="plate" style="font-size: 76px">Vatva kab aayega?</div>
+    </div>
+    <!-- 3.19–4.64 s -->
+    <div id="g-vatva" class="clip grp top" data-start="3.19" data-duration="1.45" data-track-index="0">
+      <div id="t-vatva-1" class="plate saf" style="font-size: 200px">Vatva</div>
+      <div id="t-vatva-2" class="plate" style="font-size: 96px">aa gaya!</div>
+    </div>
+    <!-- 4.64–6.78 s -->
+    <div id="g-gidc" class="clip grp top" data-start="4.64" data-duration="2.14" data-track-index="1">
+      <div id="t-gidc-1" class="plate saf" style="font-size: 120px">Vatva GIDC</div>
+      <div id="t-gidc-2" class="plate" style="font-size: 70px">ki factories</div>
+    </div>
+    <!-- 6.78–8.09 s -->
+    <div id="g-gam" class="clip grp top" data-start="6.78" data-duration="1.31" data-track-index="0">
+      <div id="t-gam-1" class="plate" style="font-size: 70px">Purana</div>
+      <div id="t-gam-2" class="plate saf" style="font-size: 120px">Vatva gam</div>
+    </div>
+    <!-- 8.09–10.8 s -->
+    <div id="g-east" class="clip grp top" data-start="8.09" data-duration="2.71" data-track-index="1">
+      <div id="t-east-1" class="chip" style="font-size: 44px">UPAR SE</div>
+      <div id="t-east-2" class="plate saf" style="font-size: 110px">Poora East</div>
+      <div id="t-east-3" class="plate" style="font-size: 90px">Amdavad</div>
+    </div>
+    <!-- 10.8–15.29 s -->
+    <div id="g-season" class="clip grp top" data-start="10.8" data-duration="4.49" data-track-index="0">
+      <div id="t-season-1" class="chip" style="font-size: 44px">NAYI STORY</div>
+      <div id="t-season-2" class="plate" style="font-size: 96px">Season 6</div>
+      <div id="t-season-3" class="plate saf" style="font-size: 150px">Kaali Raat</div>
+    </div>
+    <!-- 15.29–17.08 s -->
+    <div id="g-ps" class="clip grp top" data-start="15.29" data-duration="1.79" data-track-index="1">
+      <div id="t-ps-1" class="chip" style="font-size: 40px">NAYA THANA</div>
+      <div id="t-ps-2" class="plate saf" style="font-size: 150px">Vatva</div>
+      <div id="t-ps-3" class="plate" style="font-size: 84px">Police Station</div>
+    </div>
+    <!-- 17.08–19.73 s -->
+    <div id="g-desk" class="clip grp top" data-start="17.08" data-duration="2.65" data-track-index="0">
+      <div id="t-desk-1" class="plate" style="font-size: 70px">Is baar</div>
+      <div id="t-desk-2" class="plate saf" style="font-size: 110px">Raju ki</div>
+      <div id="t-desk-3" class="plate saf" style="font-size: 110px">apni desk!</div>
+    </div>
+    <!-- 19.73–23.29 s -->
+    <div id="g-tanker" class="clip grp top" data-start="19.73" data-duration="3.56" data-track-index="1">
+      <div id="t-tanker-1" class="chip" style="font-size: 40px">RAAT KO · GIDC</div>
+      <div id="t-tanker-2" class="plate saf" style="font-size: 96px">Chemical tanker</div>
+      <div id="t-tanker-3" class="plate" style="font-size: 96px">gaayab!</div>
+    </div>
+    <!-- 23.29–25.92 s -->
+    <div id="g-chase" class="clip grp top" data-start="23.29" data-duration="2.63" data-track-index="0">
+      <div id="t-chase-1" class="plate saf" style="font-size: 84px">Tanker ka peechha</div>
+      <div id="t-chase-2" class="plate" style="font-size: 70px">Vastral talav tak</div>
+    </div>
+    <!-- 25.92–28.04 s -->
+    <div id="g-gaddar" class="clip grp top" data-start="25.92" data-duration="2.12" data-track-index="1">
+      <div id="t-gaddar-1" class="plate" style="font-size: 70px">Thane ke andar</div>
+      <div id="t-gaddar-2" class="plate saf" style="font-size: 110px">Gaddar kaun?</div>
+    </div>
+    <!-- 28.04–31.52 s -->
+    <div id="g-fight" class="clip grp top" data-start="28.04" data-duration="3.48" data-track-index="0">
+      <div id="t-fight-1" class="plate" style="font-size: 80px">Gang ka hamla!</div>
+      <div id="t-fight-2" class="plate saf" style="font-size: 170px">Mukka</div>
+      <div id="t-fight-3" class="plate saf" style="font-size: 130px">chalao!</div>
+    </div>
+    <!-- 31.52–35.35 s -->
+    <div id="g-boss" class="clip grp top" data-start="31.52" data-duration="3.83" data-track-index="1">
+      <div id="t-boss-1" class="chip" style="font-size: 44px">AAKHIR MEIN</div>
+      <div id="t-boss-2" class="plate saf" style="font-size: 120px">Boss Bhairav</div>
+      <div id="t-boss-3" class="plate" style="font-size: 72px">₹25 lakh ka inaam</div>
+    </div>
+    <!-- 35.35–42.4 s -->
+    <div id="g-end" class="clip grp end" data-start="35.35" data-duration="7.05" data-track-index="0">
+      <div id="t-end-1" class="chip" style="font-size: 34px">AHMEDABAD · ONE DAY</div>
+      <div id="t-end-2" class="plate" style="font-size: 72px">Game abhi khelo</div>
+      <div id="t-end-3" class="plate saf" style="font-size: 124px">amdavad.life</div>
+      <div id="t-end-4" class="plate" style="font-size: 66px">Agla area kaun sa?</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const OPEN = "inset(0% 0% 0% 0% round 20px)";
+    const SHUT = "inset(0% 100% 0% 0% round 20px)";
+    // A plate is printed left to right, landing on its spoken word.
+    const wipe = (id, at) => tl.fromTo(id, { clipPath: SHUT }, { clipPath: OPEN, duration: 0.3, ease: "power3.out" }, at);
+    // A name or number is stamped: it lands slightly large and settles.
+    const stamp = (id, at) => tl.fromTo(id, { opacity: 0, scale: 1.3, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.28, ease: "power4.out" }, at);
+    const rise = (id, at) => tl.fromTo(id, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, at);
+    const settle = (id, at) => tl.fromTo(id, { scale: 1.1, transformOrigin: "0% 0%" }, { scale: 1, duration: 0.6, ease: "expo.out" }, at);
+
+    // Times are film seconds (this layer starts at 0 s), on the voiceover's pauses.
+    rise("#t-hook-1", 0.05);
+    wipe("#t-hook-2", 1.31);
+    stamp("#t-vatva-1", 3.19);
+    wipe("#t-vatva-2", 3.62);
+    stamp("#t-gidc-1", 4.64);
+    wipe("#t-gidc-2", 5.55);
+    wipe("#t-gam-1", 6.78);
+    stamp("#t-gam-2", 7.05);
+    rise("#t-east-1", 8.09);
+    stamp("#t-east-2", 9.04);
+    wipe("#t-east-3", 9.50);
+    rise("#t-season-1", 10.80);
+    stamp("#t-season-2", 12.68);
+    stamp("#t-season-3", 14.11);
+    rise("#t-ps-1", 15.29);
+    stamp("#t-ps-2", 15.29);
+    wipe("#t-ps-3", 15.90);
+    wipe("#t-desk-1", 17.08);
+    stamp("#t-desk-2", 17.86);
+    stamp("#t-desk-3", 18.40);
+    rise("#t-tanker-1", 19.73);
+    stamp("#t-tanker-2", 21.25);
+    wipe("#t-tanker-3", 22.20);
+    stamp("#t-chase-1", 23.29);
+    wipe("#t-chase-2", 24.57);
+    wipe("#t-gaddar-1", 25.92);
+    stamp("#t-gaddar-2", 26.75);
+    wipe("#t-fight-1", 28.04);
+    stamp("#t-fight-2", 30.14);
+    stamp("#t-fight-3", 30.55);
+    rise("#t-boss-1", 31.52);
+    stamp("#t-boss-2", 32.36);
+    wipe("#t-boss-3", 33.67);
+    rise("#t-end-1", 35.37);
+    wipe("#t-end-2", 35.42);
+    stamp("#t-end-3", 36.63);
+    wipe("#t-end-4", 39.51);
+
+    window.__timelines["titles"] = tl;
+  </script>
+</template>

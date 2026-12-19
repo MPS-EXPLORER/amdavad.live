@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="hi" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #07080a; }
+      #root { position: relative; width: 100%; height: 100%; }
+      .shot { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="42.4" data-width="1080" data-height="1920">
+      <!-- Game footage: drone shots over Vatva, the Vatva thana, then the Season 6 missions -->
+      <video id="shot-hook" class="clip shot" src="assets/footage/hook.mp4" muted playsinline data-start="0" data-duration="4.64" data-track-index="0" style="z-index: 1"></video>
+      <video id="shot-gidc" class="clip shot" src="assets/footage/gidc.mp4" muted playsinline data-start="4.64" data-duration="2.14" data-track-index="0" style="z-index: 2"></video>
+      <video id="shot-gam" class="clip shot" src="assets/footage/gam.mp4" muted playsinline data-start="6.78" data-duration="1.31" data-track-index="0" style="z-index: 3"></video>
+      <video id="shot-east" class="clip shot" src="assets/footage/east.mp4" muted playsinline data-start="8.09" data-duration="2.71" data-track-index="0" style="z-index: 4"></video>
+      <video id="shot-night" class="clip shot" src="assets/footage/night.mp4" muted playsinline data-start="10.8" data-duration="4.49" data-track-index="0" style="z-index: 5"></video>
+      <video id="shot-ps-ext" class="clip shot" src="assets/footage/ps_ext.mp4" muted playsinline data-start="15.29" data-duration="1.79" data-track-index="0" style="z-index: 6"></video>
+      <video id="shot-lobby" class="clip shot" src="assets/footage/lobby.mp4" muted playsinline data-start="17.08" data-duration="2.65" data-track-index="0" style="z-index: 7"></video>
+      <video id="shot-tanker" class="clip shot" src="assets/footage/tanker.mp4" muted playsinline data-start="19.73" data-duration="3.56" data-track-index="0" style="z-index: 8"></video>
+      <video id="shot-chase" class="clip shot" src="assets/footage/chase.mp4" muted playsinline data-start="23.29" data-duration="2.63" data-track-index="0" style="z-index: 9"></video>
+      <video id="shot-ctrl" class="clip shot" src="assets/footage/ctrl.mp4" muted playsinline data-start="25.92" data-duration="2.12" data-track-index="0" style="z-index: 10"></video>
+      <video id="shot-fight" class="clip shot" src="assets/footage/fight.mp4" muted playsinline data-start="28.04" data-duration="3.48" data-track-index="0" style="z-index: 11"></video>
+      <video id="shot-board" class="clip shot" src="assets/footage/board.mp4" muted playsinline data-start="31.52" data-duration="3.83" data-track-index="0" style="z-index: 12"></video>
+      <video id="shot-end" class="clip shot" src="assets/footage/end.mp4" muted playsinline data-start="35.35" data-duration="7.05" data-track-index="0" style="z-index: 13"></video>
+
+      <!-- Voiceover: the cuts and text cues sit on its pauses -->
+      <audio id="vo" src="assets/vo.mp3" data-start="0" data-duration="40.856" data-track-index="1"></audio>
+
+      <!-- On-screen lines -->
+      <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="42.4"
+        data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 60"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
