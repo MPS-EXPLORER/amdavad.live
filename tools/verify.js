@@ -14,7 +14,7 @@ const C=[ // [component, file, [text that must exist]]
  ['Bapunagar area','index.html',['map/bapunagar.json','BAPU=areaMerge(bp)']],
  ['Roundabouts, signals off the carriageway, mid-road signals','index.html',['function buildRoundabouts','function rabFind','function sigThrough','function sigFree']],
  ['Civic sense (traffic gives way to walkers, roundabout give-way, keep the box clear; walkers make way)','index.html',['G.wkG','tr.gw','p.edge=G.time']],
- ['Roam bot (tools/roambot.js) debug hooks','index.html',['window.SG={NAROL,PSTNS,RAB,endScene,','get inScene(){return G.scene}']],
+ ['Roam bot (tools/roambot.js) debug hooks','index.html',['window.SG={T,NAROL,PSTNS,RAB,endScene,','get inScene(){return G.scene}']],
  ['Metro station crowds (walk in, wait, board, alight, leave)','index.html',['function metroCrowd(dt)','function metroCrowdInit()','try{metroCrowd(dt)}']],
  ['Blue lake water and joined road strips','index.html',['const WATER_BLUE=','water:WATER_BLUE','one joined strip per road, mitred at each bend']],
  ['Camera near plane moves out when nothing is close (distant wall flicker)','index.html',['function camNear(dt)','updateCamera(dt);camNear(dt)']],
@@ -23,6 +23,10 @@ const C=[ // [component, file, [text that must exist]]
  ['Compressed models (meshopt decoder + loader wrapper)','index.html',['vendor/meshopt_decoder.js','setMeshoptDecoder(MeshoptDecoder)']],
  ['Opening story cannot be skipped','index.html',['introLock','SY.introT=G.time']],
  ['Opening briefing plays while loading','index.html',['function brief()','#brief{','INTRO_A_FULL']],
+ ['Map chunks: LOD and tree re-packs walk only the chunks round the player','index.html',['L.grid=ENV.chunks(']],
+ ['Chunk grid in the kit loader','assets/env/env.js',['ENV.chunks = function','set.grid.each(']],
+ ['Only 10 tree models, sized per tree','index.html',['const TREE_VARY=']],
+ ['River without mirror reflection on every device','index.html',['function phoneWater(w){if(!w)return;']],
  ['Site files for agents','robots.txt',['Sitemap:']],
 ];
 let bad=0;for(const [name,file,need] of C){let t='';try{t=R(file)}catch(e){}

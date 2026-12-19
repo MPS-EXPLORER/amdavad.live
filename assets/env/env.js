@@ -116,12 +116,24 @@
      opts.dists ([0, 80, 190] = where each level starts), opts.far (beyond it nothing is drawn), opts.step (5 = metres the camera moves
      between deals), opts.shadow (true), opts.shadowLevels (2 = how many of the finest levels cast shadows). It follows whichever camera draws it; to pin it to one, set .autoUpdate = false and call
      .update(camera) yourself */
+  /* The world split into square chunks, once, at build time: chunk key -> the indices of the things standing in it.
+     each(cx, cz, R, fn) calls fn(i) only for things in the chunks within R of (cx, cz), so a re-pack round the player
+     touches a few chunks instead of the whole city. With size = R / 2 that is the 5 x 5 chunks round the player. */
+  ENV.chunks = function (xs, zs, size) {
+    var m = new Map(), key = function (i, j) { return (i + 32768) * 65536 + (j + 32768); }, i, k;
+    for (i = 0; i < xs.length; i++) { k = key(Math.floor(xs[i] / size), Math.floor(zs[i] / size)); (m.get(k) || m.set(k, []).get(k)).push(i); }
+    return { size: size, count: m.size, each: function (cx, cz, R, fn) {
+      var r = Math.ceil(R / size), ci = Math.floor(cx / size), cj = Math.floor(cz / size), a, b, l, n;
+      for (a = -r; a <= r; a++) for (b = -r; b <= r; b++) { l = m.get(key(ci + a, cj + b)); if (l) for (n = 0; n < l.length; n++) fn(l[n]); }
+    } };
+  };
   ENV.scatter = function (items, opts) {
     opts = opts || {}; var dd = opts.dists || [0, 80, 190], t1 = dd[1] * dd[1], t2 = (dd[2] || 1e9) * (dd[2] || 1e9), far2 = opts.far ? opts.far * opts.far : Infinity, step = opts.step || 5;
     var S = new THREE.Object3D(), by = {}, sets = [], last = null;
     items.forEach(function (it) { (by[it.name] = by[it.name] || []).push(it); });
     Object.keys(by).forEach(function (name) {
       var list = by[name], n = list.length, nl = Math.min(meshNames(name).length, dd.length), set = { n: n, base: matrices(list), col: colours(list), levels: [] }, L;
+      if (far2 < Infinity) set.grid = ENV.chunks(list.map(function (t) { return t.x; }), list.map(function (t) { return t.z; }), opts.far / 2);
       for (L = 0; L < nl; L++) (function (L) {
         var attr = new THREE.InstancedBufferAttribute(new Float32Array(n * 16), 16), cattr = set.col && new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); attr.setUsage(THREE.DynamicDrawUsage); if (cattr) cattr.setUsage(THREE.DynamicDrawUsage);
         set.levels.push({ attr: attr, cattr: cattr, count: 0, meshes: prims(source(name, L)).map(function (p) {
@@ -136,12 +148,13 @@
       if (last && Math.abs(cx - last[0]) < step && Math.abs(cz - last[1]) < step) return; last = [cx, cz];
       sets.forEach(function (set) {
         var B = set.base, C = set.col, lv = set.levels, top = lv.length - 1, i, j, o, q, L, d, dx, dz; for (L = 0; L <= top; L++) lv[L].count = 0;
-        for (i = 0; i < set.n; i++) {
-          o = i * 16; dx = B[o + 12] - cx; dz = B[o + 14] - cz; d = dx * dx + dz * dz; if (d > far2) continue;
+        var one = function (i) {
+          o = i * 16; dx = B[o + 12] - cx; dz = B[o + 14] - cz; d = dx * dx + dz * dz; if (d > far2) return;
           L = lv[d < t1 ? 0 : d < t2 ? Math.min(1, top) : top]; q = L.count * 16; for (j = 0; j < 16; j++) L.attr.array[q + j] = B[o + j];
           if (C) { q = L.count * 3; L.cattr.array[q] = C[i * 3]; L.cattr.array[q + 1] = C[i * 3 + 1]; L.cattr.array[q + 2] = C[i * 3 + 2]; }
           L.count++;
-        }
+        };
+        if (set.grid) set.grid.each(cx, cz, Math.sqrt(far2), one); else for (i = 0; i < set.n; i++) one(i);
         lv.forEach(function (L) { L.attr.updateRange.count = Math.max(1, L.count) * 16; L.attr.needsUpdate = true; if (L.cattr) { L.cattr.updateRange.count = Math.max(1, L.count) * 3; L.cattr.needsUpdate = true; } L.meshes.forEach(function (m) { m.count = L.count; m.visible = L.count > 0; }); });
       });
     };

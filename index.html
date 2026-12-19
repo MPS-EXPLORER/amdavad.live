@@ -145,7 +145,7 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #brief svg{position:absolute;inset:0;width:100%;height:100%}
 #brief .sc{opacity:0;transition:opacity .9s ease}
 #brief[data-s=s3] .s3,#brief[data-s=s4] .s3{opacity:1}
-#brief .ride{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05070a;transition:opacity .9s ease}#brief:not([data-s=v]) .ride{opacity:0;pointer-events:none}
+#brief .ride{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05070a;transition:opacity .9s ease}#brief:not([data-s=v]) .ride{opacity:0;pointer-events:none}#brief.vdone[data-s=s4] .ride{opacity:1}#brief.vdone[data-s=s4] .s3,#brief.vdone[data-s=s4] .rj{opacity:0!important;animation:none}   /* the title card sits over the recorded thana, not the drawn cabin */
 @media(orientation:portrait){#brief .ride{object-fit:contain}}
 body.briefOn #legalNav{display:none}
 #brief .pe,#brief .mT,#brief .ey{transform-box:fill-box;transform-origin:center}
@@ -1225,7 +1225,7 @@ body.homeOn #title{visibility:hidden}
   THREE.GLTFLoader=class extends G0{constructor(m){super(m);this.setMeshoptDecoder(MeshoptDecoder)}
     parse(d,p,ok,err){return super.parse(d,p,g=>{if(g.scene)g.scene.traverse(o=>{const ge=o.geometry;if(!ge||ge.userData.deq)return;ge.userData.deq=1;
       for(const k in ge.attributes)if(k!=='skinIndex')ge.setAttribute(k,deq(ge.attributes[k]));for(const k in ge.morphAttributes)ge.morphAttributes[k]=ge.morphAttributes[k].map(deq)});ok(g)},err)}}})();</script>
-<script src="assets/env/env.js?v=55c44c77"></script>
+<script src="assets/env/env.js?v=fbec9183"></script>
 <script src="assets/env/weather.js"></script>
 <script src="vendor/three/examples/js/shaders/CopyShader.js"></script>
 <script src="vendor/three/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -1639,14 +1639,14 @@ function loadCar(i,cb){const c=GARAGE[i];if(carCache[c.id])return cb(carCache[c.
 const CARKEY='amd_cars_v1';let CARS_OWN=[];try{CARS_OWN=JSON.parse(localStorage.getItem(CARKEY))||[]}catch(e){}
 function carOwned(c){return !c.price||CARS_OWN.includes(c.id)}
 function selectCar(i,quiet){const c=GARAGE[i];
-  if(!carOwned(c)){if(quiet)return;const p='₹'+c.price.toLocaleString('en-IN');
-    if((G.money||0)<c.price){toast(c.name+' costs '+p+' · earn it with missions or auto fares');return}
-    if(!confirm('Buy the '+c.name+' for '+p+'?'))return;
+  if(!carOwned(c)){if(quiet)return false;const p='₹'+c.price.toLocaleString('en-IN');
+    if((G.money||0)<c.price){toast(c.name+' costs '+p+' · earn it with missions or auto fares');return false}
+    if(!confirm('Buy the '+c.name+' for '+p+'?'))return false;
     addMoney(-c.price);CARS_OWN.push(c.id);try{localStorage.setItem(CARKEY,JSON.stringify(CARS_OWN))}catch(e){}toast('You bought the '+c.name)}
-  G.carWant=i;
-  if(!c.file){showCar(i,{obj:models.hatch,wl:wheels.hatch});if(!quiet)toast(c.name);return}
+  G.carWant=i;try{localStorage.setItem('amd_car_last',c.id)}catch(e){}
+  if(!c.file){showCar(i,{obj:models.hatch,wl:wheels.hatch});if(!quiet)toast(c.name);return true}
   if(!carCache[c.id]&&!quiet)toast('Loading '+c.name+'…');
-  loadCar(i,k=>{if(G.carWant===i){showCar(i,k);if(!quiet)toast(c.name+' · top speed '+Math.round(c.max*3.6)+' km/h')}})}
+  loadCar(i,k=>{if(G.carWant===i){showCar(i,k);if(!quiet)toast(c.name+' · top speed '+Math.round(c.max*3.6)+' km/h')}});return true}
 const SHOW=[];let nearShow=null;
 function buildShowroom(){const Z=ZONES.showroom;
   const pm=new T.MeshStandardMaterial({map:tex(pavingCanvas(),[(Z.x1-Z.x0)/8,(Z.z1-Z.z0)/8]),roughness:.7,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-20});
@@ -1677,7 +1677,7 @@ function useShowroom(){if(!nearShow)return;const s=nearShow;setMode('car',true);
 function toggleGarage(force){const gp=$('#garage');const show=force!==undefined?force:gp.hidden;document.body.classList.toggle('garageOpen',!!show);if(isTouch)$('#gClose').textContent='Close';
   if(show){const L=$('#gList');L.innerHTML='';GARAGE.forEach((c,i)=>{const b=document.createElement('button');b.className=(P.mode==='car'&&carIdx===i)?'on':'';
     const n=document.createElement('span');n.textContent=c.name;const sm=document.createElement('small');sm.textContent=Math.round(c.max*3.6)+' km/h'+(carOwned(c)?'':' · ₹'+c.price.toLocaleString('en-IN'));b.append(n,sm);
-    b.onclick=()=>{setMode('car',true);selectCar(i);toggleGarage(false);canvas.focus()};L.append(b)});
+    b.onclick=()=>{if(!selectCar(i))return;setMode('car',true);toggleGarage(false);canvas.focus()}   /* not bought (short of money, or cancelled): stay in the garage instead of dropping into the old car */;L.append(b)});
     const PB=$('#gPaint'),cc=GARAGE[carIdx];PB.innerHTML='';PB.hidden=!(P.mode==='car'&&cc.pal);
     if(!PB.hidden){const l=document.createElement('span');l.textContent='Paint';PB.append(l);
       for(const h of cc.pal){const b=document.createElement('button');b.style.background=h;b.title=b.ariaLabel='Paint '+h;if(PAINT[cc.id]===h)b.className='on';b.onclick=()=>{paintCar(carIdx,h);toggleGarage(true)};PB.append(b)}}}
@@ -1696,8 +1696,8 @@ const V=(x,y,z)=>new T.Vector3(x,y,z);
 // Water's mirror is a second full render of the scene whenever the water is on screen. On phones it is redrawn every
 // other frame (the last reflection stays in between; it lines up because it keeps the camera it was drawn from).
 // a water mirror re-renders the whole scene: phones do it every other frame, and nobody does it when the water is out of view (vis)
-function phoneWater(w){if(!IS_PHONE||!w)return;w._thr=true;w.onBeforeRender=function(){};   /* phones: no reflection render at all (it drew the whole scene again); the water keeps its ripples, sun sparkle and night dimming, and shows a sky-blue tint instead of the mirrored scene */
-  w.material.uniforms.skyRefl={value:new T.Color('#7fa6c4')};const f=w.material.fragmentShader,a='vec3 reflectionSample = vec3( texture2D( mirrorSampler, mirrorCoord.xy / mirrorCoord.w + distortion ) );';if(f.indexOf(a)<0)return;
+function phoneWater(w){if(!w)return;   /* every device now: the mirror was a second full scene render each frame */w._thr=true;w.onBeforeRender=function(){};   /* phones: no reflection render at all (it drew the whole scene again); the water keeps its ripples, sun sparkle and night dimming, and shows a sky-blue tint instead of the mirrored scene */
+  w.material.uniforms.skyRefl={value:new T.Color('#3f7fb3')};const f=w.material.fragmentShader,a='vec3 reflectionSample = vec3( texture2D( mirrorSampler, mirrorCoord.xy / mirrorCoord.w + distortion ) );';if(f.indexOf(a)<0)return;
   w.material.fragmentShader=f.replace('uniform sampler2D mirrorSampler;','uniform sampler2D mirrorSampler;\nuniform vec3 skyRefl;').replace(a,'vec3 reflectionSample = skyRefl * waterAmb * ( 0.85 + 3.0 * distortion.x );')}
 function throttleMirror(w,vis){if(!w||w._thr)return;w._thr=true;const ob=w.onBeforeRender;let k=0;w.onBeforeRender=function(r,sc,c){if((k++)%(IS_PHONE?3:2))return;   /* the reflection is a whole second scene render (about a sixth of the frame on a laptop): every other frame on a computer, every third on a phone; the ripples hide the lag */if(vis&&!vis(c))return;ob.call(this,r,sc,c)}}
 function extrudeProfile(pts,depth,bevel=.05){const s=new T.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);s.closePath();
@@ -2894,13 +2894,15 @@ function hull2(P){if(P.length<3)return P.slice();const p=P.slice().sort((a,b)=>a
 // Trees by the old lists' kind numbers: 0 garden and open-ground trees, 1 dry country, 2 big shade trees, 3 along a road (narrow
 // crowns, so they do not hang over the carriageway and the chase camera does not end up in the leaves). Every shape costs a few draw
 // calls of its own, so phones get fewer shapes.
+/* the whole game uses only these 10 tree models; variety comes from each tree's size (TREE_VARY), not from more models */
 const KIT_TREES=IS_PHONE?[['tree_neem_a','tree_peepal_a','tree_gulmohar_bloom_a'],['tree_babul_a','tree_neem_a'],['tree_banyan_a','tree_peepal_a'],['tree_ashoka_a','tree_avenue_green_a']]
-  :[['tree_neem_a','tree_neem_b','tree_peepal_a','tree_mango_a','tree_gulmohar_bloom_a'],['tree_babul_a','tree_babul_b','tree_neem_c'],['tree_banyan_a','tree_peepal_b','tree_mango_b'],['tree_ashoka_a','tree_ashoka_b','tree_avenue_green_a','tree_avenue_green_b']];
+  :[['tree_neem_a','tree_peepal_a','tree_mango_a','tree_gulmohar_bloom_a'],['tree_babul_a','tree_neem_c'],['tree_banyan_a','tree_peepal_b'],['tree_ashoka_a','tree_avenue_green_a']];
+const TREE_VARY=[.85,1.1];   /* each tree is scaled between these, from its position, so the same model never looks copy-pasted */
 const KIT_TREE_H=[8,6.5,12,9.5];      /* metres tall at size 1, like the old trees of each kind */
 // list = [[x, y, z, size, kind]] in parent's coordinates. false if the kit is not there (the caller then draws its old trees)
 function kitTrees(list,parent,o={}){if(!KIT.on||!list.length)return false;
   const items=list.map(t=>{const kd=Math.min(KIT_TREES.length-1,t[4]||0),ks=KIT_TREES[kd],hs=Math.abs(Math.sin(t[0]*12.9898+t[2]*78.233)*43758.5453),name=ks[Math.floor(hs)%ks.length];
-    return {name,x:t[0],y:t[1]||0,z:t[2],ry:hs%6.283,s:(t[3]||1)*KIT_TREE_H[kd]/ENV.info(name).height}});
+    return {name,x:t[0],y:t[1]||0,z:t[2],ry:hs%6.283,s:(t[3]||1)*KIT_TREE_H[kd]/ENV.info(name).height*Math.min(kd===3?1:9,TREE_VARY[0]+(TREE_VARY[1]-TREE_VARY[0])*((hs*7.31)%1))}});   /* road trees never grow past size 1: bigger crowns hang over the road and the chase camera flickers through the leaves */
   const S=ENV.scatter(items,{dists:IS_PHONE?[0,45,120]:[0,80,200],far:o.far||(IS_PHONE?520:1400),shadowLevels:1});
   (parent||scene).add(S);return true}
 // Buildings: the kit dresses each footprint (facades floor by floor, shop fronts, parapets). They are melted together per
@@ -3190,10 +3192,10 @@ function updateLOD(force){viewUpdate();const cx=camera.position.x,cz=camera.posi
   let dy=Math.abs(yaw-lodYaw);if(dy>Math.PI)dy=2*Math.PI-dy;
   // re-pack after moving 18 m or turning the view 10 degrees
   if(!force&&Math.hypot(cx-lodX,cz-lodZ)<18&&dy<.17)return;lodX=cx;lodZ=cz;lodYaw=yaw;const FAR2=LOD_FAR*LOD_FAR;
-  for(const L of LODS){let k=0;const n=L.xs.length,rad=L.rad||14;
-    for(let i=0;i<n;i++){const dx=L.xs[i]-cx,dz=L.zs[i]-cz;const d2=dx*dx+dz*dz;if(L.near?(d2>=L.r2||d2<L.r2in):(d2<L.r2||d2>FAR2))continue;
-      if(!inView(dx,dz,Math.sqrt(d2),rad))continue;
-      for(const e of L.ims){e.im.instanceMatrix.array.set(e.M.subarray(i*16,i*16+16),k*16);if(e.C)e.im.instanceColor.array.set(e.C.subarray(i*3,i*3+3),k*3)}k++}
+  for(const L of LODS){let k=0;const rad=L.rad||14;if(!L.grid)L.grid=ENV.chunks(L.xs,L.zs,LOD_FAR/2);
+    L.grid.each(cx,cz,L.near?Math.sqrt(L.r2):LOD_FAR,i=>{const dx=L.xs[i]-cx,dz=L.zs[i]-cz;const d2=dx*dx+dz*dz;if(L.near?(d2>=L.r2||d2<L.r2in):(d2<L.r2||d2>FAR2))return;
+      if(!inView(dx,dz,Math.sqrt(d2),rad))return;
+      for(const e of L.ims){e.im.instanceMatrix.array.set(e.M.subarray(i*16,i*16+16),k*16);if(e.C)e.im.instanceColor.array.set(e.C.subarray(i*3,i*3+3),k*3)}k++});
     for(const e of L.ims){e.im.count=k;e.im.visible=k>0;e.im.instanceMatrix.needsUpdate=true;if(e.C)e.im.instanceColor.needsUpdate=true}}}
 function nightMats(){updateLOD();const n=bUni.uNight.value;for(const m of NIGHTMATS)m.emissiveIntensity=n*(m.name==='window_lit'?1.6:.9);for(const m of LAMPMATS)m.emissiveIntensity=.2+n*7}
 
@@ -4443,7 +4445,7 @@ document.querySelectorAll('#pickMode .chip').forEach(b=>b.onclick=()=>{document.
 document.querySelectorAll('#pickTime .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pickTime .chip').forEach(c=>c.classList.toggle('on',c===b));G.hourT=parseFloat(b.dataset.v)});
 document.querySelectorAll('#pickWho .chip').forEach(b=>b.onclick=()=>pcSet(b.dataset.v,true));
 pcSet(PC.key,true);   // reflect whatever was chosen last time
-let startCar=0;
+let startCar=0;try{const j=GARAGE.findIndex(c=>c.id===localStorage.getItem('amd_car_last'));if(j>0&&carOwned(GARAGE[j]))startCar=j}catch(e){}   // last car you drove (by id, so reordering GARAGE is safe)
 document.querySelectorAll('#pickCar .chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('#pickCar .chip').forEach(c=>c.classList.toggle('on',c===b));startCar=+b.dataset.v;
   startMode='car';document.querySelectorAll('#pickMode .chip').forEach(c=>c.classList.toggle('on',c.dataset.v==='car'));selectCar(startCar,true)});
 $('#go').onclick=start;
@@ -7654,7 +7656,7 @@ function buildStation(){
     box(1.5,1.0,.05,GLASS,sx,1.85,sz-.8,0,'g');box(1.5,1.0,.05,GLASS,sx,1.85,sz+.8,0,'g');box(.05,1.0,1.5,GLASS,sx-.8,1.85,sz,0,'g');
     box(1.8,.14,1.8,'#e7e2d6',sx,2.57,sz);pyr(2.3,.75,RED,sx,3.0,sz);stCol(sx-.9,sx+.9,sz-.9,sz+.9,2.6)}
   // ---- the main block ----
-  box(16.7,.5,48.7,STONE,292,.25,700);box(16.9,.14,48.9,'#766f63',292,.07,700);box(16,8,22.6,WALL,292,4.5,687.3);box(16,8,22.6,WALL,292,4.5,712.7);box(16,5.1,2.8,WALL,292,5.95,700);   // the walls, with the doorway into the Crime Branch thana (pstnBuild, key cb) left open
+  box(16.7,.5,48.7,STONE,292,.25,700);box(16.9,.14,48.9,'#766f63',292,.07,700);box(.6,8,22.6,WALL,284.3,4.5,687.3);box(.6,8,22.6,WALL,284.3,4.5,712.7);box(.6,5.1,2.8,WALL,284.3,5.95,700);box(.6,8,48,WALL,299.7,4.5,700);box(16,8,.6,WALL,292,4.5,676.3);box(16,8,.6,WALL,292,4.5,723.7);box(16,.3,48,WALL,292,8.55,700);   /* thin outer walls and a roof, not two solid blocks: a solid block's faces cut through the thana inside */   // the walls, with the doorway into the Crime Branch thana (pstnBuild, key cb) left open
   box(16.3,.12,48.3,TRIM,292,4.38,700);box(16.44,.14,48.44,RED,292,4.51,700);box(16.3,.1,48.3,TRIM,292,4.63,700);   // string course between the floors
   box(16.36,.16,48.36,TRIM,292,8.42,700);box(16.8,.2,48.8,TRIM,292,8.6,700);box(17.1,.12,49.1,RED,292,8.76,700);box(16.9,.1,48.9,ROOF,292,8.87,700);   // cornice
   stCol(284,300,676,724,.5);for(const [a,b,c,d] of [[284,284.6,676,698.6],[284,284.6,701.4,724],[299.4,300,676,724],[284,300,676,676.6],[284,300,723.4,724]])stCol(a,b,c,d,8.9);   // floor and walls: the rooms inside are the thana's own
@@ -8975,7 +8977,7 @@ async function init(){
     applyGfx(false);   /* the saved Graphics settings */
     lpBar(1);   /* the heavy graphics work now runs in the background (bgWarm), so Start is ready at once */
     $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(bgWarm,800);   /* built while the home screen waits; Start only resumes it */
-    if(/[?&]debug/.test(location.search))window.SG={NAROL,PSTNS,RAB,endScene,FD,fdRefill,METRO,MCROWD,updateMetro,LW,get JN(){return JN},bmStatic,GRIPS,RIDE_MP,heroMp,get playerObj(){return player},get inScene(){return G.scene},get MAPR(){return MAPR},get RPOLYS(){return RPOLYS},cityPts,CITY_RW,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
+    if(/[?&]debug/.test(location.search))window.SG={T,NAROL,PSTNS,RAB,endScene,FD,fdRefill,METRO,MCROWD,updateMetro,LW,get JN(){return JN},bmStatic,GRIPS,RIDE_MP,heroMp,get playerObj(){return player},get inScene(){return G.scene},get MAPR(){return MAPR},get RPOLYS(){return RPOLYS},cityPts,CITY_RW,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
       rfBend,reveal,AU,get camera(){return camera},headSpot,headBeam,applyTime,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
@@ -9067,7 +9069,7 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
   const tick=setInterval(()=>{const now=performance.now();const dt=(now-lt)/1000,d=dt<1?dt:.25;T+=d;lt=now;
     /* the video (recorded in the game) holds the ride to Nikol thana and the talk in its Inspector cabin. The lines start when he is in the cabin (VT) and run on the story clock, so a long freeze cannot skip one; if the video ends first its last frame holds.
        If it cannot play (autoplay refused, no file) or stalls, the drawn cabin (s3) tells the same talk. */
-    if(vm){const w=(now-w0)/1000;if(vErr||(!Tt&&(w>5&&vd.currentTime<.1||w>150))){vm=0;T=16;vd.pause()}else if(Tt)Tt+=d;else if(vd.currentTime>=VT||vEnd)Tt=18+Math.min(.25,Math.max(0,vd.currentTime-VT));if(Tt>=42&&(vEnd||Tt>=44)){vm=0;T=42}}   /* the cabin talk is in the video; after it the title card. If the video cannot play, the drawn cabin plays instead */
+    if(vm){const w=(now-w0)/1000;if(vErr||(!Tt&&(w>5&&vd.currentTime<.1||w>150))){vm=0;T=16;vd.pause()}else if(Tt)Tt+=d;else if(vd.currentTime>=VT||vEnd)Tt=18+Math.min(.25,Math.max(0,vd.currentTime-VT));if(Tt>=42&&(vEnd||Tt>=44)){vm=0;T=42;el.classList.add('vdone')}}   /* the cabin talk is in the video; after it the title card. If the video cannot play, the drawn cabin plays instead */
     const t=vm?Tt:T,ready=!$('#go').disabled&&BG.done&&G.bwarm>=3;   /* ready only when the background warm-up (shaders, traffic, riverfront) is done too, so Skip opens the city at once */
     if(/^Could not/.test($('#status').textContent)){clearInterval(tick);BRIEF_ON=false;el.remove();document.body.classList.remove('briefOn');return}   /* let the home screen show the error and its Reload */
     let s='s1';for(const c of SC)if(t>=c[0])s=c[1];if(vm)s='v';
