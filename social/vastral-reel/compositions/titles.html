@@ -1,0 +1,237 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage Grotesque"; src: url("assets/fonts/BricolageGrotesque.ttf"); font-weight: 200 800; }
+    #root { position: absolute; inset: 0; font-family: "Bricolage Grotesque", sans-serif; color: #f6efe3; }
+    .grp { position: absolute; left: 124px; width: 820px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+    .grp.top { top: 330px; }
+    .grp.low { top: auto; bottom: 330px; }
+    #g-dogs { bottom: 560px; gap: 10px; }
+    #g-free { top: 270px; gap: 12px; }
+    #g-site { bottom: 440px; }
+    .ui { position: absolute; font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; color: #f6efe3; }
+    .plate { display: inline-block; background: #07080a; color: #f6efe3; border-radius: 20px; padding: 0.12em 0.42em 0.2em; font-weight: 800; line-height: 1.2; white-space: nowrap; letter-spacing: -0.01em; }
+    .plate.saf { background: #ff9f1c; color: #0b0d11; }
+    .plate.red { background: #e63946; color: #fff7ee; }
+    .chip { font-family: "IBM Plex Mono", monospace; font-weight: 600; letter-spacing: 0.16em; color: #ff9f1c; background: #07080a; border-radius: 12px; padding: 0.28em 0.6em; white-space: nowrap; }
+    #vf { left: 110px; top: 640px; width: 860px; height: 860px; }
+    #vf .c { position: absolute; width: 110px; height: 110px; border: 0 solid #f6efe3; }
+    #vf .tl { left: 0; top: 0; border-left-width: 10px; border-top-width: 10px; border-top-left-radius: 26px; }
+    #vf .tr { right: 0; top: 0; border-right-width: 10px; border-top-width: 10px; border-top-right-radius: 26px; }
+    #vf .bl { left: 0; bottom: 0; border-left-width: 10px; border-bottom-width: 10px; border-bottom-left-radius: 26px; }
+    #vf .br { right: 0; bottom: 0; border-right-width: 10px; border-bottom-width: 10px; border-bottom-right-radius: 26px; }
+    #vfrec { position: absolute; left: 40px; top: 40px; font-size: 34px; letter-spacing: .08em; background: rgba(7,8,10,.7); border-radius: 12px; padding: 6px 16px; }
+    #vfrec b { color: #ff3b30; }
+    #flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; }
+    #shot { left: 124px; bottom: 360px; font-size: 48px; background: #ff9f1c; color: #0b0d11; border-radius: 18px; padding: 10px 26px 14px; }
+    #samp { left: 124px; bottom: 360px; width: 520px; background: rgba(7,8,10,.86); border-radius: 26px; padding: 22px 30px 26px; }
+    #samp .lab { font-size: 30px; letter-spacing: .16em; color: #6fc3df; }
+    #samp .num { font-size: 104px; line-height: 1.05; }
+  </style>
+
+  <div id="root" data-composition-id="titles" data-width="1080" data-height="1920">
+    <!-- 42.07–44.49 s: camera viewfinder and flash -->
+    <div id="vf" class="clip ui" data-start="42.07" data-duration="2.42" data-track-index="2"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><div id="vfrec"><b>●</b> EVIDENCE</div></div>
+    <div id="flash" class="clip" data-start="42.95" data-duration="0.6" data-track-index="3"></div>
+    <div id="shot" class="clip ui" data-start="43.10" data-duration="1.39" data-track-index="5">PHOTO SAVED ✓</div>
+    <!-- 44.49–47.99 s: the sample counter -->
+    <div id="samp" class="clip ui" data-start="44.90" data-duration="3.09" data-track-index="2"><div class="lab">WATER SAMPLES</div><div id="sn" class="num">0 / 3</div></div>
+    <div id="g-hello" class="clip grp top" data-start="0.0" data-duration="3.14" data-track-index="0">
+      <div id="t-hello-c" class="chip" style="font-size: 40px">AMDAVAD WALON...</div>
+      <div id="t-hello-v" class="plate saf" style="font-size: 150px">VASTRAL</div>
+      <div id="t-hello-a" class="plate" style="font-size: 80px">aa gaya!</div>
+    </div>
+    <div id="g-naam" class="clip grp top" data-start="3.14" data-duration="2.28" data-track-index="1">
+      <div id="t-naam-1" class="plate" style="font-size: 66px">Naam sunke laga...</div>
+      <div id="t-naam-2" class="plate saf" style="font-size: 84px">kapdon ka bazaar?</div>
+    </div>
+    <div id="g-vastra" class="clip grp top" data-start="5.42" data-duration="2.13" data-track-index="0">
+      <div id="t-vastra-1" class="plate red" style="font-size: 130px">VASTRA? ✗</div>
+      <div id="t-vastra-2" class="plate" style="font-size: 76px">nahi bhai...</div>
+    </div>
+    <div id="g-case" class="clip grp top" data-start="7.55" data-duration="1.94" data-track-index="1">
+      <div id="t-case-1" class="plate" style="font-size: 76px">Yahan to</div>
+      <div id="t-case-2" class="plate saf" style="font-size: 116px">CASE milte hain!</div>
+    </div>
+    <div id="g-talav" class="clip grp top" data-start="9.49" data-duration="2.39" data-track-index="0">
+      <div id="t-talav-1" class="plate saf" style="font-size: 96px">Vastral talav...</div>
+      <div id="t-talav-2" class="plate" style="font-size: 76px">Lake road...</div>
+    </div>
+    <div id="g-thana" class="clip grp low" data-start="11.88" data-duration="3.01" data-track-index="1">
+      <div id="t-thana-1" class="plate" style="font-size: 70px">aur bilkul naya</div>
+      <div id="t-thana-2" class="plate saf" style="font-size: 104px">THANA!</div>
+    </div>
+    <div id="g-team" class="clip grp top" data-start="14.89" data-duration="2.73" data-track-index="0">
+      <div id="t-team-1" class="chip" style="font-size: 38px">INSPECTOR CHAUHAN KI TEAM</div>
+      <div id="t-team-2" class="plate" style="font-size: 76px">Constable</div>
+      <div id="t-team-3" class="plate saf" style="font-size: 120px">KINJAL</div>
+    </div>
+    <div id="g-kutte" class="clip grp top" data-start="17.62" data-duration="3.25" data-track-index="1">
+      <div id="t-kutte-1" class="plate" style="font-size: 62px">camera pe har kutte ka</div>
+      <div id="t-kutte-2" class="plate saf" style="font-size: 90px">naam rakh diya!</div>
+    </div>
+    <div id="g-dogs" class="clip grp low" data-start="18.9" data-duration="1.97" data-track-index="4">
+      <div id="t-dogs-1" class="chip" style="font-size: 38px">CAM 1 · MOTI</div>
+      <div id="t-dogs-2" class="chip" style="font-size: 38px">CAM 2 · SHERU</div>
+      <div id="t-dogs-3" class="chip" style="font-size: 38px">CAM 3 · TIGER</div>
+    </div>
+    <div id="g-notice" class="clip grp low" data-start="20.87" data-duration="5.06" data-track-index="1">
+      <div id="t-notice-1" class="chip" style="font-size: 38px">NOTICE BOARD PE</div>
+      <div id="t-notice-2" class="plate" style="font-size: 70px">sabse bada case?</div>
+      <div id="t-notice-3" class="plate saf" style="font-size: 92px">Lake road pe DJ!</div>
+    </div>
+    <div id="g-dj" class="clip grp low" data-start="25.93" data-duration="2.12" data-track-index="0">
+      <div id="t-dj-1" class="plate red" style="font-size: 120px">TUNZ TUNZ!</div>
+      <div id="t-dj-2" class="chip" style="font-size: 36px">CASE · BAHUT SERIOUS</div>
+    </div>
+    <div id="g-raat" class="clip grp top" data-start="28.05" data-duration="4.36" data-track-index="1">
+      <div id="t-raat-1" class="chip" style="font-size: 40px">PAR RAAT KO...</div>
+      <div id="t-raat-2" class="plate" style="font-size: 70px">talav mein kuch aur</div>
+      <div id="t-raat-3" class="plate saf" style="font-size: 90px">bhi beh raha hai</div>
+    </div>
+    <div id="g-tank" class="clip grp top" data-start="32.41" data-duration="4.47" data-track-index="0">
+      <div id="t-tank-1" class="chip" style="font-size: 40px">VATVA SE CHORI</div>
+      <div id="t-tank-2" class="plate" style="font-size: 76px">chemical tanker</div>
+      <div id="t-tank-3" class="plate saf" style="font-size: 72px">Vastral talav ki naali mein</div>
+    </div>
+    <div id="g-zeher" class="clip grp top" data-start="36.88" data-duration="2.91" data-track-index="1">
+      <div id="t-zeher-1" class="plate red" style="font-size: 150px">ZEHER!</div>
+      <div id="t-zeher-2" class="plate" style="font-size: 68px">machhliyan mar rahi hain</div>
+    </div>
+    <div id="g-m1" class="clip grp top" data-start="39.79" data-duration="2.28" data-track-index="0">
+      <div id="t-m1-1" class="chip" style="font-size: 40px">MISSION · 1</div>
+      <div id="t-m1-2" class="plate saf" style="font-size: 84px">Pilot car ka peecha</div>
+    </div>
+    <div id="g-m2" class="clip grp top" data-start="42.07" data-duration="2.42" data-track-index="1">
+      <div id="t-m2-1" class="chip" style="font-size: 40px">MISSION · 2</div>
+      <div id="t-m2-2" class="plate saf" style="font-size: 84px">Tanker ki photo</div>
+    </div>
+    <div id="g-m3" class="clip grp top" data-start="44.49" data-duration="3.5" data-track-index="0">
+      <div id="t-m3-1" class="chip" style="font-size: 40px">MISSION · 3</div>
+      <div id="t-m3-2" class="plate saf" style="font-size: 84px">Paani ke sample</div>
+    </div>
+    <div id="g-tip" class="clip grp top" data-start="47.99" data-duration="2.16" data-track-index="1">
+      <div id="t-tip-1" class="plate" style="font-size: 70px">Thane ke gaddar ko</div>
+      <div id="t-tip-2" class="plate saf" style="font-size: 100px">nakli tip!</div>
+    </div>
+    <div id="g-psst" class="clip grp top" data-start="50.15" data-duration="2.87" data-track-index="0">
+      <div id="t-psst-1" class="chip" style="font-size: 40px">PSST...</div>
+      <div id="t-psst-2" class="plate" style="font-size: 80px">Aaj raat 2 baje</div>
+      <div id="t-psst-3" class="plate saf" style="font-size: 80px">Vastral godown pe RAID!</div>
+    </div>
+    <div id="g-chaal" class="clip grp top" data-start="53.02" data-duration="1.48" data-track-index="1">
+      <div id="t-chaal-1" class="plate" style="font-size: 64px">Amdavad mein baaki sab</div>
+      <div id="t-chaal-2" class="plate saf" style="font-size: 120px">CHAALSHE</div>
+    </div>
+    <div id="g-nahi" class="clip grp top" data-start="54.5" data-duration="2.0" data-track-index="0">
+      <div id="t-nahi-1" class="plate" style="font-size: 68px">par talav mein zeher?</div>
+      <div id="t-nahi-2" class="plate red" style="font-size: 90px">NAHI CHAALSHE!</div>
+    </div>
+    <div id="g-free" class="clip grp top" data-start="56.5" data-duration="3.4" data-track-index="1">
+      <div id="t-free-1" class="chip" style="font-size: 40px">SABSE ACCHI BAAT</div>
+      <div id="t-free-2" class="plate" style="font-size: 76px">Game ekdum</div>
+      <div id="t-free-3" class="plate saf" style="font-size: 136px">FREE!</div>
+    </div>
+    <div id="g-amdv" class="clip grp top" data-start="59.9" data-duration="1.94" data-track-index="0">
+      <div id="t-amdv-1" class="plate" style="font-size: 76px">Amdavadi ho,</div>
+      <div id="t-amdv-2" class="plate saf" style="font-size: 84px">free kaise chhodoge?</div>
+    </div>
+    <div id="g-cmt" class="clip grp top" data-start="61.84" data-duration="5.36" data-track-index="1">
+      <div id="t-cmt-1" class="chip" style="font-size: 40px">COMMENT KARO</div>
+      <div id="t-cmt-2" class="plate" style="font-size: 76px">Agla area kaun sa?</div>
+      <div id="t-cmt-3" class="plate" style="font-size: 62px">aur sirf "Kem cho"</div>
+      <div id="t-cmt-4" class="plate saf" style="font-size: 72px">likh ke mat bhaagna!</div>
+    </div>
+    <div id="g-site" class="clip grp low" data-start="61.84" data-duration="5.36" data-track-index="4">
+      <div id="t-site-1" class="plate saf" style="font-size: 116px">amdavad.life</div>
+    </div>
+
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const OPEN = "inset(0% 0% 0% 0% round 20px)";
+    const SHUT = "inset(0% 100% 0% 0% round 20px)";
+    const wipe = (id, at) => tl.fromTo(id, { clipPath: SHUT }, { clipPath: OPEN, duration: 0.3, ease: "power3.out" }, at);
+    const stamp = (id, at) => tl.fromTo(id, { opacity: 0, scale: 1.3, transformOrigin: "0% 100%" }, { opacity: 1, scale: 1, duration: 0.28, ease: "power4.out" }, at);
+    const rise = (id, at) => tl.fromTo(id, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, at);
+
+    // Times are film seconds, on the voiceover's pauses.
+    rise("#t-hello-c", 0.10);
+    stamp("#t-hello-v", 1.41);
+    wipe("#t-hello-a", 2.05);
+    wipe("#t-naam-1", 3.14);
+    stamp("#t-naam-2", 4.15);
+    stamp("#t-vastra-1", 5.42);
+    wipe("#t-vastra-2", 6.40);
+    wipe("#t-case-1", 7.55);
+    stamp("#t-case-2", 8.10);
+    stamp("#t-talav-1", 9.60);
+    wipe("#t-talav-2", 11.00);
+    wipe("#t-thana-1", 11.88);
+    stamp("#t-thana-2", 13.00);
+    rise("#t-team-1", 14.89);
+    wipe("#t-team-2", 16.45);
+    stamp("#t-team-3", 16.75);
+    wipe("#t-kutte-1", 17.86);
+    stamp("#t-kutte-2", 19.10);
+    rise("#t-dogs-1", 18.90);
+    rise("#t-dogs-2", 19.20);
+    rise("#t-dogs-3", 19.50);
+    rise("#t-notice-1", 21.41);
+    wipe("#t-notice-2", 22.10);
+    stamp("#t-notice-3", 23.65);
+    stamp("#t-dj-1", 26.27);
+    rise("#t-dj-2", 26.80);
+    rise("#t-raat-1", 28.05);
+    wipe("#t-raat-2", 30.15);
+    stamp("#t-raat-3", 31.10);
+    rise("#t-tank-1", 32.41);
+    wipe("#t-tank-2", 33.40);
+    stamp("#t-tank-3", 35.28);
+    stamp("#t-zeher-1", 36.90);
+    wipe("#t-zeher-2", 38.36);
+    rise("#t-m1-1", 39.79);
+    wipe("#t-m1-2", 40.00);
+    rise("#t-m2-1", 42.07);
+    wipe("#t-m2-2", 42.25);
+    rise("#t-m3-1", 44.49);
+    wipe("#t-m3-2", 44.65);
+    wipe("#t-tip-1", 47.99);
+    stamp("#t-tip-2", 48.95);
+    rise("#t-psst-1", 50.15);
+    wipe("#t-psst-2", 50.30);
+    stamp("#t-psst-3", 51.61);
+    wipe("#t-chaal-1", 53.02);
+    stamp("#t-chaal-2", 53.70);
+    wipe("#t-nahi-1", 54.50);
+    stamp("#t-nahi-2", 55.35);
+    rise("#t-free-1", 56.50);
+    wipe("#t-free-2", 56.90);
+    stamp("#t-free-3", 57.30);
+    wipe("#t-amdv-1", 60.00);
+    stamp("#t-amdv-2", 60.60);
+    rise("#t-cmt-1", 62.78);
+    wipe("#t-cmt-2", 62.95);
+    wipe("#t-cmt-3", 64.89);
+    stamp("#t-cmt-4", 65.05);
+    stamp("#t-site-1", 61.84);
+
+    // gags and mission UI
+    tl.fromTo("#t-vastra-1", { rotation: 0 }, { rotation: -4, duration: 0.2, ease: "back.out(3)" }, 5.70);
+    tl.fromTo("#t-dj-1", { scale: 1 }, { scale: 1.08, duration: 0.18, yoyo: true, repeat: 5, transformOrigin: "0% 50%", ease: "sine.inOut" }, 26.6);
+    tl.fromTo("#t-nahi-2", { x: 0 }, { x: 14, duration: 0.06, yoyo: true, repeat: 5, ease: "none" }, 55.65);
+    tl.fromTo("#vf", { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.3, ease: "expo.out" }, 42.07);
+    tl.fromTo("#vfrec b", { opacity: 1 }, { opacity: 0.15, duration: 0.3, repeat: 7, yoyo: true, ease: "none" }, 42.1);
+    tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.95, duration: 0.05 }, 42.95);
+    tl.to("#flash", { opacity: 0, duration: 0.5, ease: "power2.out" }, 43.02);
+    stamp("#shot", 43.10);
+    rise("#samp", 44.90);
+    tl.call(() => { document.querySelector("#sn").textContent = "0 / 3"; }, null, 44.95);
+    tl.call(() => { document.querySelector("#sn").textContent = "1 / 3"; }, null, 45.75);
+    tl.call(() => { document.querySelector("#sn").textContent = "2 / 3"; }, null, 46.45);
+    tl.call(() => { document.querySelector("#sn").textContent = "3 / 3 ✓"; }, null, 47.15);
+    tl.fromTo("#sn", { scale: 1 }, { scale: 1.14, duration: 0.12, yoyo: true, repeat: 1, transformOrigin: "0% 50%" }, 47.15);
+
+    window.__timelines["titles"] = tl;
+  </script>
+</template>

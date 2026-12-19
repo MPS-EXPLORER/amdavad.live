@@ -1,0 +1,1030 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": false,
+    "errorCount": 1,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "missing_local_asset",
+        "severity": "error",
+        "message": "<video> element references local file(s) not found in the project: assets/footage/night.mp4, assets/footage/godown.mp4, assets/footage/chaal.mp4, assets/footage/end.mp4. The renderer will silently skip these and produce a video with missing visuals.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/amdavad.live/social/vastral-reel/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Add the missing files to the project directory, or update the src attributes to point to existing files. Captured asset filenames are unreliable. Verify against capture/contact-sheets/ and capture/extracted/asset-descriptions.md."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 29 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/home/user/amdavad.live/social/vastral-reel/compositions/titles.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      }
+    ],
+    "filesScanned": 2
+  },
+  "runtime": {
+    "ok": false,
+    "errorCount": 20,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/chaal.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 56,
+        "url": "http://127.0.0.1:38343/assets/footage/chaal.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/end.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 63.467,
+        "url": "http://127.0.0.1:38343/assets/footage/end.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/end.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 67.167,
+        "url": "http://127.0.0.1:38343/assets/footage/end.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 28.104,
+        "url": "http://127.0.0.1:38343/assets/footage/night.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/godown.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 50.462,
+        "url": "http://127.0.0.1:38343/assets/footage/godown.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/chaal.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 53.086,
+        "url": "http://127.0.0.1:38343/assets/footage/chaal.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/end.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 62.079,
+        "url": "http://127.0.0.1:38343/assets/footage/end.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 30.034,
+        "timeRange": [
+          30.034,
+          32.661
+        ],
+        "url": "http://127.0.0.1:38343/assets/footage/night.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/godown.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 48.054,
+        "timeRange": [
+          48.054,
+          50.682
+        ],
+        "url": "http://127.0.0.1:38343/assets/footage/godown.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/chaal.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 51.057,
+        "timeRange": [
+          51.057,
+          53.685
+        ],
+        "url": "http://127.0.0.1:38343/assets/footage/chaal.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/end.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 60.067,
+        "timeRange": [
+          60.067,
+          62.695
+        ],
+        "url": "http://127.0.0.1:38343/assets/footage/end.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 28.07275,
+        "url": "http://127.0.0.1:38343/assets/footage/night.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 31.1645,
+        "url": "http://127.0.0.1:38343/assets/footage/night.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/night.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 31.180125,
+        "url": "http://127.0.0.1:38343/assets/footage/night.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/godown.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 51.6495,
+        "url": "http://127.0.0.1:38343/assets/footage/godown.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/chaal.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 53.05475,
+        "url": "http://127.0.0.1:38343/assets/footage/chaal.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/godown.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 51.665125,
+        "url": "http://127.0.0.1:38343/assets/footage/godown.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/chaal.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 53.039125,
+        "url": "http://127.0.0.1:38343/assets/footage/chaal.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/godown.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 51.6729375,
+        "url": "http://127.0.0.1:38343/assets/footage/godown.mp4"
+      },
+      {
+        "code": "http_error",
+        "severity": "error",
+        "message": "404 loading assets/footage/end.mp4",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "67.2",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 65.6385,
+        "url": "http://127.0.0.1:38343/assets/footage/end.mp4"
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 4,
+    "infoCount": 1,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 67.167,
+        "selector": "#t-cmt-4",
+        "message": "Nowrap text is wider than its container.",
+        "rect": {
+          "left": 124,
+          "top": 662.08,
+          "right": 960.28,
+          "bottom": 789.75,
+          "width": 836.28,
+          "height": 127.67
+        },
+        "containerSelector": "#g-cmt",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 124,
+          "top": 330,
+          "right": 944,
+          "bottom": 789.75,
+          "width": 820,
+          "height": 459.75
+        },
+        "overflow": {
+          "right": 16.28
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 124,
+          "y": 662.08,
+          "width": 836.28,
+          "height": 127.67
+        },
+        "firstSeen": 67.167,
+        "lastSeen": 67.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          67.167
+        ]
+      },
+      {
+        "selector": "#t-nahi-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 171.69,
+          "y": 462.3,
+          "width": 797.05,
+          "height": 129
+        },
+        "time": 56,
+        "rect": {
+          "left": 171.69,
+          "top": 462.3,
+          "right": 968.74,
+          "bottom": 591.3,
+          "width": 797.05,
+          "height": 129
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "NAHI CHAALSHE!",
+        "message": "<div> \"NAHI CHAALSHE!\" is outside the safe area: TikTok (right edge), YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 56,
+        "lastSeen": 56,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          56
+        ]
+      },
+      {
+        "selector": "#t-site-1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 172.72,
+          "y": 1457.63,
+          "width": 651.34,
+          "height": 139
+        },
+        "time": 63.467,
+        "rect": {
+          "left": 172.72,
+          "top": 1457.63,
+          "right": 824.06,
+          "bottom": 1596.63,
+          "width": 651.34,
+          "height": 139
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "amdavad.life",
+        "message": "<div> \"amdavad.life\" is outside the safe area: TikTok (bottom edge), Instagram Reels (bottom edge), YouTube Shorts (bottom edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 63.467,
+        "lastSeen": 67.167,
+        "occurrences": 2,
+        "heldMs": 0,
+        "times": [
+          63.467,
+          67.167
+        ]
+      },
+      {
+        "selector": "#t-cmt-4",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 159.27,
+          "y": 671.16,
+          "width": 765.75,
+          "height": 101
+        },
+        "time": 67.167,
+        "rect": {
+          "left": 159.27,
+          "top": 671.16,
+          "right": 925.02,
+          "bottom": 772.16,
+          "width": 765.75,
+          "height": 101
+        },
+        "code": "outside_safe_zone",
+        "severity": "warning",
+        "text": "likh ke mat bhaagna!",
+        "message": "<div> \"likh ke mat bhaagna!\" is outside the safe area: YouTube Shorts (right edge).",
+        "fixHint": "Move the text inside the safe area, or mark text meant to sit there with data-layout-allow-safe-zone.",
+        "firstSeen": 67.167,
+        "lastSeen": 67.167,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          67.167
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 56,
+        "selector": "#t-nahi-2",
+        "message": "Nowrap text is wider than its container.",
+        "rect": {
+          "left": 126.33,
+          "top": 449.34,
+          "right": 1014.1,
+          "bottom": 613.48,
+          "width": 887.77,
+          "height": 164.14
+        },
+        "containerSelector": "#g-nahi",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 124,
+          "top": 330,
+          "right": 944,
+          "bottom": 613.48,
+          "width": 820,
+          "height": 283.48
+        },
+        "overflow": {
+          "right": 70.1
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 126.33,
+          "y": 449.34,
+          "width": 887.77,
+          "height": 164.14
+        },
+        "firstSeen": 56,
+        "lastSeen": 56,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          56
+        ]
+      }
+    ],
+    "duration": 67.2,
+    "samples": [
+      3.733,
+      11.2,
+      18.667,
+      26.133,
+      33.6,
+      41.067,
+      48.533,
+      56,
+      63.467,
+      67.167
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 5,
+    "truncated": false,
+    "faceCheck": {
+      "ran": false,
+      "reason": "could not download opencv.js (fetch failed)"
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      3.733,
+      18.667,
+      33.6,
+      48.533,
+      63.467
+    ],
+    "checked": 8,
+    "passed": 8
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"CAM 3 · TIGER\" (3 words) is on screen 0.83 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "CAM 3 · TIGER",
+        "selector": "#t-dogs-3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 146.8,
+          "y": 1304.22,
+          "width": 375.45,
+          "height": 49
+        },
+        "time": 20.071,
+        "words": 3,
+        "seconds": 0.835,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 19.735,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.86,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 19.985,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 20.11,
+            "opacity": 0.87,
+            "heightPx": 49
+          },
+          {
+            "time": 20.235,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 20.36,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 20.485,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 20.61,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 20.735,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 20.859,
+            "opacity": 1,
+            "heightPx": 49
+          },
+          {
+            "time": 20.984,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 21.109,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 21.234,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Tanker ki photo\" (3 words) is on screen 0.94 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Tanker ki photo",
+        "selector": "#t-m2-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 159.27,
+          "y": 429.45,
+          "width": 569.39,
+          "height": 101.00000000000006
+        },
+        "time": 43.57,
+        "words": 3,
+        "seconds": 0.936,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 43.218,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 43.343,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 43.468,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 43.593,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 43.717,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 43.842,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 43.967,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 44.092,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 44.217,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 44.342,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 44.467,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 44.592,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 44.717,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 44.842,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"likh ke mat bhaagna!\" (4 words) is on screen 1.53 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "likh ke mat bhaagna!",
+        "selector": "#t-cmt-4",
+        "dataAttributes": {},
+        "sourceFile": "compositions/titles.html",
+        "bbox": {
+          "x": 160.43,
+          "y": 667.25,
+          "width": 790.94,
+          "height": 104.33000000000004
+        },
+        "time": 65.67,
+        "words": 4,
+        "seconds": 1.534,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 65.326,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 65.451,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 65.576,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 65.701,
+            "opacity": 0.89,
+            "heightPx": 104
+          },
+          {
+            "time": 65.826,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 65.951,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 66.076,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 66.7,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 66.825,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 66.95,
+            "opacity": 1,
+            "heightPx": 101
+          },
+          {
+            "time": 67.075,
+            "opacity": 1,
+            "heightPx": 101
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 538
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}
