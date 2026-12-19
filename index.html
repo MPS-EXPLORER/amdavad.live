@@ -186,7 +186,9 @@ body.briefOn #legalNav{display:none}
 #brief .card .ld{margin-top:28px;font:600 14px var(--mono);letter-spacing:.12em;color:#ff9f1c}
 #brief .pg{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:4;background:rgba(255,255,255,.08)}#brief .pg i{display:block;height:100%;width:0;background:#ff9f1c;box-shadow:0 0 10px rgba(255,159,28,.8);transition:width .4s linear}
 #brief .ft{position:absolute;right:16px;top:calc(7vh + 12px);z-index:4;display:flex;gap:8px}#brief .skp,body.introLock #sub>#subSkip{font:700 14px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;background:rgba(10,12,16,.78);border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:0 20px;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .1s,border-color .15s;text-transform:none}#brief .skp[hidden]{display:none}#brief .skp:hover,body.introLock #sub>#subSkip:hover{background:#ff9f1c;border-color:#ff9f1c;color:#05070a}#brief .skp:active,body.introLock #sub>#subSkip:active{transform:scale(.93)}#brief .skp.on,#subSkip.on{background:#ff9f1c;border-color:#ff9f1c;color:#05070a;transform:scale(.96);pointer-events:none}#brief .skp kbd,#subSkip kbd{font:600 11px/1 ui-monospace,monospace;padding:3px 6px;border-radius:5px;border:1px solid currentColor;opacity:.75}body.touch #brief .skp kbd,body.touch #subSkip kbd{display:none}#brief .snd{min-height:44px}@media(max-width:520px){#brief .ft{right:10px;gap:6px}#brief .skp,body.introLock #sub>#subSkip,#brief .snd{font-size:13px;padding:0 14px}}
-#brief .snd{font:600 13px system-ui,sans-serif;color:#05070a;background:#ff9f1c;border:0;border-radius:20px;padding:8px 16px;cursor:pointer}
+#brief .snd{font:600 13px system-ui,sans-serif;color:#05070a;background:#ff9f1c;border:0;border-radius:20px;padding:8px 16px;cursor:pointer;animation:bsnd 1.2s ease-in-out infinite}@keyframes bsnd{50%{box-shadow:0 0 0 8px rgba(255,159,28,.35);transform:scale(1.06)}}
+#brief .lt{position:absolute;left:0;right:0;bottom:3px;height:7vh;z-index:3;display:flex;align-items:center;justify-content:center;gap:10px;font:600 clamp(11px,1.5vw,14px)/1.2 system-ui,sans-serif;letter-spacing:.08em;color:rgba(246,239,227,.85);text-align:center;padding:0 10px}#brief .lt i{width:14px;height:14px;flex:none;border:2px solid rgba(255,159,28,.3);border-top-color:#ff9f1c;border-radius:50%;animation:bspin .8s linear infinite}#brief .lt.ok{color:#8ac926}#brief .lt.ok i{display:none}@keyframes bspin{to{transform:rotate(360deg)}}
+#brief .skp.on{pointer-events:none}
 body.bgLock #subHint,body.bgLock #subSkip,body.bgLock.touch #sub::after,body.introLock #subHint,body.introLock.touch #sub::after{display:none}
 body.introLock #sub>#subSkip{position:absolute;right:0;top:-56px;pointer-events:auto}
 #mres .m0{font-size:clamp(54px,9vw,96px);line-height:1}
@@ -2160,7 +2162,7 @@ function bgWarm(){if(!BG.on){BG.on=true;bgNext()}}
 function bgStart(){if(BG.done)return;if(SY.ok&&!SY.intro&&SY.i===0){lockSkip(true);setTimeout(()=>lockSkip(false),30000);bgWarm()}
   else{BG.on=true;while(BG.i<BGSTEPS.length)try{BGSTEPS[BG.i++]()}catch(e){console.warn('startup step',e)}BG.done=true}}
 function canSkip(){return !G.bgLock||SY.phase==='intro'}
-function userSkip(){if(SY.phase==='intro'){if(SY.skipI)return;SY.skipI=1;const b=$('#subSkip');b.classList.add('on');b.textContent='Skipping…';setTimeout(()=>{if(!BG.done){BG.on=true;while(BG.i<BGSTEPS.length)try{BGSTEPS[BG.i++]()}catch(e){console.warn('startup step',e)}BG.done=true;lockSkip(false)}endScene();b.classList.remove('on');b.innerHTML=SKIP_HTML},60);return}endScene()}
+function userSkip(){if(SY.phase==='intro'){if(SY.skipI)return;SY.skipI=1;const b=$('#subSkip'),off=swallowInput();b.classList.add('on');b.textContent='Skipping…';setTimeout(()=>{if(!BG.done){BG.on=true;while(BG.i<BGSTEPS.length)try{BGSTEPS[BG.i++]()}catch(e){console.warn('startup step',e)}BG.done=true;lockSkip(false)}endScene();b.classList.remove('on');b.innerHTML=SKIP_HTML;setTimeout(off,400)},60);return}endScene()}
 const SKIP_HTML='Skip ▸▸ <kbd>Space</kbd>';   /* Skip in the 3D opening skips all of it (finishing the startup queue it was covering), not one part */
 function lockSkip(on){G.bgLock=on;document.body.classList.toggle("bgLock",on)}
 function upgradeTraffic(){
@@ -8833,6 +8835,19 @@ function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw 
    It cannot be skipped (no keys, no clicks; a tap only turns the sound on). It ends only when the story is over AND the game
    is ready; then the game starts by itself and the 3D story carries on. ?debug / ?nobrief get the normal home screen. */
 let BRIEF_ON=false;
+/* drops taps, clicks and keys until off() (and a moment after), so taps made during a freeze cannot press what is behind */
+function swallowInput(){const ev=['pointerdown','pointerup','mousedown','mouseup','click','touchstart','touchend','keydown','keyup'],h=e=>{if(!e.isTrusted)return;e.stopImmediatePropagation();e.preventDefault()};   /* the game's own .click() calls still go through */
+  for(const t of ev)addEventListener(t,h,{capture:true,passive:false});return ()=>{for(const t of ev)removeEventListener(t,h,{capture:true})}}
+/* the opening's music, made in the browser (no file, no licence): a tanpura drone, a soft dholak beat and a pentatonic tune; duck() lowers it under a voice */
+function briefMusic(){const ctx=AU.ctx;if(!ctx||!AU.master)return null;const out=ctx.createGain();out.gain.value=0;out.gain.setTargetAtTime(.22,ctx.currentTime,1.2);out.connect(AU.master);
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(out);
+  for(const f of [110,164.8,220]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=f;o.detune.value=(Math.random()-.5)*8;g.gain.value=.05;o.connect(g);g.connect(lp);o.start();o.stop(ctx.currentTime+240)}
+  const hit=(t,f,d,v)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d)};
+  const note=(t,f)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);g.connect(out);o.start(t);o.stop(t+1)};
+  const PEN=[440,493.9,554.4,659.3,740,880],BEAT=[[0,90,.5,.9],[.75,180,.18,.35],[1,180,.18,.4],[1.5,90,.4,.7],[2.25,180,.18,.35],[3,180,.18,.45],[3.5,220,.15,.3]],bar=2.4;
+  let nb=ctx.currentTime+.3,k=0;const sch=setInterval(()=>{while(nb<ctx.currentTime+1.2){for(const b of BEAT)hit(nb+b[0]*bar/4,b[1],b[2],b[3]);
+    for(let i=0;i<4;i++)if((k+i)%3!==2)note(nb+i*bar/4+.3,PEN[(k*2+i*3+(k>>2))%PEN.length]);nb+=bar;k++}},200);
+  return {duck(on){out.gain.setTargetAtTime(on?.09:.22,ctx.currentTime,.25)},stop(){clearInterval(sch);out.gain.setTargetAtTime(0,ctx.currentTime,.4);setTimeout(()=>out.disconnect(),2500)}}}
 function brief(){if(/[?&](debug|nobrief)/.test(location.search))return;   /* every visit opens with the story */
   BRIEF_ON=true;const port=matchMedia('(orientation:portrait)').matches,el=document.createElement('div');el.id='brief';
   let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,SK='#c68a5e',KH='#b8925a',COL=['#ff9f1c','#e63946','#2ec4b6','#ffd23f','#3a86ff','#8ac926'];
@@ -8866,9 +8881,11 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
 </defs>${s3}</svg><video class="ride" src="assets/ui/home/ride${IS_PHONE?720:1080}.mp4" poster="assets/ui/home/ride.jpg" muted playsinline autoplay preload="auto"></video><div class="lbx t"></div><div class="lbx b"></div><div class="cap"></div>
 <div class="dlg" hidden><b></b><span></span></div>
 <div class="card"><div class="gu">ખબરી નં. ૧</div><h1>Khabri No. 1</h1><div class="sub">Crime Branch · Amdavad</div><div class="ld"></div></div>
-<div class="pg"><i></i></div><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button><button class="skp" type="button" hidden>Skip ▸▸ <kbd>Space</kbd></button></div>`;
+<div class="pg"><i></i></div><div class="lt"><i></i><span></span></div><div class="ft"><button class="snd" type="button">🔊 Tap for sound</button><button class="skp" type="button" hidden>Skip ▸▸ <kbd>Space</kbd></button></div>`;
   document.body.appendChild(el);document.body.classList.add('briefOn');
-  const unlock=()=>{const b=el.querySelector('.snd');if(b)b.remove();try{initAudio();if(AU.ctx)AU.ctx.resume();const a=new Audio();a.muted=true;a.play().catch(()=>{})}catch(e){}};
+  let heard=0,mus=null,cur=-1;const unlock=()=>{const b=el.querySelector('.snd');if(b)b.remove();try{initAudio();if(AU.ctx)AU.ctx.resume();const a=new Audio();a.muted=true;a.play().catch(()=>{})}catch(e){}
+    if(!heard&&BRIEF_ON){heard=1;mus=briefMusic();if(cur>=0)speak(LN[cur])}};   /* browsers allow sound only after a tap or key */
+  const speak=L=>{if(!heard)return;const w=NM[L[1]];if(!cbSay(w==='Raju'?'Raju':w,L[2]))vox(L[2],L[1]==='raju'?'boy':'man',{force:1,cut:1})};
   el.addEventListener('pointerdown',e=>{e.preventDefault();unlock()});
   addEventListener('keydown',e=>{if(!BRIEF_ON)return;e.stopImmediatePropagation();e.preventDefault();if(['Escape','Space','Enter','NumpadEnter'].includes(e.code)&&!skp.hidden){if(document.activeElement)document.activeElement.blur();addEventListener('keyup',u=>{u.stopImmediatePropagation();u.preventDefault()},{capture:true,once:true});fin();return}   /* the key's keyup must not press a button behind */unlock()},true);
   /* the script: [start second, scene] and [start second, who, line] */
@@ -8881,9 +8898,11 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
       [34.5,'raju','Sahab... yeh toh mere liye honour ki baat hai!'],
       [38,'insp','Toh pakka! Welcome to the team, Khabri No. 1.']];
   let lt=performance.now(),T=0;const vd=el.querySelector('.ride'),w0=performance.now();let vEnd=0,vErr=0,vm=1,Tt=0;vd.onended=()=>{vEnd=1};vd.onerror=()=>{vErr=1};vd.play().catch(()=>{});
-  const skp=el.querySelector('.skp'),fin=()=>{if(!BRIEF_ON)return;skp.classList.add('on');skp.textContent='Skipping…';clearInterval(tick);BRIEF_ON=false;vd.pause();$('#go').click();el.classList.add('out');setTimeout(()=>{el.remove();document.body.classList.remove('briefOn')},900)};   /* Skip shows once the city is ready */
+  const skp=el.querySelector('.skp'),fin=()=>{if(!BRIEF_ON)return;skp.classList.add('on');skp.textContent='Skipping…';clearInterval(tick);BRIEF_ON=false;vd.pause();cbStop();voxStop();if(mus)mus.stop();
+    const off=swallowInput();lbl.classList.remove('ok');lbl.lastChild.textContent='Opening the city…';
+    requestAnimationFrame(()=>setTimeout(()=>{$('#go').click();el.classList.add('out');setTimeout(off,400);setTimeout(()=>{el.remove();document.body.classList.remove('briefOn')},900)},30))};   /* paint "Skipping…" before the heavy start; taps made during it are dropped */   /* Skip shows once the city is ready */
   skp.addEventListener('pointerdown',e=>{e.stopPropagation();if(!skp.hidden)fin()});
-  const dlg=el.querySelector('.dlg'),nm=dlg.firstChild,tx=dlg.lastChild,cap=el.querySelector('.cap'),pg=el.querySelector('.pg i'),ld=el.querySelector('.ld');let cur=-1;
+  const dlg=el.querySelector('.dlg'),nm=dlg.firstChild,tx=dlg.lastChild,cap=el.querySelector('.cap'),pg=el.querySelector('.pg i'),ld=el.querySelector('.ld'),lbl=el.querySelector('.lt');
   const tick=setInterval(()=>{const now=performance.now();const dt=(now-lt)/1000,d=dt<1?dt:.25;T+=d;lt=now;
     /* the video (recorded in the game) holds the ride to Nikol thana and the talk in its Inspector cabin. The lines start when he is in the cabin (VT) and run on the story clock, so a long freeze cannot skip one; if the video ends first its last frame holds.
        If it cannot play (autoplay refused, no file) or stalls, the drawn cabin (s3) tells the same talk. */
@@ -8895,10 +8914,11 @@ ${fp({c:'cP',s:KH,p:'#7a6545',w:54,belt:1,cap:'#22314f',st:1,lathi:1}).replace('
     let li=-1;if(s!=='s4')for(let i=0;i<LN.length;i++)if(t>=LN[i][0])li=i;
     dlg.hidden=li<0;el.dataset.talk='';
     if(li>=0){const L=LN[li],n=Math.min(L[2].length,Math.floor((t-L[0])*38));
-      if(li!==cur){cur=li;nm.textContent=NM[L[1]];dlg.dataset.w=L[1];dlg.classList.remove('in');void dlg.offsetWidth;dlg.classList.add('in')}
+      if(li!==cur){cur=li;speak(L);nm.textContent=NM[L[1]];dlg.dataset.w=L[1];dlg.classList.remove('in');void dlg.offsetWidth;dlg.classList.add('in')}
       tx.textContent=L[2].slice(0,n);if(n<L[2].length)el.dataset.talk=L[1]}
     el.classList.toggle('heart',t>=34.5);el.classList.toggle('smile',t>=37.6);
-    const p=Math.min(99,Math.round(LPF*100));pg.style.width=(ready?100:p)+'%';ld.textContent=ready?'Chalo, Amdavad!':'Shehar taiyaar ho raha hai… '+p+'%';
+    const p=Math.min(99,Math.round(LPF*100));pg.style.width=(ready?100:p)+'%';ld.textContent=ready?'Chalo, Amdavad!':'Shehar taiyaar ho raha hai… '+p+'%';if(mus)mus.duck(!!el.dataset.talk);
+    lbl.classList.toggle('ok',ready);lbl.lastChild.textContent=ready?'✓ Game ready · Skip to play, or watch the story':'Game loading '+p+'% · the story plays while you wait';
     /* the story always plays to the end; then, as soon as the game is ready, it starts by itself and the 3D story plays */
     skp.hidden=!ready;if(t>=45&&ready)fin()},50)}
 brief();
