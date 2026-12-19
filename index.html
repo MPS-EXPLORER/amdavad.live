@@ -2897,12 +2897,12 @@ function hull2(P){if(P.length<3)return P.slice();const p=P.slice().sort((a,b)=>a
 /* the whole game uses only these 10 tree models; variety comes from each tree's size (TREE_VARY), not from more models */
 const KIT_TREES=IS_PHONE?[['tree_neem_a','tree_peepal_a','tree_gulmohar_bloom_a'],['tree_babul_a','tree_neem_a'],['tree_banyan_a','tree_peepal_a'],['tree_ashoka_a','tree_avenue_green_a']]
   :[['tree_neem_a','tree_peepal_a','tree_mango_a','tree_gulmohar_bloom_a'],['tree_babul_a','tree_neem_c'],['tree_banyan_a','tree_peepal_b'],['tree_ashoka_a','tree_avenue_green_a']];
-const TREE_VARY=[.8,1.25];   /* each tree is scaled between these, from its position, so the same model never looks copy-pasted */
+const TREE_VARY=[.85,1.1];   /* each tree is scaled between these, from its position, so the same model never looks copy-pasted */
 const KIT_TREE_H=[8,6.5,12,9.5];      /* metres tall at size 1, like the old trees of each kind */
 // list = [[x, y, z, size, kind]] in parent's coordinates. false if the kit is not there (the caller then draws its old trees)
 function kitTrees(list,parent,o={}){if(!KIT.on||!list.length)return false;
   const items=list.map(t=>{const kd=Math.min(KIT_TREES.length-1,t[4]||0),ks=KIT_TREES[kd],hs=Math.abs(Math.sin(t[0]*12.9898+t[2]*78.233)*43758.5453),name=ks[Math.floor(hs)%ks.length];
-    return {name,x:t[0],y:t[1]||0,z:t[2],ry:hs%6.283,s:(t[3]||1)*KIT_TREE_H[kd]/ENV.info(name).height*(TREE_VARY[0]+(TREE_VARY[1]-TREE_VARY[0])*((hs*7.31)%1))}});
+    return {name,x:t[0],y:t[1]||0,z:t[2],ry:hs%6.283,s:(t[3]||1)*KIT_TREE_H[kd]/ENV.info(name).height*Math.min(kd===3?1:9,TREE_VARY[0]+(TREE_VARY[1]-TREE_VARY[0])*((hs*7.31)%1))}});   /* road trees never grow past size 1: bigger crowns hang over the road and the chase camera flickers through the leaves */
   const S=ENV.scatter(items,{dists:IS_PHONE?[0,45,120]:[0,80,200],far:o.far||(IS_PHONE?520:1400),shadowLevels:1});
   (parent||scene).add(S);return true}
 // Buildings: the kit dresses each footprint (facades floor by floor, shop fronts, parapets). They are melted together per
