@@ -147,7 +147,7 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #brief[data-s=s3] .s3,#brief[data-s=s4] .s3{opacity:1}
 #brief .ride{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#05070a;transition:opacity .9s ease}#brief:not([data-s=v]) .ride{opacity:0;pointer-events:none}#brief.vdone[data-s=s4] .ride{opacity:1}#brief.vdone[data-s=s4] .s3,#brief.vdone[data-s=s4] .rj{opacity:0!important;animation:none}   /* the title card sits over the recorded thana, not the drawn cabin */
 @media(orientation:portrait){#brief .ride{object-fit:contain}}
-body.briefOn #legalNav{display:none}
+body.briefOn #legalNav,body.touch:not(.homeOn) #legalNav{display:none}   /* in play on a phone the links sat on the joystick and pedals */
 #brief .pe,#brief .mT,#brief .ey{transform-box:fill-box;transform-origin:center}
 @keyframes bspin{to{transform:rotate(360deg)}}
 #brief .fan{transform-origin:800px 72px;animation:bfan .3s linear infinite}@keyframes bfan{50%{transform:scaleX(-.15)}}
@@ -1292,8 +1292,7 @@ const inZ=(x,z,Z)=>x>Z.x0&&x<Z.x1&&z>Z.z0&&z<Z.z1;
 const canvas=$('#c');
 const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});renderer.info.autoReset=false;
 const DPR=window.devicePixelRatio||1;
-let PRX=Math.min(DPR,IS_PHONE?1:1.5);   /* phones draw at one pixel per screen point: a phone screen is small and sharp enough, and it is about 2x fewer pixels than 1.5 */
-renderer.setPixelRatio(PRX); renderer.setSize(innerWidth,innerHeight,false);
+let PRX=Math.min(DPR,1.5);   /* phones too: at 1 the picture was a third of a phone screen's sharpness (blurry); the auto-scaler lowers it if the phone is slow */renderer.setPixelRatio(PRX); renderer.setSize(innerWidth,innerHeight,false);
 renderer.outputEncoding=T.LinearEncoding; renderer.toneMapping=T.NoToneMapping;
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=false;
 const ANISO=Math.min(8,renderer.capabilities.getMaxAnisotropy());
@@ -4306,7 +4305,7 @@ function greet(){const h=((G.hourT%24)+24)%24;const g=h<11.5?['Good morning','рк
 let quality='high';
 // bloom: lower base strength and a high threshold by day, so only real light sources glow, not the whole midday frame
 const BLOOM_BASE=.28,BLOOM_THRESH_DAY=1.6,BLOOM_THRESH_NIGHT=1.10;
-function prxTop(q){const r=typeof GFX!=='undefined'?+GFX.res:1;if(r>=2)return Math.min(DPR,2);return Math.min(DPR,IS_PHONE?1:1.5)*r}   // a computer in performance mode keeps its pixels: it saves on multisampling instead
+function prxTop(q){const r=typeof GFX!=='undefined'?+GFX.res:1;if(r>=2)return Math.min(DPR,2);return Math.min(DPR,1.5)*r}   // a computer in performance mode keeps its pixels: it saves on multisampling instead
 // shaders are built for the lights as they are: when the sun's shadows switch on or off, every material needs new ones, so
 // build them all at that moment instead of one by one (a stall each) as things come into view
 function warmShaders(){if(G.phase!=='play')return;try{renderer.compile(scene,camera)}catch(e){console.warn('shader warm-up',e)}}
@@ -4336,7 +4335,7 @@ if(FPS_CAP&&now-last<FT_TARGET*.75)return;const cpu0=performance.now();renderer.
     // adaptive resolution: if frames keep running long, render fewer pixels; when there is room again, render more.
     // Only while the tab is really visible and drawing, so a hidden or throttled tab never changes it.
     {const fdt=now-G.prevNow,slow=FT_TARGET*1.32,fast=FT_TARGET*.84;if((typeof GFX==='undefined'||+GFX.ar)&&!document.hidden&&fdt>4&&fdt<(FPS_CAP?160:100)){G.arSlow=(G.arSlow||0)+(fdt>slow?dt:0)-(fdt<slow?dt*.5:0);G.arFast=(G.arFast||0)+(fdt<fast?dt:-dt*2);G.arSlow=Math.max(0,G.arSlow);G.arFast=Math.max(0,G.arFast);
-      const top=prxTop(quality),lo=Math.min(IS_PHONE?.5:1,top);   /* a computer stops at one pixel per screen point: below that the whole picture goes soft */
+      const top=prxTop(quality),lo=Math.min(IS_PHONE?.85:1,top);   /* phones never drop below .85: at .5 it was blurry */   /* a computer stops at one pixel per screen point: below that the whole picture goes soft */
       // slow on a computer: give up multisampling first (it costs about half the frame on laptop chips and resolution only a tenth), pixels last
       if(G.arSlow>2.5&&!IS_PHONE&&quality==='high'&&GFX.q==='auto'){setQuality('low',true);G.arSlow=0;G.arFast=0}
       else if(G.arSlow>2.5&&PRX>lo+.01){PRX=Math.max(lo,PRX-.1);renderer.setPixelRatio(PRX);composer.setPixelRatio(PRX);onResize();G.arSlow=0;G.arFast=0}
