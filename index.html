@@ -897,7 +897,7 @@ body.ios:not(.standalone) #iosHint{display:block}
         <li><b>Flower Show 2026 · Bharat Ek Gatha</b> at the riverfront flower park: floral PSLV rocket, Konark wheel, lotus, tricolour carpet, six themed zones</li>
         <li>Shadows stay on in performance mode; soft shadows under people; calmer colours; real ripples on the Sabarmati</li>
         <li>No autorickshaws on the riverfront roads; villagers step aside instead of walking through you</li>
-        <li>Choose your character: Gents, Ladies, Boy or Girl</li>
+        <li>Choose your character: Gents or Ladies</li>
         <li>NPCs speak their lines; the metro announces every station</li>
         <li>Metro trains carry passengers and no longer pass through buildings</li>
         <li>Traffic police across the whole city</li>
@@ -913,7 +913,7 @@ body.ios:not(.standalone) #iosHint{display:block}
       <button class="chip on" data-v="walk">On foot</button><button class="chip" data-v="scooter">Scooter</button><button class="chip" data-v="cycle">Cycle</button><button class="chip" data-v="bike">Bike</button>
     </div>
     <div class="pick" id="pickWho"><span>You</span>
-      <button class="chip on" data-v="gents">Gents</button><button class="chip" data-v="ladies">Ladies</button><button class="chip" data-v="boy">Boy</button><button class="chip" data-v="girl">Girl</button>
+      <button class="chip on" data-v="gents">Gents</button><button class="chip" data-v="ladies">Ladies</button>
     </div>
     <div class="pick" id="pickTime"><span>Light</span>
       <button class="chip on" data-v="7.4">Morning</button><button class="chip" data-v="12">Noon</button><button class="chip" data-v="17.78">Golden hour</button><button class="chip" data-v="20.6">Night</button>
@@ -4170,7 +4170,7 @@ function scOpen(){
       row('metro','\u{1F687} Guide me to the metro','Trains now carry passengers and run clear of buildings')+
       row('tour','\u{1F5FA} Discover Amdavad tour','5 places. On foot ×5, cycle ×4, car ×2.5, bike ×2')+
       row('police','\u{1F46E} City police','Now patrol all of Ahmedabad, not just Singarva')+
-      row('who','\u{1F9CD} Change character','Gents, Ladies, Boy or Girl — reloads to the title')+
+      row('who','\u{1F9CD} Change character','Gents or Ladies — reloads to the title')+
       '<button data-k="close" class="pri" style="margin-top:4px">Close</button>';
     d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
       if(k==='close'){scClose();return}
@@ -4263,9 +4263,7 @@ let startMode='walk';
 // only the `rig` field here has to change.
 const PC_KINDS={
   gents: {label:'Gents', rig:'raju',  g:'man',   scale:1,   head:1,    name:'Raju'},
-  ladies:{label:'Ladies',rig:'woman', g:'woman', scale:.97, head:1,    name:'Rajvi'},
-  boy:   {label:'Boy',   rig:'man',   g:'boy',   scale:.88, head:1.12, name:'Chintu'},
-  girl:  {label:'Girl',  rig:'woman', g:'girl',  scale:.86, head:1.12, name:'Mithi'}
+  ladies:{label:'Ladies',rig:'woman', g:'woman', scale:.97, head:1,    name:'Rajvi'}   /* only men and women: Boy and Girl were taken out; a saved boy/girl choice falls back to Gents (pcSet) */
 };
 const PCKEY='amdavadPC';
 let PC=Object.assign({key:'gents'},PC_KINDS.gents);
