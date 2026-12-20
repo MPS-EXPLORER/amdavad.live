@@ -4095,7 +4095,7 @@ const CBV=/*CBV*/{"00109917":5.83,"00155525":6.14,"0045cbc0":3.04,"03298d79":6.6
 const CB={dir:'assets/voice/cb/',el:{},buf:{},cur:null,n:0};
 function cbHash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619)>>>0;return ('0000000'+h.toString(16)).slice(-8)}
 function cbKey(who,txt){const w=who.replace('📞 ',''),hero=w==='Raju'||(typeof PC!=='undefined'&&PC&&w===PC.name);
-  const k=cbHash((hero?((PC.g==='woman'||PC.g==='girl')?'hf':'hm'):w)+'|'+txt);return CBV[k]?k:null}
+  const k=cbHash((hero?((PC.g==='woman'||PC.g==='girl')?'hf':'hm'):w)+'|'+txt.replace(/Suraksha Post/g,'Police Station'));return CBV[k]?k:null}   /* the screen says Suraksha Post; the recorded voices still say police station */
 function cbEl(k){let a=CB.el[k];if(!a){a=CB.el[k]=new Audio();a.preload='auto';a.src=CB.dir+k+'.mp3'}return a}
 function cbPreload(lines){for(const l of lines){const k=cbKey(l[0],l[1]);if(k)cbEl(k)}}
 function cbStop(){const c=CB.cur;CB.cur=null;CB.n++;if(!c)return;try{if(c.src)c.src.stop();else if(c.a){c.a.pause();c.a.currentTime=0}}catch(e){}}
