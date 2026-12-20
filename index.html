@@ -876,12 +876,12 @@ body.ios:not(.standalone) #iosHint{display:block}
     <div class="eyebrow">Ahmedabad · 23.0245° N, 72.6908° E</div>
     <h1>Ahmedabad</h1>
     <div class="guj">અમદાવાદ · એક દિવસ</div>
-    <div id="buildTag" style="font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:#ffb43a;margin:.5em 0 .1em">NEW BUILD · 18 Dec 2026 · Season 6 Kaali Raat, east Ahmedabad, and police stations you can walk into</div>
+    <div id="buildTag" style="font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:#ffb43a;margin:.5em 0 .1em">NEW BUILD · 18 Dec 2026 · Season 6 Kaali Raat, east Ahmedabad, and Suraksha Posts you can walk into</div>
     <details id="whatsNew" style="margin:.2em 0 .9em;font-size:13px;line-height:1.45;max-width:36em;color:inherit">
       <summary style="cursor:pointer;color:#ffb43a;font-weight:600">What's new in this build</summary>
       <ul style="margin:.5em 0 0;padding-left:1.2em">
         <li><b>Season 6 · Kaali Raat:</b> seven missions across Vatva, Vastral, Nikol and Naroda. Stolen chemical tankers, a poisoned lake, a traitor inside the thana and a night attack on the station, with rewards up to ₹25 lakh</li>
-        <li><b>Four police stations you can walk into:</b> Vatva, Nikol, Naroda and Vastral, each with its own inspector and constables, and a police star on the map. Duty desk, control room with live CCTV, the Inspector's cabin, a briefing room with the case board, the lock-up and the mal khana</li>
+        <li><b>Four Suraksha Posts you can walk into:</b> Vatva, Nikol, Naroda and Vastral, each with its own inspector and constables, and a police star on the map. Duty desk, control room with live CCTV, the Inspector's cabin, a briefing room with the case board, the lock-up and the mal khana</li>
         <li><b>Fist fights:</b> J to punch, K to kick. On phones, a Punch button appears when a fight starts</li>
         <li><b>Nikol, Naroda, Vastral and Vatva</b> now have real streets and buildings, from Naroda GIDC to the Vatva industrial estate</li>
         <li><b>Season 5 · Teen Dhande:</b> three new cases across the city, from CG Road and Maninagar to Narol and Chandkheda. Stolen phones, highway truck loot and a fake-brand factory, with rewards up to ₹15 lakh</li>
@@ -2686,7 +2686,7 @@ function drawMap(){const c=$('#map'),g=c.getContext('2d'),W2=c.width,k=1.6,px=rf
 
 // ---------- location names ----------
 function locate(){const x=P.x,z=P.z;
-  {for(const ps of PSTNS)if(!ps.hq&&Math.hypot(x-ps.x,z-ps.z)<34)return [ps.name+' Police Station','Police thana · '+ps.name,ps.guj+' પોલીસ સ્ટેશન',ps.key+'ps'];
+  {for(const ps of PSTNS)if(!ps.hq&&Math.hypot(x-ps.x,z-ps.z)<34)return [ps.name+' Suraksha Post','Suraksha Post · '+ps.name,ps.guj+' સુરક્ષા પોસ્ટ',ps.key+'ps'];
    for(const [n,nm,sub,g] of [['nikol','Nikol','Nikol gam · East Ahmedabad','નિકોલ'],['naroda','Naroda','Naroda gam · GIDC','નરોડા'],['vastral','Vastral','Vastral · East Ahmedabad','વસ્ત્રાલ'],['vatva','Vatva','Vatva GIDC · industrial estate','વટવા']]){const a=EAST[n];if(!a)continue;const B=a.box;if(x>B[0]&&x<B[2]&&z>B[1]&&z<B[3]){
      if(n==='naroda'&&Math.hypot(x+4900,z+4457)<120)return ['Naroda Patiya Circle','Naroda','નરોડા પાટિયા','narodapat'];if(n==='naroda'&&Math.hypot(x+3369,z+5765)<170)return ['Naroda Lake','Naroda','નરોડા તળાવ','narodalake'];if(n==='naroda'&&x>-3200&&z<-6150)return ['Naroda GIDC','Industrial estate','નરોડા જીઆઈડીસી','narodagidc'];
      if(n==='vastral'&&Math.hypot(x+2342,z-2779)<170)return ['Vastral Lake','Vastral','વસ્ત્રાલ તળાવ','vastrallake'];if(n==='vatva'&&x>-6300&&z<7000)return ['Vatva GIDC','Industrial estate · Phase 1','વટવા જીઆઈડીસી','vatvagidc'];
@@ -2701,7 +2701,7 @@ function locate(){const x=P.x,z=P.z;
   for(const r of POLYS)if(r.k==='tru'){for(let i=0;i<r.pts.length;i++)if(Math.hypot(r.pts[i][0]-x,r.pts[i][1]-z)<16)return ['Zalod–Ahmedabad Highway','NH 47','ઝાલોદ–અમદાવાદ હાઇવે','hwy']}
   if(Math.hypot(x+10120,z-680)<70)return ['Raipur Darwaja','Old city gate · Khadia','રાયપુર દરવાજા','raipur'];
   if(NAROL){if(Math.hypot(x-NAROL.circle[0],z-NAROL.circle[1])<140)return ['Narol Circle','NH8 flyover · Narol','નારોલ સર્કલ','narolc'];if(x>NAROL.box[0]&&x<-10350&&z>NAROL.box[1]&&z<7900)return ['Narol','Industrial estate · godowns','નારોલ','narolind'];if(Math.hypot(x-NAROL.gam[0],z-NAROL.gam[1])<330)return ['Narol gam','Old village · Narol','નારોલ ગામ','narolg']}
-  if(BAPU){if(Math.hypot(x-BAPU.market[0],z-BAPU.market[1])<90)return ['Diamond Market','Hira bazaar · Bapunagar','ડાયમંડ માર્કેટ','bpdm'];if(Math.hypot(x-BAPU.police[0],z-BAPU.police[1])<45)return ['Bapunagar Police Station','Bapunagar','બાપુનગર પોલીસ સ્ટેશન','bpps']}
+  if(BAPU){if(Math.hypot(x-BAPU.market[0],z-BAPU.market[1])<90)return ['Diamond Market','Hira bazaar · Bapunagar','ડાયમંડ માર્કેટ','bpdm'];if(Math.hypot(x-BAPU.police[0],z-BAPU.police[1])<45)return ['Bapunagar Suraksha Post','Bapunagar','બાપુનગર સુરક્ષા પોસ્ટ','bpps']}
   {const lm=landmarkAt(x,z);if(lm)return lm}
   if(RF&&Math.abs(x-RFX)<RF.W.XMAX&&Math.abs(z-RFZ)<RF.W.ZMAX)return RF.locate(x,z,P.y);
   const rg=regionLocate(x,z);if(rg)return rg;
@@ -5470,12 +5470,12 @@ const EAST_AREAS=['nikol','naroda','vastral','vatva'];   /* Sabarmati and Chandk
    OSM outlines, houses along the lanes, hospitals by name, and trees; BAPU.centre and BAPU.market place its names */
 function areaMerge(n){if(!n||!n.b||!CITYD)return null;const b0=CITYD.b.length;
   {const B=n.box,cl=PS_CLEAR.filter(q=>q.x>B[0]&&q.x<B[2]&&q.z>B[1]&&q.z<B[3]);if(cl.length){const keep=[],nb=[],nt=[],nn={};n.b.forEach((b,i)=>{const x=b[2]/10,z=b[3]/10;if(cl.some(q=>Math.hypot(x-q.x,z-q.z)<q.r))return;if(n.n&&n.n[i]!==undefined)nn[nb.length]=n.n[i];nb.push(b);nt.push(n.t[i])});n.b=nb;n.t=nt;n.n=nn;
-    if(n.trees)n.trees=n.trees.filter(t=>!cl.some(q=>Math.hypot((t.x!==undefined?t.x:t[0])-q.x,(t.z!==undefined?t.z:t[1])-q.z)<q.r+4))}}   /* the thana's own lot (Vatva police station) */
+    if(n.trees)n.trees=n.trees.filter(t=>!cl.some(q=>Math.hypot((t.x!==undefined?t.x:t[0])-q.x,(t.z!==undefined?t.z:t[1])-q.z)<q.r+4))}}   /* the thana's own lot (Vatva Suraksha Post) */
   if(BTYPE){BTYPE.t=(typeof BTYPE.t==='string'?BTYPE.t.split(''):BTYPE.t).concat(n.t);BTYPE.n=BTYPE.n||{};for(const k in n.n)BTYPE.n[b0+(+k)]=n.n[k]}
   for(const b of n.b)CITYD.b.push(b);if(CITYD.w)for(let i=0;i<n.r.length;i++)CITYD.w.push(0);for(const r of n.r)CITYD.r.push(r);
   CITYD.boxes=(CITYD.boxes||[]).concat([n.box]);return n}
-// ================= VATVA POLICE STATION · a thana you can walk into =================
-// Built at the real Vatva police station, facing its road. Ground floor: lobby with the duty desk, control room, the
+// ================= VATVA SURAKSHA POST · a thana you can walk into =================
+// Built at the real Vatva Suraksha Post, facing its road. Ground floor: lobby with the duty desk, control room, the
 // Inspector's cabin, a briefing room with the case board, the lock-up and the mal khana (evidence room). Real walls:
 // you walk the corridors, the camera stays under the ceiling, and the lock-up holds whoever the story has arrested.
 // Local frame: x across the front (-13..13), z from the back (-9) to the front (+9); the entrance faces the road (+z).
@@ -5509,8 +5509,8 @@ const PS_BEAT={nikol:['Bike chori · Nikol gam road · lock your bike','Society 
   naroda:['Truck parts theft · Naroda GIDC phase 2','Chain snatching · Naroda Patiya · 2 arrested','Helmet drive on Naroda road this week','Missing dog "Moti" · last seen near the lake'],
   cb:['Wanted: Bullet Gang · reward ₹50,000','Chain snatching · Relief Road · CCTV with us','Cyber cell: never share your OTP','Khabri line: every tip is secret'],
   vastral:['New thana! Phone: write it down','Mobile theft · Vastral metro station','Late-night DJ complaint · Vastral lake road','Cycle rally for road safety · Sunday 7 am']};
-function psBeatBoard(g,w,h){const i=SY.i||0;g.textAlign='left';g.fillStyle='#1a237e';g.font='800 44px '+PS_FONT;g.fillText((PSTN.full||PSTN.name+' Police Station').toUpperCase()+' · BEAT BOARD',40,72);
-  g.fillStyle='#555';g.font='600 22px '+PS_FONT;g.fillText(PSTN.guj+' પોલીસ સ્ટેશન · Inspector '+PSTN.pi,44,106);
+function psBeatBoard(g,w,h){const i=SY.i||0;g.textAlign='left';g.fillStyle='#1a237e';g.font='800 44px '+PS_FONT;g.fillText((PSTN.full||PSTN.name+' Suraksha Post').toUpperCase()+' · BEAT BOARD',40,72);
+  g.fillStyle='#555';g.font='600 22px '+PS_FONT;g.fillText(PSTN.guj+' સુરક્ષા પોસ્ટ · Inspector '+PSTN.pi,44,106);
   g.fillStyle='#b71c1c';g.font='800 28px '+PS_FONT;g.fillText('NOTICES',44,160);g.font='600 24px '+PS_FONT;let y=200;
   for(const n of PS_BEAT[PSTN.key]||[]){g.fillStyle='#fff8c4';g.fillRect(40,y-28,560,40);g.fillStyle='#222';g.fillText('📌 '+n,50,y);y+=56}
   g.fillStyle='#1b5e20';g.font='800 28px '+PS_FONT;g.fillText('ARRESTED BY CRIME BRANCH',680,160);g.font='600 22px '+PS_FONT;y=200;const got=[];
@@ -5523,7 +5523,7 @@ function psBoardDraw(g,w,h){g.fillStyle='#efe9dc';g.fillRect(0,0,w,h);g.strokeSt
     for(const k of Object.keys(LV).map(Number).sort((a,b)=>a-b)){const v=LV[k];const ms=MISS.filter(m=>m.lvl===k),shut=ms.length>0&&ms.every(m=>MISS.indexOf(m)<i);
       g.fillStyle=shut?'#1b5e20':'#777';g.fillText((shut?'✔ ':'· ')+'Level '+k+' · '+v.name+(shut?' · '+v.who+' arrested':''),46,y);y+=34;if(y>h-30)break}return}
   const st=s6?i:MISS.length,lvOf=k=>MISS.findIndex(m=>m.lvl===k);
-  g.fillText('OPERATION KAALI RAAT',40,74);g.fillStyle='#333';g.font='600 22px '+PS_FONT;g.fillText('Ahmedabad East · run from Vatva Police Station · case 06/26',44,106);
+  g.fillText('OPERATION KAALI RAAT',40,74);g.fillStyle='#333';g.font='600 22px '+PS_FONT;g.fillText('Ahmedabad East · run from Vatva Suraksha Post · case 06/26',44,106);
   const card=(x,y,nm,role,shown,caught)=>{g.save();g.translate(x,y);g.rotate((x%7-3)*.012);g.fillStyle='#fff';g.fillRect(-90,-110,180,220);g.fillStyle=shown?'#5d4037':'#9e9e9e';g.fillRect(-72,-92,144,120);
     g.fillStyle=shown?'#d7a57a':'#bdbdbd';g.beginPath();g.arc(0,-46,30,0,7);g.fill();g.fillRect(-46,-14,92,42);g.fillStyle='#111';g.font='800 22px '+PS_FONT;g.textAlign='center';g.fillText(shown?nm:'?',0,58);
     g.font='600 15px '+PS_FONT;g.fillStyle='#555';g.fillText(shown?role:'unknown',0,82);if(caught){g.strokeStyle='#c62828';g.lineWidth=7;g.beginPath();g.moveTo(-80,-100);g.lineTo(80,100);g.moveTo(80,-100);g.lineTo(-80,100);g.stroke()}
@@ -5580,7 +5580,7 @@ function pstnBuild(){if(PSTN.built||!CITYD)return;PSTN.built=true;PSTN.y=PSTN.y0
   // ---- porch, steps, pillars, the station's name ----
   box(7.4,.25,3.6,cream,0,H-.35,10.7);box(7.5,.12,3.7,trim,0,H-.1,10.7);for(const x of [-3.3,3.3]){box(.45,H-.35,.45,cream,x,0,12.2);box(.55,.6,.55,maroon,x,0,12.2);psCol(x-.25,11.95,x+.25,12.45,8)}
   box(6,.12,3,M('step','#b9b2a3'),0,0,10.4);box(6.4,.06,3.4,M('step2','#9f988a'),0,0,10.4);
-  const signA=psTex(1024,256,(g,w,h)=>psSign(g,w,h,PSTN.name.toUpperCase()+' POLICE STATION',PSTN.guj+' પોલીસ સ્ટેશન','GUJARAT POLICE · ગુજરાત પોલીસ · Ahmedabad City'));
+  const signA=psTex(1024,256,(g,w,h)=>psSign(g,w,h,PSTN.name.toUpperCase()+' SURAKSHA POST',PSTN.guj+' સુરક્ષા પોસ્ટ','GUJARAT POLICE · ગુજરાત પોલીસ · Ahmedabad City'));
   const sg=new T.Mesh(new T.PlaneGeometry(9,2.25),new T.MeshBasicMaterial({map:signA}));sg.position.set(0,H+1.55,9.4);G0.add(sg);
   const signB=psTex(512,128,(g,w,h)=>psSign(g,w,h,'POLICE · પોલીસ','Dial 100 · 112',null,'#b71c1c'));
   const sb=new T.Mesh(new T.PlaneGeometry(3.4,.85),new T.MeshBasicMaterial({map:signB}));sb.position.set(0,H-.22,12.57);G0.add(sb);
@@ -5686,7 +5686,7 @@ function pstnUpdate(dt){if(!CITYD||G.phase!=='play')return;let near=PSTNS[0],nd=
 function pstnUpdate1(dt){const d=Math.hypot(P.x-PSTN.x,P.z-PSTN.z);
   if(!PSTN.built){if(d<520&&PEOPLE&&PEOPLE.man)pstnBuild();return}
   PSTN.grp.visible=d<1100;const [lx,lz]=psL(P.x,P.z);PSTN.inside=Math.abs(lx)<12.75&&Math.abs(lz)<8.75&&Math.abs(P.y-PSTN.y)<2.5;
-  if(PSTN.inside&&!PSTN.was&&G.time-PSTN.revT>40){PSTN.revT=G.time;reveal(PSTN.full||PSTN.name+' Police Station',PSTN.sub||'Gujarat Police · Ahmedabad East',PSTN.guj+(PSTN.hq?'':' પોલીસ સ્ટેશન'))}PSTN.was=PSTN.inside;
+  if(PSTN.inside&&!PSTN.was&&G.time-PSTN.revT>40){PSTN.revT=G.time;reveal(PSTN.full||PSTN.name+' Suraksha Post',PSTN.sub||'Gujarat Police · Ahmedabad East',PSTN.guj+(PSTN.hq?'':' સુરક્ષા પોસ્ટ'))}PSTN.was=PSTN.inside;
   if(d<90){for(const f of PSTN.fans)f.rotation.y+=dt*9;const fg=PSTN.flag;if(fg){const a=fg.geometry.attributes.position,p0=fg.userData.p0;for(let i=0;i<a.count;i++){const x=p0[i*3];a.array[i*3+2]=Math.sin(G.time*3+x*2.2)*.12*(x+1.05)}a.needsUpdate=true}}
   if(PSTN.inside||d<30){PSTN.tScr-=dt;if(PSTN.tScr<=0){PSTN.tScr=1;psScreens()}if(PSTN.boardKey!==psBoardKey())psBoardRedraw()}}
 // E inside the thana
@@ -6699,10 +6699,10 @@ function mapLabels(){const L=[];if(ES.ok)for(const e of ES.list)if(ES.found[e.id
   if(EAST.vastral)L.push({x:-2905,z:3277,t:'Vastral',g:'વસ્ત્રાલ',c:'#e9e6df',place:1},{x:-2342,z:2779,t:'Vastral Lake',g:'વસ્ત્રાલ તળાવ',c:'#6fc3df'});if(EAST.vatva)L.push({x:-7300,z:7000,t:'Vatva',g:'વટવા',c:'#e9e6df',place:1},{x:-5600,z:6200,t:'Vatva GIDC',g:'વટવા જીઆઈડીસી',c:'#e9e6df'});
   if(NAROL)L.push({x:NAROL.circle[0],z:NAROL.circle[1],t:'Narol Circle',g:'નારોલ સર્કલ',c:'#e9e6df',place:1},{x:-10700,z:6950,t:'Narol industrial estate',g:'નારોલ ઔદ્યોગિક વસાહત',c:'#e9e6df'},{x:-9733,z:7067,t:'Narol Talav',g:'નારોલ તળાવ',c:'#6fc3df'});
   if(BAPU)L.push({x:BAPU.market[0],z:BAPU.market[1],t:'Diamond Market',g:'ડાયમંડ માર્કેટ',c:'#e9e6df'});   /* Bapunagar's own name comes with the region's places */
-  // police stations, area by area (blue badge with a gold star). Vatva, Nikol, Naroda and Vastral are the walk-in thanas; the rest are real OSM stations
-  for(const q of [...PSTNS.filter(q=>!q.hq).map(q=>[q.x,q.z,q.name+' Police Station',q.guj+' પોલીસ સ્ટેશન']),
-    [-1875,-159,'Odhav Police Station','ઓઢવ પોલીસ સ્ટેશન'],[-7200,-6184,'Sardarnagar Police Station','સરદારનગર પોલીસ સ્ટેશન'],[-6090,-877,'Bapunagar Police Station','બાપુનગર પોલીસ સ્ટેશન'],[-8045,386,'Gomtipur Police Station','ગોમતીપુર પોલીસ સ્ટેશન'],
-    [-7285,2525,'Khokhra Police Station','ખોખરા પોલીસ સ્ટેશન'],[-9063,2880,'Maninagar Police Station','મણિનગર પોલીસ સ્ટેશન'],[-10165,-6712,'Sabarmati Police Station','સાબરમતી પોલીસ સ્ટેશન']])L.push({x:q[0],z:q[1],t:q[2],g:q[3],c:'#1f4fb0',police:1});
+  // Suraksha Posts, area by area (blue badge with a gold star). Vatva, Nikol, Naroda and Vastral are the walk-in thanas; the rest are real OSM stations
+  for(const q of [...PSTNS.filter(q=>!q.hq).map(q=>[q.x,q.z,q.name+' Suraksha Post',q.guj+' સુરક્ષા પોસ્ટ']),
+    [-1875,-159,'Odhav Suraksha Post','ઓઢવ સુરક્ષા પોસ્ટ'],[-7200,-6184,'Sardarnagar Suraksha Post','સરદારનગર સુરક્ષા પોસ્ટ'],[-6090,-877,'Bapunagar Suraksha Post','બાપુનગર સુરક્ષા પોસ્ટ'],[-8045,386,'Gomtipur Suraksha Post','ગોમતીપુર સુરક્ષા પોસ્ટ'],
+    [-7285,2525,'Khokhra Suraksha Post','ખોખરા સુરક્ષા પોસ્ટ'],[-9063,2880,'Maninagar Suraksha Post','મણિનગર સુરક્ષા પોસ્ટ'],[-10165,-6712,'Sabarmati Suraksha Post','સાબરમતી સુરક્ષા પોસ્ટ']])L.push({x:q[0],z:q[1],t:q[2],g:q[3],c:'#1f4fb0',police:1});
   if(TEA)L.push({x:TEA.x,z:TEA.z,t:'Cha ni kitli',g:'ચા',c:'#ffd23f',cat:1});
   for(const st of BUSR.stops)L.push({x:st.x,z:st.z,t:st.name+' bus stop',g:'બસ',c:'#6fb6ff',bus:1,cat:1});
   if(MKT.stalls.length)L.push({x:CHOWK.x,z:CHOWK.z+16,t:'Khau galli',g:'ખાઉ ગલી',c:'#ff9f1c'});
@@ -6832,7 +6832,7 @@ function drawBig(){const c=$('#bm'),g=c.getContext('2d'),w=c.width,h=c.height,u=
   for(const l of MAPL){if(l.cat)continue;const x=X(l.x,l.z),y=Y(l.z);if(x<-50||y<-50||x>w+50||y>h+50||!vis(l)||(l.bus&&k<.45))continue;
     if(l.road){g.font=`600 ${11*u}px ${SANS}`;const tw=g.measureText(l.t).width,r=[x-tw/2,y-8*u,x+tw/2,y+6*u];if(hit(r))continue;placed.push(r);g.textAlign='center';g.lineWidth=4*u;g.strokeStyle=HALO;g.strokeText(l.t,x,y+4*u);g.fillStyle='#8a5a12';g.fillText(l.t,x,y+4*u);continue}
     if(l.police){const r=7*u;g.fillStyle='#1f4fb0';g.strokeStyle='#fff';g.lineWidth=1.8*u;g.beginPath();g.roundRect?g.roundRect(x-r,y-r,2*r,2*r,3*u):g.rect(x-r,y-r,2*r,2*r);g.fill();g.stroke();g.fillStyle='#ffd23f';g.beginPath();for(let i=0;i<10;i++){const an=-Math.PI/2+i*Math.PI/5,rr=(i%2?2.1:4.9)*u;g.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}g.closePath();g.fill();   // gold police star
-      lab(l.t,k>=.7?l.g:'',x,y,r,'#1f4fb0',12.5);continue}   // police stations: always drawn, name once zoomed in a little
+      lab(l.t,k>=.7?l.g:'',x,y,r,'#1f4fb0',12.5);continue}   // Suraksha Posts: always drawn, name once zoomed in a little
     if(lab(l.t,l.g,x,y,3.5*u,l.place?'#2d2a5e':TXT,l.place?14:12.5)){g.fillStyle=l.place?'#5b4fc4':'#7d8291';g.strokeStyle='#fff';g.lineWidth=1.5*u;g.beginPath();g.arc(x,y,3.2*u,0,7);g.fill();g.stroke()}}
   // metro trains, where they are right now
   for(const tr of METRO.trains){if(!tr.cars[1].visible)continue;const q=tr.cars[1].position,x=X(q.x,q.z),y=Y(q.z);if(x<0||y<0||x>w||y>h)continue;g.fillStyle=METRO_COL[tr.ln.c];g.strokeStyle='#fff';g.lineWidth=1.6*u;g.beginPath();g.rect(x-5*u,y-5*u,10*u,10*u);g.fill();g.stroke()}
@@ -8391,7 +8391,7 @@ function cityRoute(a,b){const g=cityRouteGraph(),{X,Z,adj}=g,near=p=>{let best=-
   if(!D.has(t))return null;const out=[];for(let u=t;u!==undefined;u=prev.get(u))out.push({x:X[u],z:Z[u]});out.reverse();if(Math.hypot(out[0].x-a.x,out[0].z-a.z)<40)out.unshift({x:a.x,z:a.z});const e=out[out.length-1];if(Math.hypot(e.x-b.x,e.z-b.z)<40)out.push({x:b.x,z:b.z});return out}   /* never through a block to reach a point off the street */
 
 // ===== Season 6 · Kaali Raat (levels 15–17) =====
-// Inspector Vikram is posted to the new Vatva Police Station, and Raju gets a desk there. Chemical tankers vanish from
+// Inspector Vikram is posted to the new Vatva Suraksha Post, and Raju gets a desk there. Chemical tankers vanish from
 // Vatva GIDC at night and their poison goes into the Vastral lake drain. The gang always seems to know about the raids
 // before they happen: someone inside the thana is talking. Vatva, Vastral, Nikol and Naroda, and a station you walk into.
 function buildSeason6(A,Lz,off,T0,CALL,M,marks){
@@ -8429,8 +8429,8 @@ function buildSeason6(A,Lz,off,T0,CALL,M,marks){
 
   // ----- Level 15 · Tanker Raaj -----
   M(15,1,'Nayi Chowki','નવી ચોકી',220000,[
-    CALL([['📞 Inspector Vikram','Raju! Transfer ho gaya. Naya thana: Vatva Police Station, GIDC ke paas. Aur tumhare liye bhi ek desk hai.'],['Raju','Desk? Mere liye? Sahab, main to khabri hoon.'],['📞 Inspector Vikram','Ab khabri nahi, "civilian informer". Kursi bhi hai. Aao, dikhata hoon.']]),
-    {k:'go',a:A.psGate,r:12,txt:'Go to the new Vatva Police Station (east Ahmedabad, by Vatva GIDC)'},
+    CALL([['📞 Inspector Vikram','Raju! Transfer ho gaya. Naya thana: Vatva Suraksha Post, GIDC ke paas. Aur tumhare liye bhi ek desk hai.'],['Raju','Desk? Mere liye? Sahab, main to khabri hoon.'],['📞 Inspector Vikram','Ab khabri nahi, "civilian informer". Kursi bhi hai. Aao, dikhata hoon.']]),
+    {k:'go',a:A.psGate,r:12,txt:'Go to the new Vatva Suraksha Post (east Ahmedabad, by Vatva GIDC)'},
     {k:'go',a:A.psCabin,r:2.3,txt:"Walk in and find Inspector Vikram's cabin"},
     TI('insp6','Talk to Inspector Vikram',[['Inspector Vikram','Swagat hai. Naya thana, nayi chowki, purani museebat.'],['Inspector Vikram','Teen hafte mein GIDC se saat chemical tanker gayab. Driver bhi gayab. Aur Vastral talav mein machhliyan mar rahi hain.'],
       ['Raju','Tanker chori aur talav... ek hi kahani hai?'],['Inspector Vikram','Yahi pata karna hai. Popat briefing room mein board bana raha hai. Jao, dekho.']]),
@@ -8456,7 +8456,7 @@ function buildSeason6(A,Lz,off,T0,CALL,M,marks){
 
   // ----- Level 16 · Gaddar -----
   M(16,1,'Poochhtaachh','પૂછપરછ',280000,[
-    {k:'go',a:A.psLock,r:2.4,txt:'Go to the lock-up at Vatva Police Station'},
+    {k:'go',a:A.psLock,r:2.4,txt:'Go to the lock-up at Vatva Suraksha Post'},
     TI('pintyaC','Question Pintya through the bars',[['Pintya','Phir aa gaye? Chai bhi nahi milti yahan.'],['Raju','Tanker kahan bikte hain?'],['Pintya','...Naroda GIDC. Godown bayalis. Wahan ek seth sab kharidta hai.'],
       ['Pintya','Par jao, jao. Kuch nahi milega. Raid se pehle unhe khabar ho jaati hai. Hamesha.']]),
     {k:'go',a:A.psCabin,r:2.3,txt:"Tell Inspector Vikram in his cabin"},
@@ -8488,7 +8488,7 @@ function buildSeason6(A,Lz,off,T0,CALL,M,marks){
   // ----- Level 17 · Raja ki Raat -----
   M(17,1,'Hamla','હુમલો',320000,[
     CALL([['📞 Constable Popat','RAJU! Thane pe hamla! Das-baarah aadmi, lathi, rod! Lock-up todne aaye hain, Pintya aur Bhura ko chhudane!'],['Raju','Aa raha hoon! Darwaza band karo!'],['📞 Constable Popat','Darwaza unhone hi tod diya hai! JALDI!']]),
-    {k:'go',a:A.psLobby,r:3.5,pace:12,give:'bike',txt:'Get to Vatva Police Station · fast'},
+    {k:'go',a:A.psLobby,r:3.5,pace:12,give:'bike',txt:'Get to Vatva Suraksha Post · fast'},
     {k:'brawl',ko:6,spawn:[psA(-11,1.5),psA(11,1.5),psA(-8.5,1.5),psA(8.5,1.5)],goons:{n:3,foot:true,speed:4,hits:10,hp:2,dist:9,grace:1.5,fail:'They overpowered you'},txt:"Fight off Bhairav's men in the thana",done:'The thana is clear!'},
     CALL([['📞 Inspector Vikram','Raju! Main raste mein hoon. Thana bacha?'],['Raju','Thana bacha, sahab. Par woh Pintya ko pichhle darwaze se le gaye! Kaali van, gate se nikli!'],['📞 Inspector Vikram','Peeche jao! Woh Ramol ki taraf jayenge!']]),
     {k:'chase',city:true,quick:true,who:'pintya2',veh:'car',give:'bike',from:GATE,to:RAMOL,speed:27,far:250,rad:11,hold:7,goons:{n:2,speed:25,hits:6,dist:52},txt:'Stop the van with Pintya',lost:'The van got away',
@@ -8512,9 +8512,9 @@ function buildSeason6(A,Lz,off,T0,CALL,M,marks){
       ['Raju','Raat bhi khatam hoti hai, Bhairav.'],['Bhairav','Haha. Filmi. Accha laga. Par meri flight hai.']]),
     {k:'chase',city:true,quick:true,who:'bhairav',veh:'car',give:'bike',from:NFARM,to:NPAT,speed:28,far:260,rad:11,hold:8,goons:{n:2,speed:25,hits:6,dist:52},txt:'Bhairav is running for the airport · stop him',lost:'Bhairav got away',
       caught:[['Bhairav','...Ek khabri. Mujhe ek khabri ne pakda.'],['Raju','Khabri nahi. Civilian informer. Desk bhi hai, kursi bhi.']]},
-    {k:'go',a:A.psCabin,r:2.3,txt:'Bring Bhairav to Vatva Police Station · Inspector Vikram is waiting'},
+    {k:'go',a:A.psCabin,r:2.3,txt:'Bring Bhairav to Vatva Suraksha Post · Inspector Vikram is waiting'},
     TI('insp6','Close the case with Inspector Vikram',[['Inspector Vikram','Bhairav lock-up mein. Tanker, godown, talav, Bhura, sab ek file mein. Commissioner sahab ka phone aaya tha.'],
-      ['Inspector Vikram','Pachchees lakh ka inaam. Aur ye.'],['Raju','Ye kya hai, sahab?'],['Inspector Vikram','Tumhari kursi ka naam. "Raju · Vatva Police Station". Ab yeh tumhara bhi thana hai.'],
+      ['Inspector Vikram','Pachchees lakh ka inaam. Aur ye.'],['Raju','Ye kya hai, sahab?'],['Inspector Vikram','Tumhari kursi ka naam. "Raju · Vatva Suraksha Post". Ab yeh tumhara bhi thana hai.'],
       ['Constable Popat','Aur sir, jalebi?'],['Inspector Vikram','Popat. ...Haan. Aaj jalebi. Sabke liye.'],['Raju','Kai po che!']])],
     {end:true,cast:['bhairav@0-2','insp6','popat6b@3','bhuraC'],hour:20});
 }
