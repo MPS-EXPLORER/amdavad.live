@@ -2910,7 +2910,7 @@ const TREE_VARY=[.85,1.1];   /* each tree is scaled between these, from its posi
 const KIT_TREE_H=[8,6.5,12,9.5];      /* metres tall at size 1, like the old trees of each kind */
 // list = [[x, y, z, size, kind]] in parent's coordinates. false if the kit is not there (the caller then draws its old trees)
 function kitTrees(list,parent,o={}){if(!KIT.on||!list.length)return false;
-  const items=list.map(t=>{const kd=Math.min(KIT_TREES.length-1,t[4]||0),ks=KIT_TREES[kd],hs=Math.abs(Math.sin(t[0]*12.9898+t[2]*78.233)*43758.5453),name=ks[Math.floor(hs)%ks.length];
+  const items=list.map(t=>{const kd=Math.min(KIT_TREES.length-1,t[4]||0),ks=KIT_TREES[kd],hs=Math.abs(Math.sin(t[0]*12.9898+t[2]*78.233)*43758.5453),name=t[5]||ks[Math.floor(hs)%ks.length];
     return {name,x:t[0],y:t[1]||0,z:t[2],ry:hs%6.283,s:(t[3]||1)*KIT_TREE_H[kd]/ENV.info(name).height*Math.min(kd===3?1:9,TREE_VARY[0]+(TREE_VARY[1]-TREE_VARY[0])*((hs*7.31)%1))}});   /* road trees never grow past size 1: bigger crowns hang over the road and the chase camera flickers through the leaves */
   const S=ENV.scatter(items,{dists:IS_PHONE?[0,45,120]:[0,80,200],far:o.far||(IS_PHONE?800:2600)   /* where the fog hides a tree (97 %+): at the old 520/1400 m trees were still a third visible, so whole trees popped in and out at the edge as you drove */,shadowLevels:1});
   (parent||scene).add(S);return true}
@@ -3349,14 +3349,24 @@ function cornerLoad(){if(CORNER.obj)return;CORNER.obj=true;
 // Keep all of it on one side of a joint of rfBend (z = -350, -200): a wall drawn across a joint swallows the lettering on it.
 const POSTO={x:-11029.3,z:-326.5,ry:-1.669,y:0,obj:null,cols:false,roof:null,inside:[],lit:[],sign:null};
 function postAt(u,v){const c=Math.cos(POSTO.ry),s=Math.sin(POSTO.ry);return [POSTO.x+u*c+v*s,POSTO.z-u*s+v*c]}
-// is a circle of radius r on the plot (the building, a strip around it and the forecourt up to the road)?
-function postPlot(x,z,r=0){const c=Math.cos(POSTO.ry),s=Math.sin(POSTO.ry),dx=x-POSTO.x,dz=z-POSTO.z,u=dx*c-dz*s,v=dx*s+dz*c;return u>-20.5-r&&u<3+r&&v>-10.5-r&&v<14+r}
+// is a circle of radius r on the plot (everything inside the boundary wall, and the forecourt up to the road)?
+function postPlot(x,z,r=0){const c=Math.cos(POSTO.ry),s=Math.sin(POSTO.ry),dx=x-POSTO.x,dz=z-POSTO.z,u=dx*c-dz*s,v=dx*s+dz*c;return u>-27.6-r&&u<26.6+r&&v>-19.6-r&&v<14+r}
 // solid parts, [u0, v0, u1, v1, top]: low ones are steps and floors, the rest walls. The front door (u -10.25 .. -8.25) is open.
 const POST_COLS=[[-18.5,-8.8,1.3,2.2,.45],[-13.75,.2,-6.25,6.89,.46],[-12.7,6.54,-8.8,7.39,.24],[-6.5,1.6,-5.85,5.2,.22],[-17.6,-7.6,-.4,0,.62],
   [-18,-.4,-10.25,0,9],[-8.25,-.4,0,0,9],[-18,-8,0,-7.6,9],[-18,-8,-17.6,0,9],[-.4,-8,0,0,9],   /* outer walls */
   [-13.33,5.72,-12.47,6.58,5],[-7.68,5.72,-6.82,6.58,5],[-12.18,.19,-11.32,1.05,5],[-7.23,.19,-6.37,1.05,5],   /* porch pillars */
   [-17.6,-7.6,-.4,-3.65,3.2],[-14.28,-3.65,-14.12,-2,3.2],[-14.28,-.95,-14.12,-.4,3.2],   /* the counter and everything behind it, the postmaster's screen */
   [-7.7,-.95,-5.4,-.4,1.1],[-3.1,-.95,-1.1,-.4,1.1],[.55,2.3,1.35,3.1,.6]];   /* two benches, the flagpole's base */
+// The compound (post_yard.glb, the Blender file's cobbles, plastered wall, capped gate pillars and iron gates): a low wall along the
+// road with an opening in front of the door and a wide gate for vehicles, high walls on the other sides. [u0, v0, u1, v1, top]
+POST_COLS.push([-27.25,11.05,-11.35,11.55,1.65],[-7.15,11.05,7.75,11.55,1.65],[15.25,11.05,26.25,11.55,1.65],[-27.25,-19.25,-26.75,11.55,2.55],[25.75,-19.25,26.25,11.55,2.55],[-27.25,-19.25,26.25,-18.75,2.55],
+  [-11.3,10.8,-10.3,11.8,2.4],[-8.2,10.8,-7.2,11.8,2.4],[7.7,10.6,9.1,12,3.4],[13.9,10.6,15.3,12,3.4],   /* gate pillars */
+  [9.05,9,9.45,11.2,1.9],[13.5,9,14,11.2,1.9],   /* the open iron leaves */
+  [-25.6,.95,-19.8,3.45,.62],[-23.95,-.7,-21.45,5.1,.62],[-24.85,.05,-20.55,4.35,.62]);   /* the banyan's round platform */
+// its trees: [u, v, height off the ground, size, kind (KIT_TREES), model]
+const POST_TREES=[[-22.7,2.2,0,.9,2,'tree_banyan_a'],[6.5,-6,0,.95,0,'tree_neem_a'],[20.5,3.5,0,.9,0,'tree_gulmohar_bloom_a'],[20.5,-7.5,0,1,0,'tree_neem_a'],[-22.7,-8,0,.9,0,'tree_neem_a'],
+  [-19,-15.8,0,1.15,0,'tree_peepal_a'],[-8,-16,0,1.05,0,'tree_neem_a'],[2.5,-15.8,0,.95,0,'tree_gulmohar_bloom_a'],[12.5,-16,0,1.15,0,'tree_peepal_a'],[22.5,-15.8,0,1.05,0,'tree_neem_a']];
+for(const t of POST_TREES){const r=t[4]===2?.6:.25;POST_COLS.push([t[0]-r,t[1]-r,t[0]+r,t[1]+r,5])}
 function postCol(q){const [u0,v0,u1,v1,top]=q,c=Math.cos(POSTO.ry),s=Math.sin(POSTO.ry),P4=[[u0,v0],[u1,v0],[u0,v1],[u1,v1]].map(p=>postAt(p[0],p[1])),X=P4.map(p=>p[0]),Z=P4.map(p=>p[1]),m=postAt((u0+u1)/2,(v0+v1)/2);
   const o={x0:Math.min(...X),x1:Math.max(...X),z0:Math.min(...Z),z1:Math.max(...Z),cx:m[0],cz:m[1],c,s,hw:(u1-u0)/2,hd:(v1-v0)/2,top:POSTO.y+top};addCol(o);return o}
 function postFrame(){if(!RF)return;if(!POSTO.cols){POSTO.cols=true;for(const q of POST_COLS)postCol(q);POSTO.roof=postCol([-18.3,-8.3,.3,.3,9.3])}
@@ -3371,7 +3381,12 @@ function postLoad(){POSTO.obj=true;
       if(n.startsWith('GPO_inside')){q.emissive.set('#ffffff');q.emissiveMap=q.map;POSTO.lit.push(q)}   /* the hall's tube lights */
       if(n==='GPO_sign'){q.emissive.set('#ffffff');q.emissiveMap=q.map;POSTO.sign=q}
       if(n==='GPO_glass'){q.transparent=true;q.depthWrite=false}});
-    o.position.set(POSTO.x,POSTO.y,POSTO.z);o.rotation.y=POSTO.ry;scene.add(o);POSTO.obj=o},undefined,e=>console.warn('post office',e))}
+    o.position.set(POSTO.x,POSTO.y,POSTO.z);o.rotation.y=POSTO.ry;scene.add(o);POSTO.obj=o},undefined,e=>console.warn('post office',e));
+  new T.GLTFLoader().load('assets/city/landmarks/post_yard.glb',gl=>{const o=gl.scene;
+    o.traverse(m=>{if(!m.isMesh)return;const q=m.material,flat=/paving|soil/.test(q.name);m.layers.set(1);m.receiveShadow=true;m.castShadow=!IS_PHONE&&!flat;if(q.map)q.map.anisotropy=8;
+      if(q.name==='YARD_paving')q.color.setRGB(1.12,1.02,.9);if(q.name==='YARD_wall')q.color.setRGB(1.22,1.08,.92);   /* against the blue of the sky light */
+      if(q.name==='YARD_paving'){q.polygonOffset=true;q.polygonOffsetFactor=-2;q.polygonOffsetUnits=-8}});   /* it lies 3 cm above the city's ground */
+    o.position.set(POSTO.x,POSTO.y,POSTO.z);o.rotation.y=POSTO.ry;scene.add(o);POSTO.yard=o},undefined,e=>console.warn('post office yard',e))}
 // Street lamps: [{x, y, z, h, ax, az}] (ax, az = the arm, if any) as the kit's lamps, in parent's coordinates. Each arm is cut to the
 // kit lamp's, so the caller's pool of light lands under the kit's lantern.
 function envLamps(L,parent,ox=0,oz=0){if(!KIT.on||!L.length)return false;const by={};
@@ -5135,7 +5150,8 @@ function buildTrees(){
   if(!MAPDATA)for(let i=0;i<70;i++){const Z=ZONES.ashram;TREES_N.push([rr(Z.x0+4,Z.x1-4),W.CITY_Y,rr(Z.z0+4,Z.z1-4),rr(1,1.6)])}
   if(WRT&&MAPDATA.wpark){for(const t of MAPDATA.wpark.trees)if(inWPark(t[0],t[1])&&-t[0]<wRoadX(t[1])-13&&!inZ(t[0],t[1],ZONES.event)&&parkClear(t[0],t[1],3))TREES_N.push([t[0],W.CITY_Y,t[1],clamp(t[2]/8,.75,1.5)])}
   else for(let i=0;i<40;i++){const Z=ZONES.flower,e=rnd()<.5;TREES_N.push([e?rr(Z.x0,Z.x1):(rnd()<.5?Z.x0+3:Z.x1-3),W.CITY_Y,e?(rnd()<.5?Z.z0+3:Z.z1-3):rr(Z.z0,Z.z1),rr(.9,1.3)])}
-  for(const L of [TREES_N,TREES_F])for(let i=L.length-1;i>=0;i--)if(postPlot(L[i][0]+RFX,L[i][2]+RFZ,2.5))L.splice(i,1);   /* none in front of the head post office */
+  for(const L of [TREES_N,TREES_F])for(let i=L.length-1;i>=0;i--)if(postPlot(L[i][0]+RFX,L[i][2]+RFZ,2.5))L.splice(i,1);   /* the head post office's compound has its own */
+  for(const t of POST_TREES){const q=postAt(t[0],t[1]);TREES_F.push([q[0]-RFX,W.CITY_Y+t[2],q[1]-RFZ,t[3],t[4],t[5]])}
   const trunk=new T.CylinderGeometry(.16,.26,1,6).translate(0,.5,0),blob=blobGeo();
   const GREENS=['#3f5d26','#4b6b2c','#56742f','#3a5522','#62803a','#4d6a35'].map(C);
   drawTrees=()=>{
