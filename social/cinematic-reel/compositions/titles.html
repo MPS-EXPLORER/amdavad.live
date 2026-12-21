@@ -1,0 +1,47 @@
+<template>
+  <style>
+    @font-face { font-family: "Bricolage Grotesque"; src: url("assets/fonts/BricolageGrotesque.ttf"); font-weight: 200 800; }
+    @font-face { font-family: "Anek Gujarati"; src: url("assets/fonts/AnekGujarati.ttf"); font-weight: 100 800; }
+    #root { position: absolute; inset: 0; font-family: "Bricolage Grotesque", sans-serif; color: #fbf6ee; }
+    .loc { position: absolute; left: 132px; bottom: 690px; width: 740px; text-shadow: 0 2px 18px rgba(0,0,0,.65), 0 1px 3px rgba(0,0,0,.8); }
+    .loc { isolation: isolate; }
+    .loc::before { content: ""; position: absolute; inset: -70px -60px -70px -132px; background: radial-gradient(ellipse 70% 60% at 35% 50%, rgba(0,0,0,.5), rgba(0,0,0,0) 100%); z-index: -1; }
+    .rule { width: 120px; height: 6px; border-radius: 3px; background: #ff9f1c; margin-bottom: 22px; }
+    .nm { font-size: 64px; font-weight: 800; letter-spacing: .02em; line-height: 1.02; }
+    .gu { font-family: "Anek Gujarati", sans-serif; font-size: 44px; font-weight: 600; color: #ffcf8a; margin-top: 10px; }
+    .sb { font-size: 34px; font-weight: 500; opacity: .9; margin-top: 8px; }
+    #open { position: absolute; left: 0; width: 1080px; top: 420px; padding: 220px 0 230px; text-align: center; text-shadow: 0 4px 30px rgba(0,0,0,.75); background: radial-gradient(ellipse 50% 32% at 50% 50%, rgba(0,0,0,.45), rgba(0,0,0,0) 100%); }
+    #open .big { font-size: 124px; font-weight: 800; letter-spacing: .1em; padding-left: .1em; }
+    #open .gu { font-size: 64px; margin-top: 4px; }
+    #open .sb { font-size: 28px; margin-top: 26px; letter-spacing: .06em; }
+    #end { position: absolute; left: 0; width: 1080px; top: 600px; text-align: center; text-shadow: 0 4px 30px rgba(0,0,0,.7); }
+    #end .big { font-size: 124px; font-weight: 800; letter-spacing: .1em; padding-left: .1em; }
+    #end .gu { font-size: 64px; }
+    #end .site { display: inline-block; margin-top: 44px; font-size: 84px; font-weight: 800; background: #ff9f1c; color: #0b0d11; border-radius: 22px; padding: .08em .45em .16em; text-shadow: none; }
+    #end .sb { font-size: 40px; margin-top: 26px; letter-spacing: .1em; }
+  </style>
+
+  <div id="root" data-composition-id="titles" data-width="1080" data-height="1920">
+    <div id="end" class="clip" data-start="38.11" data-duration="4.4" data-track-index="2">
+      <div class="big">AMDAVAD</div><div class="gu">અમદાવાદ</div><div class="sb">THE CITY · IN THE GAME</div><div class="site">amdavad.life</div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const locIn = (id, at) => {
+      tl.fromTo(id + " .rule", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.5, ease: "expo.out" }, at);
+      tl.fromTo(id + " .nm", { opacity: 0, y: 26, scaleX: 1.08, transformOrigin: "0% 50%" }, { opacity: 1, y: 0, scaleX: 1, duration: 0.8, ease: "expo.out" }, at + 0.08);
+      tl.fromTo(id + " .gu", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, at + 0.25);
+      tl.fromTo(id + " .sb", { opacity: 0 }, { opacity: 0.9, duration: 0.6, ease: "sine.out" }, at + 0.4);
+    };
+    const locOut = (id, at) => tl.to(id, { opacity: 0, y: -10, duration: 0.4, ease: "sine.in" }, at);
+    // opening title
+    // end card
+    tl.fromTo("#end .big", { opacity: 0, scaleX: 1.18 }, { opacity: 1, scaleX: 1, duration: 1.4, ease: "expo.out" }, 38.11);
+    tl.fromTo("#end .gu", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "expo.out" }, 38.61);
+    tl.fromTo("#end .sb", { opacity: 0 }, { opacity: 0.9, duration: 0.8 }, 39.01);
+    tl.fromTo("#end .site", { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power4.out" }, 39.61);
+    window.__timelines["titles"] = tl;
+  </script>
+</template>
