@@ -1,23 +1,25 @@
-// The app's own version of the game: highest graphics on a phone, first area and its three missions only. The website is not touched.
+// The app's own version of the game: highest graphics on a phone, first area and its three missions, the rest as downloads (packs.mjs). The website is not touched.
 import {readFileSync, rmSync, cpSync} from 'node:fs';
+import {packs} from './packs.mjs';
 import {join} from 'node:path';
 import assert from 'node:assert';
 
-const LATER = ['narol', 'sabarmati', 'bapunagar', 'nikol', 'naroda', 'vastral', 'vatva'];   // the areas to offer as downloads later
 // lines where IS_PHONE is about touch, screen shape or start-up pauses, not about how good the picture is
 const KEEP = [/^const IS_PHONE=/, /b\.add\('phone'\)/, /orientation\.lock/, /setTimeout\(next,IS_PHONE/, /setTimeout\(loadShowroom,IS_PHONE/, /orientation:portrait/, /^const FPS_CAP=/, /CITY\.dl=performance/, /G\.mapT=IS_PHONE/, /RDR\.gen\.next/];
 
 export function max(html, swap, www, app) {
   cpSync(join(app, 'hd'), join(www, 'hd'), {recursive: true, filter: f => !f.endsWith('.js')});
-  for (const n of LATER) rmSync(join(www, `map/${n}.json`));
+  const list = packs(www, app), LATER = list.flatMap(p => p.files.map(f => f.path));
 
   // ---- the name
   html = html.replaceAll('Ahmedabad · One Day', 'amdavad.life').replaceAll('AMDAVAD ONE DAY', 'AMDAVAD.LIFE').replaceAll('<h1>Ahmedabad</h1>', '<h1>amdavad.life</h1>').replaceAll('અમદાવાદ · એક દિવસ', 'અમદાવાદ');
-  html = html.replace(/<link rel="preload" href="map\/(\w+)\.json"[^>]*>/g, (s, n) => LATER.includes(n) ? '' : s);
+  html = html.replace(/<link rel="preload" href="(map\/\w+\.json)"[^>]*>/g, (s, n) => LATER.includes(n) ? '' : s);
 
   html = swap(html, 'NEW BUILD · 18 Dec 2026 · Season 6 Kaali Raat, east Ahmedabad, and Suraksha Posts you can walk into', 'NEW BUILD · 22 Dec 2026 · Level 1: Bullet Gang, on the Jamalpur riverfront');
   {const i = html.indexOf("What's new in this build</summary>"), a = html.indexOf('<li>', i), b = html.indexOf('</ul>', i);assert(i > 0 && a > i && b > a, "what's new list");
-    html = html.slice(0, a) + '<li><b>First area:</b> the Crime Branch station and the Jamalpur riverfront, with three missions</li><li><b>Coming as downloads:</b> new areas, cars and missions</li>' + html.slice(b)}
+    html = html.slice(0, a) + '<li><b>First area:</b> the Crime Branch station and the Jamalpur riverfront, with three missions</li><li><b>Menu, then Downloads:</b> the whole city, more areas and missions, and sports cars</li>' + html.slice(b)}
+
+  html = swap(html, '<canvas id="c"', '<style>' + readFileSync(join(app, 'layout.css'), 'utf8') + '</style>\n<canvas id="c"');
 
   // ---- a phone gets the computer's picture
   let cuts = 0;
@@ -74,15 +76,22 @@ export function max(html, swap, www, app) {
   S("SA.bazaar.npc='rasik';", "copMark(NP.chhotu,{seed:21,civ:{face:'Round',skin:'Brown',hair:'short01',hair_color:'Black',outfit:null,top:'white_tee',bottom:'cortu_cargo_pants',shoes:'shoes02',hat:null}});copMark(NP.bablu,{seed:33,civ:{face:'Square',skin:'Brown',hair:'short02',hair_color:'Black',outfit:null,top:'long_sleeve_tee',bottom:'jeans',shoes:'shoes05',hat:null}});SA.bazaar.npc='rasik';");
   S("function copBody(H){const c=H.cop;try{", "function copBody(H){const c=H.cop;if(c.civ)try{const mp=MPLIB.create({sex:'male',seed:c.seed,look:Object.assign({brows:'eyebrow004',eyes:'brown',lashes:'eyelashes01'},c.civ)});mp.ai=false;mp.root.traverse(o=>{if(o.isMesh)o.castShadow=!/brows|lashes|eyes/.test(o.name)});c.old=[];H.root.traverse(o=>{if(o.isMesh)c.old.push(o)});mp.root.scale.setScalar(1/(H.root.scale.x||1));H.root.add(mp.root);c.mp=mp;return}catch(e){c.bad=true;console.warn('story body failed',e);return}try{");
 
-  // ---- the first area and its missions
-  for (const n of ['narol', 'sabarmati', 'bapunagar']) S(`fetchJSON('map/${n}.json')`, 'null');
-  S("...EAST_AREAS.map(n=>fetchJSON('map/'+n+'.json'))", '...EAST_AREAS.map(()=>null)');
+  // ---- the first area, and the downloads that open the rest
+  S('const GARAGE=[', readFileSync(join(app, 'packs.js'), 'utf8').replace('/*PACKS*/[]', () => JSON.stringify(list)) + 'const GARAGE=[');
+  S('.filter(c=>FANART||!c.nc);', ".filter(c=>(FANART||!c.nc)&&(!c.pack||PK_ON.includes(c.pack)));");
+  S('<button id="pMap">', '<button id="pPacks"><i class="pe">⬇ </i>Downloads</button><button id="pMap">');
+  S("$('#pLook').addEventListener('click',", "$('#pPacks').addEventListener('click',pkOpen);$('#pLook').addEventListener('click',");
   S('function probe(x,z,y,step){if(RF){', "function probe(x,z,y,step){if(G.phase==='play'&&areaOut(x,z)&&Math.abs(x-P.x)<9&&Math.abs(z-P.z)<9){PB.ground=y;PB.blocked=true;return PB}if(RF){");
   S('if(!G.paused){updateWorld(dt);', 'if(!G.paused){areaTick(dt);updateWorld(dt);');
-  S('function travelTo(q){', "function travelTo(q){if(areaOut(q.x,q.z)){toast((q.name||'This area')+' comes soon as a download');return}");
-  S('const n0=MISS.length;try{buildSeasons()}', 'MISS.length=3;delete LV[2];delete LV[3];const n0=MISS.length;try{}');
-  S("last?'All cases closed':fin?", "last?'Case closed':fin?");
-  S("reveal('All cases closed','Khabri No. 1','Free roam · Amdavad is yours')", "reveal('Bullet Gang · case closed','More cases soon','The next area comes as a download')");
-  S("reveal('Crime Branch · ક્રાઇમ બ્રાન્ચ','All cases closed','Free roam · Amdavad is yours')", "reveal('Crime Branch · ક્રાઇમ બ્રાન્ચ','More cases soon','The next area comes as a download')");
+  S('function travelTo(q){', "function travelTo(q){if(areaPack(q.x,q.z)){toast((q.name||'This area')+' is a download');pkOpen();return}");
+  S('const n0=MISS.length;try{buildSeasons()}', "if(!PK_ON.includes('city')){MISS.length=3;delete LV[2];delete LV[3]}const n0=MISS.length;try{if(PK_ON.includes('city'))buildSeasons()}");
+  S('  buildSeason5(A,Lz,off,T0,CALL,M,marks);', "  if(PK_ON.includes('south'))buildSeason5(A,Lz,off,T0,CALL,M,marks);");
+  S('  buildSeason6(A,Lz,off,T0,CALL,M,marks)}', "  if(PK_ON.includes('east'))buildSeason6(A,Lz,off,T0,CALL,M,marks)}");
+  // started without a download it had before (cleared by Android): the place in the story is kept for when it is back
+  S("if(d){SY.i=clamp(d.i|0,0,MISS.length);", "if(d){let far=JSON.parse(localStorage.getItem('storyFar')||'null');if(far&&far.n===d.i)d.i=far.i;if(d.i>MISS.length)localStorage.setItem('storyFar',JSON.stringify({n:MISS.length,i:d.i}));else localStorage.removeItem('storyFar');SY.i=clamp(d.i|0,0,MISS.length);");
+  S("last?'All cases closed':fin?", "last?(pkNext()?'Case closed':'All cases closed'):fin?");
+  S("$('#cNext').textContent=last?'Keep roaming':", "$('#cNext').textContent=last?(pkNext()?'More cases · Downloads':'Keep roaming'):");
+  S("else if(SY.phase==='done')reveal('All cases closed','Khabri No. 1','Free roam · Amdavad is yours')}", "else if(SY.phase==='done'){if(pkNext())pkOpen();else reveal('All cases closed','Khabri No. 1','Free roam · Amdavad is yours')}}");
+  S("reveal('Crime Branch · ક્રાઇમ બ્રાન્ચ','All cases closed','Free roam · Amdavad is yours')", "reveal('Crime Branch · ક્રાઇમ બ્રાન્ચ',pkNext()?'More cases to solve':'All cases closed',pkNext()?'Menu → Downloads: '+pkNext().name:'Free roam · Amdavad is yours')");
   return html;
 }

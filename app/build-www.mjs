@@ -39,7 +39,7 @@ let html = readFileSync(join(WWW, 'index.html'), 'utf8');
 const swap = (from, to) => { assert.equal(html.split(from).length, 2, `index.html: expected exactly once: ${from}`); html = html.replace(from, () => to); };
 swap('const FANART=true;', 'const FANART=false;');
 swap(" {id:'karosa',price:800000", Object.entries(SPORTS).map(([id, {file, entry}]) =>
-  ` {id:'${id}',file:'characters_vehicles_web/vehicle_${file}.glb',kit:true,show:true,${entry}},\n`).join('') + " {id:'karosa',price:800000");
+  ` {id:'${id}',file:'characters_vehicles_web/vehicle_${file}.glb',kit:true,show:true,pack:'cars',${entry}},\n`).join('') + " {id:'karosa',price:800000");
 swap('Sports cars from BlendSwap, changed:', 'Sports cars from BlendSwap, changed: badges and number plates removed, renamed for this game,');
 swap('<script src="/live/loader.js"></script>',
   '<a id="legalNav" href="/privacy.html" style="position:fixed;left:8px;bottom:6px;z-index:99998;font:11px system-ui,sans-serif;color:#fff;opacity:.55;text-decoration:none">Privacy</a>');

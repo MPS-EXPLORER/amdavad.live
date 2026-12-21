@@ -35,11 +35,14 @@ function hdKit(){const N={road_2lane:'asphalt',road_3lane:'asphalt',road_4lane:'
     fac_apartment:'plaster',fac_apartment_b:'plaster',fac_plain:'plaster',fac_old:'plaster',fac_panel:'plaster',roof_terrace:'concrete'};
   for(const n in N)for(const m of ENV.mats[n]||[]){m.hd=N[n];if(m.map)m.map.hd=N[n];m.needsUpdate=true}}
 if(!PHONE_GFX)for(const n in HD.k)hdTex(n);
-// The first area: the Jamalpur side of the riverfront, where Level 1 happens (riverfront-local metres). The rest of the city comes later as downloads.
-const AREA={x0:-60,x1:520,z0:-700,z1:1400,t:0,in:null};
-const areaOut=(x,z,m=0)=>{const lx=x-RFX,lz=z-RFZ;return lx<AREA.x0+m||lx>AREA.x1-m||lz<AREA.z0+m||lz>AREA.z1-m};
+// Without the city download: the Jamalpur side of the riverfront only, where Level 1 happens (riverfront-local metres). With it everything is open,
+// and an area that is not downloaded yet is only pointed out (the metro, buses and roads of the story cross them).
+const AREA={x0:-60,x1:520,z0:-700,z1:1400,t:0,in:null,told:null};
+const areaOut=(x,z,m=0)=>{if(PK_ON.includes('city'))return false;const lx=x-RFX,lz=z-RFZ;return lx<AREA.x0+m||lx>AREA.x1-m||lz<AREA.z0+m||lz>AREA.z1-m};
+const areaPack=(x,z)=>areaOut(x,z)?PACKS[0]:PACKS.find(p=>!PK_ON.includes(p.id)&&p.files.some(f=>f.box&&x>f.box[0]&&z>f.box[1]&&x<f.box[2]&&z<f.box[3]));
 function areaTick(dt){AREA.t-=dt;if(G.phase!=='play'||G.scene)return;
-  if(areaOut(P.x,P.z,5)&&AREA.t<0){AREA.t=9;toast('This area comes soon as a download')}
+  if(PK_ON.includes('city')){if(AREA.t<0){AREA.t=2;const p=areaPack(P.x,P.z);if(p&&AREA.told!==p.id)toast('This area is a download: '+p.name+' · Menu → Downloads');AREA.told=p?p.id:null}return}
+  if(areaOut(P.x,P.z,5)&&AREA.t<0){AREA.t=9;toast('The rest of the city is a download · Menu → Downloads')}
   if(!areaOut(P.x,P.z)){AREA.in=[P.x,P.y,P.z,P.h];return}
   // taken out of it by a bus, the metro or a boat: back to the last place inside
   const q=AREA.in||[RFX+238,0,RFZ+727,Math.PI/2];if(METRO.ride)metroEnd();if(BUSR.riding)busEnd();BOAT.on=false;Object.assign(P,{x:q[0],y:q[1],z:q[2],h:q[3],vx:0,vz:0,vy:0,fs:0});P.safe={x:P.x,y:P.y,z:P.z,h:P.h};cityBuildAround(P.x,P.z);updateLOD(true)}
@@ -47,3 +50,6 @@ function areaTick(dt){AREA.t-=dt;if(G.phase!=='play'||G.scene)return;
 if(!PHONE_GFX){const set=v=>{try{v?localStorage.setItem('gfxRun','1'):localStorage.removeItem('gfxRun')}catch(e){}};set(!document.hidden);
   document.addEventListener('visibilitychange',()=>set(!document.hidden));addEventListener('pagehide',()=>set(false));
   canvas.addEventListener('webglcontextlost',()=>{if(!document.hidden){try{localStorage.setItem('gfxSafe','1')}catch(e){}set(false);location.reload()}})}
+
+// upright phone: the top items stand in one block, placed by app/layout.css
+{const b=document.createElement('div');b.id='pTop';$('#hud').prepend(b);for(const k of ['loc','obj','navBox','mapWrap','cash','heat'])b.append($('#'+k))}
