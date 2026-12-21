@@ -28,9 +28,8 @@
       <video id="shot-atalN" class="clip shot" src="assets/footage/atalN.mp4" muted playsinline data-start="34.01" data-duration="4.0" data-track-index="0" style="z-index: 11"></video>
       <video id="shot-finale" class="clip shot" src="assets/footage/finale.mp4" muted playsinline data-start="37.51" data-duration="5.0" data-track-index="1" style="z-index: 12"></video>
       <div id="vig" class="clip" data-start="0" data-duration="42.51" data-track-index="3"></div>
+      <div id="fadeout" class="clip" data-start="0" data-duration="42.51" data-track-index="4" style="position:absolute;inset:0;background:#000;opacity:0;z-index:50"></div>
       <audio id="score" src="assets/audio/score.m4a" data-start="0" data-duration="42.51" data-track-index="5" data-volume="1"></audio>
-      <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="42.51"
-        data-track-index="6" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index: 60"></div>
     </div>
     <script>
       const tl = gsap.timeline({ paused: true });
@@ -46,6 +45,7 @@
       tl.fromTo("#shot-kankN", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "sine.inOut" }, 30.51);
       tl.fromTo("#shot-atalN", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "sine.inOut" }, 34.01);
       tl.fromTo("#shot-finale", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "sine.inOut" }, 37.51);
+      tl.to("#fadeout", { opacity: 1, duration: 1.2, ease: "sine.in" }, 41.3);
       window.__timelines["main"] = tl;
       tl.seek(0);
     </script>
