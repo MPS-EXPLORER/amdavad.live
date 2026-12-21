@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert';
 import {debadge} from './debadge.mjs';
+import {max} from './max.mjs';
 
 const APP = fileURLToPath(new URL('.', import.meta.url)), ROOT = join(APP, '..'), WWW = join(APP, 'www');
 const SHIP = ['index.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html', 'manifest.webmanifest',
@@ -50,7 +51,10 @@ for (const name of ['Bugatti Chiron with', 'Lamborghini Aventador (For', 'BMW M4
   assert.equal(hit.length, 1, `credits: expected one line for ${name}`);
   html = lines.filter(l => l !== hit[0]).join('\n');
 }
+html = max(html, (h, a, b) => { assert.equal(h.split(a).length, 2, `index.html: expected exactly once: ${a}`); return h.replace(a, () => b); }, WWW, APP);
 writeFileSync(join(WWW, 'index.html'), html);
+for (const f of ['about.html', 'contact.html', 'privacy.html', 'terms.html', 'manifest.webmanifest'])
+  writeFileSync(join(WWW, f), readFileSync(join(WWW, f), 'utf8').replaceAll('Ahmedabad · One Day', 'amdavad.life'));
 assert(!existsSync(join(WWW, 'live')));
 
 const size = d => readdirSync(d, {withFileTypes: true}).reduce((n, e) => n + (e.isDirectory() ? size(join(d, e.name)) : statSync(join(d, e.name)).size), 0);
