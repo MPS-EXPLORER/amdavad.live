@@ -1,48 +1,62 @@
 # Naroda reel · Hindi voiceover script (ElevenLabs v4, voice "Bunty")
 
-Target length: about 45 seconds. Keep the words in [ ] in English: they set the emotion and should not be spoken.
+Target length: about 50 seconds. Keep the words in [ ] in English: they set the emotion and should not be spoken.
 
 ```text
-[excited] अमदावाद वालों... अब बारी है नरोडा की!
+[whispers] लॉक-अप में पिंट्या ने बस इतना बोला... "नरोडा जीआईडीसी... गोडाउन बयालीस।"
 
-[playful] नाम में भले ही "ना" है... [laughs] पर यहाँ मज़ा हर बात में "हाँ" है!
+[excited] तो चलो... नरोडा!
 
-[cheerful] नरोडा जीआईडीसी की फ़ैक्ट्रियाँ... नरोडा तालाब... और नया नरोडा पुलिस स्टेशन!
+[cheerful] नया नरोडा पुलिस स्टेशन, इंस्पेक्टर सोलंकी... और कॉन्स्टेबल पूजा, जो हर रिक्शा को ज़ूम करके देखती है। [laughs] रिक्शा वालों... मीटर चालू रखना!
 
-[amused] इंस्पेक्टर सोलंकी की टीम में कॉन्स्टेबल पूजा... जो हर रिक्शा को ज़ूम करके देखती है... [whispers] मीटर चालू है कि नहीं!
+[deadpan] नोटिस बोर्ड पे हेलमेट ड्राइव चल रही है... तो हेलमेट डिक्की से निकाल लो, नरोडा रोड पे चेकिंग है!
 
-[deadpan] नोटिस बोर्ड पे लिखा है... इस हफ़्ते हेलमेट ड्राइव। [laughs] यानी हेलमेट अब डिक्की से बाहर आएगा!
+[serious] पर असली केस रात को है। राजू बाइक उठाके गोडाउन बयालीस पहुँचता है...
 
-[sad] और एक केस... मोती नाम का कुत्ता, तालाब के पास से ग़ायब। [playful] किंजल... तुम्हारा केस है!
+[shocked] और गोडाउन खाली... ऊपर से आग!
 
-[whispers] पर रात को नरोडा जीआईडीसी में... असली खेल शुरू होता है।
+[intense] दो मिनट से भी कम... और चार सबूत। जली हुई चालान, "कंट्रोल रूम, चैनल सात" वाली चिट... और एक सस्ता फ़ोन, जिसमें बस एक नंबर सेव है... "बी"।
 
-[intense] गोडाउन नंबर बयालीस... जल रहा है! आग बुझने से पहले चार सबूत उठाओ!
+[playful] गोडाउन नंबर बयालीस... और अंदर का काम? पूरा चार सौ बीस!
 
-[dramatic] फिर सुबह-सुबह... राजा के गोडाउन पे नज़र। चोरी के केमिकल ड्रम की फ़ोटो खींचो... लेजर और चाबी उठाओ!
+[dramatic] अगली सुबह, पाँच बजे। ना वायरलेस... ना फ़ोन। [laughs] अमदावादी बिना फ़ोन के? इससे बड़ा बलिदान क्या होगा!
 
-[intense] और राजा के बाइकर पीछे पड़ जाएँ... तो भागो! [excited] नरोडा की गलियाँ तुम्हारी हैं!
+[confident] तीन गाड़ियाँ, तीन रास्ते... और राजू आगे, अकेला, बाइक पे। राजा की रात बहुत हो गई... अब राजा की सुबह!
 
-[cheerful] गेम एकदम फ़्री है... अमदावाद डॉट लाइफ़! [laughs] जलसा करो!
+[intense] गोडाउन के गेट पे नज़र। केमिकल ड्रम की फ़ोटो खींचो... ऑफ़िस से लेजर उठाओ, हर टैंकर, हर ख़रीदार का हिसाब!
 
-[playful] कमेंट में बताओ, अगला एरिया कौन सा... और हाँ, मोती दिखे तो वो भी बताना!
+[excited] और जब राजा के बाइकर पीछे पड़ें... नरोडा की गलियों में उन्हें चकमा दो!
+
+[cheerful] ये सब गेम में... एकदम फ़्री। अमदावाद डॉट लाइफ़!
+
+[curious] और कमेंट में बताओ... वो "बी" कौन है?
 ```
 
 ## What each line shows
 
 | Line | Footage |
 |---|---|
-| बारी है नरोडा की | Drone shot flying in over Naroda |
-| "ना" / "हाँ" | Street-level shots of Naroda shops, "NA ✗ / HAAN ✓" title gag |
-| GIDC, तालाब, थाना | Drone over Naroda GIDC, then Naroda lake, then the thana's front gate |
-| कॉन्स्टेबल पूजा, रिक्शा | Inside the Naroda thana, then a rickshaw on Naroda road with a zoom-in and a "METER: ?" tag |
+| पिंट्या, गोडाउन बयालीस | Inside the thana lock-up, Pintya behind the bars, "GODOWN 42" title |
+| चलो नरोडा | Drone shot flying in over Naroda and Naroda GIDC |
+| नरोडा थाना, सोलंकी, पूजा | The Naroda thana's front gate, then the lobby |
+| रिक्शा, मीटर | A rickshaw on Naroda road, zoom-in with a "METER: CHALU?" tag |
 | हेलमेट ड्राइव | Push-in on the thana's beat board ("Helmet drive on Naroda road this week") |
-| मोती ग़ायब | Board line "Missing dog 'Moti' · last seen near the lake", then the lake |
-| रात को GIDC | Night drone shot over Naroda GIDC |
-| गोडाउन 42 | Godown at night, fire, "CLUES 0/4 → 4/4" counter and timer |
-| राजा का गोडाउन, फ़ोटो, लेजर | Dawn shot at the godown gate, camera viewfinder and flash, "LEDGER ✓ KEYS ✓" |
+| रात, बाइक, गोडाउन 42 | Night bike ride into Naroda GIDC |
+| खाली, आग | The godown at night, "KHAALI + AAG" title |
+| चार सबूत | Clue cards popping in: challan "VATVA · 2 AM", chit "Control Room 2 · channel 7", phone "B", with a "CLUES 4/4" counter |
+| चार सौ बीस | "42 → 420" title gag |
+| सुबह पाँच बजे | Naroda at dawn, "📵 NO WIRELESS · NO PHONE" |
+| तीन गाड़ियाँ, राजू अकेला | Raju on the bike at dawn, "RAJA KI SUBAH" title |
+| गेट, ड्रम, लेजर | Godown gate, camera viewfinder and flash, "LEDGER ✓" |
 | बाइकर पीछे | Bike chase through Naroda streets |
-| गेम फ़्री, जलसा | Raju walking down a Naroda street, "FREE!" stamp, amdavad.life |
-| अगला एरिया? मोती | End card with the comment prompt |
+| गेम फ़्री | Drone pull-back over Naroda, amdavad.life |
+| "बी" कौन है? | End card with a big "B?" and the comment prompt |
 
-All of this matches the game: the Naroda thana (Inspector Solanki; Constables Hasmukh, Ramesh and Pooja, who "zooms in on every rickshaw") is a walk-in station. Its beat board lists the helmet drive and the missing dog Moti, last seen near the lake. In Season 6 · Kaali Raat, Raju races to the burning godown 42 in Naroda GIDC to grab four clues. Later he watches Raja's godown at dawn, photographs the stolen chemical drums, grabs the ledger and keys, and loses Raja's bikers. Constable Kinjal (Vastral) is the one who names stray dogs, which is why she's asked to find Moti.
+## Where each line comes from in the game
+
+- **Lock-up and godown 42:** in Season 6 · Kaali Raat, Pintya says from the lock-up: "Naroda GIDC. Godown bayalis. Wahan ek seth sab kharidta hai."
+- **The burning godown:** Raju races there by bike. The godown is empty and on fire, and he has 110 seconds to grab four clues before "the fire took the rest". The clues are a burnt challan ("VATVA · 2 AM"), a chit ("Control Room 2 · channel 7"), a cheap phone with one number saved ("B") and a cash wrapper from a Vatva bank.
+- **The dawn raid:** it starts at 5 am, with Inspector Vikram's plan "Koi wireless nahi. Koi phone nahi. Teen gaadiyan, teen raaste. Raju aage, akela, bike pe." Raju answers "Chalo. Raja ki subah."
+- **Raja's godown:** Raju watches the gate, photographs the stolen chemical drums, and grabs the ledger ("every tanker, every buyer") and the keys, then loses Raja's bikers.
+- **The Naroda thana:** Inspector Solanki, and Constable Pooja, who "zooms in on every rickshaw". The beat board lists "Helmet drive on Naroda road this week".
+- **"B":** the closing question leaves the reveal for players to find in the game.
