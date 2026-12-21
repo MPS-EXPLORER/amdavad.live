@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Ahmedabad One Day</string>
-    <string name="title_activity_main">Ahmedabad One Day</string>
+    <string name="app_name">amdavad.life</string>
+    <string name="title_activity_main">amdavad.life</string>
     <string name="package_name">life.amdavad.game</string>
     <string name="custom_url_scheme">life.amdavad.game</string>
 </resources>
