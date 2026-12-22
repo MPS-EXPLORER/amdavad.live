@@ -1292,7 +1292,7 @@ const inZ=(x,z,Z)=>x>Z.x0&&x<Z.x1&&z>Z.z0&&z<Z.z1;
 
 // ================= RENDERER =================
 const canvas=$('#c');
-const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});renderer.info.autoReset=false;
+const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});renderer.debug.checkShaderErrors=/[?&]debug/.test(location.search);   /* checking each shader stops the page until it is compiled: seconds at start, on phones most */renderer.info.autoReset=false;
 const DPR=window.devicePixelRatio||1;
 let PRX=Math.min(DPR,1.5);   /* phones too: at 1 the picture was a third of a phone screen's sharpness (blurry); the auto-scaler lowers it if the phone is slow */renderer.setPixelRatio(PRX); renderer.setSize(innerWidth,innerHeight,false);
 renderer.outputEncoding=T.LinearEncoding; renderer.toneMapping=T.NoToneMapping;
@@ -3462,12 +3462,19 @@ function kitFrame(dt){if(!KIT.on)return;ENV.update(dt);fdFrame(dt);
 const ASSETS={},NIGHTMATS=[],LAMPMATS=[];const ANAMES=['rane_mansion','lane_arch','house_old','house_tile','house_sheet','shop_kirana','shop_mobile','bungalow','apartment','shed','hospital','temple','tea_stall','chabutro','pole','talav_gate','fountain','cow','buffalo','dog','karosa'];
 let WINTEX=null,TGATE=null;const WHITE=new T.Color(1,1,1);
 function loadAssets(done){WINTEX=new T.TextureLoader().load('assets/singarva/tex/window.jpg');WINTEX.flipY=false;WINTEX.encoding=T.sRGBEncoding;
-  let n=ANAMES.length;const L=new T.GLTFLoader();const fin=()=>{if(--n===0)done()};
+  let n=ANAMES.filter(a=>!VLATE.has(a)).length;const L=new T.GLTFLoader();const fin=()=>{if(--n===0)done()};
   n+=1;loadKit(fin);   // the environment kit: trees, lamps, signals, buildings, water, sky and weather (ENVIRONMENT KIT below)
   // kit vehicles face +X; the game's vehicles face +Z
   n+=VEHKIT.length;for(const k of VEHKIT)L.load('assets/city/veh/'+k+'.glb',g=>{g.scene.rotation.y=-Math.PI/2;prepAsset(k,g.scene);fin()},undefined,e=>{console.warn('asset failed',k,e);fin()});
   n+=CITYKIT.length;for(const k of CITYKIT)L.load('assets/city/'+k[0]+'.glb',g=>{prepAsset(k[0],g.scene);fin()},undefined,e=>{console.warn('asset failed',k[0],e);fin()});
-  for(const a of ANAMES)L.load('assets/singarva/'+a+'.glb',g=>{prepAsset(a,g.scene);fin()},undefined,e=>{console.warn('asset failed',a,e);fin()})}
+  for(const a of ANAMES)if(!VLATE.has(a))L.load('assets/singarva/'+a+'.glb',g=>{prepAsset(a,g.scene);fin()},undefined,e=>{console.warn('asset failed',a,e);fin()})}
+/* Singarva's own models (houses, temple, hospital, cattle...: ~4 MB) are not waited for: the village is far from where the day starts.
+   They download after everything else; whatever needs one waits in VQ and is drawn the moment the last arrives */
+const VLATE=new Set(['rane_mansion','lane_arch','house_old','house_tile','house_sheet','shop_kirana','shop_mobile','bungalow','apartment','shed','hospital','temple','tea_stall','talav_gate','fountain','cow','buffalo','dog']),VQ=[];let VREADY=false;
+const whenVillage=f=>{if(VREADY)f();else VQ.push(f)};
+function loadVillageLate(){const L=new T.GLTFLoader(),names=ANAMES.filter(a=>VLATE.has(a));let n=names.length;
+  const fin=()=>{if(--n)return;VREADY=true;for(const f of VQ.splice(0))try{f()}catch(e){console.warn('village late',e)}if(typeof updateLOD==='function')updateLOD(true)};
+  for(const a of names)L.load('assets/singarva/'+a+'.glb',g=>{prepAsset(a,g.scene);fin()},undefined,e=>{console.warn('asset failed',a,e);fin()})}
 // Ahmedabad kit buildings (ahmedabad/game/Unreal/Buildings, converted to GLB): [name, floors]; the riverfront city picks one per building by height
 const CITYKIT=[['shophouse_a_chainashta',2],['shophouse_b_kariyana',2],['shophouse_c_farsan',2],['shophouse_d_panparlour',2],['building_g_oldarched_3f',3],['building_c_paleyellow_4f',4],
   ['building_a_cream_5f',5],['building_h_commercial_glassfront_5f',5],['building_e_white_6f',6],['building_b_peach_7f',7],['building_d_bluegrey_9f',9],['building_f_terracotta_11f',11]];
@@ -3503,7 +3510,7 @@ function inView(dx,dz,d,r){return VIEW.cos<=-1||d<r+18||dx*VIEW.fx+dz*VIEW.fz>VI
 function cloneInst(im){const c=new T.InstancedMesh(im.geometry,im.material,im.instanceMatrix.count);c.instanceMatrix.array.set(im.instanceMatrix.array);
   if(im.instanceColor)c.instanceColor=new T.InstancedBufferAttribute(im.instanceColor.array.slice(),3);c.count=im.count;c.frustumCulled=false;c.castShadow=false;c.receiveShadow=im.receiveShadow;c.layers.mask=im.layers.mask;scene.add(c);return c}
 function shadowSplit(ims,list,rmax){const plain=ims.map(cloneInst);addLod(ims,list,true,SHADOW_R);addLod(plain,list,true,rmax,SHADOW_R)}
-function placeAsset(name,list,opt={}){const A=ASSETS[name];if(!A||!list.length)return;const ims=[];
+function placeAsset(name,list,opt={}){const A=ASSETS[name];if(!A&&VLATE.has(name)&&!VREADY){VQ.push(()=>placeAsset(name,list,opt));return}if(!A||!list.length)return;const ims=[];
   for(const p of A.parts){const im=new T.InstancedMesh(p.g,p.m,list.length);im.frustumCulled=false;im.castShadow=opt.cast!==false;im.receiveShadow=true;if(opt.layer)im.layers.set(1);
     list.forEach((b,i)=>{setI(im,i,b.x,b.y||0,b.z,b.ry||0,b.sx||1,b.sy||1,b.sz||1);if(p.tint==='wall')im.setColorAt(i,b.wall||WHITE);else if(p.tint==='acc')im.setColorAt(i,b.acc||WHITE)});
     scene.add(im);ims.push(im)}
@@ -3524,16 +3531,17 @@ function updateLOD(force){viewUpdate();const cx=camera.position.x,cz=camera.posi
 function nightMats(){updateLOD();const n=bUni.uNight.value;for(const m of NIGHTMATS)m.emissiveIntensity=n*(m.name==='window_lit'?1.6:.9);for(const m of LAMPMATS)m.emissiveIntensity=.2+n*7;if(KIT.on&&ENV._mc)for(const k in ENV._mc){const m=ENV._mc[k];if(m.userData.c1)m.emissiveIntensity=n*1.3}}
 
 // houses, shops, bungalows, apartments and sheds from the Blender assets
-function buildBuildings(){const lists={};const add=(n,o)=>{(lists[n]||(lists[n]=[])).push(o)};
+function buildBuildings(){const lists={},raw=[];const add=(n,o)=>{(lists[n]||(lists[n]=[])).push(o)};
   for(const b of MAPV.buildings){const [cx,cz,w,dp,a,h,zt,rt,col,acc,sd,fs]=b;let ry=-a;if(fs<0)ry+=Math.PI;if(metroBox(cx,cz,w,dp,ry))continue;
     if(Math.hypot(cx,cz)<10)continue;
     let name;if(zt==='m')name=sd%2?'shop_kirana':'shop_mobile';else if(zt==='i')name='shed';else if(zt==='a')name='apartment';else if(zt==='s')name='bungalow';
     else name=rt==='t'?'house_tile':rt==='s'?'house_sheet':(sd%5===0?(sd%2?'shop_kirana':'shop_mobile'):'house_old');
-    const A=ASSETS[name];if(!A)continue;
-    const sx=w/A.w,sz=dp/A.d,sy=zt==='a'?clamp(h/A.h,.85,1.45):zt==='i'?clamp(h/A.h,.6,1.3):1;
-    add(name,{x:cx,z:cz,ry,sx,sy,sz,wall:C(col).lerp(WHITE,.3),acc:C(acc)});if(name==='shop_kirana')KIRANA.push({x:cx,z:cz,fx:cx+Math.sin(ry)*(dp/2+2.5),fz:cz+Math.cos(ry)*(dp/2+2.5)});
-    const top=A.h*sy;orientedCol(cx,cz,w*.96,dp*.96,ry,top);(zt==='i'?SHEDS:BLD).push({cx,cz,w,dp,ry,h:top,col})}
-  for(const n in lists)placeAsset(n,lists[n],{lod:true});
+    if(name==='shop_kirana')KIRANA.push({x:cx,z:cz,fx:cx+Math.sin(ry)*(dp/2+2.5),fz:cz+Math.cos(ry)*(dp/2+2.5)});
+    const o=orientedCol(cx,cz,w*.96,dp*.96,ry,h),rec={cx,cz,w,dp,ry,h,col};(zt==='i'?SHEDS:BLD).push(rec);raw.push([name,cx,cz,w,dp,ry,h,zt,col,acc,o,rec])}
+  const models=()=>{for(const [name,cx,cz,w,dp,ry,h,zt,col,acc,o,rec] of raw){const A=ASSETS[name];if(!A)continue;
+      const sx=w/A.w,sz=dp/A.d,sy=zt==='a'?clamp(h/A.h,.85,1.45):zt==='i'?clamp(h/A.h,.6,1.3):1;o.top=rec.h=A.h*sy;
+      add(name,{x:cx,z:cz,ry,sx,sy,sz,wall:C(col).lerp(WHITE,.3),acc:C(acc)})}
+    for(const n in lists)placeAsset(n,lists[n],{lod:true})};whenVillage(models);
   const all=[...BLD,...SHEDS];const fm=inst(new T.BoxGeometry(1,1,1).translate(0,.5,0),bldMaterialV(),all.length,{cast:true});
   all.forEach((b,i)=>{setI(fm,i,b.cx,0,b.cz,b.ry,b.w,b.h*.82,b.dp);fm.setColorAt(i,C(b.col))});addLod([fm],all.map(b=>({x:b.cx,z:b.cz})),false)}
 
@@ -4851,7 +4859,7 @@ if(FPS_CAP&&now-last<FT_TARGET*.75)return;const cpu0=performance.now();renderer.
   sun.target.position.set(P.x,P.y,P.z);sun.position.copy(sun.target.position).addScaledVector(sunDir,350);
   GU.uTime.value=G.time;
   if(G.photo)CAM.lastMouse=G.time;
-  renderer.shadowMap.needsUpdate=true;rfRender(dt);if(G.snap){G.snap=false;savePhoto()}
+  if(G.phase==='title'&&$('#go').disabled){}else{renderer.shadowMap.needsUpdate=true;rfRender(dt)}   /* while loading, the home screen covers the canvas: drawing the half-built city there only slowed the build */if(G.snap){G.snap=false;savePhoto()}
   // frame-time meter (F): frames per second, total frame time, our own CPU time, and what the GPU was asked to draw
   {const ft=(now-(G.fpsLast||now));G.fpsLast=now;const cpu=performance.now()-cpu0;G.ftA=lerp(G.ftA||16,ft,.05);G.cpuA=lerp(G.cpuA||5,cpu,.05);G.fpsT2=(G.fpsT2||0)-dt;
     if(G.fpsOn&&G.fpsT2<0){G.fpsT2=.25;const f=1000/Math.max(1,G.ftA),ri=renderer.info.render,cl=f>=50?'':f>=30?'mid':'bad';
@@ -7048,9 +7056,9 @@ function buildCattle(){const spot=()=>{let x,z,k=0;do{x=rr(-650,650);z=rr(-650,6
   // a few cows rest near the house and the chowk, as they do
   for(const [px,pz] of [[HOUSE.x-18,HOUSE.z+6],[CHOWK?CHOWK.x+6:0,CHOWK?CHOWK.z-5:0]])CATTLE.push({x:px,z:pz,h:rr(0,6),t:rr(0,10),sp:'cow',v:.15,c:C('#e9e4d8')});
   for(let i=0;i<45;i++){const [x,z]=spot();CATTLE.push({x,z,h:rr(0,6),t:rr(0,6),sp:'dog',v:.9,c:C(pick(['#c49a62','#b07a45','#8a5a35','#e0d3bd','#3a3330','#d8b98a']))})}
-  for(const sp of ['cow','buffalo','dog']){const A=ASSETS[sp];if(!A)continue;const list=CATTLE.filter(c=>c.sp===sp);
+  whenVillage(()=>{for(const sp of ['cow','buffalo','dog']){const A=ASSETS[sp];if(!A)continue;const list=CATTLE.filter(c=>c.sp===sp);
     ANIM[sp]={list,ims:A.parts.map(p=>{const im=new T.InstancedMesh(p.g,p.m,list.length);im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.layers.set(1);
-      if(p.tint)list.forEach((c,i)=>im.setColorAt(i,c.c));scene.add(im);return im})}}}
+      if(p.tint)list.forEach((c,i)=>im.setColorAt(i,c.c));scene.add(im);return im})}}})}
 // only the animals near and in view are packed into the batch (each keeps its own coat colour)
 function drawCattle(t){const cx=camera.position.x,cz=camera.position.z,D2=IS_PHONE?140*140:400*400;
   for(const sp in ANIM){const A=ANIM[sp];let k=0;
@@ -9356,7 +9364,7 @@ async function init(){
     if(IS_PHONE&&quality==='high')setQuality('low');
     applyGfx(false);   /* the saved Graphics settings */
     lpBar(1);   /* the heavy graphics work now runs in the background (bgWarm), so Start is ready at once */
-    $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(bgWarm,800);   /* built while the home screen waits; Start only resumes it */
+    $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(bgWarm,800);setTimeout(loadVillageLate,400);   /* built while the home screen waits; Start only resumes it */
     if(/[?&]debug/.test(location.search))window.SG={T,NAROL,PSTNS,RAB,endScene,FD,fdRefill,RDR,ADV,rdRefill,roadClear,roadTop,CORNER,POSTO,postAt,postPlot,get P(){return P},get POLYS(){return POLYS},get MAPV(){return MAPV},METRO,MCROWD,updateMetro,LW,get JN(){return JN},bmStatic,GRIPS,RIDE_MP,heroMp,get playerObj(){return player},get inScene(){return G.scene},get MAPR(){return MAPR},get RPOLYS(){return RPOLYS},cityPts,CITY_RW,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
