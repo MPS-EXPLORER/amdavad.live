@@ -9361,7 +9361,7 @@ function briefMusic(){const ctx=AU.ctx;if(!ctx||!AU.master)return null;const out
   let nb=ctx.currentTime+.3,k=0;const sch=setInterval(()=>{while(nb<ctx.currentTime+1.2){for(const b of BEAT)hit(nb+b[0]*bar/4,b[1],b[2],b[3]);
     for(let i=0;i<4;i++)if((k+i)%3!==2)note(nb+i*bar/4+.3,PEN[(k*2+i*3+(k>>2))%PEN.length]);nb+=bar;k++}},200);
   return {duck(on){out.gain.setTargetAtTime(on?.09:.22,ctx.currentTime,.25)},stop(){clearInterval(sch);out.gain.setTargetAtTime(0,ctx.currentTime,.4);setTimeout(()=>out.disconnect(),2500)}}}
-function brief(){if(/[?&](debug|nobrief)/.test(location.search))return;   /* every visit opens with the story */
+function brief(){if(!/[?&]story/.test(location.search))return;   /* the story loader (video, music, voices while the city builds) made iPhones run out of memory and reload: the plain loading page again; ?story shows it */   /* every visit opens with the story */
   BRIEF_ON=true;const port=matchMedia('(orientation:portrait)').matches,el=document.createElement('div');el.id='brief';
   let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,SK='#c68a5e',KH='#b8925a',COL=['#ff9f1c','#e63946','#2ec4b6','#ffd23f','#3a86ff','#8ac926'];
   const loop=s=>`<g>${s}</g><g transform="translate(1600 0)">${s}</g>`;
