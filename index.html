@@ -1374,7 +1374,8 @@ camera.layers.enable(1);
 // stencilBuffer is asked for only for the depth it brings: without it three gives a render target a 16-bit depth buffer, which
 // over this camera's 0.5 m - 26 km range cannot tell surfaces a few centimetres apart beyond about 20 m (roads on the ground,
 // one road over another at a junction), so they flickered. With it the buffer is 24-bit depth + 8-bit stencil.
-const rt=new T.WebGLRenderTarget(innerWidth*PRX,innerHeight*PRX,{type:T.HalfFloatType,samples:4,stencilBuffer:true});
+// phones: no multisampling (FXAA instead). At 4x these two buffers alone took ~55 MB, and iPhone Safari closes a page that uses too much memory
+const rt=new T.WebGLRenderTarget(innerWidth*PRX,innerHeight*PRX,{type:T.HalfFloatType,samples:IS_PHONE?0:4,stencilBuffer:true});
 const composer=new T.EffectComposer(renderer,rt);
 composer.setPixelRatio(PRX); composer.setSize(innerWidth,innerHeight);
 composer.addPass(new T.RenderPass(scene,camera));
@@ -1412,7 +1413,7 @@ dir=clamp(dir*rc,vec2(-8.0),vec2(8.0))*uInv;
 vec3 a=0.5*(texture2D(tDiffuse,vUv+dir*(1.0/3.0-0.5)).rgb+texture2D(tDiffuse,vUv+dir*(2.0/3.0-0.5)).rgb);
 vec3 b=a*0.5+0.25*(texture2D(tDiffuse,vUv-dir*0.5).rgb+texture2D(tDiffuse,vUv+dir*0.5).rgb);
 float lb=dot(b,L);gl_FragColor=vec4((lb<lo||lb>hi)?a:b,1.0);}`};
-const fxaaPass=new T.ShaderPass(Fxaa); fxaaPass.enabled=false; composer.addPass(fxaaPass);
+const fxaaPass=new T.ShaderPass(Fxaa); fxaaPass.enabled=IS_PHONE; composer.addPass(fxaaPass);
 // multisampling on (n = 4) or off (n = 0, FXAA takes over)
 function setAA(n){for(const t of [composer.renderTarget1,composer.renderTarget2])if(t.samples!==n){t.samples=n;t.dispose()}fxaaPass.enabled=!n}
 
@@ -2146,7 +2147,23 @@ function loadHiTraffic(){const L=new T.GLTFLoader();for(const f of new Set(Objec
    build the day and night shaders, draw once from 4 sides so the GPU holds the city. */
 const BG={i:0,done:false,on:false};
 function bgWarmSide(k){const q=camera.quaternion.clone(),ps=camera.position.clone();camera.position.set(P.x,P.y+2,P.z);camera.rotation.set(0,k*1.5708,0);camera.updateMatrixWorld();try{renderer.render(scene,camera)}finally{camera.position.copy(ps);camera.quaternion.copy(q);camera.updateMatrixWorld()}}
-const BGSTEPS=[()=>loadHiTraffic(),()=>rfSlice(scene),()=>renderer.compile(scene,camera),
+/* phones: the big shapes that never change (buildings, roads) live on the graphics card; their second copy in ordinary memory, ~250 MB, is let go.
+   iPhone Safari closes a page that uses too much. Models from files (named materials) keep theirs: they are cloned and measured again later */
+const KITMAT=/^(plaster|roof_|fac_|gf_|road_|footpath|grass|mud|concrete)/;
+T.BufferAttribute.prototype.onUploadCallback=function(){this.up=true};
+/* directions and paint as bytes instead of 32-bit numbers (a quarter of the size; the eye cannot tell) */
+function packBytes(g){let did=false;for(const k of ['normal','color']){const a=g.attributes[k];if(!a||a.itemSize!==3||a.isInterleavedBufferAttribute||!(a.array instanceof Float32Array))continue;const S=a.array,n=a.count,sg=k==='normal',D=new (sg?Int8Array:Uint8Array)(n*4),q=sg?127:255;let ok=true;
+    for(let i=0;i<n&&ok;i++)for(let j=0;j<3;j++){const v=S[i*3+j];if(!(v<=1.001&&v>=(sg?-1.001:0))){ok=false;break}D[i*4+j]=Math.round(clamp(v,-1,1)*q)}
+    if(!ok)continue;if(!did){g.dispose();did=true}g.setAttribute(k,new T.InterleavedBufferAttribute(new T.InterleavedBuffer(D,4),3,0,true))}}
+function dropCopies(){if(!IS_PHONE&&!IS_IOS)return;const drop=function(){this.array=null},no=()=>{};
+  const walk=o=>{if(o===player||o.isSkinnedMesh)return;const g=o.geometry,m=o.material;
+    if(o.isMesh&&!o.isInstancedMesh&&g.type==='BufferGeometry'&&!g.userData.freed&&!Array.isArray(m)&&(!m.name||KITMAT.test(m.name))&&!Object.keys(g.morphAttributes).length){
+      const A=Object.values(g.attributes);if(g.index)A.push(g.index);
+      if(A.every(a=>a.array&&a.usage===T.StaticDrawUsage)&&A.reduce((n,a)=>n+a.array.byteLength,0)>20000){g.computeBoundingBox();g.computeBoundingSphere();g.computeBoundingBox=g.computeBoundingSphere=no;g.userData.freed=true;packBytes(g);
+        for(const a of [...Object.values(g.attributes),...(g.index?[g.index]:[])]){if(a.isInterleavedBufferAttribute)a.data.onUpload(drop);else a.onUpload(drop)}if(A.some(a=>a.up))g.dispose()}}   /* dispose: whatever was on the card goes up again, small, at the next draw */
+    for(const c of o.children)walk(c)};walk(scene)}
+/* iPhone: Safari reloads the page when memory runs out, and that happened right here: no detailed traffic, no compiling and pre-drawing everything at once (it loads bit by bit while playing) */
+const BGSTEPS=IS_IOS?[()=>rfSlice(scene),()=>dropCopies()]:[()=>loadHiTraffic(),()=>rfSlice(scene),()=>dropCopies(),()=>renderer.compile(scene,camera),
   ()=>{if(rfLightsToggle){const on=(G.night||0)>.02;rfLightsToggle(!on);renderer.compile(scene,camera);rfLightsToggle(on)}},
   ()=>bgWarmSide(0),()=>bgWarmSide(1),()=>bgWarmSide(2),()=>bgWarmSide(3),
   ()=>{if(SY.ok&&!SY.intro&&SY.i===0){const q=RL(238,727),p={x:P.x,y:P.y,z:P.z};cityBuildAround(q.x,q.z);Object.assign(P,{x:q.x,y:0,z:q.z});try{for(let k=0;k<4;k++)bgWarmSide(k)}finally{Object.assign(P,p)}}}];   /* the Crime Branch, where the 3D intro opens: build and draw it now, not after Skip */
@@ -3062,7 +3079,7 @@ function fdAdd(o){if(!FD_ST[o.style]||!(o.h>=4)||o.w<4||o.d<4||typeof ENV==='und
   let gh=st.gf?st.gh:0,fl=Math.max(st.gf?0:1,Math.round((o.h-gh)/st.fh));if(st.gf&&o.h<gh+st.fh*.6){fl=0;gh=o.h}const fh=fl?(o.h-gh)/fl:st.fh;
   const sd=Math.abs(Math.round(o.x*7.3+o.z*13.1)),P=FD_PICK[o.style],tall=(o.style==='flats'||o.style==='mixed')&&o.h>30,k=tall?['tA','tB','tC'][sd%3]:P[sd%P.length];
   const e={x:o.x,z:o.z,w:o.w,d:o.d,ry:o.ry||0,h:o.h,k:fl<=4&&FD_LOW.has(k)?k+'L':k,gh,fh,fl,col:new T.Color(o.col||'#ffffff'),hit:o.hit,sd,st:o.style,stair:o.stair!==false,f:undefined};
-  const key=Math.floor(e.x/FD.cell)+','+Math.floor(e.z/FD.cell);let a=FD.grid.get(key);if(!a)FD.grid.set(key,a=[]);a.push(e);FD.n++;FD.dirty=true}
+  const key=Math.floor(e.x/FD.cell)+','+Math.floor(e.z/FD.cell);let a=FD.grid.get(key);if(!a)FD.grid.set(key,a=[]);a.push(e);FD.n++;FD.dirty=true;if(FD.log)FD.log.push(e)}   /* FD.log: the tile being built, so its buildings can be taken out again (cityFreeTile) */
 // which wall faces the street (the board and the balconies go there): the nearest street out from each of the four walls
 function fdFront(e){const c=Math.cos(e.ry),s=Math.sin(e.ry),F=[[s,c,e.d/2,0],[-s,-c,e.d/2,Math.PI],[c,-s,e.w/2,Math.PI/2],[-c,s,e.w/2,-Math.PI/2]];let best=-1,bd=1e9;
   if(e.hit)for(let i=0;i<4;i++){const [nx,nz,hf]=F[i];for(const dd of [2,4.5,8,12]){if(dd>=bd)break;let on=false;try{on=e.hit(e.x+nx*(hf+dd),e.z+nz*(hf+dd))}catch(_){}if(on){bd=dd;best=i;break}}}
@@ -3247,7 +3264,7 @@ function rdAdSpots(){const V=POLYS.filter(pl=>(pl.k==='tru'||pl.k==='pri')&&pl.w
 function rdAdFree(o){if(!roadClear(o.x,o.z,2.5)||onRoad(o.x,o.z,2.5))return false;const r=probe(o.x,o.z,0,.3);if(r.blocked)return false;
   if(FD&&FD.grid)for(const e of FD.grid.get(Math.floor(o.x/FD.cell)+','+Math.floor(o.z/FD.cell))||[]){const dx=o.x-e.x,dz=o.z-e.z,c=Math.cos(e.ry),s=Math.sin(e.ry);if(Math.abs(dx*c-dz*s)<e.w/2+3&&Math.abs(dx*s+dz*c)<e.d/2+3)return false}return true}
 /* the 8 ads in one 2048x2048 atlas, 1024x512 a cell. An entry with an image (5th field) shows its painted text until the picture loads */
-function rdAdInit(){const c=document.createElement('canvas');c.width=2048;c.height=2048;const g=c.getContext('2d');g.fillStyle='#2b2b2b';g.fillRect(0,0,2048,2048);
+function rdAdInit(){const c=document.createElement('canvas');c.width=c.height=IS_PHONE?1024:2048;const g=c.getContext('2d');if(IS_PHONE)g.scale(.5,.5);g.fillStyle='#2b2b2b';g.fillRect(0,0,2048,2048);
   RD_ADS.forEach(([bg,fg,a,b],k)=>{const x=(k%2)*1024,y=(k>>1)*512;g.fillStyle=bg;g.fillRect(x+12,y+12,1000,488);g.fillStyle=fg;g.textAlign='center';g.textBaseline='alphabetic';g.font='900 116px "Segoe UI",Arial,sans-serif';g.fillText(a,x+512,y+236,940);g.font='600 60px "Segoe UI",Arial,sans-serif';g.fillText(b,x+512,y+356,940)});
   const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;
   RD_ADS.forEach((e,k)=>{if(e[4])adImg(e[4],im=>{g.save();g.beginPath();g.rect((k%2)*1024+12,(k>>1)*512+12,1000,488);g.clip();adDraw(g,im,e,(k%2)*1024+12,(k>>1)*512+12,1000,488,12/5.2);g.restore();t.needsUpdate=true})});
@@ -6320,11 +6337,14 @@ function roadPatches(roads){const cur=new Set(roads),o=[0,1,2].map(()=>({p:[],u:
   return o}
 const CITY_RW=[14,10,5.5,3.5];   /* street widths by class; lanes are narrow so fewer houses have to go */
 // decode the delta-packed footprints and streets once
+// a city building. Its outline is read from the map file's own numbers when asked for: kept as lists of points, the city's 100,000 outlines took ~80 MB
+class CityB{constructor(raw,cx,cz,ty,nm){this.raw=raw;this.h=raw[0]/10;this.s=raw[1];this.cx=cx;this.cz=cz;this.ty=ty;this.nm=nm}
+  get pts(){const b=this.raw,P=[];let x=b[2]/10,z=b[3]/10;P.push([x,z]);for(let i=4;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10;P.push([x,z])}return P}}
 function cityPrep(){const tiles=CITY.tiles,T2=CITY.T,key=(x,z)=>Math.floor(x/T2)+','+Math.floor(z/T2),tile=k=>{let t=tiles.get(k);if(!t){t={k,b:[],r:[],built:false,g:null};tiles.set(k,t)}return t};
   const CSKIP=new Set(CITYD.skip||[]);   /* footprints lying across a street's carriageway */
   for(let bi=0;bi<CITYD.b.length;bi++){if(CSKIP.has(bi))continue;const b=CITYD.b[bi];const pts=[];let x=b[2]/10,z=b[3]/10;pts.push([x,z]);for(let i=4;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10;pts.push([x,z])}
     let cx=0,cz=0;for(const p of pts){cx+=p[0];cz+=p[1]}cx/=pts.length;cz/=pts.length;if(landmarkAt(cx,cz)||metroBlocks(pts)||rabAt(cx,cz,3))continue;
-    const t=tile(key(cx,cz));t.b.push({h:b[0]/10,s:b[1],pts,cx,cz,ty:BTYPE?BTYPE.t[bi]:'.',nm:BTYPE&&BTYPE.n?BTYPE.n[bi]:null});const [x0,z0]=t.k.split(',').map(Number);t.cx=(x0+.5)*T2;t.cz=(z0+.5)*T2}
+    const t=tile(key(cx,cz));t.b.push(new CityB(b,cx,cz,BTYPE?BTYPE.t[bi]:'.',BTYPE&&BTYPE.n?BTYPE.n[bi]:null));const [x0,z0]=t.k.split(',').map(Number);t.cx=(x0+.5)*T2;t.cz=(z0+.5)*T2}
   roadLadder();for(const [ci,r] of CITYD.r.entries()){if(RAB.skipC.has(ci))continue;const pts=cityPts(r);   /* a roundabout loop: buildRoundabouts draws it */
     const m=pts[pts.length>>1];if(landmarkAt(m[0],m[1]))continue;if(ZOO&&pts.some(p=>Math.abs(p[0]-ZOO.x)<118&&Math.abs(p[1]-ZOO.z)<86))continue;   /* no street through the zoo's pens */const t=tile(key(m[0],m[1]));t.r.push({c:r[0],pts,lv:CITYD.lv[ci],w:CITYD.w&&CITYD.w[ci]?CITYD.w[ci]/10:0});
     // the minimap's near view and the overview map show the real streets too
@@ -6342,12 +6362,18 @@ function cityPrep(){const tiles=CITY.tiles,T2=CITY.T,key=(x,z)=>Math.floor(x/T2)
        const L=Math.hypot(q[0]-a[0],q[1]-a[1])||1,e=Math.max(0,(r.w||CITY_RW[r.c])/2-.8);for(const o of [-e,0,e]){const x=a[0]+(q[0]-a[0])*j/n-(q[1]-a[1])/L*o,z=a[1]+(q[1]-a[1])*j/n+(q[0]-a[0])/L*o,ar=grid.get(gk(x,z));if(ar)for(const b of ar){const bb=b.bb;if(!b.onRoad&&x>bb[0]&&x<bb[1]&&z>bb[2]&&z<bb[3]&&inP(b.pts,x,z)){b.onRoad=true;cut++}}}}}}
    /* two outlines of one house (the surveys overlap): where a centre lies inside another, the smaller goes */
    for(const t of tiles.values())for(const b of t.b){if(b.onRoad)continue;for(const c of grid.get(gk(b.cx,b.cz))||[]){if(c===b||c.onRoad||!inP(c.pts,b.cx,b.cz))continue;const A=o=>(o.bb[1]-o.bb[0])*(o.bb[3]-o.bb[2]);(A(b)<=A(c)?b:c).onRoad=true;cut++;if(b.onRoad)break}}
-   if(cut)for(const t of tiles.values())t.b=t.b.filter(b=>!b.onRoad);CITY.cut=cut}}
+   if(cut)for(const t of tiles.values())t.b=t.b.filter(b=>!b.onRoad);CITY.cut=cut;
+   for(const t of tiles.values())for(const b of t.b)if(Math.hypot(b.cx-CORNER.x,b.cz-CORNER.z)>300)b.bb=null}}   /* only cornerHit still asks for the box */
+// a building's box, turned along its longest wall; rect: the outline nearly fills it, so the box is the walls
+function cityBox(b){const P=b.pts,n=P.length;let bi=0,bl=0,ar=0;for(let i=0;i<n;i++){const a=P[i],q=P[(i+1)%n],l=Math.hypot(q[0]-a[0],q[1]-a[1]);if(l>bl){bl=l;bi=i}ar+=a[0]*q[1]-q[0]*a[1]}
+  const q=P[(bi+1)%n],ry=Math.atan2(-(q[1]-P[bi][1]),q[0]-P[bi][0]),cs=Math.cos(ry),sn=Math.sin(ry);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
+  for(const p of P){const dx=p[0]-b.cx,dz=p[1]-b.cz,u=dx*cs-dz*sn,v=dx*sn+dz*cs;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+  const uc=(u0+u1)/2,vc=(v0+v1)/2,w=u1-u0,d=v1-v0;return {x:b.cx+uc*cs+vc*sn,z:b.cz-uc*sn+vc*cs,w,d,ry,rect:Math.abs(ar)/2>.86*w*d}}
 // A tile is built a little at a time: the generator pauses whenever this frame's budget (CITY.dl) is spent, and after each
 // finished mesh (so its upload to the GPU gets a frame of its own). cityBuildTile runs one straight through.
 function* cityTileGen(t){const M=cityMats(),g=new T.Group(),rnd=mulberry(t.k.length*7919+Math.round(t.cx*13+t.cz*7)),
-    walls=[[],[],[],[]].map(()=>({p:[],n:[],u:[],c:[]})),roof={p:[],n:[],c:[]},prop={p:[],n:[],c:[]},signs=[],tanks=[],col=new T.Color(),KB=KIT.on?new ENV.Batch('buildings'):null,fdl=[];let nb=0;
-  scene.add(g);t.g=g;
+    walls=[[],[],[],[]].map(()=>({p:[],n:[],u:[],c:[]})),roof={p:[],n:[],c:[]},prop={p:[],n:[],c:[]},signs=[],tanks=[],col=new T.Color(),KB=KIT.on?new ENV.Batch('buildings'):null,fdl=[],cols=t.cols=[];let nb=0;
+  scene.add(g);t.g=g;t.fds=[];
   for(const b of t.b){if((++nb&15)===0&&performance.now()>CITY.dl)yield;if(cornerHit(b))continue;const P=b.pts,n=P.length,h=b.h,bs=bstyle(b,rnd),tint=col.set(bs.c),W=walls[bs.s];
     if(KB)ENV.dress(KB,P,{height:h,style:kitTileStyle(b,bs),tint:bs.s===2?null:b.ty==='G'?GODOWN_TINT[(Math.abs(Math.round(b.cx*7+b.cz*13)))%GODOWN_TINT.length]:bs.c,tanks:false});else{   // the environment kit dresses the footprint; else the old textured box
     let run=0,ar=0;for(let i=0;i<n;i++){const a=P[i],q=P[(i+1)%n];ar+=a[0]*q[1]-q[0]*a[1]}const ws=ar>0?1:-1;
@@ -6365,16 +6391,12 @@ function* cityTileGen(t){const M=cityMats(),g=new T.Group(),rnd=mulberry(t.k.len
       for(const i of [i0,i1,i2]){roof.p.push(P[i][0],h,P[i][1]);roof.n.push(0,1,0);roof.c.push(rv,rv*.98,rv*.94)}}}
     if(h>5&&rnd()<.55)tanks.push([b.cx+(rnd()-.5)*2,h,b.cz+(rnd()-.5)*2]);
     // solid: the footprint's box, turned along its longest wall
-    let bi=0,bl=0;for(let i=0;i<n;i++){const q=P[(i+1)%n],l=Math.hypot(q[0]-P[i][0],q[1]-P[i][1]);if(l>bl){bl=l;bi=i}}
-    const q=P[(bi+1)%n],ry=Math.atan2(-(q[1]-P[bi][1]),q[0]-P[bi][0]),cs=Math.cos(ry),sn=Math.sin(ry);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;
-    for(const p of P){const dx=p[0]-b.cx,dz=p[1]-b.cz,u=dx*cs-dz*sn,v=dx*sn+dz*cs;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
-    const uc=(u0+u1)/2,vc=(v0+v1)/2;orientedCol(b.cx+uc*cs+vc*sn,b.cz-uc*sn+vc*cs,(u1-u0)*.96,(v1-v0)*.96,ry,h);
-    if(KB&&b.ty!=='G'){let ar=0;for(let i=0;i<n;i++){const a=P[i],q2=P[(i+1)%n];ar+=a[0]*q2[1]-q2[0]*a[1]}if(Math.abs(ar)/2>.86*(u1-u0)*(v1-v0))   /* near-rectangular outlines only: their box is the walls */
-      fdl.push({x:b.cx+uc*cs+vc*sn,z:b.cz-uc*sn+vc*cs,w:u1-u0,d:v1-v0,ry,h,style:kitTileStyle(b,bs),col:bs.s===2?null:bs.c,hit:(x,z)=>!roadClear(x,z,.3)})}
-    bprops(b,prop,signs,tanks,rnd,b.cx+uc*cs+vc*sn,b.cz-uc*sn+vc*cs,u1-u0,v1-v0,ry,h)}
+    const o=cityBox(b);cols.push(orientedCol(o.x,o.z,o.w*.96,o.d*.96,o.ry,h));
+    if(KB&&b.ty!=='G'&&o.rect)fdl.push({...o,h,style:kitTileStyle(b,bs),col:bs.s===2?null:bs.c,hit:(x,z)=>!roadClear(x,z,.3)});
+    bprops(b,prop,signs,tanks,rnd,o.x,o.z,o.w,o.d,o.ry,h)}
   const mesh=(d,mat,uv)=>{if(!d.p.length)return;const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(d.p,3));geo.setAttribute('normal',new T.Float32BufferAttribute(d.n,3));
     if(uv)geo.setAttribute('uv',new T.Float32BufferAttribute(d.u,2));geo.setAttribute('color',new T.Float32BufferAttribute(d.c,3));geo.computeBoundingSphere();const m=new T.Mesh(geo,mat);m.castShadow=!IS_PHONE;m.receiveShadow=true;m.layers.set(1);g.add(m)};
-  if(KB){const G2=KB.build();G2.traverse(m=>{if(m.isMesh){m.layers.set(1);m.castShadow=!IS_PHONE;m.receiveShadow=true}});g.add(G2);for(const o of fdl)fdAdd(o);yield 'mesh'}
+  if(KB){const G2=KB.build();G2.traverse(m=>{if(m.isMesh){m.layers.set(1);m.castShadow=!IS_PHONE;m.receiveShadow=true}});g.add(G2);FD.log=t.fds;for(const o of fdl)fdAdd(o);FD.log=null;yield 'mesh'}
   for(let i=0;i<4;i++)if(walls[i].p.length){mesh(walls[i],M.wall[i],true);yield 'mesh'}
   mesh(roof,M.roof,false);yield 'mesh';
   if(prop.p.length){mesh(prop,M.roof,false);yield 'mesh'}
@@ -6394,7 +6416,15 @@ function* cityTileGen(t){const M=cityMats(),g=new T.Group(),rnd=mulberry(t.k.len
   // paving under the tile (not where the riverfront brings its own ground)
   if(Math.abs(t.cx-RFX)>RF_GROUND_X+CITY.T/2||Math.abs(t.cz-RFZ)>RF_GROUND_Z){const pg=new T.PlaneGeometry(CITY.T,CITY.T,1,1);pg.rotateX(-Math.PI/2);const uv=pg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*CITY.T/8,uv.getY(i)*CITY.T/8);
     const gm=new T.Mesh(pg,M.ground);gm.position.set(t.cx,.012,t.cz);gm.receiveShadow=true;gm.layers.set(1);g.add(gm)}
-  t.built=true;CITY.built++}
+  /* once on the graphics card, a tile's vertices are not needed in memory as well */
+  g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.geometry.type!=='BufferGeometry')return;const q=o.geometry;if(!q.boundingSphere)q.computeBoundingSphere();const drop=function(){this.array=null};for(const k in q.attributes)q.attributes[k].onUpload(drop);if(q.index)q.index.onUpload(drop)});
+  t.built=true;t.at=G.time;CITY.built++}
+// a tile left far behind is taken down again (about 4 MB each): kept for ever, a long drive filled the phone's memory and Safari closed the page
+function cityFreeTile(t){scene.remove(t.g);t.g.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh){o.geometry.dispose();if(o.material.isMeshBasicMaterial&&o.material.map){o.material.map.dispose();o.material.dispose()}}});   /* a name board (btSign) has a picture of its own */
+  const off=(m,k,o)=>{const a=m.get(k),i=a?a.indexOf(o):-1;if(i>=0){a.splice(i,1);if(!a.length)m.delete(k)}};
+  for(const b of t.cols)for(let i=Math.floor(b.x0/GRID);i<=Math.floor(b.x1/GRID);i++)for(let j=Math.floor(b.z0/GRID);j<=Math.floor(b.z1/GRID);j++)off(grid,gk(i,j),b);
+  for(const e of t.fds){off(FD.grid,Math.floor(e.x/FD.cell)+','+Math.floor(e.z/FD.cell),e);FD.n--}
+  t.g=t.cols=t.fds=null;t.built=false;CITY.built--}
 function cityBuildTile(t){if(t.built)return;if(!t.gen)t.gen=cityTileGen(t);const dl=CITY.dl;CITY.dl=Infinity;while(!t.gen.next().done);CITY.dl=dl;t.gen=null;if(CITY.cur===t)CITY.cur=null}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // near tiles get built (one or two a frame), far ones hidden
@@ -6431,7 +6461,7 @@ function farCull(dt){FARC.t-=dt;if(FARC.t>0)return;FARC.t=.5;
   const F=(IS_PHONE?1000:3000)*GFX.view,cx=camera.position.x,cz=camera.position.z;
   for(const e of FARC.list){_FV.copy(e.o.position).add(e.off);const far=Math.hypot(_FV.x-cx,_FV.z-cz)-e.r>F;if(far===e.far)continue;e.far=far;for(const [q,m] of e.masks)q.layers.mask=far?4:m}}
 function updateCity(dt){rfCull(dt);farCull(dt);if(!CITYD)return;CITY.t-=dt;const cx=camera.position.x,cz=camera.position.z,R=(IS_PHONE?(quality==='low'?520:650):950)*GFX.view;
-  if(CITY.t<=0){CITY.t=.35;CITY.queue=[];for(const t of CITY.tiles.values()){const d=Math.hypot(t.cx-cx,t.cz-cz);if(t.built){const v=d<R+250;if(t.g.visible!==v)t.g.visible=v}else if(d<R)CITY.queue.push([d,t])}
+  if(CITY.t<=0){CITY.t=.35;CITY.queue=[];for(const t of CITY.tiles.values()){const d=Math.hypot(t.cx-cx,t.cz-cz);if(t.built){if(d>R+600&&G.time-t.at>20){cityFreeTile(t);continue}const v=d<R+250;if(t.g.visible!==v)t.g.visible=v}else if(d<R)CITY.queue.push([d,t])}
     CITY.queue.sort((a,b)=>a[0]-b[0])}
   // a few milliseconds of tile building a frame (a dense tile takes 10-40 ms on a laptop, far more on a phone)
   CITY.dl=performance.now()+(IS_PHONE?2.5:4);
