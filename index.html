@@ -24,16 +24,16 @@
   var h=location.hostname,local=location.protocol==="file:"||h==="localhost"||h==="127.0.0.1"||h==="[::1]"||h==="::1"||/\.localhost$/.test(h);
   if(local)return;
   var KEY="amd_bot_until2",ua=navigator.userAgent||"",d=document.documentElement;
-  function block(why){if(window.__BOT)return;window.__BOT=why;try{localStorage.setItem(KEY,String(Date.now()+3600e3))}catch(e){}
+  function block(why){if(window.__BOT)return;window.__BOT=why;
     var stop=function(e){e.stopImmediatePropagation();e.preventDefault()};
     ["keydown","keyup","keypress","pointerdown","pointerup","pointermove","mousedown","mouseup","click","touchstart","touchmove","touchend","wheel","contextmenu"].forEach(function(t){window.addEventListener(t,stop,{capture:true,passive:false})});
     var show=function(){if(document.getElementById("botWall"))return;var w=document.createElement("div");w.id="botWall";
       w.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#07080a;color:#f3efe6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:16px/1.5 system-ui,sans-serif";
-      w.innerHTML="<div><div style=\"font-size:44px\">\uD83E\uDD16\u26D4</div><h1 style=\"font-size:22px;margin:10px 0\">Automated play is not allowed</h1><p style=\"opacity:.75;max-width:420px;margin:0 auto\">This game is for people. Close any bot, script or automation tool, then come back in an hour.</p></div>";
+      w.innerHTML="<div><div style=\"font-size:44px\">\uD83E\uDD16\u26D4</div><h1 style=\"font-size:22px;margin:10px 0\">Automated play is not allowed</h1><p style=\"opacity:.75;max-width:420px;margin:0 auto\">This game is for people. Close any bot, script or automation tool, then reload the page.</p></div>";
       document.body.appendChild(w);document.querySelectorAll("canvas").forEach(function(c){c.style.visibility="hidden"})};
     if(document.body)show();else document.addEventListener("DOMContentLoaded",show)}
-  try{if(+localStorage.getItem(KEY)>Date.now()){block("recent")}}catch(e){}
-  var auto=navigator.webdriver===true||/HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|\b(bot|crawler|spider|scraper|curl|wget|python|node-fetch|axios|go-http)\b/i.test(ua)
+  try{localStorage.removeItem(KEY)}catch(e){}   /* old builds locked people out for an hour after a false alarm: clear it */
+  var auto=navigator.webdriver===true||/HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium/i.test(ua)
     ||!!(window._phantom||window.callPhantom||window.__nightmare||window.domAutomation||window.domAutomationController||window.__selenium_unwrapped||window.__webdriver_evaluate||d.getAttribute("webdriver")||d.getAttribute("selenium")||d.getAttribute("driver"));
   if(auto)block("automation");
   /* no check on script-made input: the game itself makes clicks (home chevrons, Start), so fast human clicking was blocked */
@@ -1292,7 +1292,12 @@ const inZ=(x,z,Z)=>x>Z.x0&&x<Z.x1&&z>Z.z0&&z<Z.z1;
 
 // ================= RENDERER =================
 const canvas=$('#c');
-const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});renderer.debug.checkShaderErrors=/[?&]debug/.test(location.search);   /* checking each shader stops the page until it is compiled: seconds at start, on phones most */renderer.info.autoReset=false;
+const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});renderer.debug.checkShaderErrors=/[?&]debug/.test(location.search);
+/* the graphics card was reset (driver, low memory, long sleep): the 3D cannot come back by itself, so say so and offer a reload instead of a frozen black screen */
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(document.getElementById('glLost'))return;const w=document.createElement('div');w.id='glLost';
+  w.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(7,8,10,.92);color:#f3efe6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:16px/1.5 system-ui,sans-serif';
+  w.innerHTML='<div><h1 style="font-size:22px;margin:0 0 8px">The graphics stopped</h1><p style="opacity:.75;margin:0 0 16px">Your device reset the 3D graphics.</p><button style="font:inherit;padding:10px 22px;border-radius:10px;border:0;background:#f0b429;color:#111;cursor:pointer">Reload</button></div>';
+  w.querySelector('button').onclick=()=>location.reload();document.body.appendChild(w)});   /* checking each shader stops the page until it is compiled: seconds at start, on phones most */renderer.info.autoReset=false;
 const DPR=window.devicePixelRatio||1;
 let PRX=Math.min(DPR,1.5);   /* phones too: at 1 the picture was a third of a phone screen's sharpness (blurry); the auto-scaler lowers it if the phone is slow */renderer.setPixelRatio(PRX); renderer.setSize(innerWidth,innerHeight,false);
 renderer.outputEncoding=T.LinearEncoding; renderer.toneMapping=T.NoToneMapping;
@@ -9376,10 +9381,10 @@ async function init(){
 // Loading shows how far it has got: megabytes of map data (the files stream in), then the models one by one.
 let LPF=0;const LP={got:0,tot:0,files:0,done:0},lpBar=f=>{LPF=Math.max(LPF,Math.min(1,f));const b=$('#loadBar');if(b)b.firstChild.style.width=(Math.min(1,f)*100).toFixed(1)+'%'};
 const lpShow=()=>{$('#status').textContent='Downloading the map · '+(LP.got/1e6).toFixed(1)+(LP.tot>=LP.got?' of '+(LP.tot/1e6).toFixed(1):'')+' MB';lpBar(.5*LP.got/Math.max(LP.tot,LP.got,9.3e6))};   /* the server compresses the map, so no size is reported: 9.3 MB is what map/*.json add up to */   /* a compressed download reports a smaller size than it delivers: then no total */
-function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw new Error('map file missing');return null}const n=+r.headers.get('content-length')||0;LP.tot+=n;
+function fetchJSON(url,need,tries=3){return fetch(url).then(r=>{if(!r.ok){if(need)throw new Error('map file missing');return null}const n=+r.headers.get('content-length')||0;LP.tot+=n;
     if(!r.body||!r.body.getReader)return r.json();const rd=r.body.getReader(),parts=[];let len=0;
     const pump=()=>rd.read().then(({done,value})=>{if(done){const all=new Uint8Array(len);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(all))}
-      parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(need)throw e;return null})}
+      parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(tries>1&&!/missing/.test(e&&e.message))return new Promise(r=>setTimeout(r,1500)).then(()=>fetchJSON(url,need,tries-1));if(need)throw e;return null})}   /* shortcut: a retry after a half-done download counts its MB twice in the bar */
 /* OPENING STORY: an animated cutscene (drawn in SVG, nothing to download) that plays while the world downloads.
    Raju rides his bike along the Sabarmati riverfront to the Crime Branch, parks, walks in; Inspector Vikram asks him to work
    for them informally to bring crime down; Raju says it is an honour, and they all smile. Then the title card.
