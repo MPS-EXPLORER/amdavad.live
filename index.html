@@ -24,16 +24,16 @@
   var h=location.hostname,local=location.protocol==="file:"||h==="localhost"||h==="127.0.0.1"||h==="[::1]"||h==="::1"||/\.localhost$/.test(h);
   if(local)return;
   var KEY="amd_bot_until2",ua=navigator.userAgent||"",d=document.documentElement;
-  function block(why){if(window.__BOT)return;window.__BOT=why;try{localStorage.setItem(KEY,String(Date.now()+3600e3))}catch(e){}
+  function block(why){if(window.__BOT)return;window.__BOT=why;
     var stop=function(e){e.stopImmediatePropagation();e.preventDefault()};
     ["keydown","keyup","keypress","pointerdown","pointerup","pointermove","mousedown","mouseup","click","touchstart","touchmove","touchend","wheel","contextmenu"].forEach(function(t){window.addEventListener(t,stop,{capture:true,passive:false})});
     var show=function(){if(document.getElementById("botWall"))return;var w=document.createElement("div");w.id="botWall";
       w.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#07080a;color:#f3efe6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:16px/1.5 system-ui,sans-serif";
-      w.innerHTML="<div><div style=\"font-size:44px\">\uD83E\uDD16\u26D4</div><h1 style=\"font-size:22px;margin:10px 0\">Automated play is not allowed</h1><p style=\"opacity:.75;max-width:420px;margin:0 auto\">This game is for people. Close any bot, script or automation tool, then come back in an hour.</p></div>";
+      w.innerHTML="<div><div style=\"font-size:44px\">\uD83E\uDD16\u26D4</div><h1 style=\"font-size:22px;margin:10px 0\">Automated play is not allowed</h1><p style=\"opacity:.75;max-width:420px;margin:0 auto\">This game is for people. Close any bot, script or automation tool, then reload the page.</p></div>";
       document.body.appendChild(w);document.querySelectorAll("canvas").forEach(function(c){c.style.visibility="hidden"})};
     if(document.body)show();else document.addEventListener("DOMContentLoaded",show)}
-  try{if(+localStorage.getItem(KEY)>Date.now()){block("recent")}}catch(e){}
-  var auto=navigator.webdriver===true||/HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|\b(bot|crawler|spider|scraper|curl|wget|python|node-fetch|axios|go-http)\b/i.test(ua)
+  try{localStorage.removeItem(KEY)}catch(e){}   /* old builds locked people out for an hour after a false alarm: clear it */
+  var auto=navigator.webdriver===true||/HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium/i.test(ua)
     ||!!(window._phantom||window.callPhantom||window.__nightmare||window.domAutomation||window.domAutomationController||window.__selenium_unwrapped||window.__webdriver_evaluate||d.getAttribute("webdriver")||d.getAttribute("selenium")||d.getAttribute("driver"));
   if(auto)block("automation");
   /* no check on script-made input: the game itself makes clicks (home chevrons, Start), so fast human clicking was blocked */
@@ -1293,7 +1293,12 @@ const inZ=(x,z,Z)=>x>Z.x0&&x<Z.x1&&z>Z.z0&&z<Z.z1;
 
 // ================= RENDERER =================
 const canvas=$('#c');
-const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});renderer.info.autoReset=false;
+const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});renderer.debug.checkShaderErrors=/[?&]debug/.test(location.search);
+/* the graphics card was reset (driver, low memory, long sleep): the 3D cannot come back by itself, so say so and offer a reload instead of a frozen black screen */
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(document.getElementById('glLost'))return;const w=document.createElement('div');w.id='glLost';
+  w.style.cssText='position:fixed;inset:0;z-index:2147483646;background:rgba(7,8,10,.92);color:#f3efe6;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:16px/1.5 system-ui,sans-serif';
+  w.innerHTML='<div><h1 style="font-size:22px;margin:0 0 8px">The graphics stopped</h1><p style="opacity:.75;margin:0 0 16px">Your device reset the 3D graphics.</p><button style="font:inherit;padding:10px 22px;border-radius:10px;border:0;background:#f0b429;color:#111;cursor:pointer">Reload</button></div>';
+  w.querySelector('button').onclick=()=>location.reload();document.body.appendChild(w)});   /* checking each shader stops the page until it is compiled: seconds at start, on phones most */renderer.info.autoReset=false;
 const DPR=window.devicePixelRatio||1;
 let PRX=Math.min(DPR,1.5);   /* phones too: at 1 the picture was a third of a phone screen's sharpness (blurry); the auto-scaler lowers it if the phone is slow */renderer.setPixelRatio(PRX); renderer.setSize(innerWidth,innerHeight,false);
 renderer.outputEncoding=T.LinearEncoding; renderer.toneMapping=T.NoToneMapping;
@@ -2883,7 +2888,7 @@ const TREE_VARY=[.85,1.1];   /* each tree is scaled between these, from its posi
 const KIT_TREE_H=[8,6.5,12,9.5];      /* metres tall at size 1, like the old trees of each kind */
 // list = [[x, y, z, size, kind]] in parent's coordinates. false if the kit is not there (the caller then draws its old trees)
 function kitTrees(list,parent,o={}){if(!KIT.on||!list.length)return false;
-  const items=list.map(t=>{const kd=Math.min(KIT_TREES.length-1,t[4]||0),ks=KIT_TREES[kd],hs=Math.abs(Math.sin(t[0]*12.9898+t[2]*78.233)*43758.5453),name=ks[Math.floor(hs)%ks.length];
+  const items=list.map(t=>{const kd=Math.min(KIT_TREES.length-1,t[4]||0),ks=KIT_TREES[kd],hs=Math.abs(Math.sin(t[0]*12.9898+t[2]*78.233)*43758.5453),name=t[5]||ks[Math.floor(hs)%ks.length];
     return {name,x:t[0],y:t[1]||0,z:t[2],ry:hs%6.283,s:(t[3]||1)*KIT_TREE_H[kd]/ENV.info(name).height*Math.min(kd===3?1:9,TREE_VARY[0]+(TREE_VARY[1]-TREE_VARY[0])*((hs*7.31)%1))}});   /* road trees never grow past size 1: bigger crowns hang over the road and the chase camera flickers through the leaves */
   const S=ENV.scatter(items,{dists:IS_PHONE?[0,45,120]:[0,80,200],far:o.far||(IS_PHONE?800:2600)   /* where the fog hides a tree (97 %+): at the old 520/1400 m trees were still a third visible, so whole trees popped in and out at the edge as you drove */,shadowLevels:1});
   (parent||scene).add(S);return true}
@@ -3289,13 +3294,14 @@ function advFrame(dt){if(!ADV.on||!RDR.ads.length)return;if((ADV.t-=dt)>0)return
   for(const [,o] of near){const t0=ADV.seen.get(o);if(t0===undefined)ADV.seen.set(o,now);else if(t0>=0&&now-t0>=1){ADV.seen.set(o,-1);ADV.views++;
     if(window.gtag)try{gtag('event','ad_view',{ad_name:ADV.camps[o.vc].name,board:'R'+(RDR.ads.indexOf(o)+1)})}catch(e){}}}
   for(const o of ADV.seen.keys())if(!near.some(q=>q[1]===o))ADV.seen.delete(o)}
-// test shortcut: ?goto=corner (the corner office), ?goto=divider (the nearest divider), ?goto=board (the nearest green board), ?goto=ad (the nearest hoarding)
+// test shortcut: ?goto=corner (the corner office), ?goto=postoffice (the head post office), ?goto=divider (the nearest divider), ?goto=board (the nearest green board), ?goto=ad (the nearest hoarding)
 function rdGoto(){const m=/[?&]goto=(\w+)/.exec(location.search);RDR.went=true;if(!m)return;const px=P.x,pz=P.z,face=(x,z,tx,tz)=>({x,z,h:Math.atan2(tx-x,tz-z)});let t=null;
   if(m[1]==='corner'){const p=cornerAt(22,20),c=cornerAt(-12,-10);t={name:'Corner office',...face(p[0],p[1],c[0],c[1])}}
+  else if(m[1]==='postoffice'){const p=postAt(-9.25,13.5),c=postAt(-9.25,0);t={name:'Ahmedabad GPO',...face(p[0],p[1],c[0],c[1])}}
   else if(m[1]==='divider'){let b=1e9;for(const a of RDR.grid.values())for(let o=0;o<a.length;o+=7){const d=Math.hypot(a[o+1]-px,a[o+2]-pz);if(d<b){b=d;const ry=a[o+4];t={name:'Road divider',x:a[o+1]+Math.cos(ry)*3.5,z:a[o+2]-Math.sin(ry)*3.5,h:ry}}}}
   else if(m[1]==='board'||m[1]==='ad'){const L=m[1]==='board'?RDR.boards:RDR.ads.filter(o=>o.ok!==false);let b=1e9;for(const o of L){const d=Math.hypot(o.x-px,o.z-pz);if(d<b){b=d;const fx=Math.sin(o.ry),fz=Math.cos(o.ry),k=m[1]==='board'?28:40;t={name:m[1]==='board'?'Direction board':'Hoarding',...face(o.x+fx*k,o.z+fz*k,o.x,o.z)}}}}
   if(t)travelTo({...t,exact:true})}
-function rdFrame(dt){if(!CORNER.obj&&CITYD)cornerLoad();
+function rdFrame(dt){if(!CORNER.obj&&CITYD)cornerLoad();postFrame();
   if(!RDR.ok){if(!RPOLYS.length||!JN.size||!SIG.arms.length||!CITYD)return;if(!RDR.gen)RDR.gen=rdBuild();const t0=performance.now();
     while(performance.now()-t0<(IS_PHONE?5:8)){if(RDR.gen.next().done){RDR.gen=null;break}}if(!RDR.ok)return;RDR.last.x=1e9}
   if(!RDR.went&&!G.scene)rdGoto();
@@ -3326,6 +3332,51 @@ function cornerLoad(){if(CORNER.obj)return;CORNER.obj=true;
   // solid: one box over the plot
   const c=Math.cos(CORNER.ry),s=Math.sin(CORNER.ry),m=cornerAt(-CORNER.W/2,-CORNER.D/2),r=Math.hypot(CORNER.W,CORNER.D)/2;
   addCol({x0:m[0]-r,x1:m[0]+r,z0:m[1]-r,z1:m[1]+r,cx:m[0],cz:m[1],c,s,hw:CORNER.W/2,hd:CORNER.D/2,top:CORNER.y+CORNER.H})}
+// ================= AHMEDABAD GPO: the India Post head office from Blender (assets/city/landmarks/post_office.glb) =================
+// Laterite walls, clay-tile eaves and a red porch, with the public hall, five-window counter and sorting room inside. It stands on the
+// east side of Salapas Road, north of Relief Road, where the real head post office (380001) is. Model frame: u = along the front
+// (-18 .. 0), v = towards the road (walls -8 .. 0, porch steps out to 7.4). POSTO.x, z is the model's origin, turned by ry.
+// Keep all of it on one side of a joint of rfBend (z = -350, -200): a wall drawn across a joint swallows the lettering on it.
+const POSTO={x:-11029.3,z:-326.5,ry:-1.669,y:0,obj:null,cols:false,roof:null,inside:[],lit:[],sign:null};
+function postAt(u,v){const c=Math.cos(POSTO.ry),s=Math.sin(POSTO.ry);return [POSTO.x+u*c+v*s,POSTO.z-u*s+v*c]}
+// is a circle of radius r on the plot (everything inside the boundary wall, and the forecourt up to the road)?
+function postPlot(x,z,r=0){const c=Math.cos(POSTO.ry),s=Math.sin(POSTO.ry),dx=x-POSTO.x,dz=z-POSTO.z,u=dx*c-dz*s,v=dx*s+dz*c;return u>-27.6-r&&u<26.6+r&&v>-19.6-r&&v<14+r}
+// solid parts, [u0, v0, u1, v1, top]: low ones are steps and floors, the rest walls. The front door (u -10.25 .. -8.25) is open.
+const POST_COLS=[[-18.5,-8.8,1.3,2.2,.45],[-13.75,.2,-6.25,6.89,.46],[-12.7,6.54,-8.8,7.39,.24],[-6.5,1.6,-5.85,5.2,.22],[-17.6,-7.6,-.4,0,.62],
+  [-18,-.4,-10.25,0,9],[-8.25,-.4,0,0,9],[-18,-8,0,-7.6,9],[-18,-8,-17.6,0,9],[-.4,-8,0,0,9],   /* outer walls */
+  [-13.33,5.72,-12.47,6.58,5],[-7.68,5.72,-6.82,6.58,5],[-12.18,.19,-11.32,1.05,5],[-7.23,.19,-6.37,1.05,5],   /* porch pillars */
+  [-17.6,-7.6,-.4,-3.65,3.2],[-14.28,-3.65,-14.12,-2,3.2],[-14.28,-.95,-14.12,-.4,3.2],   /* the counter and everything behind it, the postmaster's screen */
+  [-7.7,-.95,-5.4,-.4,1.1],[-3.1,-.95,-1.1,-.4,1.1],[.55,2.3,1.35,3.1,.6]];   /* two benches, the flagpole's base */
+// The compound (post_yard.glb, the Blender file's cobbles, plastered wall, capped gate pillars and iron gates): a low wall along the
+// road with an opening in front of the door and a wide gate for vehicles, high walls on the other sides. [u0, v0, u1, v1, top]
+POST_COLS.push([-27.25,11.05,-11.35,11.55,1.65],[-7.15,11.05,7.75,11.55,1.65],[15.25,11.05,26.25,11.55,1.65],[-27.25,-19.25,-26.75,11.55,2.55],[25.75,-19.25,26.25,11.55,2.55],[-27.25,-19.25,26.25,-18.75,2.55],
+  [-11.3,10.8,-10.3,11.8,2.4],[-8.2,10.8,-7.2,11.8,2.4],[7.7,10.6,9.1,12,3.4],[13.9,10.6,15.3,12,3.4],   /* gate pillars */
+  [9.05,9,9.45,11.2,1.9],[13.5,9,14,11.2,1.9],   /* the open iron leaves */
+  [-25.6,.95,-19.8,3.45,.62],[-23.95,-.7,-21.45,5.1,.62],[-24.85,.05,-20.55,4.35,.62]);   /* the banyan's round platform */
+// its trees: [u, v, height off the ground, size, kind (KIT_TREES), model]
+const POST_TREES=[[-22.7,2.2,0,.9,2,'tree_banyan_a'],[6.5,-6,0,.95,0,'tree_neem_a'],[20.5,3.5,0,.9,0,'tree_gulmohar_bloom_a'],[20.5,-7.5,0,1,0,'tree_neem_a'],[-22.7,-8,0,.9,0,'tree_neem_a'],
+  [-19,-15.8,0,1.15,0,'tree_peepal_a'],[-8,-16,0,1.05,0,'tree_neem_a'],[2.5,-15.8,0,.95,0,'tree_gulmohar_bloom_a'],[12.5,-16,0,1.15,0,'tree_peepal_a'],[22.5,-15.8,0,1.05,0,'tree_neem_a']];
+for(const t of POST_TREES){const r=t[4]===2?.6:.25;POST_COLS.push([t[0]-r,t[1]-r,t[0]+r,t[1]+r,5])}
+function postCol(q){const [u0,v0,u1,v1,top]=q,c=Math.cos(POSTO.ry),s=Math.sin(POSTO.ry),P4=[[u0,v0],[u1,v0],[u0,v1],[u1,v1]].map(p=>postAt(p[0],p[1])),X=P4.map(p=>p[0]),Z=P4.map(p=>p[1]),m=postAt((u0+u1)/2,(v0+v1)/2);
+  const o={x0:Math.min(...X),x1:Math.max(...X),z0:Math.min(...Z),z1:Math.max(...Z),cx:m[0],cz:m[1],c,s,hw:(u1-u0)/2,hd:(v1-v0)/2,top:POSTO.y+top};addCol(o);return o}
+function postFrame(){if(!RF)return;if(!POSTO.cols){POSTO.cols=true;for(const q of POST_COLS)postCol(q);POSTO.roof=postCol([-18.3,-8.3,.3,.3,9.3])}
+  POSTO.roof.off=P.y<POSTO.y+8;   /* the roof holds whoever lands on it, and is no obstacle to people in the hall below */
+  const d=Math.hypot(camera.position.x-POSTO.x,camera.position.z-POSTO.z);if(!POSTO.obj){if(d<900)postLoad();return}
+  for(const m of POSTO.inside)m.visible=d<90;const n=G.night||0;for(const m of POSTO.lit)m.emissiveIntensity=.3+.35*n;if(POSTO.sign)POSTO.sign.emissiveIntensity=.12+.6*n}
+function postLoad(){POSTO.obj=true;
+  new T.GLTFLoader().load('assets/city/landmarks/post_office.glb',gl=>{const o=gl.scene;
+    o.traverse(m=>{if(!m.isMesh)return;const q=m.material,n=q.name;m.layers.set(1);m.receiveShadow=true;m.castShadow=!IS_PHONE&&n==='GPO_outside';if(q.map)q.map.anisotropy=8;
+      if(/^GPO_(inside|glass)/.test(n)){m.visible=false;POSTO.inside.push(m)}
+      if(n==='GPO_outside'){q.color.setRGB(1.3,1.18,1.05);q.roughness=.96}   /* the bake is darker than the Blender render's sunlit laterite */
+      if(n.startsWith('GPO_inside')){q.emissive.set('#ffffff');q.emissiveMap=q.map;POSTO.lit.push(q)}   /* the hall's tube lights */
+      if(n==='GPO_sign'){q.emissive.set('#ffffff');q.emissiveMap=q.map;POSTO.sign=q}
+      if(n==='GPO_glass'){q.transparent=true;q.depthWrite=false}});
+    o.position.set(POSTO.x,POSTO.y,POSTO.z);o.rotation.y=POSTO.ry;scene.add(o);POSTO.obj=o},undefined,e=>console.warn('post office',e));
+  new T.GLTFLoader().load('assets/city/landmarks/post_yard.glb',gl=>{const o=gl.scene;
+    o.traverse(m=>{if(!m.isMesh)return;const q=m.material,flat=/paving|soil/.test(q.name);m.layers.set(1);m.receiveShadow=true;m.castShadow=!IS_PHONE&&!flat;if(q.map)q.map.anisotropy=8;
+      if(q.name==='YARD_paving')q.color.setRGB(1.12,1.02,.9);if(q.name==='YARD_wall')q.color.setRGB(1.22,1.08,.92);   /* against the blue of the sky light */
+      if(q.name==='YARD_paving'){q.polygonOffset=true;q.polygonOffsetFactor=-2;q.polygonOffsetUnits=-8}});   /* it lies 3 cm above the city's ground */
+    o.position.set(POSTO.x,POSTO.y,POSTO.z);o.rotation.y=POSTO.ry;scene.add(o);POSTO.yard=o},undefined,e=>console.warn('post office yard',e))}
 // Street lamps: [{x, y, z, h, ax, az}] (ax, az = the arm, if any) as the kit's lamps, in parent's coordinates. Each arm is cut to the
 // kit lamp's, so the caller's pool of light lands under the kit's lantern.
 function envLamps(L,parent,ox=0,oz=0){if(!KIT.on||!L.length)return false;const by={};
@@ -3384,12 +3435,19 @@ function kitFrame(dt){if(!KIT.on)return;ENV.update(dt);fdFrame(dt);
 const ASSETS={},NIGHTMATS=[],LAMPMATS=[];const ANAMES=['lane_arch','house_old','house_tile','house_sheet','shop_kirana','shop_mobile','bungalow','apartment','shed','hospital','temple','tea_stall','chabutro','pole','talav_gate','fountain','cow','buffalo','dog','karosa'];
 let WINTEX=null,TGATE=null;const WHITE=new T.Color(1,1,1);
 function loadAssets(done){WINTEX=new T.TextureLoader().load('assets/singarva/tex/window.jpg');WINTEX.flipY=false;WINTEX.encoding=T.sRGBEncoding;
-  let n=ANAMES.length;const L=new T.GLTFLoader();const fin=()=>{if(--n===0)done()};
+  let n=ANAMES.filter(a=>!VLATE.has(a)).length;const L=new T.GLTFLoader();const fin=()=>{if(--n===0)done()};
   n+=1;loadKit(fin);   // the environment kit: trees, lamps, signals, buildings, water, sky and weather (ENVIRONMENT KIT below)
   // kit vehicles face +X; the game's vehicles face +Z
   n+=VEHKIT.length;for(const k of VEHKIT)L.load('assets/city/veh/'+k+'.glb',g=>{g.scene.rotation.y=-Math.PI/2;prepAsset(k,g.scene);fin()},undefined,e=>{console.warn('asset failed',k,e);fin()});
   n+=CITYKIT.length;for(const k of CITYKIT)L.load('assets/city/'+k[0]+'.glb',g=>{prepAsset(k[0],g.scene);fin()},undefined,e=>{console.warn('asset failed',k[0],e);fin()});
-  for(const a of ANAMES)L.load('assets/singarva/'+a+'.glb',g=>{prepAsset(a,g.scene);fin()},undefined,e=>{console.warn('asset failed',a,e);fin()})}
+  for(const a of ANAMES)if(!VLATE.has(a))L.load('assets/singarva/'+a+'.glb',g=>{prepAsset(a,g.scene);fin()},undefined,e=>{console.warn('asset failed',a,e);fin()})}
+/* Singarva's own models (houses, temple, hospital, cattle...: ~4 MB) are not waited for: the village is far from where the day starts.
+   They download after everything else; whatever needs one waits in VQ and is drawn the moment the last arrives */
+const VLATE=new Set(['rane_mansion','lane_arch','house_old','house_tile','house_sheet','shop_kirana','shop_mobile','bungalow','apartment','shed','hospital','temple','tea_stall','talav_gate','fountain','cow','buffalo','dog']),VQ=[];let VREADY=false;
+const whenVillage=f=>{if(VREADY)f();else VQ.push(f)};
+function loadVillageLate(){const L=new T.GLTFLoader(),names=ANAMES.filter(a=>VLATE.has(a));let n=names.length;
+  const fin=()=>{if(--n)return;VREADY=true;for(const f of VQ.splice(0))try{f()}catch(e){console.warn('village late',e)}if(typeof updateLOD==='function')updateLOD(true)};
+  for(const a of names)L.load('assets/singarva/'+a+'.glb',g=>{prepAsset(a,g.scene);fin()},undefined,e=>{console.warn('asset failed',a,e);fin()})}
 // Ahmedabad kit buildings (ahmedabad/game/Unreal/Buildings, converted to GLB): [name, floors]; the riverfront city picks one per building by height
 const CITYKIT=[['shophouse_a_chainashta',2],['shophouse_b_kariyana',2],['shophouse_c_farsan',2],['shophouse_d_panparlour',2],['building_g_oldarched_3f',3],['building_c_paleyellow_4f',4],
   ['building_a_cream_5f',5],['building_h_commercial_glassfront_5f',5],['building_e_white_6f',6],['building_b_peach_7f',7],['building_d_bluegrey_9f',9],['building_f_terracotta_11f',11]];
@@ -3425,7 +3483,7 @@ function inView(dx,dz,d,r){return VIEW.cos<=-1||d<r+18||dx*VIEW.fx+dz*VIEW.fz>VI
 function cloneInst(im){const c=new T.InstancedMesh(im.geometry,im.material,im.instanceMatrix.count);c.instanceMatrix.array.set(im.instanceMatrix.array);
   if(im.instanceColor)c.instanceColor=new T.InstancedBufferAttribute(im.instanceColor.array.slice(),3);c.count=im.count;c.frustumCulled=false;c.castShadow=false;c.receiveShadow=im.receiveShadow;c.layers.mask=im.layers.mask;scene.add(c);return c}
 function shadowSplit(ims,list,rmax){const plain=ims.map(cloneInst);addLod(ims,list,true,SHADOW_R);addLod(plain,list,true,rmax,SHADOW_R)}
-function placeAsset(name,list,opt={}){const A=ASSETS[name];if(!A||!list.length)return;const ims=[];
+function placeAsset(name,list,opt={}){const A=ASSETS[name];if(!A&&VLATE.has(name)&&!VREADY){VQ.push(()=>placeAsset(name,list,opt));return}if(!A||!list.length)return;const ims=[];
   for(const p of A.parts){const im=new T.InstancedMesh(p.g,p.m,list.length);im.frustumCulled=false;im.castShadow=opt.cast!==false;im.receiveShadow=true;if(opt.layer)im.layers.set(1);
     list.forEach((b,i)=>{setI(im,i,b.x,b.y||0,b.z,b.ry||0,b.sx||1,b.sy||1,b.sz||1);if(p.tint==='wall')im.setColorAt(i,b.wall||WHITE);else if(p.tint==='acc')im.setColorAt(i,b.acc||WHITE)});
     scene.add(im);ims.push(im)}
@@ -3446,16 +3504,17 @@ function updateLOD(force){viewUpdate();const cx=camera.position.x,cz=camera.posi
 function nightMats(){updateLOD();const n=bUni.uNight.value;for(const m of NIGHTMATS)m.emissiveIntensity=n*(m.name==='window_lit'?1.6:.9);for(const m of LAMPMATS)m.emissiveIntensity=.2+n*7;if(KIT.on&&ENV._mc)for(const k in ENV._mc){const m=ENV._mc[k];if(m.userData.c1)m.emissiveIntensity=n*1.3}}
 
 // houses, shops, bungalows, apartments and sheds from the Blender assets
-function buildBuildings(){const lists={};const add=(n,o)=>{(lists[n]||(lists[n]=[])).push(o)};
+function buildBuildings(){const lists={},raw=[];const add=(n,o)=>{(lists[n]||(lists[n]=[])).push(o)};
   for(const b of MAPV.buildings){const [cx,cz,w,dp,a,h,zt,rt,col,acc,sd,fs]=b;let ry=-a;if(fs<0)ry+=Math.PI;if(metroBox(cx,cz,w,dp,ry))continue;
     if(Math.hypot(cx,cz)<10)continue;
     let name;if(zt==='m')name=sd%2?'shop_kirana':'shop_mobile';else if(zt==='i')name='shed';else if(zt==='a')name='apartment';else if(zt==='s')name='bungalow';
     else name=rt==='t'?'house_tile':rt==='s'?'house_sheet':(sd%5===0?(sd%2?'shop_kirana':'shop_mobile'):'house_old');
-    const A=ASSETS[name];if(!A)continue;
-    const sx=w/A.w,sz=dp/A.d,sy=zt==='a'?clamp(h/A.h,.85,1.45):zt==='i'?clamp(h/A.h,.6,1.3):1;
-    add(name,{x:cx,z:cz,ry,sx,sy,sz,wall:C(col).lerp(WHITE,.3),acc:C(acc)});if(name==='shop_kirana')KIRANA.push({x:cx,z:cz,fx:cx+Math.sin(ry)*(dp/2+2.5),fz:cz+Math.cos(ry)*(dp/2+2.5)});
-    const top=A.h*sy;orientedCol(cx,cz,w*.96,dp*.96,ry,top);(zt==='i'?SHEDS:BLD).push({cx,cz,w,dp,ry,h:top,col})}
-  for(const n in lists)placeAsset(n,lists[n],{lod:true});
+    if(name==='shop_kirana')KIRANA.push({x:cx,z:cz,fx:cx+Math.sin(ry)*(dp/2+2.5),fz:cz+Math.cos(ry)*(dp/2+2.5)});
+    const o=orientedCol(cx,cz,w*.96,dp*.96,ry,h),rec={cx,cz,w,dp,ry,h,col};(zt==='i'?SHEDS:BLD).push(rec);raw.push([name,cx,cz,w,dp,ry,h,zt,col,acc,o,rec])}
+  const models=()=>{for(const [name,cx,cz,w,dp,ry,h,zt,col,acc,o,rec] of raw){const A=ASSETS[name];if(!A)continue;
+      const sx=w/A.w,sz=dp/A.d,sy=zt==='a'?clamp(h/A.h,.85,1.45):zt==='i'?clamp(h/A.h,.6,1.3):1;o.top=rec.h=A.h*sy;
+      add(name,{x:cx,z:cz,ry,sx,sy,sz,wall:C(col).lerp(WHITE,.3),acc:C(acc)})}
+    for(const n in lists)placeAsset(n,lists[n],{lod:true})};whenVillage(models);
   const all=[...BLD,...SHEDS];const fm=inst(new T.BoxGeometry(1,1,1).translate(0,.5,0),bldMaterialV(),all.length,{cast:true});
   all.forEach((b,i)=>{setI(fm,i,b.cx,0,b.cz,b.ry,b.w,b.h*.82,b.dp);fm.setColorAt(i,C(b.col))});addLod([fm],all.map(b=>({x:b.cx,z:b.cz})),false)}
 
@@ -4764,7 +4823,7 @@ if(FPS_CAP&&now-last<FT_TARGET*.75)return;const cpu0=performance.now();renderer.
   sun.target.position.set(P.x,P.y,P.z);sun.position.copy(sun.target.position).addScaledVector(sunDir,350);
   GU.uTime.value=G.time;
   if(G.photo)CAM.lastMouse=G.time;
-  renderer.shadowMap.needsUpdate=true;rfRender(dt);if(G.snap){G.snap=false;savePhoto()}
+  if(G.phase==='title'&&$('#go').disabled){}else{renderer.shadowMap.needsUpdate=true;rfRender(dt)}   /* while loading, the home screen covers the canvas: drawing the half-built city there only slowed the build */if(G.snap){G.snap=false;savePhoto()}
   // frame-time meter (F): frames per second, total frame time, our own CPU time, and what the GPU was asked to draw
   {const ft=(now-(G.fpsLast||now));G.fpsLast=now;const cpu=performance.now()-cpu0;G.ftA=lerp(G.ftA||16,ft,.05);G.cpuA=lerp(G.cpuA||5,cpu,.05);G.fpsT2=(G.fpsT2||0)-dt;
     if(G.fpsOn&&G.fpsT2<0){G.fpsT2=.25;const f=1000/Math.max(1,G.ftA),ri=renderer.info.render,cl=f>=50?'':f>=30?'mid':'bad';
@@ -4996,8 +5055,8 @@ function buildCityData(){
     if(BRIDGES.some(b=>Math.abs(cz-b.z)<b.w/2+dp/2+4)&&Math.abs(cx)<270)continue;
     if(!free(x0,x1,z0,z1)||metroBox(cx+RFX,cz+RFZ,w,dp,0))continue;   /* these filler blocks were never tested against the metro */
     const h=Math.max(2,Math.round((s<0?rr(10,30):rr(6.6,14))/3.3))*3.3,pal=s<0?WEST:EAST,col=C(pick(pal)).multiplyScalar(rr(.88,1.05));
-    const o={x0,x1,z0,z1,top:W.CITY_Y+h,h,col,cx,cz,w,d:dp,ry:0,c:1,s:0,hw:w/2,hd:dp/2};BLD.push(o);addCol(o);const mg=E_?1.5:3;mark(x0-mg,x1+mg,z0-mg,z1+mg);nFill++;
-    for(let k=0;k<1+(rnd()*2|0);k++)tanks.push([rr(x0+1.5,x1-1.5),W.CITY_Y+h,rr(z0+1.5,z1-1.5)])}}
+    const o={x0,x1,z0,z1,top:W.CITY_Y+h,h,col,cx,cz,w,d:dp,ry:0,c:1,s:0,hw:w/2,hd:dp/2},po=postPlot(cx+RFX,cz+RFZ,Math.hypot(w,dp)/2);if(!po){BLD.push(o);addCol(o)}const mg=E_?1.5:3;   /* po: the head post office stands here */mark(x0-mg,x1+mg,z0-mg,z1+mg);nFill++;
+    for(let k=0;k<1+(rnd()*2|0);k++){const t=[rr(x0+1.5,x1-1.5),W.CITY_Y+h,rr(z0+1.5,z1-1.5)];if(!po)tanks.push(t)}}}
   const box=new T.BoxGeometry(1,1,1).translate(0,.5,0);
   // the environment kit's dressed buildings near the camera (kitBuildings); the boxes, set 30 cm inside them, stand in further out
   const kb=KIT.on&&kitBuildings([...BLD.map(b=>[b,false]),...GLS.map(b=>[b,true])].map(([b,g])=>({outline:ENV.rect(b.cx,b.cz,b.w,b.d,b.ry),height:b.h,style:kitStyle(b.h,b.cx>0,g,Math.abs(Math.round(b.cx*7+b.cz*13))),tint:g?null:b.col})),scene,W.CITY_Y,RFX,RFZ),ki=kb?.3:0;
@@ -5083,6 +5142,8 @@ function buildTrees(){adSpots();
   if(!MAPDATA)for(let i=0;i<70;i++){const Z=ZONES.ashram;TREES_N.push([rr(Z.x0+4,Z.x1-4),W.CITY_Y,rr(Z.z0+4,Z.z1-4),rr(1,1.6)])}
   if(WRT&&MAPDATA.wpark){for(const t of MAPDATA.wpark.trees)if(inWPark(t[0],t[1])&&-t[0]<wRoadX(t[1])-13&&!inZ(t[0],t[1],ZONES.event)&&parkClear(t[0],t[1],3))TREES_N.push([t[0],W.CITY_Y,t[1],clamp(t[2]/8,.75,1.5)])}
   else for(let i=0;i<40;i++){const Z=ZONES.flower,e=rnd()<.5;TREES_N.push([e?rr(Z.x0,Z.x1):(rnd()<.5?Z.x0+3:Z.x1-3),W.CITY_Y,e?(rnd()<.5?Z.z0+3:Z.z1-3):rr(Z.z0,Z.z1),rr(.9,1.3)])}
+  for(const L of [TREES_N,TREES_F])for(let i=L.length-1;i>=0;i--)if(postPlot(L[i][0]+RFX,L[i][2]+RFZ,2.5))L.splice(i,1);   /* the head post office's compound has its own */
+  for(const t of POST_TREES){const q=postAt(t[0],t[1]);TREES_F.push([q[0]-RFX,W.CITY_Y+t[2],q[1]-RFZ,t[3],t[4],t[5]])}
   const trunk=new T.CylinderGeometry(.16,.26,1,6).translate(0,.5,0),blob=blobGeo();
   const GREENS=['#3f5d26','#4b6b2c','#56742f','#3a5522','#62803a','#4d6a35'].map(C);
   {const keep=TREES_N.filter(t=>t[1]!==W.PROM_Y||!ADSPOTS.some(([s,z])=>s*t[0]>0&&Math.abs(t[2]-z)<16));TREES_N.length=0;TREES_N.push(...keep)}
@@ -6963,9 +7024,9 @@ function buildCattle(){const spot=()=>{let x,z,k=0;do{x=rr(-650,650);z=rr(-650,6
   // a few cows rest near the house and the chowk, as they do
   for(const [px,pz] of [[HOUSE.x-18,HOUSE.z+6],[CHOWK?CHOWK.x+6:0,CHOWK?CHOWK.z-5:0]])CATTLE.push({x:px,z:pz,h:rr(0,6),t:rr(0,10),sp:'cow',v:.15,c:C('#e9e4d8')});
   for(let i=0;i<45;i++){const [x,z]=spot();CATTLE.push({x,z,h:rr(0,6),t:rr(0,6),sp:'dog',v:.9,c:C(pick(['#c49a62','#b07a45','#8a5a35','#e0d3bd','#3a3330','#d8b98a']))})}
-  for(const sp of ['cow','buffalo','dog']){const A=ASSETS[sp];if(!A)continue;const list=CATTLE.filter(c=>c.sp===sp);
+  whenVillage(()=>{for(const sp of ['cow','buffalo','dog']){const A=ASSETS[sp];if(!A)continue;const list=CATTLE.filter(c=>c.sp===sp);
     ANIM[sp]={list,ims:A.parts.map(p=>{const im=new T.InstancedMesh(p.g,p.m,list.length);im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;im.layers.set(1);
-      if(p.tint)list.forEach((c,i)=>im.setColorAt(i,c.c));scene.add(im);return im})}}}
+      if(p.tint)list.forEach((c,i)=>im.setColorAt(i,c.c));scene.add(im);return im})}}})}
 // only the animals near and in view are packed into the batch (each keeps its own coat colour)
 function drawCattle(t){const cx=camera.position.x,cz=camera.position.z,D2=IS_PHONE?140*140:400*400;
   for(const sp in ANIM){const A=ANIM[sp];let k=0;
@@ -7157,7 +7218,7 @@ function mapLabels(){const L=[];if(ES.ok)for(const e of ES.list)if(ES.found[e.id
   if(TEA)L.push({x:TEA.x,z:TEA.z,t:'Cha ni kitli',g:'ચા',c:'#ffd23f',cat:1});
   for(const st of BUSR.stops)L.push({x:st.x,z:st.z,t:st.name+' bus stop',g:'બસ',c:'#6fb6ff',bus:1,cat:1});
   if(MKT.stalls.length)L.push({x:CHOWK.x,z:CHOWK.z+16,t:'Khau galli',g:'ખાઉ ગલી',c:'#ff9f1c'});
-  if(RF){L.push({x:RFX+150,z:RFZ-RF.ZL*.3,t:'Sabarmati Riverfront',g:'સાબરમતી રિવરફ્રન્ટ',c:'#6fc3df',place:1});for(const b of RF.BRIDGES)L.push({x:RFX,z:b.z+RFZ,t:b.name,g:b.guj,c:'#9fd3ff'});
+  if(RF){const q=postAt(-9.25,0);L.push({x:q[0],z:q[1],t:'Ahmedabad GPO',g:'મુખ્ય પોસ્ટ ઑફિસ',c:'#ff6b5e',cat:1});L.push({x:RFX+150,z:RFZ-RF.ZL*.3,t:'Sabarmati Riverfront',g:'સાબરમતી રિવરફ્રન્ટ',c:'#6fc3df',place:1});for(const b of RF.BRIDGES)L.push({x:RFX,z:b.z+RFZ,t:b.name,g:b.guj,c:'#9fd3ff'});
     const Z=RF.ZONES.showroom;L.push({x:(Z.x0+Z.x1)/2+RFX,z:(Z.z0+Z.z1)/2+RFZ,t:'Najikk Garage',g:'નજીક ગેરેજ',c:'#ff9f1c',cat:1});
     for(const p of RFD.places||[])L.push({x:p[2]+RFX,z:p[3]+RFZ,t:p[0],g:p[1],c:'#e9e6df'})}   /* the landmarks along the riverfront (map/riverfront.json: name, Gujarati, x, z) */
   if(MAPR){for(const p of MAPR.places)L.push({x:p.x,z:p.z,t:p.n,g:p.g||'',c:'#c9b8ff',place:1});
@@ -7179,6 +7240,7 @@ const BM_CATS={
   mobile:{n:'Mobile shop',guj:'મોબાઇલ શોપ',col:'#3949ab',z:.3,zl:1.4,d:'M8 1.8h8a2.2 2.2 0 0 1 2.2 2.2v16a2.2 2.2 0 0 1-2.2 2.2H8A2.2 2.2 0 0 1 5.8 20V4A2.2 2.2 0 0 1 8 1.8Zm0 3v13.4h8V4.8Zm4 14.5a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z'},
   petrol:{n:'Petrol pump',guj:'પેટ્રોલ પંપ',col:'#2e7d32',z:.04,zl:.6,d:'M5 2.5h8a1.2 1.2 0 0 1 1.2 1.2v7.8h1a2.1 2.1 0 0 1 2.1 2.1v3.6a.9.9 0 0 0 1.8 0V9.6l-2.3-2.3 1.5-1.5 2.6 2.6v8.8a3.3 3.3 0 0 1-6.6 0v-3h-.1v7.3H3.8V3.7A1.2 1.2 0 0 1 5 2.5Zm1 2.4v5.3h6V4.9Z'},
   hospital:{n:'Hospital',guj:'હોસ્પિટલ',col:'#e53935',z:.12,zl:1.1,d:'M9.3 2.8h5.4v6.5h6.5v5.4h-6.5v6.5H9.3v-6.5H2.8V9.3h6.5Z'},
+  post:{n:'Post office',guj:'પોસ્ટ ઓફિસ',col:'#b3261e',z:.05,zl:.6,d:'M2.5 5h19v14h-19ZM5 6.8l7 5.4 7-5.4ZM4.300 8.600V17.200h15.400V8.600L12 14.500Z'},
   temple:{n:'Temples',guj:'ધર્મસ્થાન',col:'#a0522d',z:.22,zl:1.2,d:'M12 1.5l1 2.3-1 .6-1-.6ZM12 5l4.4 6.3h-1.6v2.2h2.4l2.3 2.3V22H4.5v-6.2l2.3-2.3h2.4v-2.2H7.6Zm-1.6 11v6h3.2v-6Z'},
   estate:{n:'Property for sale',guj:'મિલકત',col:'#00838f',z:.1,zl:.9,d:'M4 21V8.2L12 3l8 5.2V21h-5.6v-5.8H9.6V21ZM12 6.4a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8Z'},
   hoarding:{n:'Road poles',guj:'રોડ હોર્ડિંગ',col:'#6a3fb5',z:.12,zl:1.2,d:'M2 3h20v11.5h-8.6V22h-2.8v-7.5H2ZM4.4 5.4v6.7h15.2V5.4Z'},
@@ -7205,6 +7267,7 @@ function bmStatic(){const L=[],add=(c,x,z,t,g)=>{if(isFinite(x)&&isFinite(z))L.p
   if(RF)BRT_ST.forEach((z,i)=>add('brts',RFX+BRT_X+7,RFZ+z,(['Wadaj','Usmanpura','Ellisbridge','Paldi'][i]||'Janmarg')+' BRTS'));
   if(RF&&RF.ZONES&&RF.ZONES.showroom){const Z=RF.ZONES.showroom;add('cars',(Z.x0+Z.x1)/2+RFX,(Z.z0+Z.z1)/2+RFZ,'Najikk Garage · cars')}
   else if(SHOW.length){let x=0,z=0;for(const q of SHOW){x+=q.x;z+=q.z}add('cars',x/SHOW.length,z/SHOW.length,'Najikk Garage · cars')}
+  if(RF){const q=postAt(-9.25,0);add('post',q[0],q[1],'Ahmedabad GPO · head post office','અમદાવાદ મુખ્ય પોસ્ટ ઑફિસ')}
   if(TEA)add('food',TEA.x,TEA.z,'Cha ni kitli','ચા ની કીટલી');
   for(const st of MKT.stalls)add('food',st.x,st.z,st.name,st.guj);
   for(const q of KIRANA)add('food',q.fx,q.fz,'Kirana · samosa','કરિયાણું');
@@ -9286,8 +9349,8 @@ async function init(){
     if(IS_PHONE&&quality==='high')setQuality('low');
     applyGfx(false);   /* the saved Graphics settings */
     lpBar(1);   /* the heavy graphics work now runs in the background (bgWarm), so Start is ready at once */
-    $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(bgWarm,800);   /* built while the home screen waits; Start only resumes it */
-    if(/[?&]debug/.test(location.search))window.SG={T,NAROL,PSTNS,RAB,endScene,FD,fdRefill,RDR,ADV,rdRefill,roadClear,roadTop,CORNER,get P(){return P},get POLYS(){return POLYS},get MAPV(){return MAPV},METRO,MCROWD,updateMetro,LW,get JN(){return JN},bmStatic,GRIPS,RIDE_MP,heroMp,get playerObj(){return player},get inScene(){return G.scene},get MAPR(){return MAPR},get RPOLYS(){return RPOLYS},cityPts,CITY_RW,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
+    $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(bgWarm,800);setTimeout(loadVillageLate,400);   /* built while the home screen waits; Start only resumes it */
+    if(/[?&]debug/.test(location.search))window.SG={T,NAROL,PSTNS,RAB,endScene,FD,fdRefill,RDR,ADV,rdRefill,roadClear,roadTop,CORNER,POSTO,postAt,postPlot,get P(){return P},get POLYS(){return POLYS},get MAPV(){return MAPV},METRO,MCROWD,updateMetro,LW,get JN(){return JN},bmStatic,GRIPS,RIDE_MP,heroMp,get playerObj(){return player},get inScene(){return G.scene},get MAPR(){return MAPR},get RPOLYS(){return RPOLYS},cityPts,CITY_RW,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
       rfBend,reveal,AU,get camera(){return camera},headSpot,headBeam,applyTime,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
@@ -9298,10 +9361,10 @@ async function init(){
 // Loading shows how far it has got: megabytes of map data (the files stream in), then the models one by one.
 let LPF=0;const LP={got:0,tot:0,files:0,done:0},lpBar=f=>{LPF=Math.max(LPF,Math.min(1,f));const b=$('#loadBar');if(b)b.firstChild.style.width=(Math.min(1,f)*100).toFixed(1)+'%'};
 const lpShow=()=>{$('#status').textContent='Downloading the map · '+(LP.got/1e6).toFixed(1)+(LP.tot>=LP.got?' of '+(LP.tot/1e6).toFixed(1):'')+' MB';lpBar(.5*LP.got/Math.max(LP.tot,LP.got,9.3e6))};   /* the server compresses the map, so no size is reported: 9.3 MB is what map/*.json add up to */   /* a compressed download reports a smaller size than it delivers: then no total */
-function fetchJSON(url,need){return fetch(url).then(r=>{if(!r.ok){if(need)throw new Error('map file missing');return null}const n=+r.headers.get('content-length')||0;LP.tot+=n;
+function fetchJSON(url,need,tries=3){return fetch(url).then(r=>{if(!r.ok){if(need)throw new Error('map file missing');return null}const n=+r.headers.get('content-length')||0;LP.tot+=n;
     if(!r.body||!r.body.getReader)return r.json();const rd=r.body.getReader(),parts=[];let len=0;
     const pump=()=>rd.read().then(({done,value})=>{if(done){const all=new Uint8Array(len);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(all))}
-      parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(need)throw e;return null})}
+      parts.push(value);len+=value.length;LP.got+=value.length;lpShow();return pump()});return pump()}).catch(e=>{if(tries>1&&!/missing/.test(e&&e.message))return new Promise(r=>setTimeout(r,1500)).then(()=>fetchJSON(url,need,tries-1));if(need)throw e;return null})}   /* shortcut: a retry after a half-done download counts its MB twice in the bar */
 /* OPENING STORY: an animated cutscene (drawn in SVG, nothing to download) that plays while the world downloads.
    Raju rides his bike along the Sabarmati riverfront to the Crime Branch, parks, walks in; Inspector Vikram asks him to work
    for them informally to bring crime down; Raju says it is an honour, and they all smile. Then the title card.

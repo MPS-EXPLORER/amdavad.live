@@ -26,5 +26,22 @@ $db->prepare('insert into events values(?,?,?,?,?,?,?)')->execute([
     $site, $sid, substr($page, 0, 300),
     substr((string)($d['source'] ?? 'Direct'), 0, 150), $device,
     $d['kind'], microtime(true)]);
-if (random_int(1, 50) === 1) $db->exec('delete from events where ts<' . (time() - 30 * 86400)); // 30-day retention
+// Returning visitors: the first beat of a session with a visitor id counts one visit for that visitor
+$vid = (string)($d['vid'] ?? '');
+if (preg_match('/^[A-Za-z0-9-]{8,64}$/', $vid)) {
+    $now = microtime(true);
+    $seen = $db->prepare('select 1 from visits where site=? and session_id=? limit 1'); $seen->execute([$site, $sid]);
+    if (!$seen->fetchColumn()) {
+        $db->prepare('insert or ignore into visitors(site, visitor_id, first_seen, last_seen, total_visits) values(?,?,?,?,0)')->execute([$site, $vid, $now, $now]);
+        $db->prepare('update visitors set total_visits=total_visits+1, last_seen=? where site=? and visitor_id=?')->execute([$now, $site, $vid]);
+        $db->prepare('insert into visits(site, visitor_id, visited_at, page_url, session_id, device) values(?,?,?,?,?,?)')->execute([$site, $vid, $now, substr($page, 0, 300), $sid, $device]);
+    } elseif ($d['kind'] === 'page') {
+        $db->prepare('update visitors set last_seen=? where site=? and visitor_id=?')->execute([$now, $site, $vid]);
+    }
+}
+if (random_int(1, 50) === 1) { // retention: events 30 days; visitors and their visits 400 days after the last visit
+    $db->exec('delete from events where ts<' . (time() - 30 * 86400));
+    $db->exec('delete from visitors where last_seen<' . (time() - 400 * 86400));
+    $db->exec('delete from visits where visited_at<' . (time() - 400 * 86400));
+}
 echo '{"ok":true}';

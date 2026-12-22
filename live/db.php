@@ -13,3 +13,12 @@ $db->exec('create table if not exists months(site text, m text, sessions integer
 if (!$db->query('select 1 from months limit 1')->fetchColumn()) { // first run: count what events already holds (month in India time)
     $db->exec("insert or ignore into months select site, strftime('%Y-%m', s, 'unixepoch', '+330 minutes') m, count(*), sum(v), sum(l - s), sum(dev = 'Mobile') from (select site, sid, min(ts) s, max(ts) l, sum(kind = 'page') v, max(device) dev from events group by site, sid) group by site, m");
 }
+// Returning visitors. visitor_id is a random id kept in a first-party cookie (live_vid, 400 days), so a player
+// who comes back is recognised. visits = one row per session (a tab), visitors = one row per id with its totals.
+// Kept 400 days after the last visit (event.php deletes older rows), unlike events (30 days).
+$db->exec('create table if not exists visitors(id integer primary key autoincrement, site text, visitor_id text, first_seen real, last_seen real, total_visits integer default 0, unique(site, visitor_id))');
+$db->exec('create table if not exists visits(id integer primary key autoincrement, site text, visitor_id text, visited_at real, page_url text, session_id text, device text)');
+$db->exec('create index if not exists visit_vid on visits(site, visitor_id)');
+$db->exec('create index if not exists visit_sid on visits(site, session_id)');
+$db->exec('create index if not exists visit_time on visits(visited_at)');
+$db->exec('create index if not exists visitor_seen on visitors(last_seen)');
