@@ -4825,8 +4825,8 @@ if(FPS_CAP&&now-last<FT_TARGET*.75)return;const cpu0=performance.now();renderer.
       const top=prxTop(quality),lo=Math.min(IS_PHONE?.85:1,top);   /* phones never drop below .85: at .5 it was blurry */   /* a computer stops at one pixel per screen point: below that the whole picture goes soft */
       // slow on a computer: give up multisampling first (it costs about half the frame on laptop chips and resolution only a tenth), pixels last
       if(G.arSlow>2.5&&!IS_PHONE&&quality==='high'&&GFX.q==='auto'){setQuality('low',true);G.arSlow=0;G.arFast=0}
-      else if(G.arSlow>2.5&&PRX>lo+.01){PRX=Math.max(lo,PRX-.1);renderer.setPixelRatio(PRX);composer.setPixelRatio(PRX);onResize();G.arSlow=0;G.arFast=0}
-      else if(G.arFast>6&&PRX<top-.01){PRX=Math.min(top,PRX+.1);renderer.setPixelRatio(PRX);composer.setPixelRatio(PRX);onResize();G.arFast=0}}}}
+      else if(G.arSlow>2.5&&PRX>lo+.01){PRX=Math.max(lo,PRX-.1);renderer.setPixelRatio(PRX);composer.setPixelRatio(PRX);onResize();G.arSlow=0;G.arFast=0;G.arHold=now+30000}   /* no going back up for 30 s: up, too slow, down again every few seconds made a hitch each time */
+      else if(G.arFast>6&&PRX<top-.01&&now>(G.arHold||0)){PRX=Math.min(top,PRX+.1);renderer.setPixelRatio(PRX);composer.setPixelRatio(PRX);onResize();G.arFast=0}}}}
   else{player.position.set(P.x,P.y,P.z);player.rotation.y=P.h}
   if(!G.paused){updateWorld(dt);updateCamera(dt);camNear(dt)}updateBlobs();updateAudio(dt);kitFrame(dt);
   sky.position.copy(camera.position);stars.position.copy(camera.position);moonSpr.position.copy(camera.position).addScaledVector(moonDir,11000);
