@@ -26,7 +26,7 @@ export function max(html, swap, www, app) {
   html = html.split('\n').map(l => KEEP.some(k => k.test(l)) ? l : l.replace(/\bIS_PHONE\b/g, () => (cuts++, 'PHONE_GFX'))).join('\n');
   assert(cuts > 100, `only ${cuts} phone cuts found`);
   const S = (a, b) => { html = swap(html, a, b); };
-  S('const STANDALONE=', `const PHONE_GFX=IS_PHONE&&(()=>{try{if(localStorage.getItem('gfxRun')){localStorage.removeItem('gfxRun');localStorage.setItem('gfxSafe','1')}return !!localStorage.getItem('gfxSafe')}catch(e){return false}})();   /* true: the light picture */\nconst STANDALONE=`);
+  S('const STANDALONE=', `const PHONE_GFX=IS_PHONE&&(()=>{try{const L=localStorage;if(L.getItem('gfxRun')){L.removeItem('gfxRun');const n=+(L.getItem('gfxCr')||0)+1;L.setItem('gfxCr',n);if(n>=2)L.setItem('gfxSafe','1')}if(L.getItem('gfxSafe'))return true;if(L.getItem('gfxHi'))return false;return (navigator.deviceMemory||4)<4||Math.min(screen.width,screen.height)*(devicePixelRatio||1)<720}catch(e){return false}})();   /* true: the light picture. Light on phones under 4 GB or under 720 px, or after 2 crashes in a row; Menu High overrides */\nconst STANDALONE=`);
   S('if(PHONE_GFX&&CAN_FS)goFullscreen()', 'if(IS_PHONE&&CAN_FS)goFullscreen()');
   S('if(!isTouch&&window.NPC)mpfbCrowd();', 'if(!PHONE_GFX&&window.NPC)mpfbCrowd();');
   S('{if(isTouch)mpForHero(sex);', '{if(PHONE_GFX)mpForHero(sex);');
@@ -45,7 +45,7 @@ export function max(html, swap, www, app) {
   S('slow=FT_TARGET*1.32,fast=FT_TARGET*.84;', 'slow=PHONE_GFX?FT_TARGET*1.32:28,fast=PHONE_GFX?FT_TARGET*.84:20;');
   S('lo=Math.min(PHONE_GFX?.85:1,top);', 'lo=Math.min(PHONE_GFX?.85:1.5,top);');
   // asked for High by hand: try the full picture again at the next start
-  S("GFX[k]=k==='q'?el.value:+el.value;applyGfx(true);", "GFX[k]=k==='q'?el.value:+el.value;applyGfx(true);if(PHONE_GFX&&GFX.q==='high')try{localStorage.removeItem('gfxSafe')}catch(e){}");
+  S("GFX[k]=k==='q'?el.value:+el.value;applyGfx(true);", "GFX[k]=k==='q'?el.value:+el.value;applyGfx(true);if(PHONE_GFX&&GFX.q==='high')try{localStorage.removeItem('gfxSafe');localStorage.removeItem('gfxCr');localStorage.setItem('gfxHi','1');toast('High graphics from the next start')}catch(e){}");
   S('Saved for next time. Phones: Low + 75% + shadows off is the fastest.', 'Saved for next time. If the phone gets hot or slow: Low, 75% and shadows off. If the light picture was switched on by itself, choose High and reopen the app.');
 
   // the headlight stays on, dark, while you walk: switching it on at the first ride rebuilt 80 shaders, a freeze of seconds as the chase began

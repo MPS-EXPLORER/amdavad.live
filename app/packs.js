@@ -1,7 +1,7 @@
 // ================= APP BUILD: OPTIONAL DOWNLOADS (put into index.html by max.mjs; the list is made by packs.mjs) =================
 // Files are kept in the app's own cache under their hash, and fetch() hands them out under their normal names, so the game loads them
 // as if they had come with the app. PK_HAVE (localStorage) is the same list without waiting, for the garage and the story.
-const PACKS=/*PACKS*/[],PK_SITE='https://amdavad.life/';
+const PACKS=/*PACKS*/[],PK_SITE='https://amdavad.life/',PK_GIT='https://raw.githubusercontent.com/MPS-EXPLORER/amdavad.live/android-app-mehul/app/';   // shortcut: files from the app branch on GitHub until /packs is on the site
 const pkKey=f=>'/packs/'+f.sha.slice(0,16)+f.path.slice(f.path.lastIndexOf('.'));
 let PK_HAVE=[];try{PK_HAVE=JSON.parse(localStorage.getItem('packs'))||[]}catch(e){}
 const pkSave=()=>{try{localStorage.setItem('packs',JSON.stringify(PK_HAVE))}catch(e){}};
@@ -16,7 +16,7 @@ const pkLevel=()=>Math.max(1,...PACKS.filter(p=>PK_ON.includes(p.id)).map(p=>p.l
     for(const r of await c.keys()){const k=new URL(r.url).pathname;if(want.has(k))there.add(k);else c.delete(r)}
     const ok=PK_HAVE.filter(k=>there.has(k));if(ok.length!==PK_HAVE.length){const lost=PK_HAVE.some(k=>want.has(k)&&!there.has(k));PK_HAVE=ok;pkSave();if(lost)location.reload()}}).catch(()=>{})}
 // one file: through Android itself (the website does not allow other origins), checked against its hash before it is kept
-async function pkGet(f){let err;for(const url of [PK_SITE+pkKey(f).slice(1),PK_SITE+f.path])try{let b;const C=window.Capacitor;
+async function pkGet(f){let err;for(const url of [PK_SITE+pkKey(f).slice(1),PK_GIT+pkKey(f).slice(1),PK_SITE+f.path])try{let b;const C=window.Capacitor;
     if(C&&C.isNativePlatform&&C.isNativePlatform()){const r=await C.nativePromise('CapacitorHttp','get',{url,responseType:'blob',connectTimeout:15000,readTimeout:60000});if(r.status!==200)throw new Error('HTTP '+r.status);
       b=typeof r.data==='string'?Uint8Array.from(atob(r.data.replace(/\s/g,'')),c=>c.charCodeAt(0)):r.data}
     else{const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);b=new Uint8Array(await r.arrayBuffer())}

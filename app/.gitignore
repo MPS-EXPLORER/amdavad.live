@@ -2,4 +2,3 @@ node_modules/
 www/
 *.jks
 *.keystore
-packs-out/

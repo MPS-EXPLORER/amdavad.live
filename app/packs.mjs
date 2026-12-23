@@ -1,4 +1,4 @@
-// The optional downloads: takes their files out of app/www, writes them to app/packs-out (what to put on the website as /packs) and returns the list for the game.
+// The optional downloads: takes their files out of app/www, writes them to app/packs (committed: the app downloads them from GitHub, and the same files can go on the website as /packs) and returns the list for the game.
 import {readFileSync, writeFileSync, rmSync, mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
@@ -13,7 +13,7 @@ export const PACKS = [
 ];
 
 export function packs(www, app) {
-  const out = join(app, 'packs-out');
+  const out = join(app, 'packs');
   rmSync(out, {recursive: true, force: true}); mkdirSync(out);
   return PACKS.map(({paths, ...p}) => ({...p, files: paths.map(path => {
     const f = join(www, path), raw = readFileSync(f), json = path.endsWith('.json');

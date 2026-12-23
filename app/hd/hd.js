@@ -47,7 +47,8 @@ function areaTick(dt){AREA.t-=dt;if(G.phase!=='play'||G.scene)return;
   // taken out of it by a bus, the metro or a boat: back to the last place inside
   const q=AREA.in||[RFX+238,0,RFZ+727,Math.PI/2];if(METRO.ride)metroEnd();if(BUSR.riding)busEnd();BOAT.on=false;Object.assign(P,{x:q[0],y:q[1],z:q[2],h:q[3],vx:0,vz:0,vy:0,fs:0});P.safe={x:P.x,y:P.y,z:P.z,h:P.h};cityBuildAround(P.x,P.z);updateLOD(true)}
 // The highest graphics can be more than a phone's memory holds. If the game was thrown out while it ran them, the next start uses the light ones.
-if(!PHONE_GFX){const set=v=>{try{v?localStorage.setItem('gfxRun','1'):localStorage.removeItem('gfxRun')}catch(e){}};set(!document.hidden);
+if(PHONE_GFX)setTimeout(()=>{try{if(!localStorage.getItem('gfxTold')){localStorage.setItem('gfxTold','1');toast('Light graphics for smooth play on this phone · Menu → Graphics → High to change')}}catch(e){}},9000);
+if(!PHONE_GFX){setTimeout(()=>{try{localStorage.removeItem('gfxCr')}catch(e){}},180000);const set=v=>{try{v?localStorage.setItem('gfxRun','1'):localStorage.removeItem('gfxRun')}catch(e){}};set(!document.hidden);
   document.addEventListener('visibilitychange',()=>set(!document.hidden));addEventListener('pagehide',()=>set(false));
   canvas.addEventListener('webglcontextlost',()=>{if(!document.hidden){try{localStorage.setItem('gfxSafe','1')}catch(e){}set(false);location.reload()}})}
 
