@@ -127,6 +127,7 @@ kbd{font-family:var(--mono);font-size:10px;padding:1px 5px;border-radius:4px;bor
 #map{width:100%;height:100%;display:block}
 #speedo{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:156px;height:156px;display:grid;place-items:center}
 #speedo svg{position:absolute;inset:0;transform:rotate(135deg)}
+#nGa{position:relative;margin:7px auto 0;width:74px;height:12px;border-radius:6px;background:rgba(255,244,228,.14);overflow:hidden}#nGf{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(90deg,#1fb6ff,#7ee8ff);transition:width .2s}#nGa span{position:relative;display:block;font:700 8px/12px var(--mono);letter-spacing:.14em;color:#0b1a24;text-align:center}#nGa.empty #nGf{background:#5a5f66}#nGa.empty span{color:#ddd}body.touch #nGa,body.walking #nGa,body.heli #nGa{display:none!important}
 #spd{font-family:var(--mono);font-weight:600;font-size:44px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 16px rgba(0,0,0,.6)}
 #unit{font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.14em;text-transform:uppercase;text-align:center}
 #modes{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:5px}
@@ -786,7 +787,7 @@ body.ios:not(.standalone) #iosHint{display:block}
       <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,244,228,.14)" stroke-width="6" stroke-dasharray="245 400" stroke-linecap="round"/>
       <circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#ff9f1c" stroke-width="6" stroke-dasharray="0 400" stroke-linecap="round"/>
     </svg>
-    <div><div id="spd">0</div><div id="unit">km/h</div></div>
+    <div><div id="spd">0</div><div id="unit">km/h</div><div id="nGa" hidden><i id="nGf"></i><span>NITRO</span></div></div>
   </div>
   <div id="modes" class="panel">
     <button data-mode="car"><kbd>1</kbd><i class="mi" aria-hidden="true">🚗</i><span>Car</span></button>
@@ -4224,7 +4225,7 @@ function updatePlayer(dt){
     const fx=Math.sin(P.h),fz=Math.cos(P.h),lx=Math.cos(P.h),lz=-Math.sin(P.h);
     let fs=P.vx*fx+P.vz*fz,ls=P.vx*lx+P.vz*lz;
     if(P.onGround){
-      const NH=DRV.n||((keys.ShiftLeft||keys.ShiftRight)&&P.mode!=='cycle');   /* desktop: Shift is the nitro button */const nz=NH&&iy>0&&DRV.nt>0;DRV.nt=clamp(DRV.nt+(nz?-dt/4:NH?0:Math.abs(fs)*dt/700),0,1);   /* the tank empties in 4 s of boost and refills only by driving: 700 m for a full tank, nothing while standing or holding nitro */if(NH&&iy>0&&DRV.nt<=0&&!DRV.ne){DRV.ne=1;toast('Nitro empty · drive to refill')}if(DRV.nt>=1)DRV.ne=0;const nk=nz?1.35:1,mx=m.max*nk;{const ni=document.getElementById('aNi');if(ni){ni.style.setProperty('--n',DRV.nt.toFixed(2));ni.classList.toggle('empty',DRV.nt<.02);ni.classList.toggle('full',DRV.nt>=1)}}
+      const NH=DRV.n||((keys.ShiftLeft||keys.ShiftRight)&&P.mode!=='cycle');   /* desktop: Shift is the nitro button */const nz=NH&&iy>0&&DRV.nt>0;DRV.nt=clamp(DRV.nt+(nz?-dt/4:NH?0:Math.abs(fs)*dt/700),0,1);   /* the tank empties in 4 s of boost and refills only by driving: 700 m for a full tank, nothing while standing or holding nitro */if(NH&&iy>0&&DRV.nt<=0&&!DRV.ne){DRV.ne=1;toast('Nitro empty · drive to refill')}if(DRV.nt>=1)DRV.ne=0;const nk=nz?1.35:1,mx=m.max*nk;{const ni=document.getElementById('aNi');if(ni){ni.style.setProperty('--n',DRV.nt.toFixed(2));ni.classList.toggle('empty',DRV.nt<.02);ni.classList.toggle('full',DRV.nt>=1)}{const ga=document.getElementById('nGa');if(ga){ga.hidden=P.mode==='cycle';document.getElementById('nGf').style.width=(DRV.nt*100).toFixed(0)+'%';ga.classList.toggle('empty',DRV.nt<.02)}}   /* desktop: the tank under the speedometer */}
       if(iy>0){if(fs<-.5)fs+=m.brake*dt*iy;else fs+=m.accel*nk*nk*dt*iy*(1-.85*clamp(fs/mx,0,1)**2)}
       if(iy<0){if(fs>.5)fs+=m.brake*dt*iy;else fs+=m.rev*dt*iy}
       if(iy===0){const d=(1.1+.011*fs*fs)*dt;fs=Math.abs(fs)<d?0:fs-Math.sign(fs)*d}
