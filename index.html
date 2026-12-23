@@ -8352,7 +8352,7 @@ function storyBegin(){if(!SY.ok){setTimeout(greet,900);return}
     Object.assign(P,{x:q[0],y:q[1],z:q[2],h:q[3],vx:0,vz:0,vy:0,fs:0});player.position.set(P.x,P.y,P.z);P.safe={x:P.x,y:P.y,z:P.z,h:P.h};CAM.yaw=P.h;cityBuildAround(P.x,P.z);updateLOD(true)}
   cityBuildAround(P.x,P.z);stCast();
   if(SY.phase==='done'){setTimeout(()=>reveal('Crime Branch · ક્રાઇમ બ્રાન્ચ','All cases closed','Free roam · Amdavad is yours'),900);return}
-  const m=MISS[SY.i];setTimeout(()=>reveal('Crime Branch · ક્રાઇમ બ્રાન્ચ','Level '+m.lvl+' · '+LV[m.lvl].name,LV[m.lvl].guj),900);legStart()}
+  const m=MISS[SY.i];setTimeout(()=>reveal(m.lvl>=15&&m.lvl<=17?'Vatva Suraksha Post · વટવા':'Crime Branch · ક્રાઇમ બ્રાન્ચ','Level '+m.lvl+' · '+LV[m.lvl].name,LV[m.lvl].guj),900);legStart()}
 function storyIntro(){SY.phase='intro';SY.introT=G.time;SY.skipI=0;$('#subSkip').innerHTML=SKIP_HTML;document.body.classList.add('introLock');const f=$('#fadeOv');f.classList.add('on');
   setTimeout(()=>{if(P.mode!=='walk')setMode('walk',true);const q=RL(238,727);Object.assign(P,{x:q.x,y:0,z:q.z,h:Math.PI/2,vx:0,vz:0,vy:0,fs:0});player.position.set(P.x,P.y,P.z);player.visible=false;
     stCast();const I=NP.insp,Cn=NP.popat;stHome(I);stHome(Cn);I.face=[Cn.root.position.x,Cn.root.position.z];Cn.face=[I.root.position.x,I.root.position.z];
