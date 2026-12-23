@@ -4501,12 +4501,12 @@ function freeSpot(x,z){for(let r=0;r<=16;r+=1.5)for(let a=0;a<6.3;a+=r?.45:7){co
 // the chase camera sits 6 m behind Raju: after a jump, turn him until that space is open, or a wall behind pulls the camera onto his head
 const camRoom=(x,z,y,h)=>{for(let d=1.5;d<=6;d+=1.5)if(probe(x-Math.sin(h)*d,z-Math.cos(h)*d,y+2.4,0).blocked)return d-1.5;return 6};
 function openHeading(x,z,y,h0){let best=h0,bd=-1;for(let i=0;i<16;i++){const h=h0+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/8,d=camRoom(x,z,y,h);if(d>=6)return h;if(d>bd){bd=d;best=h}}return best}
-function travelTo(q){if(G.scene||BOAT.on){toast(BOAT.on?'Go ashore first':'Finish the scene first');return}
-  if(SY.ok&&SY.phase==='run'){const l=legNow();if(l&&(l.time||GO.on||SK.on||(RUN.on&&RUN.state!=='wait'))){toast('No map jumps in the middle of a chase or a timed job');return}}
+function travelTo(q){if(G.scene||BOAT.on){toast(BOAT.on?'Go ashore first':'Finish the scene first');return false}
+  if(!q.ride&&SY.ok&&SY.phase==='run'){const l=legNow();if(l&&(l.time||GO.on||SK.on||(RUN.on&&RUN.state!=='wait'))){toast('No map jumps in the middle of a chase or a timed job');return false}}   /* q.ride: getting off a metro or BRTS at its stop is not a jump: it was refused in a timed job and the ride stayed stuck */
   let x=q.x,z=q.z;if(!q.exact&&NAV.nodes){const n=navNearest(x,z);if(n>=0){x=NAV.nodes.X[n];z=NAV.nodes.Z[n]}}
   openBigMap(false);const f=$('#fadeOv');f.classList.add('on');
   setTimeout(()=>{if(METRO.ride)metroEnd();if(BUSR.riding)busEnd();cityBuildAround(x,z);const sp=freeSpot(x,z);x=sp[0];z=sp[1];Object.assign(P,{x,z,y:sp[2],vx:0,vz:0,vy:0,fs:0});P.h=openHeading(x,z,sp[2],q.h!==undefined?q.h:P.h);P.safe={x:P.x,y:P.y,z:P.z,h:P.h};CAM.yaw=P.h;if(q.pitch!==undefined)CAM.pitch=q.pitch;
-    CAM.pos.set(P.x-Math.sin(P.h)*6,P.y+3,P.z-Math.cos(P.h)*6);CAM.look.set(P.x,P.y+1.4,P.z);updateLOD(true);f.classList.remove('on');toast('Welcome to '+q.name)},300)}
+    CAM.pos.set(P.x-Math.sin(P.h)*6,P.y+3,P.z-Math.cos(P.h)*6);CAM.look.set(P.x,P.y+1.4,P.z);updateLOD(true);f.classList.remove('on');toast('Welcome to '+q.name)},300);return true}
 // ---------- villagers answer back when Raju runs or rides into them ----------
 const BUMP_WALK=['Arey, joine chal ne!','Aankh kya che, bhai?','Dhyan thi, dikra!','Oye hero, aaram thi!','Kem dhakka maare che?','Rasto aakho taro nathi!','Dhire, dhire!'];
 const BUMP_RIDE=['Gaadi dhire chalav!','License che ke nahi?','Horn to vagad!','Arey, hamna maari naakhat!','Aa rasto che, race track nahi!'];
@@ -6793,13 +6793,13 @@ function metroRideUse(){const R=METRO.ride;if(!R||R.leaving)return;const tr=R.tr
   R.req=!R.req;toast(R.req?'You get off at '+tr.ln.st[tr.next].name:'Staying on the train');metroInfo()}
 // off the train: down the stairs on the platform's side, at street level
 function metroAlight(){const R=METRO.ride;if(!R||R.leaving)return;R.leaving=true;const tr=R.tr,st=tr.ln.st[tr.at],side=tr.off>=0?1:-1,q=st.under?LW(st.x,st.z,st.ry,side*18.5,30):LW(st.x,st.z,st.ry,side*16,40);
-  travelTo({name:st.name+' metro station',x:q[0],z:q[1],exact:true,h:st.ry})}
+  if(!travelTo({name:st.name+' metro station',x:q[0],z:q[1],exact:true,h:st.ry,ride:true}))R.leaving=false}
 function metroEnd(){const R=METRO.ride;if(!R)return;METRO.ride=null;R.tr.ride=false;if(R.dark)$('#fadeOv').classList.remove('on');clipStop();player.visible=true;$('#busInfo').hidden=true;document.body.classList.remove('metro')}
 // Janmarg BRTS on the riverfront corridor: E at a station rides the bus to the next one (₹10)
 function brtsNear(){if(!RF||P.mode!=='walk'||P.act)return null;for(let i=0;i<BRT_ST.length;i++){const x=RFX+BRT_X,z=RFZ+BRT_ST[i];if(Math.abs(P.x-x)<9&&Math.abs(P.z-z)<17)return i}return null}
 function brtsRide(i){const j=i+1<BRT_ST.length?i+1:i-1,fare=10,nm=['Wadaj','Usmanpura','Ellisbridge','Paldi'][j]||'next stop';
   if((G.money||0)>=fare){addMoney(-fare);toast('Janmarg ticket ₹'+fare+' · '+nm)}else toast('Free ride today · '+nm);
-  travelTo({name:nm+' BRTS station',x:RFX+BRT_X+7,z:RFZ+BRT_ST[j],exact:true,h:Math.PI})}
+  travelTo({name:nm+' BRTS station',x:RFX+BRT_X+7,z:RFZ+BRT_ST[j],exact:true,h:Math.PI,ride:true})}
 const PEOPLE={},PEOPLE_GEO={},PEOPLE_ANIM={};let HERO_PROPS=null;
 const STORYKIT=['npc_trafficcop'];   // people only the story uses: they never join the crowd
 function loadPeople(done){let n=4+NPCKIT.man.length+NPCKIT.woman.length+STORYKIT.length;const L=new T.GLTFLoader();
