@@ -8332,7 +8332,8 @@ function storyCam(S){const o=S.opt,t=clamp(S.t/Math.max(.1,S.dur),0,1),e=t*t*(3-
   camera.position.set(px,py,pz);camera.lookAt(c[3],c[4]-.05,c[5]);camera.fov=c[6];camera.updateProjectionMatrix();return true}
 
 // ---------- the opening ----------
-function storySpawn(){if(!SY.ok)return null;if(SY.intro||SY.i>0){const hs=esHomeSpot();if(hs)return hs}const a=SA.rajuIn;return {x:a.x,y:0,z:a.z,h:Math.PI/2}}
+function storySpawn(){if(!SY.ok)return null;if(SY.intro||SY.i>0){const m=MISS[SY.i];if(m&&m.lvl>=15&&m.lvl<=17&&SY.phase!=='done'){const k=PSTN;PSTN=PSTNS[0];try{const g=psA(0,24),c=psA(0,0);return {x:g.x,y:0,z:g.z,h:Math.atan2(g.x-c.x,g.z-c.z)}}finally{PSTN=k}}   /* Kaali Raat (levels 15 to 17) is run from the Vatva thana: reopening the game mid-season starts there, not at the Crime Branch in Jamalpur */
+  const hs=esHomeSpot();if(hs)return hs}const a=SA.rajuIn;return {x:a.x,y:0,z:a.z,h:Math.PI/2}}
 function storyBegin(){if(!SY.ok){setTimeout(greet,900);return}
   if(!SY.intro&&SY.i===0){storyIntro();return}
   if(SY.leg>0&&SY.psL&&SY.phase!=='done'){const q=SY.psL;SY.psL=null;{const m=MISS[SY.i];let h=m.hour;for(let k=0;k<=SY.leg;k++)if(m.legs[k].hour!==undefined)h=m.legs[k].hour;if(h!==undefined)stHour(h)}if(MODES[q[4]]&&P.mode!==q[4])setMode(q[4],true);   // back to the checkpoint of the leg you were on
