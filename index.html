@@ -5041,7 +5041,11 @@ function buildCityData(){
   const WEST=['#e9e2d4','#dccfb9','#cdb99d','#f0eadf','#c2b8a9','#d9c4a6','#aaa59c','#e4d6c2','#cfc1ab','#b8a68e','#e6dccd'];
   const EAST=['#d9b48b','#c9906c','#e3ca91','#b8c5ca','#d9a5a1','#e7d4a9','#a1b4a5','#d0a87e','#e9ddc6','#c5a585','#d6b9a0','#bfa3c0'];
   const GL=['#7f9db2','#6b8ba0','#94aebf','#5d7d8e','#86a0a8'];const tanks=[],mums=[];
-  for(const b of MAPDATA.buildings){const [cx,cz,w,dp,ry,h,kind,sd]=b;if(Math.abs(cz)>W.ZMAX+250)continue;if(metroBox(cx+RFX,cz+RFZ,w,dp,ry))continue;
+  /* a house in a street's driving lanes (within a quarter of its width of the centre line) is not built: two surveys, a few metres apart */
+  const LG=new Map(),LGk=(x,z)=>Math.floor(x/30)*100003+Math.floor(z/30);for(const r of MAPDATA.roads){if(r[0]<3)continue;const p=r.slice(1);for(let i=2;i+1<p.length;i+=2){const g=[p[i-2],p[i-1],p[i],p[i+1],r[0]];
+    for(let gx=Math.floor((Math.min(g[0],g[2])-15)/30);gx<=Math.floor((Math.max(g[0],g[2])+15)/30);gx++)for(let gz=Math.floor((Math.min(g[1],g[3])-15)/30);gz<=Math.floor((Math.max(g[1],g[3])+15)/30);gz++){const k=gx*100003+gz;(LG.get(k)||LG.set(k,[]).get(k)).push(g)}}}
+  const inLane=(cx,cz,w,dp,ry)=>{const c=Math.cos(ry),s=Math.sin(ry);for(const u of [-.45,0,.45])for(const v of [-.45,0,.45]){const x=cx+u*w*c+v*dp*s,z=cz-u*w*s+v*dp*c;for(const g of LG.get(LGk(x,z))||[]){const dx=g[2]-g[0],dz=g[3]-g[1],L2=dx*dx+dz*dz||1,t=clamp(((x-g[0])*dx+(z-g[1])*dz)/L2,0,1);if(Math.hypot(g[0]+dx*t-x,g[1]+dz*t-z)<g[4]/4+.3)return true}}return false};
+  for(const b of MAPDATA.buildings){const [cx,cz,w,dp,ry,h,kind,sd]=b;if(Math.abs(cz)>W.ZMAX+250)continue;if(metroBox(cx+RFX,cz+RFZ,w,dp,ry))continue;if(inLane(cx,cz,w,dp,ry))continue;
     const c=Math.cos(ry),s=Math.sin(ry),hw=w/2,hd=dp/2,ex=Math.abs(c)*hw+Math.abs(s)*hd,ez=Math.abs(s)*hw+Math.abs(c)*hd;
     if(cx+ex>BRT_X-9&&cx-ex<BRT_X+9)continue;if(cx<0&&wHit(cx-ex,cx+ex,cz-ez,cz+ez))continue;
     let zh=false;for(const k in ZONES){const Z=ZONES[k];if(cx+ex>Z.x0&&cx-ex<Z.x1&&cz+ez>Z.z0&&cz-ez<Z.z1)zh=true}if(zh)continue;
