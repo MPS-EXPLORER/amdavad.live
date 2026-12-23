@@ -4224,7 +4224,7 @@ function updatePlayer(dt){
     const fx=Math.sin(P.h),fz=Math.cos(P.h),lx=Math.cos(P.h),lz=-Math.sin(P.h);
     let fs=P.vx*fx+P.vz*fz,ls=P.vx*lx+P.vz*lz;
     if(P.onGround){
-      const nz=DRV.n&&iy>0&&DRV.nt>0;DRV.nt=clamp(DRV.nt+(nz?-dt/4:DRV.n?0:Math.abs(fs)*dt/700),0,1);   /* the tank empties in 4 s of boost and refills only by driving: 700 m for a full tank, nothing while standing or holding nitro */if(DRV.n&&iy>0&&DRV.nt<=0&&!DRV.ne){DRV.ne=1;toast('Nitro empty · drive to refill')}if(DRV.nt>=1)DRV.ne=0;const nk=nz?1.35:1,mx=m.max*nk;{const ni=document.getElementById('aNi');if(ni){ni.style.setProperty('--n',DRV.nt.toFixed(2));ni.classList.toggle('empty',DRV.nt<.02);ni.classList.toggle('full',DRV.nt>=1)}}
+      const NH=DRV.n||((keys.ShiftLeft||keys.ShiftRight)&&P.mode!=='cycle');   /* desktop: Shift is the nitro button */const nz=NH&&iy>0&&DRV.nt>0;DRV.nt=clamp(DRV.nt+(nz?-dt/4:NH?0:Math.abs(fs)*dt/700),0,1);   /* the tank empties in 4 s of boost and refills only by driving: 700 m for a full tank, nothing while standing or holding nitro */if(NH&&iy>0&&DRV.nt<=0&&!DRV.ne){DRV.ne=1;toast('Nitro empty · drive to refill')}if(DRV.nt>=1)DRV.ne=0;const nk=nz?1.35:1,mx=m.max*nk;{const ni=document.getElementById('aNi');if(ni){ni.style.setProperty('--n',DRV.nt.toFixed(2));ni.classList.toggle('empty',DRV.nt<.02);ni.classList.toggle('full',DRV.nt>=1)}}
       if(iy>0){if(fs<-.5)fs+=m.brake*dt*iy;else fs+=m.accel*nk*nk*dt*iy*(1-.85*clamp(fs/mx,0,1)**2)}
       if(iy<0){if(fs>.5)fs+=m.brake*dt*iy;else fs+=m.rev*dt*iy}
       if(iy===0){const d=(1.1+.011*fs*fs)*dt;fs=Math.abs(fs)<d?0:fs-Math.sign(fs)*d}
@@ -4607,7 +4607,7 @@ function buyFood(n){if((G.money||0)<n.price){toast('Not enough rupees · earn so
 // ---------- one-line controls hint that follows what you are doing (desktop) ----------
 const HINTS={walk:'<b>WASD</b> walk · <b>Shift</b> run · <b>Space</b> jump · <b>E</b> use · <b>J/K</b> punch/kick · <b>1–6</b> ride · <b>Tab</b> map · <b>Esc</b> menu',
   cycle:'<b>W/S</b> pedal · <b>A/D</b> steer · <b>Space</b> brake · <b>Enter</b> get off · <b>1–6</b> switch · <b>Tab</b> map · <b>Esc</b> menu',
-  drive:'<b>W/S</b> drive · <b>A/D</b> steer · <b>Space</b> brake · <b>H</b> horn · <b>Enter</b> get out · <b>1–6</b> switch · <b>Tab</b> map · <b>Esc</b> menu',
+  drive:'<b>W/S</b> drive · <b>A/D</b> steer · <b>Space</b> brake · <b>Shift</b> nitro · <b>H</b> horn · <b>Enter</b> get out · <b>1–6</b> switch · <b>Tab</b> map · <b>Esc</b> menu',
   heli:'Height <b id="heliAlt">0 m</b> · <b>W/S</b> fly · <b>A/D</b> turn · <b>Space/Shift</b> up, down · <b>X</b> land',
   boat:'<b>W/S</b> row · <b>A/D</b> turn · <b>E</b> go ashore · <b>Esc</b> menu',
   map:'Drag to move · scroll to zoom · click to drop a marker · pick a place below to travel there · <b>Esc</b> close',none:''};
