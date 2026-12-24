@@ -4372,7 +4372,7 @@ function updateCamera(dt){if(G.fixCam){const f=G.fixCam;camera.position.set(f[0]
   if(P.mode==='heli')pitch+=.12+.3*clamp(P.y/150,0,1);   /* from the air, look down on the city and the river */
   if(CAM.mode===1){d*=1.9;hx*=2.4}
   if(PSTN.inside){d*=.6;hx*=.7}   /* the thana rooms are small: come in close */
-  if(CAM.mode===2){const fy=CAM.yaw;const eye=P.mode==='car'?1.25:P.mode==='walk'?1.62:1.7;
+  if(CAM.mode===2){const fy=CAM.yaw;const eye=P.mode==='car'?Math.max(1.25,(VDIM.car?VDIM.car[2]:1.5)*.9):P.mode==='walk'?1.62:1.7;   /* just under the roof of this car: at 1.25 m an SUV's driver saw only the dashboard and the sky */
     des.set(P.x+Math.sin(P.h)*(P.mode==='car'?.2:.1),P.y+eye,P.z+Math.cos(P.h)*(P.mode==='car'?.2:.1));CAM.pos.copy(des);
     CAM.look.set(des.x+Math.sin(fy)*20,des.y-20*Math.sin(pitch-.15),des.z+Math.cos(fy)*20)}
   else if(CAM.mode===3){CAM.orbit+=dt*.18;des.set(P.x+Math.sin(CAM.orbit)*15,P.y+4.5+Math.sin(CAM.orbit*.6)*2,P.z+Math.cos(CAM.orbit)*15);CAM.pos.lerp(des,damp(3,dt));CAM.look.lerp(tgt,damp(8,dt))}
