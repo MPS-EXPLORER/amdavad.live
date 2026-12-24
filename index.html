@@ -291,6 +291,7 @@ body.touch.drvWheel:not(.walking):not(.metro) #wheel{display:block;position:abso
 @media (max-height:380px){body.touch.drvWheel:not(.walking):not(.metro) #wheel{width:136px;height:136px}#wBrake{width:70px;height:64px}#wGas{width:52px;height:104px}#wGear button{height:21px}}
 #tMove{display:none}
 @media (orientation:portrait){
+  body.touch.walking #tMove{display:none!important}
   body.touch:not(.metro) #tMove{display:block;position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(178px + env(safe-area-inset-bottom,0px));padding:9px 14px;border:0;border-radius:999px;font:600 12px var(--mono);color:var(--paper);background:rgba(12,14,19,.7);box-shadow:inset 0 0 0 1.5px rgba(255,244,228,.3);pointer-events:auto}
   body.touch.drvWheel.walkWheel.walking:not(.metro) #joy{display:none}
   body.touch.drvWheel.walkWheel.walking:not(.metro) #wPed{display:flex;position:absolute;gap:10px;align-items:flex-end;pointer-events:auto}
@@ -5161,6 +5162,7 @@ function buildPlaces(){const T=t=>TASKS.find(k=>k.t.startsWith(t)),add=(name,guj
 // nearest open ground at walking height (not a roof, a chabutro or the lake), searching outwards up to 12 m
 // chairs and market tables have no colliders, so a landing spot also keeps 1.9 m clear of every seat (Manek Chowk put Raju in a table)
 const nearChair=(x,z)=>{for(const s of SEATS)if((s.x-x)**2+(s.z-z)**2<3.6)return true;return false};
+const onFloor=(x,z,y)=>{const g=probe(x,z,y+.3,.6).ground;return isFinite(g)&&g>y-.6};
 function freeSpot(x,z){for(let r=0;r<=16;r+=1.5)for(let a=0;a<6.3;a+=r?.45:7){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r,q=probe(px,pz,1.5,1.2);
     if(!q.blocked&&isFinite(q.ground)&&q.ground<1.4&&!inPond(px,pz)&&!nearChair(px,pz))return [px,pz,Math.max(q.ground,-.5)]}return [x,z,0]}
 // the chase camera sits 6 m behind Raju: after a jump, turn him until that space is open, or a wall behind pulls the camera onto his head
@@ -5362,10 +5364,9 @@ if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
   const drvSet=v=>{let m=v;try{if(m)localStorage.setItem('drvLay2',m);else m=localStorage.getItem('drvLay2')||'arcade'}catch(err){m=m||'arcade'}document.body.classList.toggle('drvBtns',m==='buttons');document.body.classList.toggle('drvArc',m==='arcade');document.body.classList.toggle('drvWheel',m==='wheel');
     document.body.classList.toggle('drvPed',m==='swipe'||m==='tilt');const sh=$('#stHint');if(sh)sh.querySelector('span').textContent=m==='tilt'?'tilt to steer · tap to centre':'◀ swipe to steer ▶';tiltOn(m==='tilt');DRV.sw=0;const pb=$('#pDrv');if(pb){pb.textContent='Driving: '+m;pb.hidden=false}};drvSet();
   /* upright phone: one button swaps between the stick and the wheel, on foot and driving */
-  {const b=document.body.classList,tm=$('#tMove'),wheelOn=()=>b.contains('drvWheel')&&(!b.contains('walking')||b.contains('walkWheel')),
+  {const b=document.body.classList,tm=$('#tMove'),wheelOn=()=>b.contains('drvWheel')&&!b.contains('walking'),
      label=()=>{const t=wheelOn()?'Use stick':'Use wheel';if(tm.textContent!==t)tm.textContent=t};
-   try{b.toggle('walkWheel',localStorage.getItem('walkWheel')==='1')}catch(err){}
-   tm.addEventListener('click',()=>{const on=!wheelOn();b.toggle('walkWheel',on);try{localStorage.setItem('walkWheel',on?'1':'0')}catch(err){}drvSet(on?'wheel':'stick')});
+   tm.addEventListener('click',()=>{const on=!wheelOn();drvSet(on?'wheel':'stick')});
    new MutationObserver(label).observe(document.body,{attributes:true,attributeFilter:['class']});label()}
   /* wheel layout: drag the wheel round (up to 1.4 turns of the hand either way); let go and it springs back to centre */
   {const wh=$('#wheel'),svg=wh.querySelector('svg'),MAX=2.4;let wid=null,last=0,rot=0;
@@ -7355,7 +7356,7 @@ function metroNextStop(tr,depth=0){const S=tr.ln.st;let k=-1;if(!S.length)return
   if(tr.dir>0){for(let i=0;i<S.length;i++)if(S[i].s>tr.s+.5){k=i;break}}else for(let i=S.length-1;i>=0;i--)if(S[i].s<tr.s-.5){k=i;break}
   if(k<0){if(depth)return;tr.dir=-tr.dir;return metroNextStop(tr,1)}tr.next=k}
 function metroStep(tr,dt){const S=tr.ln.st;if(!S.length)return;
-  if(tr.state==='dwell'){tr.v=0;tr.dwell-=dt;if(tr.dwell>0)return;if(tr.ride&&METRO.ride&&METRO.ride.leaving){tr.dwell=.5;return}tr.state='run';metroNextStop(tr);if(tr.ride)metroDepart(tr);return}
+  if(tr.state==='dwell'){tr.v=0;tr.dwell-=dt;if(tr.dwell>0)return;{const R=tr.ride&&METRO.ride;if(R&&R.req&&!R.leaving&&!G.scene)metroAlight();if(R&&(R.leaving||R.req)){tr.dwell=.5;return}}tr.state='run';metroNextStop(tr);if(tr.ride)metroDepart(tr);return}
   const st=S[tr.next],rem=(st.s-tr.s)*tr.dir;let d=rem,hard=Infinity;
   for(const o of METRO.trains)if(o!==tr&&o.ln===tr.ln&&o.dir===tr.dir){const gp=(o.s-tr.s)*tr.dir;if(gp>0){d=Math.min(d,gp-METRO.CAR*3-30);hard=Math.min(hard,gp-METRO.CAR*3-4)}}   // signals: a train's length and 30 m behind the one ahead, and never into it
   const vt=d<=0?0:Math.min(22,Math.sqrt(2*1.15*Math.max(0,d-.2))+.35);tr.v=tr.v<vt?Math.min(vt,tr.v+1.05*dt):Math.max(vt,tr.v-1.7*dt);
@@ -8094,7 +8095,7 @@ function initBigMap(){const c=$('#bm'),zoom=f=>bmFly(BMV.cx,BMV.cz,clamp(BMV.s*f
   $('#bmMe').addEventListener('click',()=>bmFly(rfX(P.x,P.z),P.z,Math.max(BMV.s,MAPR?8:1.6)));addEventListener('resize',()=>{if(bmOpen){bmSize();drawBig()}});
   $('#mapWrap').addEventListener('click',()=>openBigMap(true));bmThemeBtn();$('#bmTheme').addEventListener('click',()=>{BMTHEME={auto:'day',day:'night',night:'auto'}[BMTHEME];try{localStorage.setItem('bmTheme',BMTHEME)}catch(e){}bmThemeBtn();drawBig()});$('#bmClose').addEventListener('click',()=>openBigMap(false));$('#bmClear').addEventListener('click',()=>{clearWaypoint();drawBig()});
   $('#bmGo').addEventListener('click',()=>{if(!WP.on){toast('Drop a marker first');return}let x=WP.x,z=WP.z;if(NAV.nodes){const n=navNearest(WP.x,WP.z);if(n>=0){x=NAV.nodes.X[n];z=NAV.nodes.Z[n]}}
-    const g=probe(x,z,40,60).ground;Object.assign(P,{x,z,y:isFinite(g)?Math.max(g,-.5):0,vx:0,vz:0,vy:0,fs:0});P.safe={x:P.x,y:P.y,z:P.z,h:P.h};openBigMap(false);toast('Jumped to your marker')});
+    cityBuildAround(x,z);const sp=freeSpot(x,z);x=sp[0];z=sp[1];Object.assign(P,{x,z,y:sp[2],vx:0,vz:0,vy:0,fs:0});P.safe={x:P.x,y:P.y,z:P.z,h:P.h};openBigMap(false);toast('Jumped to your marker')});
   c.addEventListener('wheel',e=>{e.preventDefault();BMT=null;const r=c.getBoundingClientRect(),u=c.width/r.width,px=(e.clientX-r.left)*u,py=(e.clientY-r.top)*u;const [wx,wz]=bmToWorld(px,py);
     BMV.s=clamp(BMV.s*Math.exp(-e.deltaY*.0015),.8,MAPR?90:10);const k=bmK();BMV.cx=rfX(wx,wz)-(px-c.width/2)/k;BMV.cz=wz-(py-c.height/2)/k;drawBig()},{passive:false});
   // two fingers pinch the map in and out round the point between them (phones have no scroll wheel)
@@ -9039,7 +9040,7 @@ function storySpawn(){if(!SY.ok)return null;if(SY.intro||SY.i>0){const m=MISS[SY
 function storyBegin(){if(!SY.ok){setTimeout(greet,900);return}
   if(!SY.intro&&SY.i===0){storyIntro();return}
   if(SY.leg>0&&SY.psL&&SY.phase!=='done'){const q=SY.psL;SY.psL=null;{const m=MISS[SY.i];let h=m.hour;for(let k=0;k<=SY.leg;k++)if(m.legs[k].hour!==undefined)h=m.legs[k].hour;if(h!==undefined)stHour(h)}if(MODES[q[4]]&&P.mode!==q[4])setMode(q[4],true);   // back to the checkpoint of the leg you were on
-    Object.assign(P,{x:q[0],y:q[1],z:q[2],h:q[3],vx:0,vz:0,vy:0,fs:0});player.position.set(P.x,P.y,P.z);P.safe={x:P.x,y:P.y,z:P.z,h:P.h};CAM.yaw=P.h;cityBuildAround(P.x,P.z);updateLOD(true)}
+    Object.assign(P,{x:q[0],y:q[1],z:q[2],h:q[3],vx:0,vz:0,vy:0,fs:0});cityBuildAround(P.x,P.z);if(P.mode==='walk'&&!onFloor(P.x,P.z,P.y)){const sp=freeSpot(P.x,P.z);P.x=sp[0];P.z=sp[1];P.y=sp[2]}player.position.set(P.x,P.y,P.z);P.safe={x:P.x,y:P.y,z:P.z,h:P.h};CAM.yaw=P.h;cityBuildAround(P.x,P.z);updateLOD(true)}
   cityBuildAround(P.x,P.z);stCast();
   if(SY.phase==='done'){setTimeout(()=>reveal('Crime Branch · ક્રાઇમ બ્રાન્ચ','All cases closed','Free roam · Amdavad is yours'),900);return}
   const m=MISS[SY.i];setTimeout(()=>reveal(m.lvl>=15&&m.lvl<=18?'Vatva Suraksha Post · વટવા':'Crime Branch · ક્રાઇમ બ્રાન્ચ','Level '+m.lvl+' · '+LV[m.lvl].name,LV[m.lvl].guj),900);legStart()}
@@ -9099,7 +9100,7 @@ function missionPassed(m){if(m.side){sidePassed();return}addMoney(m.pay);SY.i++;
   reveal('Mission passed','+ ₹'+m.pay.toLocaleString('en-IN'),m.guj);legStart()}
 function storyFail(why){if(SY.phase!=='run')return;if(SPY.on)spyClose(true);PL.on=false;SY.phase='fail';SY.fails++;SY.duty=false;stSave();reveal('Mission failed',why,'Trying again…');thud(.5);
   setTimeout(()=>{const f=$('#fadeOv');f.classList.add('on');
-    setTimeout(()=>{runnerStop(true);goonStop();stakeStop();const s=SY.ps;if(s){if(METRO.ride)metroEnd();if(BUSR.riding)busEnd();if(P.mode!==s.mode)setMode(s.mode,true);Object.assign(P,{x:s.x,y:s.y,z:s.z,h:s.h,vx:0,vz:0,vy:0,fs:0,state:'ok'});CAM.yaw=P.h;cityBuildAround(P.x,P.z);updateLOD(true)}
+    setTimeout(()=>{runnerStop(true);goonStop();stakeStop();const s=SY.ps;if(s){if(METRO.ride)metroEnd();if(BUSR.riding)busEnd();if(P.mode!==s.mode)setMode(s.mode,true);Object.assign(P,{x:s.x,y:s.y,z:s.z,h:s.h,vx:0,vz:0,vy:0,fs:0,state:'ok'});CAM.yaw=P.h;cityBuildAround(P.x,P.z);if(P.mode==='walk'&&!onFloor(P.x,P.z,P.y)){const sp=freeSpot(P.x,P.z);P.x=sp[0];P.z=sp[1];P.y=sp[2]}updateLOD(true)}
       f.classList.remove('on');legStart()},320)},2300)}
 // with the smartphone, a briefing from the Inspector, Popat or a khabri comes as a call: no ride to them. Only when everyone in the scene is one of those
 const PH_OK=new Set(['Inspector Vikram','Constable Popat','Raju','Bullet Bablu','Chhotu']);
