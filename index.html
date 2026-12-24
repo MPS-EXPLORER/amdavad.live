@@ -1290,8 +1290,13 @@ body.homeOn #title{visibility:hidden}
 (function(){const G0=THREE.GLTFLoader;if(!G0||!window.MeshoptDecoder)return;
   const deq=a=>{if(a.array instanceof Float32Array&&!a.isInterleavedBufferAttribute)return a;const n=a.count,s=a.itemSize,f=new Float32Array(n*s);
     for(let i=0;i<n;i++)for(let c=0;c<s;c++)f[i*s+c]=c===0?a.getX(i):c===1?a.getY(i):c===2?a.getZ(i):a.getW(i);return new THREE.BufferAttribute(f,s)};
+  /* cut-out leaves, grilles and jalis: their edges are an alpha test, which multisampling does not smooth (jagged tree crowns, broken
+     grilles). With multisampling (desktop) the edge's alpha becomes coverage instead, sharpened to about one pixel. window.__A2C is set by the game */
+  window.a2cMat=function(m){if(!m||!window.__A2C||!(m.alphaTest>0)||m.userData.a2c||m.transparent)return m;m.userData.a2c=1;m.alphaToCoverage=true;const pre=m.onBeforeCompile,k=m.customProgramCacheKey;
+    m.onBeforeCompile=function(sh,r){if(pre)pre.call(this,sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <alphatest_fragment>','#ifdef USE_ALPHATEST\n\tdiffuseColor.a=clamp((diffuseColor.a-alphaTest)/max(fwidth(diffuseColor.a),1e-4)+.5,0.,1.);if(diffuseColor.a<.004)discard;\n#endif')};
+    m.customProgramCacheKey=function(){return (k?k.call(this):'')+'|a2c'};m.needsUpdate=true;return m};
   THREE.GLTFLoader=class extends G0{constructor(m){super(m);this.setMeshoptDecoder(MeshoptDecoder)}
-    parse(d,p,ok,err){return super.parse(d,p,g=>{if(g.scene)g.scene.traverse(o=>{const ge=o.geometry;if(!ge||ge.userData.deq)return;ge.userData.deq=1;
+    parse(d,p,ok,err){return super.parse(d,p,g=>{if(g.scene)g.scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(window.a2cMat);const ge=o.geometry;if(!ge||ge.userData.deq)return;ge.userData.deq=1;
       for(const k in ge.attributes)if(k!=='skinIndex')ge.setAttribute(k,deq(ge.attributes[k]));for(const k in ge.morphAttributes)ge.morphAttributes[k]=ge.morphAttributes[k].map(deq)});ok(g)},err)}}})();</script>
 <script src="assets/env/env.js?v=fbec9183"></script>
 <script src="assets/env/weather.js"></script>
@@ -1327,6 +1332,7 @@ const IS_PHONE=isTouch&&Math.min(screen.width,screen.height)<600;
 /* LITE: the phone's lighter detail (draw distances, shadows, tree levels, texture sizes). Phones always; a computer when chosen in Graphics, or after it ran slow */
 const LITE=IS_PHONE||(()=>{let p=null;try{p=localStorage.getItem('amd_lite')}catch(e){}if(p)return p==='1';   /* not chosen yet: light on built-in Intel graphics (full detail ran at 28 fps on an Iris Xe laptop, light at 90) */
   try{const g=document.createElement('canvas').getContext('webgl'),e=g&&g.getExtension('WEBGL_debug_renderer_info'),n=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';const l=g&&g.getExtension('WEBGL_lose_context');if(l)l.loseContext();return /Intel/i.test(n)}catch(e){return false}})();
+window.__A2C=!LITE;   /* desktop renders with 4x multisampling (rt below), phones with FXAA */
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const CAN_FS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 {const b=document.body.classList;if(isTouch)b.add('touch');if(IS_PHONE)b.add('phone');if(IS_IOS)b.add('ios');if(STANDALONE)b.add('standalone');if(CAN_FS&&isTouch)b.add('canfs')}
@@ -3307,8 +3313,22 @@ function* rdBuild(){if(!SIG.segs)sigSegs();const S=SIG.segs,STEP=3;
   yield* rdRoofs();
   RDR.ok=true;if(bmOpen)bmRail()}   /* the hoardings tab appears if the map was opened first */
 // is the player's next step into a divider (and was not in one already)? Cars, autos and bikes only, and not over a flyover
+function rdInGap(b,x,z){for(const g of b.gap)if((x-g[0])**2+(z-g[1])**2<g[2]*g[2])return true;return false}
+/* a chase or tail route that crosses a divider (a lane meeting a main road at a closed divider, a turn across it) gets a 14 m gap there, as a U-turn gap: the van does not drive through the railing, and you can follow it */
+function rdCut(pts){if(!RDR.cg.size||!pts||pts.length<2)return 0;let n=0;const cuts=[];
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+    for(let t=0;t<=L;t+=1.5){const x=a[0]+ux*t,z=a[1]+uz*t;if(cuts.some(c=>(x-c[0])**2+(z-c[1])**2<64))continue;
+      for(const q of RDR.cg.get(Math.floor(x/25)*100003+Math.floor(z/25))||[]){if(q.gap&&rdInGap(q,x,z))continue;const dx=x-q.cx,dz=z-q.cz;if(Math.abs(dx*q.c-dz*q.s)<q.hw+1.2&&Math.abs(dx*q.s+dz*q.c)<q.hd){
+        const sd=(px,pz)=>(px-q.cx)*q.c-(pz-q.cz)*q.s,s0=sd(x-ux*5,z-uz*5),s1=sd(x+ux*5,z+uz*5);if(!(Math.sign(s0)!==Math.sign(s1)&&Math.abs(s0)>q.hw+1.2&&Math.abs(s1)>q.hw+1.2))continue;   /* only where the route goes from one side to the other: running along it, the runner keeps to its lane */
+        cuts.push([x,z]);break}}}}
+  for(const [x,z] of cuts){const r=7;
+    for(let i=Math.floor((x-r-30)/25);i<=Math.floor((x+r+30)/25);i++)for(let j=Math.floor((z-r-30)/25);j<=Math.floor((z+r+30)/25);j++)for(const q of RDR.cg.get(i*100003+j)||[]){const dx=x-q.cx,dz=z-q.cz;if(Math.abs(dx*q.c-dz*q.s)<q.hw+r&&Math.abs(dx*q.s+dz*q.c)<q.hd+r){(q.gap=q.gap||[]);if(!q.gap.some(g=>g[0]===x&&g[1]===z))q.gap.push([x,z,r])}}
+    for(let i=Math.floor((x-r-10)/RDR.cell);i<=Math.floor((x+r+10)/RDR.cell);i++)for(let j=Math.floor((z-r-10)/RDR.cell);j<=Math.floor((z+r+10)/RDR.cell);j++){const key=i*100003+j,A=RDR.grid.get(key);if(!A)continue;const keep=[];   /* the pieces are a Float32Array once built: copy the ones that stay */
+      for(let o=0;o<A.length;o+=7){const px=A[o+1],pz=A[o+2],h=A[o+5]/2+.3,ry=A[o+4],ax=Math.sin(ry),az=Math.cos(ry),along=(x-px)*ax+(z-pz)*az,side=(x-px)*az-(z-pz)*ax;if(Math.abs(side)<r&&Math.abs(along)<r+h){n++;continue}for(let q=0;q<7;q++)keep.push(A[o+q])}
+      if(keep.length!==A.length)RDR.grid.set(key,A instanceof Float32Array?Float32Array.from(keep):keep)}}
+  if(cuts.length){RDR.last={x:1e9,z:1e9};RDR.t=0}return cuts.length}
 function divBlock(ox,oz,nx,nz,y){if(!RDR.ok||P.mode==='walk'||P.mode==='heli'||(typeof aloft==='function'&&aloft()))return false;const pad=(PDIM[P.mode]||[1,.5])[1];
-  const inside=(x,z)=>{for(const b of RDR.cg.get(Math.floor(x/25)*100003+Math.floor(z/25))||[]){const dx=x-b.cx,dz=z-b.cz;if(y<b.top&&y>b.top-3.2&&Math.abs(dx*b.c-dz*b.s)<b.hw+pad&&Math.abs(dx*b.s+dz*b.c)<b.hd)return true}return false};
+  const inside=(x,z)=>{for(const b of RDR.cg.get(Math.floor(x/25)*100003+Math.floor(z/25))||[]){if(b.gap&&rdInGap(b,x,z))continue;const dx=x-b.cx,dz=z-b.cz;if(y<b.top&&y>b.top-3.2&&Math.abs(dx*b.c-dz*b.s)<b.hw+pad&&Math.abs(dx*b.s+dz*b.c)<b.hd)return true}return false};
   return inside(nx,nz)&&!inside(ox,oz)}
 // zebra crossings: one across each signalled road end, just outside the junction box (past the widest road that meets there)
 function rdZebras(){const byNode=new Map();for(const a of SIG.arms){let l=byNode.get(a.node);if(!l)byNode.set(a.node,l=[]);l.push(a)}
@@ -3536,10 +3556,14 @@ function plFrame(){if(!PLA)return;const cx=camera.position.x,cz=camera.position.
       else if(PLH.o[p.k]&&p.hi){const H=plHR();if(!PLH.hi[p.k]&&!PLH.hb[p.k]&&d<H+p.rad)plHiLoad(p);else if(PLH.hi[p.k]&&d>H*1.4+p.rad+60)plHiDrop(p)}}
     for(const k of [...Object.keys(PLH.o),...Object.keys(PLH.hi)]){const o=PLH.o[k]&&PLH.o[k].visible?PLH.o[k]:PLH.hi[k];if(o)o.traverse(m=>{if(m.isMesh&&m.material.userData.lit)m.material.emissiveIntensity=.08+1.1*n})}}}
 function plLocate(x,z){const p=plAt(x,z,15);return p?[p.name,p.sub,p.guj,'pl'+p.k]:null}
-// ================= KANKARIA LAKE: the Blender model kankaria_lake (map/kankaria.json, assets/places/kankaria_front.glb, kankaria_park.glb)
+// ================= KANKARIA LAKE: the Blender model kankaria_lake (map/kankaria.json, assets/places/kankaria_front_q0-3.glb, kankaria_park_q0-3.glb)
 // The model's water lies 2.55 m below the promenade: the ground has a hole the shape of the lake and its lower terrace (KKM.hole), the game's own
 // water fills the lake (KKM.lake), the island, causeway and bridge are floors, and a wall stands along the promenade's edge. Replaces buildKankaria and buildZoo.
 let KKM=null;const KKH={o:{},busy:{},bad:{},t:0,col:{}};
+/* the model in parts, each with its own texture sheet (one sheet for the whole 1.2 km tore the gate's lettering and posters into shards) */
+const KK_PARTS=['kankaria_front_q0','kankaria_front_q1','kankaria_front_q2','kankaria_front_q3','kankaria_park_q0','kankaria_park_q2','kankaria_park_q3'];
+/* a phone keeps each sheet at half size: four full sheets would take four times the old one's memory */
+function texHalf(t,max){const im=t&&t.image;if(!im||!(im.width>max))return;const c=document.createElement('canvas');c.width=c.height=max;c.getContext('2d').drawImage(im,0,0,max,max);if(im.close)im.close();t.image=c;t.needsUpdate=true}
 function kkIn(poly,x,z){let o=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,zi]=poly[i],[xj,zj]=poly[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)o=!o}return o}
 function kkHole(x,z){return !!KKM&&Math.abs(x-KKM.c[0])<320&&Math.abs(z-KKM.c[1])<320&&kkIn(KKM.hole,x,z)}
 function kkLand(x,z){const K=KKM,dx=x-K.o[0],dz=z-K.o[1];return Math.hypot(x-K.isl[0],z-K.isl[1])<K.isl[2]||(Math.abs(dx-(K.cause[0]-K.o[0]))<K.cause[2]&&dz>K.cause[3]&&dz<K.cause[4])||(Math.abs(dx-(K.bridge[0]-K.o[0]))<K.bridge[2]&&dz>K.bridge[3]&&dz<K.bridge[4])}
@@ -3558,13 +3582,15 @@ function kkSetup(){const K=KKM;KANK={x:K.c[0],z:K.c[1],R:K.R,isl:K.isl[2],cw:K.c
   // the lake's water: the game's own water, at the model's water level
   const ws=new T.Shape();K.lake.forEach((q,i)=>i?ws.lineTo(q[0],-q[1]):ws.moveTo(q[0],-q[1]));ws.closePath();const wg=new T.ShapeGeometry(ws);wg.rotateX(-Math.PI/2);
   const w=new T.Mesh(wg,new T.MeshStandardMaterial({color:C('#1e6e6a'),roughness:.18,metalness:.05,envMapIntensity:.6}));w.position.y=K.y+.02;w.receiveShadow=true;scene.add(w);KKH.water=w}
+/* small pieces (lettering, lamps, bulbs, benches) carry their colour in their corners, not on the sheet: a glowing one glows in that colour */
+function kkVcGlow(q){q.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n#ifdef USE_COLOR\n\ttotalEmissiveRadiance*=vColor.rgb;\n#endif')};q.customProgramCacheKey=()=>'kkvcglow';q.needsUpdate=true}
 function kkLoad(k){KKH.busy[k]=true;new T.GLTFLoader().load('assets/places/'+k+'.glb',gl=>{KKH.busy[k]=false;const o=gl.scene;o.position.set(KKM.o[0],KKM.y,KKM.o[1]);
-  o.traverse(m=>{if(!m.isMesh)return;const q=m.material,nm=q.name||'';m.layers.set(1);m.receiveShadow=true;m.castShadow=!IS_PHONE;if(q.map)q.map.anisotropy=8;
-    if(nm.startsWith('SG_glass')){q.metalness=.5;q.roughness=.22}else q.color.setRGB(1.2,1.18,1.14);
-    if(nm.startsWith('SG_lit')){q.emissive.set('#ffffff');q.emissiveMap=q.map;q.userData.lit=true}});
+  o.traverse(m=>{if(!m.isMesh)return;const q=m.material,nm=q.name||'';m.layers.set(1);m.receiveShadow=true;m.castShadow=!IS_PHONE;if(q.map){q.map.anisotropy=8;if(LITE)texHalf(q.map,2048)}
+    if(/^SG_(vc)?glass/.test(nm)){q.metalness=.5;q.roughness=.22}else q.color.setRGB(1.2,1.18,1.14);
+    if(/^SG_(vc)?lit/.test(nm)){q.emissive.set('#ffffff');q.userData.lit=true;if(q.map)q.emissiveMap=q.map;else kkVcGlow(q)}});
   scene.add(o);KKH.o[k]=o;o.updateMatrixWorld(true);if(!KKH.col[k]){const bb=new T.Box3().setFromObject(o);KKH.col[k]=sgMeshCols(o,bb.max.y,(x,z)=>(kkHole(x,z)&&!kkLand(x,z))||(Math.abs(x-KKM.bridge[0])<3.2&&z>KKM.o[1]+KKM.bridge[3]-2&&z<KKM.o[1]+KKM.bridge[4]+12),.9,2.2)||1}},undefined,e=>{KKH.busy[k]=false;KKH.bad[k]=true;console.warn('kankaria '+k,e)})}
 function kkFrame(){if(!KKM)return;if((KKH.t-=1)>0)return;KKH.t=30;const cx=camera.position.x,cz=camera.position.z,d=Math.hypot(cx-KKM.c[0],cz-KKM.c[1]),R=(IS_PHONE?1100:1800)*GFX.view,n=G.night||0;
-  for(const k of ['kankaria_front','kankaria_park']){const o=KKH.o[k];if(!o&&!KKH.busy[k]&&!KKH.bad[k]&&d<R)kkLoad(k);else if(o&&d>R*1.4+300){scene.remove(o);o.traverse(m=>{if(m.isMesh){m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()}});KKH.o[k]=null}
+  for(const k of KK_PARTS){const o=KKH.o[k];if(!o&&!KKH.busy[k]&&!KKH.bad[k]&&d<R)kkLoad(k);else if(o&&d>R*1.4+300){scene.remove(o);o.traverse(m=>{if(m.isMesh){m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()}});KKH.o[k]=null}
     if(KKH.o[k])KKH.o[k].traverse(m=>{if(m.isMesh&&m.material.userData.lit)m.material.emissiveIntensity=.08+1.2*n})}}
 // a city tile's paving with the lake cut out of it (null when the tile does not reach the lake): strips 0.5 m deep across the hole's rows
 function kkTileGround(cx,cz,S){const K=KKM;if(!K)return null;const H=K.hole;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of H){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
@@ -3677,12 +3703,30 @@ function* c3Segs(x0,z0,x1,z1){const G=new Map(),GC=20,ks=new Set(),add=(ax,az,bx
     for(const s of a){if(seen.has(s))continue;seen.add(s);if(ROADLV&&s.pl&&s.pl.ri!==undefined&&ROADLV.get(MAPR.roads[s.pl.ri])>0)continue;add(s.a[0],s.a[1],s.b[0],s.b[1],(s.w||8)/2)}}
   return {G,list:[...new Set([].concat(...G.values()))],on(x,z,m){const a=G.get(Math.floor(x/GC)*100003+Math.floor(z/GC));if(!a)return false;
     for(const s of a){const dx=s[2]-s[0],dz=s[3]-s[1],L2=dx*dx+dz*dz||1;let t=((x-s[0])*dx+(z-s[1])*dz)/L2;t=t<0?0:t>1?1:t;const ex=s[0]+dx*t-x,ez=s[1]+dz*t-z;if(ex*ex+ez*ez<(s[4]-m)*(s[4]-m)&&s[4]>m)return true}return false}}}
-function* c3Prep(b){const x0=b.pi*2000,z0=b.pj*2000,R=yield* c3Segs(x0,z0,x0+2000,z0+2000),nb=b.nb;yield;
+/* every place the cases use (where you go, where clues lie, where people stand, where a stakeout ring is), with the room it needs. The Blender
+   city's footprints do not know the story: a house stood on the spot the beam pointed at, and the case could not be finished. Built once the cases exist */
+const C3S={g:null,n:-1};
+function c3StorySpots(){if(C3S.g&&C3S.n===MISS.length)return C3S.g;const G=new Map(),GC=40,seen=new Set(),all=[];
+  const add=(o,r)=>{if(!o||seen.has(o))return;seen.add(o);const x=o.x,z=o.z;if(!isFinite(x)||!isFinite(z))return;all.push([x,z,r]);const k=Math.floor(x/GC)*100003+Math.floor(z/GC);(G.get(k)||G.set(k,[]).get(k)).push([x,z,r])};
+  const walk=(v,r,d)=>{if(!v||typeof v!=='object'||d>4||v.isObject3D||v.isMaterial||v.isTexture||v.isBufferGeometry)return;if(Array.isArray(v)){for(const q of v)walk(q,r,d+1);return}
+    if(typeof v.x==='number'&&typeof v.z==='number')add(v,r);for(const k in v)if(k!=='mesh'&&k!=='also'&&k!=='lines'&&k!=='H'&&k!=='root')walk(v[k],r,d+1)};
+  for(const m of MISS)for(const l of m.legs||[]){const r=l.k==='stake'?Math.max(l.r||8,8)+4:l.k==='brawl'?14:l.k==='items'||l.k==='photos'?5:7;walk(l,r,0)}
+  for(const k in SA){const a=SA[k];if(a&&!a.isObject3D&&typeof a.x==='number')add(a,8)}
+  for(const k in NP){const h=NP[k]&&NP[k].home;if(h)add(h,5)}
+  G.all=all;C3S.g=G;C3S.n=MISS.length;return G}
+function c3StoryHit(pts,cx,cz){if(/[?&]nostoryclear\b/.test(location.search)||!MISS.length)return false;const G=c3StorySpots(),GC=40;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of pts){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
+  for(let i=Math.floor((x0-16)/GC);i<=Math.floor((x1+16)/GC);i++)for(let j=Math.floor((z0-16)/GC);j<=Math.floor((z1+16)/GC);j++){const a=G.get(i*100003+j);if(!a)continue;
+    for(const [x,z,r] of a){if(x<x0-r||x>x1+r||z<z0-r||z>z1+r)continue;let inside=false,dm=1e9;
+      for(let k=0,m=pts.length,l=m-1;k<m;l=k++){const A=pts[l],B=pts[k];if((A[1]>z)!==(B[1]>z)&&x<(B[0]-A[0])*(z-A[1])/(B[1]-A[1])+A[0])inside=!inside;
+        const dx=B[0]-A[0],dz=B[1]-A[1],L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-A[0])*dx+(z-A[1])*dz)/L2));dm=Math.min(dm,Math.hypot(A[0]+dx*t-x,A[1]+dz*t-z))}
+      if(inside||dm<r)return true}}return false}
+function* c3Prep(b){{const t0=performance.now();while(!SY.ok&&performance.now()-t0<30000)yield}   /* the cases' places first */
+  const x0=b.pi*2000,z0=b.pj*2000,R=yield* c3Segs(x0,z0,x0+2000,z0+2000),nb=b.nb;yield;
   b.keep=new Uint8Array(nb);b.obb=new Float32Array(nb*5);b.tint=new Uint8Array(nb*3);b.ht=new Float32Array(nb);
   const ln=new Float32Array(3);let n=0;
   for(const t of b.tiles){for(let i=t.b0;i<t.b0+t.nb;i++){if((++n&15)===0&&performance.now()>C3H.dl)yield;
     const v0=b.vo[i],m=b.bN[i];let cx=0,cz=0;const pts=[];for(let k=0;k<m;k++){const x=t.cx+b.bV[(v0+k)*2]/10,z=t.cz+b.bV[(v0+k)*2+1]/10;pts.push([x,z]);cx+=x;cz+=z}cx/=m;cz/=m;
-    if(c3Kept(cx,cz,3)||metroBlocks(pts)||cornerHit({cx,cz,pts}))continue;
+    if(c3Kept(cx,cz,3)||metroBlocks(pts)||cornerHit({cx,cz,pts})||c3StoryHit(pts,cx,cz))continue;
     let bad=R.on(cx,cz,.8);for(let k=0;k<m&&!bad;k++){const q=pts[k];if(R.on(cx+(q[0]-cx)*.7,cz+(q[1]-cz)*.7,.8)||c3Sg(q[0],q[1]))bad=true}
     if(bad)continue;b.keep[i]=1;
     // the footprint's box, turned along its longest wall (the game's own rule: it is the building's solid box)
@@ -6334,7 +6378,7 @@ function buildSidiSaiyyed(x,z,ry){const g=new T.Group(),bd=new Builder(),L=(u,y,
   for(let k=0;k<4;k++)bd.add('c',new T.CylinderGeometry(.35,.4,6.8,8),S2,L(-6+k*4,4.2,1.5));   // inner pillars
   lmMesh(bd,g);
   // the jalis: two arched stone screens in the back wall, lit from outside (and glowing a little at dusk from the lamps inside)
-  const jt=jaliTex(),jm=new T.MeshStandardMaterial({map:jt,alphaTest:.5,side:T.DoubleSide,roughness:.9});
+  const jt=jaliTex(),jm=a2cMat(new T.MeshStandardMaterial({map:jt,alphaTest:.5,side:T.DoubleSide,roughness:.9}));
   for(const s of [-1,1]){const q=LW(x,z,ry,s*5,-7.2),m=new T.Mesh(new T.PlaneGeometry(3.6,3.6),jm);m.position.set(q[0],4.6,q[1]);m.rotation.y=ry+Math.PI;g.add(m);
 }
   oCol(LW(x,z,ry,0,-7)[0],LW(x,z,ry,0,-7)[1],11,.5,ry,7.8);for(const s of [-1,1]){const q=LW(x,z,ry,s*10.55,0);oCol(q[0],q[1],.5,7,ry,7.8)}
@@ -8929,7 +8973,7 @@ function buildStory(){
   try{
     // places
     Object.assign(SA,{insp:RL(273.5,700),popat:RL(273.2,702.9),rajuIn:RL(268.4,700.4),kitli:RL(191.9,820.6),yard:RL(192,1040.5),bablu:RL(198.5,1046.5),firki:RL(272.8,1027.3),
-      bazaar:{x:-11258,z:-314,lazy:true},tempo:{x:-11254,z:-285},chowk:{x:-10553,z:4,lazy:true},kank:{x:-9131,z:2380,lazy:true},kankGo:{x:-9149,z:2373}});
+      bazaar:{x:-11258,z:-314,lazy:true},tempo:{x:-11264,z:-291},chowk:{x:-10553,z:4,lazy:true},kank:{x:-9110,z:2457,lazy:true},kankGo:{x:-9113,z:2451}});
     SA.bikes=[-2.4,0,2.4].map(x=>RL(192+x,1040.4));
     SA.crates=[RL(275.6,1024.5),RL(274.6,1030),RL(275.6,1035.5)];
     SA.spools=[[10,-7],[-13,4],[17,8],[-7,-16]].map(([dx,dz],k)=>({x:SA.bazaar.x+dx,z:SA.bazaar.z+dz,lazy:true,mesh:stItem('spool',k)}));
@@ -9259,7 +9303,7 @@ function runnerPath(l){let pts;if(!l.path&&l.city){const r=cityRoute(l.from,l.to
   const cum=[0];for(let i=1;i<out.length;i++)cum.push(cum[i-1]+Math.hypot(out[i][0]-out[i-1][0],out[i][1]-out[i-1][1]));return {pts:out,cum}}
 function runnerAt(s){const c=RUN.cum,p=RUN.pts;let i=RUN.seg||1;while(i<c.length-1&&c[i]<s)i++;while(i>1&&c[i-1]>s)i--;RUN.seg=i;
   const a=p[i-1],b=p[i],t=clamp((s-c[i-1])/Math.max(.01,c[i]-c[i-1]),0,1);return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[0]-a[0],b[1]-a[1])]}
-function runnerStart(l){const R=RUN,pc=runnerPath(l);if(pc.pts.length<2){legDone();return}
+function runnerStart(l){const R=RUN,pc=runnerPath(l);if(pc.pts.length<2){legDone();return}RUN.cut=RDR.ok;if(l.veh!=='foot')rdCut(pc.pts);
   Object.assign(R,{on:true,l,pts:pc.pts,cum:pc.cum,L:pc.cum[pc.cum.length-1],s:0,v:0,seg:1,near:0,sus:0,lostT:0,farT:0,tire:0,state:l.k==='tail'?'wait':'go',d:0,t:0,armed:false,v:l.k==='chase'?l.speed*(l.quick?.75:.55):0,told:false,off:0,offT:0,oT:0,gy:undefined});
   if(l.veh!=='foot'){let v=R.cache[l.veh];if(!v&&models[l.veh]){v=models[l.veh].clone(true);v.visible=true;v.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(v);R.cache[l.veh]=v}R.veh=v||null;if(v)v.visible=true}else R.veh=null;
   R.rig=l.who?NP[l.who]:null;if(R.rig){R.rig.riding=true;R.rig.root.visible=l.veh==='bike'||l.veh==='foot';R.rig.talk=0}
@@ -9275,7 +9319,10 @@ function runnerPose(dt){const R=RUN,l=R.l,y=groundAt(R.x,R.z);
   if(R.rig&&R.rig.root.visible){const H=R.rig;H.root.position.set(R.x,y,R.z);H.root.rotation.y=R.h;
     if(l.veh==='bike'&&R.veh){poseRide(H,.92,-.24,.38);rideHands(H,'bike',R.veh)}else if(l.veh==='foot')gait(H,H.gaitS,R.v,dt||.016)}
   R.mark.position.set(R.x,y+(l.veh==='foot'?2.5:l.veh==='car'?2.7:3)+Math.sin(G.time*5)*.12,R.z);R.mark.rotation.y+=dt*3}
-function runnerUpdate(l,dt){const R=RUN;if(!R.on)return;R.d=Math.hypot(P.x-R.x,P.z-R.z);R.t+=dt;
+/* the road dividers (RDR.cg) are walls for every vehicle but probe() does not see them: a car or bike in a chase or tail keeps out of them (into its lane, on the left), a man on foot climbs over */
+function runnerDiv(x,z,y,veh){if(veh==='foot')return false;for(const b of RDR.cg.get(Math.floor(x/25)*100003+Math.floor(z/25))||[]){if(b.gap&&rdInGap(b,x,z))continue;const dx=x-b.cx,dz=z-b.cz;if(y<b.top+.5&&y>b.top-3.2&&Math.abs(dx*b.c-dz*b.s)<b.hw+1.3&&Math.abs(dx*b.s+dz*b.c)<b.hd+1)return true}return false}
+function runnerUpdate(l,dt){const R=RUN;if(!R.on)return;if(!R.cut&&RDR.ok){R.cut=true;if(l.veh!=='foot')rdCut(R.pts)}   /* the dividers were still being built when the stage began */
+  R.d=Math.hypot(P.x-R.x,P.z-R.z);R.t+=dt;
   if(R.state==='wait'){runnerPose(dt);
     const ft=l.veh==='foot';   // a man on foot is followed on foot
     if(!ft&&R.d<55&&P.mode==='walk'&&!R.told){R.told=true;toast((l.tell||'There is the tempo. Get a ride')+' ('+(isTouch?'Menu → Change ride':'keys 1–6')+')'+(l.tell?'':' to follow it'))}
@@ -9290,11 +9337,12 @@ function runnerUpdate(l,dt){const R=RUN;if(!R.on)return;R.d=Math.hypot(P.x-R.x,P
   top*=clamp(1-turn/1.7,.42,1);R.v=lerp(R.v,top,damp(l.veh==='foot'?2.4:1.1,dt));R.s=Math.min(R.L,R.s+R.v*dt);
   // here and there a building stands a few metres over the road line: he looks ahead and slides round it instead of driving through the wall
   R.oT-=dt;if(R.oT<=0){R.oT=.1;const y=R.gy=R.gy===undefined?groundAt(R.x,R.z):goonY(R.x,R.z,R.gy),la=Math.max(16,R.v*1.3),ss=[0,3,la*.3,la*.6,la].map(k=>runnerAt(Math.min(R.L,R.s+k))),
-      hit=o=>{for(const q of ss)if(probe(q[0]+Math.cos(q[2])*o,q[1]-Math.sin(q[2])*o,y,2).blocked)return true;return false};
+      hit=o=>{for(const q of ss){const hx=q[0]+Math.cos(q[2])*o,hz=q[1]-Math.sin(q[2])*o;if(probe(hx,hz,y,2).blocked||runnerDiv(hx,hz,y,l.veh))return true}return false};
     if(!hit(0))R.offT=0;else if(!R.offT||hit(R.offT)){const sg=R.offT<0?-1:1;let w=R.offT;for(const o of [3,-3,5.5,-5.5,8,-8,11,-11,14,-14,18,-18]){if(!hit(o*sg)){w=o*sg;break}}R.offT=w}}
   R.off=lerp(R.off,R.offT,damp(4.5,dt));
   {const p=runnerAt(R.s),cx=Math.cos(p[2]),sx=Math.sin(p[2]),y=R.gy===undefined?groundAt(p[0],p[1]):R.gy;   // never inside a wall: if the eased line still clips one, step sideways at once
-    if(probe(p[0]+cx*R.off,p[1]-sx*R.off,y,2).blocked)for(const o of [R.offT,2,-2,4,-4,6,-6,9,-9,12,-12,16,-16,20,-20]){if(!probe(p[0]+cx*o,p[1]-sx*o,y,2).blocked){R.off=o;if(!R.offT)R.offT=o;break}}
+    const wall=(qx,qz)=>probe(qx,qz,y,2).blocked||runnerDiv(qx,qz,y,l.veh);
+    if(wall(p[0]+cx*R.off,p[1]-sx*R.off))for(const o of [R.offT,2,-2,4,-4,6,-6,9,-9,12,-12,16,-16,20,-20]){if(!wall(p[0]+cx*o,p[1]-sx*o)){R.off=o;if(!R.offT)R.offT=o;break}}
     R.x=p[0]+cx*R.off;R.z=p[1]-sx*R.off;R.h=angLerp(R.h,p[2],damp(6,dt));runnerPose(dt)}
   if(l.k==='chase'){CH.heat=0;
     if(!R.armed&&(l.quick?R.t>5:(R.d>l.rad*2.2||R.t>7)))R.armed=true;   // he has to get away first: standing next to him at the start is not a catch
@@ -9559,11 +9607,11 @@ function buildSeasons(){
   Object.assign(SNAME,{munim:'Munim ji',kaka:'Hawala Kaka',pintu:'Pintu Parcel',kalu:'Kalu',savita:'Savita ben',acp:'ACP Anand',ranjit:'Ranjit',maya:'Maya Didi',motilal:'Motilal Seth',jaggu:'Jaggu',spy:'Lookout'});
 
   // places. The tails and chases start and end on the road graph, which is thin inside the old city walls.
-  const LD={x:-11254,z:-285},LDE={x:-11118,z:-295},SHN={x:-11263,z:-1609},RPN={x:-10100,z:650},PLN={x:-12771,z:502},CBN={x:-11690,z:706},GDN={x:-12458,z:-290},HCN={x:-12749,z:-1420},FMN={x:271,z:-242},HWY={x:-2527,z:-8};
+  const LD={x:-11264,z:-291},LDE={x:-11118,z:-295},SHN={x:-11263,z:-1609},RPN={x:-10100,z:650},PLN={x:-12771,z:502},CBN={x:-11690,z:706},GDN={x:-12458,z:-290},HCN={x:-12749,z:-1420},FMN={x:271,z:-242},HWY={x:-2527,z:-8};
   Object.assign(A,{munim:Lz(-8990,-40,{npc:'munim'}),locker:Lz(-10657,-474,{set:'lockerSet'}),kaluH:LDE,pintu:Lz(-11246,-1640,{npc:'pintu',set:'deskSet'}),
     d1:Lz(-11236,-256),d2:Lz(-10640,-452),d3:Lz(-10548,-30),gdStake:RL(262,1030),paldi:Lz(-12790,522,{set:'goldSet'}),
     vchowk:Lz(-150,-40,{npc:'savita'}),farm:Lz(250,-226,{npc:'kaka'}),acp:RL(273.9,697.3),
-    ld:Lz(-11276,-250),shStake:Lz(-11290,-1652,{npc:'ranjit'}),manek:Lz(-10553,-8,{npc:'motilal'}),tunnel:Lz(-9160,2402),rpStake:Lz(-10120,680),
+    ld:Lz(-11276,-250),shStake:Lz(-11290,-1652,{npc:'ranjit'}),manek:Lz(-10553,-8,{npc:'motilal'}),tunnel:Lz(-9190,2439),rpStake:Lz(-10120,680),
     n1:Lz(-11262,-306),n2:Lz(-10636,-486),n3:Lz(-11252,-1622)});
   A.keys=marks(A.locker,[[9,-6],[-12,5],[6,13],[-8,-14]],['Key piece 1: under a paan-shop counter','Key piece 2: taped behind a water pipe','Key piece 3: inside an old tiffin','Key piece 4: in a temple donation box. Locker 17 opens']);
   A.diary=[off(A.locker,2.4,1.6,{mesh:stItem('clue',17)})];
@@ -9577,7 +9625,7 @@ function buildSeasons(){
   A.shPh=marks(A.shStake,[[5,-3],[-4,5],[2,7]]);
   A.rpPh=marks(A.rpStake,[[5,-3],[-4,5],[2,7]]);   /* the kite workshop at Raipur Darwaja: far from any metro entrance, so E photographs and never boards a train */
   A.roofs=marks(A.manek,[[-34,-6],[26,18],[40,-16],[-14,30]]);
-  A.tunPh=marks(A.tunnel,[[6,-2],[-5,5],[-1,-8]]);
+  A.tunPh=marks(A.tunnel,[[-7,-3],[-5,5],[-1,-8]]);
   A.devs=marks(A.manek,[[-26,14],[22,-18],[34,12]]).map(q=>{stRed(q.mesh);return q});
   A.lockerSet=stProp('locker');A.deskSet=stProp('desk');A.goldSet=stProp('gold');SOPT.push('lockerSet','deskSet','goldSet');
 
@@ -10282,7 +10330,7 @@ async function init(){
     applyGfx(false);   /* the saved Graphics settings */
     lpBar(1);   /* the heavy graphics work now runs in the background (bgWarm), so Start is ready at once */
     $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(bgWarm,800);setTimeout(loadVillageLate,400);   /* built while the home screen waits; Start only resumes it */
-    if(/[?&]debug/.test(location.search))window.SG={T,NAROL,PSTNS,RAB,endScene,get C3(){return C3},C3H,c3Built,c3Run,c3Tick:()=>c3Frame(),c3Why:(x,z)=>({v:Math.abs(x)<900&&Math.abs(z)<900,rf:!!inRF(x,z,24),lm:landmarkAt(x,z),pl:!!(PLA&&plAt(x,z,3)),kk:!!(KKM&&kkOn(x,z,3)),pal:!!(SGA&&SGA.pal&&palPlot(x,z,4)),po:typeof POSTO!=="undefined"&&POSTO?postPlot(x,z,3):null,sg:c3Sg(x,z),rab:!!rabAt(x,z,3),ps:PS_CLEAR.some(q=>Math.hypot(x-q.x,z-q.z)<q.r)}),FD,fdRefill,RDR,ADV,TREECUT,rdRefill,roadClear,roadTop,CORNER,POSTO,postAt,postPlot,get SGA(){return SGA},get PLA(){return PLA},get KKM(){return KKM},KKH,kkHole,kkOn,colAt:(x,z)=>(grid.get(gk(Math.floor(x/GRID),Math.floor(z/GRID)))||[]).filter(b=>!b.off&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1).map(b=>[b.x0,b.x1,b.z0,b.z1,b.top,b.c===undefined?0:1,b.hw,b.hd]),PLH,plAt,LM,SGH,sgAt,get P(){return P},get POLYS(){return POLYS},get MAPV(){return MAPV},METRO,MCROWD,updateMetro,LW,get JN(){return JN},bmStatic,GRIPS,RIDE_MP,heroMp,get playerObj(){return player},get inScene(){return G.scene},get MAPR(){return MAPR},get RPOLYS(){return RPOLYS},cityPts,CITY_RW,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
+    if(/[?&]debug/.test(location.search))window.SG={T,NAROL,PSTNS,RAB,endScene,get C3(){return C3},C3H,c3Built,c3Run,c3Tick:()=>c3Frame(),c3Why:(x,z)=>({v:Math.abs(x)<900&&Math.abs(z)<900,rf:!!inRF(x,z,24),lm:landmarkAt(x,z),pl:!!(PLA&&plAt(x,z,3)),kk:!!(KKM&&kkOn(x,z,3)),pal:!!(SGA&&SGA.pal&&palPlot(x,z,4)),po:typeof POSTO!=="undefined"&&POSTO?postPlot(x,z,3):null,sg:c3Sg(x,z),rab:!!rabAt(x,z,3),ps:PS_CLEAR.some(q=>Math.hypot(x-q.x,z-q.z)<q.r)}),FD,fdRefill,RDR,ADV,TREECUT,rdRefill,roadClear,roadTop,CORNER,POSTO,postAt,postPlot,get SGA(){return SGA},c3StorySpots,MISS,SA,NP,SY,stFix,freeSpot,probe,runnerPath,kkFrame,KK_PARTS,cityBuildAround,plFrame,scene,get NAV(){return NAV},RUN,runnerDiv,rdCut,divBlock,legStart,get RDR(){return RDR},get PLA(){return PLA},get KKM(){return KKM},KKH,kkHole,kkOn,colAt:(x,z)=>(grid.get(gk(Math.floor(x/GRID),Math.floor(z/GRID)))||[]).filter(b=>!b.off&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1).map(b=>[b.x0,b.x1,b.z0,b.z1,b.top,b.c===undefined?0:1,b.hw,b.hd]),PLH,plAt,LM,SGH,sgAt,get P(){return P},get POLYS(){return POLYS},get MAPV(){return MAPV},METRO,MCROWD,updateMetro,LW,get JN(){return JN},bmStatic,GRIPS,RIDE_MP,heroMp,get playerObj(){return player},get inScene(){return G.scene},get MAPR(){return MAPR},get RPOLYS(){return RPOLYS},cityPts,CITY_RW,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
       rfBend,reveal,AU,get camera(){return camera},headSpot,headBeam,applyTime,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
