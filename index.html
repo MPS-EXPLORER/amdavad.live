@@ -3396,7 +3396,7 @@ function postLoad(){POSTO.obj=true;
 function envLamps(L,parent,ox=0,oz=0){if(!KIT.on||!L.length)return false;const by={};
   for(const l of L){const arm=Math.hypot(l.ax||0,l.az||0)>.1,nm=arm?'lamp_single':'lamp_old',I=ENV.info(nm),s=l.h/I.height;
     (by[nm]||(by[nm]=[])).push({x:l.x,y:l.y,z:l.z,ry:arm?Math.atan2(l.ax,l.az):0,s});
-    if(arm){const k=-Math.abs(I.light[0][2])*s/Math.hypot(l.ax,l.az);   /* the kit lamp's lantern hangs on the far side of its arm's +z: the pool was drawn behind the pole */l.ax*=k;l.az*=k}}
+    if(arm){const k=I.light[0][2]*s/Math.hypot(l.ax,l.az);l.ax*=k;l.az*=k}}
   // only the lamps in a ring round the camera are drawn (addLod): the riverfront has thousands; their glow on the ground still shows far off.
   // Not frustum-culled as a whole: three.js would test one lamp's bounds at the set's origin, and hide every lamp when that is off screen.
   for(const nm in by){const ims=ENV.instances(nm,by[nm]);for(const m of ims){m.frustumCulled=false;(parent||scene).add(m)}addLod(ims,by[nm].map(q=>({x:q.x+ox,z:q.z+oz})),true,LITE?280:700)}return true}
