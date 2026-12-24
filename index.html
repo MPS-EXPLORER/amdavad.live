@@ -1368,8 +1368,9 @@ const _rfP=new T.Vector3(),_rfQ=new T.Quaternion(),_rfT=new T.Vector3();
    400 m from where its vehicle or lamp is drawn. Lights listed here are moved by the bend at their own position for each frame. */
 let rfLightsToggle=null;
 const RFLIGHTS=[],_lw=new T.Vector3(),_lq=new T.Quaternion();
-function rfShiftLights(sign){for(const l of RFLIGHTS){if(!l.parent)continue;l.getWorldPosition(_lw);const b=rfBend(_lw.x,_lw.z)*sign;if(!b)continue;
-  l.parent.getWorldQuaternion(_lq).invert();l.position.add(_lw.set(b,0,0).applyQuaternion(_lq))}}
+/* shift each light by the riverfront's bend for one render, then put it back exactly where it was: undoing it with a second bend (read at the shifted spot) left a small error every frame, and the headlight's aim drifted far to one side */
+function rfShiftLights(sign){for(const l of RFLIGHTS){if(!l.parent)continue;if(sign<0){if(l.userData.rfP){l.position.copy(l.userData.rfP);l.userData.rfP=null}continue}
+  l.getWorldPosition(_lw);const b=rfBend(_lw.x,_lw.z);if(!b)continue;(l.userData.rfP||(l.userData.rfP=new T.Vector3())).copy(l.position);l.parent.getWorldQuaternion(_lq).invert();l.position.add(_lw.set(b,0,0).applyQuaternion(_lq))}}
 function rfRender(dt){const b=rfBend(camera.position.x,camera.position.z);if(!b)return composer.render(dt);
   _rfP.copy(camera.position);_rfQ.copy(camera.quaternion);camera.getWorldDirection(_rfT).multiplyScalar(20).add(_rfP);
   _rfT.x+=rfBend(_rfT.x,_rfT.z);camera.position.x+=b;camera.lookAt(_rfT);camera.updateMatrixWorld();
@@ -3395,7 +3396,7 @@ function postLoad(){POSTO.obj=true;
 function envLamps(L,parent,ox=0,oz=0){if(!KIT.on||!L.length)return false;const by={};
   for(const l of L){const arm=Math.hypot(l.ax||0,l.az||0)>.1,nm=arm?'lamp_single':'lamp_old',I=ENV.info(nm),s=l.h/I.height;
     (by[nm]||(by[nm]=[])).push({x:l.x,y:l.y,z:l.z,ry:arm?Math.atan2(l.ax,l.az):0,s});
-    if(arm){const k=I.light[0][2]*s/Math.hypot(l.ax,l.az);l.ax*=k;l.az*=k}}
+    if(arm){const k=-Math.abs(I.light[0][2])*s/Math.hypot(l.ax,l.az);   /* the kit lamp's lantern hangs on the far side of its arm's +z: the pool was drawn behind the pole */l.ax*=k;l.az*=k}}
   // only the lamps in a ring round the camera are drawn (addLod): the riverfront has thousands; their glow on the ground still shows far off.
   // Not frustum-culled as a whole: three.js would test one lamp's bounds at the set's origin, and hide every lamp when that is off screen.
   for(const nm in by){const ims=ENV.instances(nm,by[nm]);for(const m of ims){m.frustumCulled=false;(parent||scene).add(m)}addLod(ims,by[nm].map(q=>({x:q.x+ox,z:q.z+oz})),true,LITE?280:700)}return true}
