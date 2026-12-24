@@ -207,6 +207,7 @@ body.introLock #sub>#subSkip{position:absolute;right:0;top:-56px;pointer-events:
 body.discOn #toast{transform:translateX(-50%) translateY(-46px)}
 body.discOn #prompt{transform:translateX(-50%) translateY(-46px)}
 #prompt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom,0px));padding:10px 18px;font-size:15px;font-weight:600;border-color:rgba(255,159,28,.6)}
+#mSwap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(182px + env(safe-area-inset-bottom,0px));padding:8px 16px;font:600 13px var(--mono);color:var(--paper);border-color:rgba(46,196,182,.6);pointer-events:auto;z-index:6}body.paused #mSwap{display:none!important}
 #garage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));padding:16px;pointer-events:auto;z-index:15;display:flex;flex-direction:column;gap:10px}
 #garage[hidden]{display:none!important}
 .gHead{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:22px;letter-spacing:-.01em}
@@ -862,7 +863,7 @@ body.ios:not(.standalone) #iosHint{display:block}
   <div id="heat" class="panel" hidden title="Traffic police: lose them or stop for the challan"><span>🚨</span><i></i><i></i><i></i></div>
   <div id="bars" aria-hidden="true"><div class="bt"></div><div class="bb"></div></div>
   <div id="sub" hidden><div id="subWho"></div><div id="subLine"></div><div id="subHint">Space · next line &nbsp;·&nbsp; Esc · skip</div><button id="subSkip" type="button">Skip ▸▸</button></div>
-  <div id="prompt" class="panel" hidden></div>
+  <div id="prompt" class="panel" hidden></div><button id="mSwap" class="panel" hidden></button>
   <div id="garage" class="panel" hidden role="dialog" aria-label="Garage">
     <div class="gHead"><span>Garage</span><button id="gClose" aria-label="Close garage">Esc</button></div>
     <div id="gList"></div>
@@ -2702,6 +2703,7 @@ function updateNearby(){nearUse=null;const pr=$('#prompt');
   if(METRO.ride){const R=METRO.ride,tr=R.tr;nearUse={k:'metroride',key:'E',txt:tr.state==='dwell'?'get off at '+tr.ln.st[tr.at].name:R.req?'stay on the train':'get off at '+tr.ln.st[tr.next].name}}
   if(BUSR.riding){const b=BUSR.riding,cur=b.r.stops[b.next].name;nearUse={k:'busride',key:'E',txt:b.state==='dwell'?'get off at '+cur:BUSR.req?'stay on the bus':'get off at the next stop · '+cur}}
   let si;if(nearUse&&G.phase==='play'&&!bmOpen){pr.textContent=(isTouch?'Tap here':'Press '+(nearUse.key||'E'))+' · '+nearUse.txt;pr.hidden=false}else pr.hidden=true;
+  {const sw=$('#mSwap'),mo=nearUse&&nearUse.k==='metro'&&!bmOpen&&G.phase==='play'?nearUse.mo:null;sw.hidden=!(mo&&mo.alt);if(mo&&mo.alt){const t=(isTouch?'⇄ ':'X ⇄ ')+'other way · towards '+mo.alt.name;if(sw.textContent!==t)sw.textContent=t}}
   updateTasks()}
 function useNearby(){if(!nearUse)return;if(nearUse.k==='pstn'){pstnUse(nearUse.act);return}if(nearUse.k==='shop'){shopUse(nearUse.p);return}if(nearUse.k==='story'){storyDo(nearUse);return}if(nearUse.k==='side'){sideUse();return}if(nearUse.k==='estate'){estateOpen(nearUse.e);return}if(nearUse.k==='busstop'){busCall(nearUse.st);return}if(nearUse.k==='metro'){metroBoard(nearUse.mo);return}if(nearUse.k==='metroride'){metroRideUse();return}if(nearUse.k==='brts'){brtsRide(nearUse.i);return}if(nearUse.k==='sit'){sitDown(nearUse.s);return}if(nearUse.k==='stand'){standUp();return}if(nearUse.k==='busride'){busRideUse();return}if(nearUse.k==='bus'){boardBus(nearUse.b);return}if(nearUse.k==='food'){buyFood(nearUse);return}if(nearUse.k==='talk'){startMission(nearUse.t);return}if(nearUse.k==='job'){jobStart(nearUse.d);return}if(nearUse.k==='boat'){boardBoat();return}if(nearUse.k==='ashore'){leaveBoat();return}if(nearUse.k==='show'){RF.useShow(nearUse.s);return}if(nearUse.k==='vehicle'){enterParked(nearUse.v);return}if(nearUse.k==='exit'){exitVehicle();return}if(nearUse.k==='scooter'){parkedScooter.visible=false;setMode('scooter',true);P.x=parkedScooter.position.x;P.z=parkedScooter.position.z;P.h=parkedScooter.rotation.y;toast('Activa started. Helmet on.')}
   else if(nearUse.k==='bell'){ST.bells++;if(AU.ctx){const t=AU.ctx.currentTime;for(let k=0;k<3;k++){bell(1180,t+k*.45,.18);bell(1770,t+k*.45,.08)}}}}
@@ -3015,10 +3017,10 @@ const TREE_VARY=[.85,1.1];   /* each tree is scaled between these, from its posi
 const KIT_TREE_H=[8,6.5,12,9.5];      /* metres tall at size 1, like the old trees of each kind */
 // list = [[x, y, z, size, kind]] in parent's coordinates. false if the kit is not there (the caller then draws its old trees)
 /* a tree in a driving lane of a ground-level road (not a divider tree in the middle of a wide one): it is not planted. ox, oz: where the list's frame lies in the world */
-const TREECUT=[];function treeInLane(x,z){if(!SIG.segs){if(!RPOLYS.length||!CITYD)return false;sigSegs()}const cx=Math.floor(x/40),cz=Math.floor(z/40);for(let i=cx-1;i<=cx+1;i++)for(let j=cz-1;j<=cz+1;j++)for(const g of SIG.segs.get(i*100003+j)||[]){if(g[5]>2||g[4]<3||g[4]>30)continue;
-    const dx=g[2]-g[0],dz=g[3]-g[1],L2=dx*dx+dz*dz||1,t=clamp(((x-g[0])*dx+(z-g[1])*dz)/L2,0,1),d=Math.hypot(g[0]+dx*t-x,g[1]+dz*t-z);if(d<g[4]/2-.6&&!(g[4]>=14&&d<1.5))return true}return false}
+const TREECUT=[];function treeInLane(x,z,m=1){if(!SIG.segs){if(!RPOLYS.length||!CITYD)return false;sigSegs()}const cx=Math.floor(x/40),cz=Math.floor(z/40);for(let i=cx-1;i<=cx+1;i++)for(let j=cz-1;j<=cz+1;j++)for(const g of SIG.segs.get(i*100003+j)||[]){if(g[5]>2||g[4]<3||g[4]>30)continue;
+    const dx=g[2]-g[0],dz=g[3]-g[1],L2=dx*dx+dz*dz||1,t=clamp(((x-g[0])*dx+(z-g[1])*dz)/L2,0,1),d=Math.hypot(g[0]+dx*t-x,g[1]+dz*t-z);if(d<g[4]/2+m&&!(g[4]>=14&&d<1.5))return true}return false}
 function kitTrees(list,parent,o={}){if(!KIT.on||!list.length)return false;
-  {const ox=parent&&parent!==scene?parent.position.x:0,oz=parent&&parent!==scene?parent.position.z:0;list=list.filter(t=>{if(!treeInLane(t[0]+ox,t[2]+oz))return true;TREECUT.push([t[0]+ox,t[2]+oz]);return false});if(!list.length)return true}
+  {const ox=parent&&parent!==scene?parent.position.x:0,oz=parent&&parent!==scene?parent.position.z:0;list=list.filter(t=>{const big=(t[4]||0)===2;if(!treeInLane(t[0]+ox,t[2]+oz,big?5:1)&&!(big&&onRoad(t[0]+ox,t[2]+oz,6)))return true;   /* a banyan or peepal crown spreads 5 m over the lane */TREECUT.push([t[0]+ox,t[2]+oz]);return false});if(!list.length)return true}
   const items=list.map(t=>{const kd=Math.min(KIT_TREES.length-1,t[4]||0),ks=KIT_TREES[kd],hs=Math.abs(Math.sin(t[0]*12.9898+t[2]*78.233)*43758.5453),name=t[5]||ks[Math.floor(hs)%ks.length];
     return {name,x:t[0],y:t[1]||0,z:t[2],ry:hs%6.283,s:(t[3]||1)*KIT_TREE_H[kd]/ENV.info(name).height*Math.min(kd===3?1:9,TREE_VARY[0]+(TREE_VARY[1]-TREE_VARY[0])*((hs*7.31)%1))}});   /* road trees never grow past size 1: bigger crowns hang over the road and the chase camera flickers through the leaves */
   const S=ENV.scatter(items,{dists:LITE?[0,45,120]:[0,80,200],far:o.far||(LITE?800:2600)   /* where the fog hides a tree (97 %+): at the old 520/1400 m trees were still a third visible, so whole trees popped in and out at the edge as you drove */,shadowLevels:1});
@@ -3701,7 +3703,7 @@ function* c3Segs(x0,z0,x1,z1){const G=new Map(),GC=20,ks=new Set(),add=(ax,az,bx
   for(let i=Math.floor(x0/400)-2;i<=Math.floor(x1/400)+2;i++)for(let j=Math.floor(z0/400)-2;j<=Math.floor(z1/400)+2;j++){const t=CITY.tiles.get(i+','+j);if(!t)continue;if(performance.now()>C3H.dl)yield;
     for(const r of t.r){const hw=(r.w||CITY_RW[r.c])/2;for(let k=1;k<r.pts.length;k++)add(r.pts[k-1][0],r.pts[k-1][1],r.pts[k][0],r.pts[k][1],hw)}}
   const seen=new Set();for(let i=Math.floor(x0/RG)-2;i<=Math.floor(x1/RG)+2;i++)for(let j=Math.floor(z0/RG)-2;j<=Math.floor(z1/RG)+2;j++){const a=RSEG.get(i*100003+j);if(!a)continue;if(performance.now()>C3H.dl)yield;
-    for(const s of a){if(seen.has(s))continue;seen.add(s);if(ROADLV&&s.pl&&s.pl.ri!==undefined&&ROADLV.get(MAPR.roads[s.pl.ri])>0)continue;add(s.a[0],s.a[1],s.b[0],s.b[1],(s.w||8)/2)}}
+    for(const s of a){if(seen.has(s))continue;seen.add(s);if(ROADLV&&s.pl&&s.pl.ri!==undefined&&.021+(ROADLV.get(MAPR.roads[s.pl.ri])||0)*ROADST>2)continue;   /* layer numbers are draw order, not height: houses and trees stood on ground roads with a layer */add(s.a[0],s.a[1],s.b[0],s.b[1],(s.w||8)/2)}}
   return {G,list:[...new Set([].concat(...G.values()))],on(x,z,m){const a=G.get(Math.floor(x/GC)*100003+Math.floor(z/GC));if(!a)return false;
     for(const s of a){const dx=s[2]-s[0],dz=s[3]-s[1],L2=dx*dx+dz*dz||1;let t=((x-s[0])*dx+(z-s[1])*dz)/L2;t=t<0?0:t>1?1:t;const ex=s[0]+dx*t-x,ez=s[1]+dz*t-z;if(ex*ex+ez*ez<(s[4]-m)*(s[4]-m)&&s[4]>m)return true}return false}}}
 /* every place the cases use (where you go, where clues lie, where people stand, where a stakeout ring is), with the room it needs. The Blender
@@ -3751,7 +3753,7 @@ function* c3Prep(b){{const t0=performance.now();while(!SY.ok&&performance.now()-
   // trees: the kit's models, off the game's roads and plots
   if(KIT.on&&typeof ENV!=='undefined'){const items=[];
     for(const t of b.tiles)for(let i=t.t0;i<t.t0+t.nt;i++){if((++n&31)===0&&performance.now()>C3H.dl)yield;
-      const x=t.cx+b.tX[i*2]/10,z=t.cz+b.tX[i*2+1]/10;if(c3Kept(x,z,2)||R.on(x,z,-.6))continue;
+      const x=t.cx+b.tX[i*2]/10,z=t.cz+b.tX[i*2+1]/10;if(c3Kept(x,z,2)||R.on(x,z,-1.5))continue;
       const kind=b.tK[i],kd=[0,2,3,0,1][kind]||0,hs=Math.abs(Math.sin(x*12.9898+z*78.233)*43758.5453),ks=KIT_TREES[Math.min(KIT_TREES.length-1,kd)],name=kind===3?'tree_coconut_palm_a':ks[Math.floor(hs)%ks.length];
       let inf;try{inf=ENV.info(name)}catch(e){continue}if(!inf)continue;
       items.push({name,x,y:0,z,ry:hs%6.283,s:b.tS[i]/64*(kind===3?9:KIT_TREE_H[kd])/inf.height*(TREE_VARY[0]+(TREE_VARY[1]-TREE_VARY[0])*((hs*7.31)%1))})}
@@ -5086,7 +5088,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(METRO
   if(e.code==='KeyP')photoMode(true);
   if(e.code==='Space')jumpPressed=true;
   const map={Digit1:'car',Digit2:'bike',Digit3:'cycle',Digit4:'walk',Digit5:'auto',Digit6:'scooter'};if(map[e.code]&&!BOAT.on&&!BUSR.riding)setMode(map[e.code]);
-  if(e.code==='KeyC')cycleCam();if(e.code==='KeyG')toggleGarage();if(e.code==='KeyE')useNearby();if(e.code==='KeyJ')fightMove(false);if(e.code==='KeyK')fightMove(true);if((e.code==='Enter'||e.code==='NumpadEnter')&&!e.repeat)enterExit();if(e.code==='Tab'){e.preventDefault();openBigMap()}if(e.code==='Escape'){if(bmOpen)openBigMap(false);else if(G.garageOpen)toggleGarage(false);else pausePanel(true)}if(e.code==='KeyT')nextTime();if(e.code==='KeyH')horn();if(e.code==='KeyM')toggleSound();if(e.code==='KeyR'){resetToSafe();toast('Back on solid ground')}
+  if(e.code==='KeyC')cycleCam();if(e.code==='KeyG')toggleGarage();if(e.code==='KeyE')useNearby();if(e.code==='KeyJ')fightMove(false);if(e.code==='KeyX'&&!e.repeat&&nearUse&&nearUse.k==='metro'&&nearUse.mo.alt)METRO.flip=!METRO.flip;if(e.code==='KeyK')fightMove(true);if((e.code==='Enter'||e.code==='NumpadEnter')&&!e.repeat)enterExit();if(e.code==='Tab'){e.preventDefault();openBigMap()}if(e.code==='Escape'){if(bmOpen)openBigMap(false);else if(G.garageOpen)toggleGarage(false);else pausePanel(true)}if(e.code==='KeyT')nextTime();if(e.code==='KeyH')horn();if(e.code==='KeyM')toggleSound();if(e.code==='KeyR'){resetToSafe();toast('Back on solid ground')}
   if(e.code==='KeyL'){G.lapse=!G.lapse;toast(G.lapse?'Timelapse on: one hour every four seconds':'Timelapse off')}
   if(e.code==='KeyO')nextWeather();
   if(e.code==='KeyF'){G.fpsOn=!G.fpsOn;$('#fps').hidden=!G.fpsOn}
@@ -5399,6 +5401,7 @@ if(isTouch){const joy=$('#joy'),knob=$('#knob');let jid=null;
    sh.addEventListener('pointerdown',e=>{e.preventDefault();down(e)});sh.addEventListener('pointermove',move);for(const n of ['pointerup','pointercancel'])sh.addEventListener(n,up);
    STEER.swipe={down,move,up}}
   // there is no Use button: a tap on the prompt ("Tap here · ...") does what the prompt says
+  $('#mSwap').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();METRO.flip=!METRO.flip});
   $('#prompt').addEventListener('pointerdown',e=>{e.preventDefault();if(G.scene){if(canSkip())nextLine();return}if(nearUse&&['story','estate','talk','job','boat','ashore','bell','scooter','show','food','bus','busride','sit','stand','metro','metroride','busstop','brts'].includes(nearUse.k))useNearby();else if(P.mode!=='walk'||nearParked())enterExit();else useNearby()});
   // the ride picker opens from Menu > Change ride, and a tap anywhere outside it closes it again
   $('#pRide').addEventListener('click',()=>{pausePanel(false);document.body.classList.add('modesOpen')});
@@ -7430,10 +7433,10 @@ function updateMetro(dt){if(!METRO.lines.length)return;METRO.ct-=dt;try{metroCro
   for(let i=METRO.trains.length-1;i>=0;i--){const tr=METRO.trains[i];if(tr.kill&&!tr.ride&&!tr.cars[0].visible){for(const c of tr.cars)scene.remove(c);METRO.trains.splice(i,1)}}}   // a train that came only for your ride goes once out of sight
 // ---------- riding ----------
 // beside a station: the platform on your side decides the direction (trains keep left, as on Indian lines)
-function metroNear(){if(P.mode!=='walk'||P.act||METRO.ride||P.y>6)return null;let best=null,bv=1e9;
+function metroNear(){if(P.mode!=='walk'||P.act||METRO.ride||P.y>6)return null;let best=null,bv=1e9,any=false;
   for(const st of METRO.stations){const dx=P.x-st.x,dz=P.z-st.z;if(dx*dx+dz*dz>54*54)continue;const c=Math.cos(st.ry),s=Math.sin(st.ry),u=dx*c-dz*s,v=dx*s+dz*c;
-    if(Math.abs(u)>26||Math.abs(v)>50||Math.abs(v)>=bv)continue;const S=st.ln.st;let dir=u>=0?1:-1;if(st.i===0)dir=1;else if(st.i===S.length-1)dir=-1;
-    const nx=S[st.i+dir];if(!nx)continue;bv=Math.abs(v);best={st,dir,nx,end:dir>0?S[S.length-1]:S[0]}}return best}
+    if(Math.abs(u)>26||Math.abs(v)>50)continue;any=true;if(Math.abs(v)>=bv)continue;const S=st.ln.st,two=st.i>0&&st.i<S.length-1;let dir=u>=0?1:-1;if(st.i===0)dir=1;else if(st.i===S.length-1)dir=-1;if(two&&METRO.flip)dir=-dir;
+    const nx=S[st.i+dir];if(!nx)continue;bv=Math.abs(v);best={st,dir,nx,end:dir>0?S[S.length-1]:S[0],alt:two?(dir>0?S[0]:S[S.length-1]):null}}if(!any)METRO.flip=false;return best}
 function metroBoard(o){if(METRO.ride||!o)return;const st=o.st,dir=o.dir,fare=METRO.fare;
   if((G.money||0)>=fare){addMoney(-fare);toast('Metro token ₹'+fare+' · towards '+o.end.name)}else toast('Free ride today · towards '+o.end.name);
   const f=$('#fadeOv');f.classList.add('on');
@@ -8324,12 +8327,18 @@ function buildRegionMap(){const XR=MAPR.west,ZR=MAPR.bounds[1];regionC=mk(Math.r
   g.lineCap='round';g.lineJoin='round';
   for(const pass of [0,1])for(let i=0;i<MAPR.roads.length;i++){const r=MAPR.roads[i],k=r[1],big=k==='mot'||k==='tru';if(pass!==(big?1:0))continue;
     g.strokeStyle=k==='mot'?MAPCOL.express:k==='tru'?MAPCOL.trunk:k==='pri'?MAPCOL.main:MAPCOL.minor;g.lineWidth=Math.max(big?2.6:1.4,r[0]*RS);g.beginPath();for(let j=2;j<r.length;j+=2)j===2?g.moveTo(X(r[j],r[j+1]),Y(r[j+1])):rfTrace(g,X,Y,r[j-2],r[j-1],r[j],r[j+1]);g.stroke()}}
+function c3MapTile(b,t){const B=new Path2D(),R=[];for(let i=t.b0;i<t.b0+t.nb;i++){if(!b.keep[i])continue;const v0=b.vo[i],m=b.bN[i];for(let k=0;k<m;k++){const x=b.bV[(v0+k)*2]/10,z=b.bV[(v0+k)*2+1]/10;if(k)B.lineTo(x,z);else B.moveTo(x,z)}B.closePath()}
+  let pp=t.p0;for(let r=t.r0;r<t.r0+t.nr;r++){const np=b.rN[r],p=new Path2D();for(let k=0;k<np;k++){const x=b.rP[(pp+k)*2]/10,z=b.rP[(pp+k)*2+1]/10;if(k)p.lineTo(x,z);else p.moveTo(x,z)}pp+=np;R.push([p,b.rW[r]/4])}return {B,R}}
 function drawRegionNear(g,cx,cz,rad,X,Y,sc){// vector roads + buildings around a point (minimap and zoomed big map)
   const X0=X;X=(x,z)=>X0(rfX(x,z));
   if(RF&&Math.abs(cx-RFX)<rad+1600){g.fillStyle=MAPCOL.water;g.beginPath();rfRiver(g,X,Y);g.fill()}
   const i0=Math.floor((cx-rad-450)/RG),i1=Math.floor((cx+rad+450)/RG),j0=Math.floor((cz-rad)/RG),j1=Math.floor((cz+rad)/RG);
   g.fillStyle=MAPCOL.block;for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=RBLD.get(i*100003+j);if(!L)continue;
     for(const b of L){g.save();g.translate(X(b[0],b[1]),Y(b[1]));g.rotate(b[4]);g.fillRect(-b[2]/2*sc,-b[3]/2*sc,b[2]*sc,b[3]*sc);g.restore()}}
+  /* the Blender city's houses and its own streets (the blocks loaded round you): the map was empty there, only the main roads */
+  if(C3)for(const b of C3H.blocks.values()){if(b.st!==3||!b.keep||Math.abs((b.pi+.5)*2000-cx)>1000+rad||Math.abs((b.pj+.5)*2000-cz)>1000+rad)continue;
+    for(const t of b.tiles){if(Math.abs(t.cx-cx)>200+rad||Math.abs(t.cz-cz)>200+rad)continue;const m=t.map||(t.map=c3MapTile(b,t));g.save();g.translate(X(t.cx,t.cz),Y(t.cz));g.scale(sc,sc);
+      g.fillStyle=MAPCOL.block;g.fill(m.B);g.strokeStyle=MAPCOL.lane;g.lineCap='round';for(const [p,w] of m.R){g.lineWidth=Math.max(1.4/sc,w);g.stroke(p)}g.restore()}}
   g.lineCap='round';for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=CSEG.get(i*100003+j);if(!L)continue;for(const s of L){g.strokeStyle=s[3]||MAPCOL.lane;g.lineWidth=Math.max(s[3]?2.5:1.4,s[2]*sc);g.beginPath();rfLine(g,X,Y,s[0][0],s[0][1],s[1][0],s[1][1]);g.stroke()}}
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=RSEG.get(i*100003+j);if(!L)continue;
     for(const s of L){g.strokeStyle=s.k==='mot'?MAPCOL.express:s.k==='tru'?MAPCOL.trunk:s.k==='pri'?MAPCOL.main:MAPCOL.minor;g.lineWidth=Math.max(2,s.w*sc);g.beginPath();rfLine(g,X,Y,s.a[0],s.a[1],s.b[0],s.b[1]);g.stroke()}}
