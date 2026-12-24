@@ -537,6 +537,39 @@ body.scene #hud>*:not(#bars):not(#sub):not(#reveal){visibility:hidden}
 #objBar{height:6px;border-radius:3px;background:rgba(255,255,255,.14);margin-top:7px;overflow:hidden}#objBar[hidden]{display:none}
 #objBar i{display:block;height:100%;width:0;background:var(--teal);border-radius:3px;transition:width .2s linear}#objBar.hot i{background:var(--kite)}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:19}
+/* spy camera: a long lens viewfinder over the game */
+#spy{position:fixed;inset:0;z-index:18;pointer-events:auto;touch-action:none;cursor:crosshair;font:600 12px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#e8f5e9;letter-spacing:.06em;text-shadow:0 1px 2px #000}
+#spy[hidden]{display:none}
+#spy .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 62% 58% at 50% 50%,transparent 62%,rgba(0,0,0,.55) 82%,#000 100%)}
+#spy .grid{position:absolute;inset:8% 10%;pointer-events:none;border:1px solid rgba(255,255,255,.08);background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)) 33.3% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)) 66.6% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)) 0 33.3%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.08)) 0 66.6%/100% 1px no-repeat}
+#spy .cnr{position:absolute;width:44px;height:44px;border:2px solid rgba(255,255,255,.8);pointer-events:none}
+#spy .c1{left:6%;top:7%;border-right:0;border-bottom:0}#spy .c2{right:6%;top:7%;border-left:0;border-bottom:0}#spy .c3{left:6%;bottom:7%;border-right:0;border-top:0}#spy .c4{right:6%;bottom:7%;border-left:0;border-top:0}
+#spy .cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;pointer-events:none;background:linear-gradient(#fff,#fff) 50% 0/1px 9px no-repeat,linear-gradient(#fff,#fff) 50% 100%/1px 9px no-repeat,linear-gradient(#fff,#fff) 0 50%/9px 1px no-repeat,linear-gradient(#fff,#fff) 100% 50%/9px 1px no-repeat;opacity:.85}
+#spy .tl{position:absolute;left:calc(6% + 56px);top:calc(7% + 4px)}#spy .tl i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;margin-right:6px;vertical-align:-1px;animation:spyRec 1s steps(2) infinite}
+@keyframes spyRec{50%{opacity:0}}
+#spy .tr{position:absolute;right:calc(6% + 56px);top:calc(7% + 4px);text-align:right;opacity:.85}
+#spy .box{position:absolute;pointer-events:none;border:1.5px solid #ff5a4f;transition:border-color .15s}
+#spy .box b{position:absolute;left:-1px;top:-18px;background:#ff5a4f;color:#130303;padding:1px 5px;font-size:10px;white-space:nowrap;text-shadow:none}
+#spy .box.lock{border-color:#46f08c}#spy .box.lock b{background:#46f08c}
+#spy .bot{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(7% + 6px);display:flex;gap:18px;align-items:center;white-space:nowrap}
+#spy .meter{width:150px;height:6px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden}#spy .meter s{display:block;height:100%;width:0;background:#ffd23f;text-decoration:none}
+#spy .meter.ok s{background:#46f08c}
+#spy .msg{position:absolute;left:50%;top:calc(50% + 46px);transform:translateX(-50%);font-size:13px;white-space:nowrap}
+#spy .btns{position:absolute;right:calc(6% + 8px);bottom:calc(7% + 48px);display:flex;flex-direction:column;gap:10px;align-items:center}
+#spy .btns button{pointer-events:auto;border:1.5px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);color:#fff;border-radius:50%;width:52px;height:52px;font:700 18px/1 system-ui;cursor:pointer}
+#spy .btns button.shoot{width:74px;height:74px;font-size:12px;letter-spacing:.08em}#spy .btns button.shoot.ok{background:#e53935;border-color:#fff}
+#spy .help{position:absolute;left:calc(6% + 56px);top:calc(7% + 24px);opacity:.65;font-size:11px;max-width:42vw}
+body.spy #hud>*:not(#spy):not(#evCard):not(#flash),body.spy #touch,body.spy #prompt{visibility:hidden}
+body.spy.nv canvas{filter:grayscale(1) sepia(1) hue-rotate(62deg) saturate(3.2) brightness(1.25) contrast(1.15)}
+/* evidence: a forensic tag for every clue, a print for every photo */
+#evCard{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-2deg);z-index:20;pointer-events:none;background:#f4efe3;color:#1d1a14;width:min(310px,80vw);padding:12px 12px 14px;box-shadow:0 18px 50px rgba(0,0,0,.55);border-radius:3px;font:500 13px/1.35 system-ui,sans-serif;animation:evIn .35s cubic-bezier(.2,1.4,.4,1)}
+#evCard[hidden]{display:none}
+@keyframes evIn{from{transform:translate(-50%,-30%) rotate(6deg) scale(.7);opacity:0}}
+#evCard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#111}
+#evCard .tag{font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:#7a6c55;display:flex;justify-content:space-between;margin:2px 0 8px}
+#evCard h4{margin:8px 0 3px;font:800 16px/1.15 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+#evCard .st{position:absolute;right:14px;bottom:12px;border:2.5px solid #b71c1c;color:#b71c1c;font:900 13px/1 system-ui;letter-spacing:.16em;padding:4px 7px;transform:rotate(-9deg);opacity:.85}
+#evCard .ft{margin-top:8px;font:600 11px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#6d6250}
 #flash.on{animation:camFlash .5s ease-out}@keyframes camFlash{0%{opacity:.95}100%{opacity:0}}
 #subSkip{display:none}
 body.scene #touch{visibility:hidden}
@@ -562,6 +595,15 @@ body.touch #objEy{font-size:9px}body.touch #objTx{font-size:12.5px}
 body.touch #caseCard{max-height:calc(100% - 16px);overflow:auto;padding:14px}body.touch #caseCard .cH{font-size:26px}body.touch #caseCard .cStamp{top:44px;right:10px;font-size:12px;padding:5px 8px}
 #estCard,#estBook{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(500px,calc(100vw - 24px));max-height:calc(100% - 24px);overflow:auto;padding:22px 22px 18px;pointer-events:auto;z-index:17;border-color:rgba(255,159,28,.5);background:linear-gradient(180deg,rgba(40,31,18,.96),rgba(13,13,13,.96))}
 #estCard[hidden],#estBook[hidden]{display:none}
+/* the Legal Mamla form: its own colours (brand/legalmamla/tokens.css), not the game's */
+#lmForm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(440px,calc(100vw - 24px));max-height:calc(100% - 20px);overflow:auto;padding:18px 22px 14px;z-index:18;pointer-events:auto;background:#fff;color:#171717;border-radius:18px;box-shadow:0 24px 70px rgba(10,20,60,.5);font-family:"Baloo Bhai 2","Hind Vadodara","Noto Sans Gujarati",system-ui,sans-serif}
+#lmForm[hidden]{display:none}#lmForm .lmTop{display:flex;align-items:center;justify-content:space-between}#lmForm .lmTop img{height:30px}#lmForm .lmX{border:0;background:#f6f7f9;color:#404040;width:44px;height:44px;border-radius:12px;font-size:16px}
+#lmForm .lmSteps{display:flex;gap:8px;margin:12px 0 12px}#lmForm .lmSteps i{flex:1;font:800 14px/28px system-ui,sans-serif;text-align:center;border-radius:8px;background:#f0f0f0;color:#5c5c5c}#lmForm .lmSteps .now{background:#2563eb;color:#fff}#lmForm .lmSteps .on{background:#eff6ff;color:#1d4ed8}
+#lmForm .lmH{font-size:25px;font-weight:800;line-height:1.15}#lmForm .lmQ{font-size:16px;color:#404040;margin:3px 0 12px}#lmForm .lmOps{display:grid;gap:8px}
+#lmForm .lmOps button{text-align:left;border:1.5px solid #d4d4d4;background:#fff;color:#171717;border-radius:12px;padding:12px 15px;min-height:46px;font:600 17px/1.2 system-ui,sans-serif}#lmForm .lmOps button:hover{border-color:#2563eb;background:#eff6ff}#lmForm button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+#lmForm .lmOps .yes{border-color:#15803d;background:#f0fdf4;color:#14532d}#lmForm .lmOps .no{border-color:#d4d4d4;background:#f0f0f0;color:#5c5c5c;text-decoration:line-through}#lmForm .lmOps.doc{gap:0;border:1.5px solid #d4d4d4;border-radius:12px;overflow:hidden}#lmForm .lmOps.doc button{border:0;border-radius:0;border-bottom:1px solid #ececec}#lmForm .lmOps.doc button:last-child{border:0}#lmForm .lmOps.doc .no{text-decoration:none}#lmForm .lmOps.doc button:focus-visible{outline-offset:-3px}
+#lmForm .lmSay{min-height:40px;padding-top:9px;font-size:15px;line-height:1.3;font-weight:600}#lmForm .bad{color:#b42318}#lmForm .good{color:#15803d}#lmForm .lmFoot{font-size:12px;line-height:1.35;color:#5c5c5c;border-top:1px solid #ececec;padding-top:9px}
+@media (max-height:520px){#lmForm{width:min(620px,calc(100vw - 24px));padding:10px 16px}#lmForm .lmSteps{margin:4px 0 6px}#lmForm .lmH{font-size:19px}#lmForm .lmOps:not(.doc){grid-template-columns:1fr 1fr 1fr}#lmForm .lmOps.doc{grid-template-columns:1fr 1fr}#lmForm .lmX{height:36px}#lmForm .lmFoot{padding-top:5px}#lmForm .lmOps button{min-height:44px;padding:8px 12px;font-size:15px}#lmForm .lmSay{min-height:24px;padding-top:5px}}
 #estCard .cEy,#estBook .cEy{font:600 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--saffron)}
 #estCard .cH,#estBook .cH{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.08;margin-top:5px;padding-right:86px}
 #estBook .cH .guj{font-family:var(--guj);font-size:18px;opacity:.8}
@@ -707,7 +749,7 @@ body.ios:not(.standalone) #iosHint{display:block}
   <div id="pause" class="panel" hidden role="dialog" aria-label="Paused">
     <div class="pHead">Paused <span class="guj">વિરામ</span></div>
     <button id="pResume" class="pri">Resume</button>
-    <p class="pGrp">Go somewhere</p><div class="pGrid"><button id="pMap"><i class="pe">🗺 </i>Map</button><button id="pEstate"><i class="pe">🏠 </i>Property</button><button id="pRide"><i class="pe">🛵 </i>Change ride</button><button id="pTour"><i class="pe">🧭 </i>Discover</button><button id="pUnstuck"><i class="pe">🆘 </i>Unstuck</button></div><p class="pGrp">Your look</p><div class="pGrid"><button id="pGarage"><i class="pe">🚗 </i>Garage</button><button id="pLook"><i class="pe">👕 </i>Shirt</button></div><p class="pGrp">Settings</p><div class="pGrid"><button id="pSound">Sound</button><button id="pTime">Time</button><button id="pSky">Weather</button><button id="pDrv" hidden>Driving: wheel</button><button id="pSteer">Steering: normal</button><button id="pCam">Camera</button><button id="pGfx">Graphics</button><button id="pHelp">Controls</button><button id="pPhoto"><i class="pe">📷 </i>Photo mode</button><button id="pShow">Showcase</button><button id="pFs" hidden>Full screen</button></div><div class="pFoot"><button id="pRestart">Restart story</button><button id="pCred">Credits</button><button id="pQuit">Quit to title</button></div>
+    <p class="pGrp">Go somewhere</p><div class="pGrid"><button id="pMap"><i class="pe">🗺 </i>Map</button><button id="pEstate"><i class="pe">🏠 </i>Property</button><button id="pRide"><i class="pe">🛵 </i>Change ride</button><button id="pTour"><i class="pe">🧭 </i>Discover</button><button id="pSide" hidden><i class="pe">↩ </i>Leave side case</button><button id="pUnstuck"><i class="pe">🆘 </i>Unstuck</button></div><p class="pGrp">Your look</p><div class="pGrid"><button id="pGarage"><i class="pe">🚗 </i>Garage</button><button id="pLook"><i class="pe">👕 </i>Shirt</button></div><p class="pGrp">Settings</p><div class="pGrid"><button id="pSound">Sound</button><button id="pTime">Time</button><button id="pSky">Weather</button><button id="pDrv" hidden>Driving: wheel</button><button id="pSteer">Steering: normal</button><button id="pCam">Camera</button><button id="pGfx">Graphics</button><button id="pHelp">Controls</button><button id="pPhoto"><i class="pe">📷 </i>Photo mode</button><button id="pShow">Showcase</button><button id="pFs" hidden>Full screen</button></div><div class="pFoot"><button id="pRestart">Restart story</button><button id="pCred">Credits</button><button id="pQuit">Quit to title</button></div>
     <div id="pHelpBox" hidden></div>
     <div id="pGfxBox" hidden class="gfx">
       <label>Quality<select id="gQ"><option value="auto">Auto</option><option value="low">Low</option><option value="high">High</option></select></label>
@@ -833,7 +875,7 @@ body.ios:not(.standalone) #iosHint{display:block}
   <div id="caseCard" class="panel" hidden role="dialog" aria-label="Case file">
     <div class="cEy"></div><div class="cH"></div><div class="cG"></div><div class="cStamp">Case closed</div>
     <div id="cRows"></div>
-    <div class="dBtns"><button id="cNext" class="pri">Next case</button><button id="cAgain" hidden>Play the story again</button></div>
+    <div class="dBtns"><button id="cNext" class="pri">Next case</button><button id="cAgain" hidden>Play the story again</button><button id="cVisit" hidden>Visit legalmamla.in</button></div>
   </div>
   <div id="estCard" class="panel" hidden role="dialog" aria-label="Property">
     <div class="cEy"></div><div class="cH"></div><div class="cG"></div><div class="cStamp" hidden>Yours</div>
@@ -848,6 +890,12 @@ body.ios:not(.standalone) #iosHint{display:block}
   </div>
   <div id="obj" class="panel" hidden><div id="objEy"></div><div id="objTx"></div><div id="objBar" hidden><i></i></div></div>
   <div id="flash"></div>
+  <div id="spy" hidden><div class="vig"></div><div class="grid"></div><div class="cnr c1"></div><div class="cnr c2"></div><div class="cnr c3"></div><div class="cnr c4"></div><div class="cross"></div>
+    <div class="tl"><i></i><span id="spyClock">REC</span></div><div class="tr" id="spyLens">ISO 3200 · f/2.8</div><div class="box" id="spyBox"><b id="spyTag">SUBJECT</b></div><div class="msg" id="spyMsg"></div>
+    <div class="bot"><span id="spyZoom">×1.0</span><span>FOCUS</span><div class="meter" id="spyFocus"><s></s></div><span>BREATH</span><div class="meter" id="spyBreath"><s></s></div></div>
+    <div class="btns"><button id="spyIn" aria-label="Zoom in">+</button><button id="spyOut" aria-label="Zoom out">−</button><button id="spyHold" aria-label="Hold breath">◎</button><button class="shoot" id="spyShot">SHOOT</button></div>
+    <div class="help" id="spyHelp"></div></div>
+  <div id="evCard" hidden></div>
   <div id="photoHint" class="panel" hidden></div>
   <div id="photoBar" class="panel" hidden><button id="phCam">View</button><button id="phTime">Light</button><button id="phSnap" class="pri">📷 Save</button><button id="phDone">Done</button></div>
   <div id="credit">Roads, buildings and lakes: map data © OpenStreetMap contributors · Microsoft building footprints (ODbL)</div>
@@ -884,6 +932,7 @@ body.ios:not(.standalone) #iosHint{display:block}
     <details id="whatsNew" style="margin:.2em 0 .9em;font-size:13px;line-height:1.45;max-width:36em;color:inherit">
       <summary style="cursor:pointer;color:#ffb43a;font-weight:600">What's new in this build</summary>
       <ul style="margin:.5em 0 0;padding-left:1.2em">
+        <li><b>New side case · Bhaade ka Mamla (with Legal Mamla):</b> find the Legal Mamla billboard on the riverfront, near Crime Branch, and help Riya get a proper rent agreement before a crooked broker throws her out</li>
         <li><b>Season 6 · Kaali Raat:</b> seven missions across Vatva, Vastral, Nikol and Naroda. Stolen chemical tankers, a poisoned lake, a traitor inside the thana and a night attack on the station, with rewards up to ₹25 lakh</li>
         <li><b>Four Suraksha Posts you can walk into:</b> Vatva, Nikol, Naroda and Vastral, each with its own inspector and constables, and a police star on the map. Duty desk, control room with live CCTV, the Inspector's cabin, a briefing room with the case board, the lock-up and the mal khana</li>
         <li><b>Fist fights:</b> J to punch, K to kick. On phones, a Punch button appears when a fight starts</li>
@@ -1783,14 +1832,14 @@ function pip(poly,x,z){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i
 function inPond(x,z){for(const p of PONDS)if(pip(p,x,z))return true;if(kankWater(x,z))return true;if(RF&&Math.abs(x-RFX)<RF.W.RIVER&&Math.abs(z-RFZ)<RF.ZL)return true;return false}
 function probe(x,z,y,step){if(RF){const lx=x-RFX,lz=z-RFZ;if(Math.abs(lx)<1600&&Math.abs(lz)<RF.ZL+600){
     if(Math.abs(lx)<RF.W.XMAX&&Math.abs(lz)<RF.W.ZMAX){const r=RF.probe(lx,lz,y-RFY,step);let g=r.ground+RFY,bl=r.blocked;const top=y+step,arr=grid.get(gk(Math.floor(x/GRID),Math.floor(z/GRID)));   /* plus the city boxes here: the Crime Branch thana walls */
-      if(arr)for(const b of arr)if(!b.off&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&(b.c===undefined||(Math.abs((x-b.cx)*b.c-(z-b.cz)*b.s)<b.hw&&Math.abs((x-b.cx)*b.s+(z-b.cz)*b.c)<b.hd))){if(b.top<=top){if(b.top>g)g=b.top}else bl=true}
+      if(arr)for(const b of arr)if(!b.off&&!(b.bot>y+1.75)&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&(b.c===undefined||(Math.abs((x-b.cx)*b.c-(z-b.cz)*b.s)<b.hw&&Math.abs((x-b.cx)*b.s+(z-b.cz)*b.c)<b.hd))){if(b.top<=top){if(b.top>g)g=b.top}else bl=true}
       PB.ground=g;PB.blocked=bl;return PB}
     if(Math.abs(lx)<RF.W.WALL_END+1){PB.ground=y;PB.blocked=true;return PB}}}
   if(x>W.XMAX||x<W.XMIN||Math.abs(z)>W.ZMAX){PB.ground=y;PB.blocked=true;return PB}
   let g=-Infinity,bl=false;const top=y+step;
   if(!inPond(x,z)){if(0<=top)g=0;else bl=true}
   const arr=grid.get(gk(Math.floor(x/GRID),Math.floor(z/GRID)));
-  if(arr)for(let i=0;i<arr.length;i++){const b=arr[i];if(!b.off&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&(b.c===undefined||(Math.abs((x-b.cx)*b.c-(z-b.cz)*b.s)<b.hw&&Math.abs((x-b.cx)*b.s+(z-b.cz)*b.c)<b.hd))){if(b.top<=top){if(b.top>g)g=b.top}else bl=true}}
+  if(arr)for(let i=0;i<arr.length;i++){const b=arr[i];if(!b.off&&!(b.bot>y+1.75)&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&(b.c===undefined||(Math.abs((x-b.cx)*b.c-(z-b.cz)*b.s)<b.hw&&Math.abs((x-b.cx)*b.s+(z-b.cz)*b.c)<b.hd))){if(b.top<=top){if(b.top>g)g=b.top}else bl=true}}
   PB.ground=g;PB.blocked=bl;return PB}
 function terrainY(){return 0}
 function railBlock(ox,oz,nx,nz,y){if(RF){const lx=nx-RFX,lz=nz-RFZ;if(Math.abs(lx)<RF.W.XMAX&&Math.abs(lz)<RF.W.ZMAX)return RF.railBlock(ox-RFX,oz-RFZ,lx,lz,y-RFY)}return false}
@@ -2620,6 +2669,7 @@ function updateNearby(){nearUse=null;const pr=$('#prompt');
   {const eu=estateUse();if(eu)nearUse=eu}   // right at a FOR SALE / TO LET board, the board comes first
   {const pu=pstnNear();if(pu)nearUse=pu}   // inside the Vatva thana: the duty desk, the case board, the lock-up
   {const su=storyUse();if(su)nearUse=su}   // the story: talk to its people, photograph its evidence
+  {const so=sideOffer();if(so&&!(nearUse&&nearUse.k==='story'))nearUse=so}   // Riya, under the Legal Mamla board
   {const jd=jobOffer();if(jd)nearUse={k:'job',d:jd,key:'E',txt:'take a chai delivery from Kanu kaka'}}
   {const st=nearSeat();if(st&&(!nearUse||st.d<1))nearUse={k:'sit',s:st,key:'E',txt:'sit down'}}
   if(!nearUse&&G.phase==='play'){const mo=metroNear();if(mo)nearUse={k:'metro',mo,key:'E',txt:'metro to '+mo.nx.name+' · towards '+mo.end.name+' · ₹'+METRO.fare}}
@@ -2631,7 +2681,7 @@ function updateNearby(){nearUse=null;const pr=$('#prompt');
   if(BUSR.riding){const b=BUSR.riding,cur=b.r.stops[b.next].name;nearUse={k:'busride',key:'E',txt:b.state==='dwell'?'get off at '+cur:BUSR.req?'stay on the bus':'get off at the next stop · '+cur}}
   let si;if(nearUse&&G.phase==='play'&&!bmOpen){pr.textContent=(isTouch?'Tap here':'Press '+(nearUse.key||'E'))+' · '+nearUse.txt;pr.hidden=false}else pr.hidden=true;
   updateTasks()}
-function useNearby(){if(!nearUse)return;if(nearUse.k==='pstn'){pstnUse(nearUse.act);return}if(nearUse.k==='shop'){shopUse(nearUse.p);return}if(nearUse.k==='story'){storyDo(nearUse);return}if(nearUse.k==='estate'){estateOpen(nearUse.e);return}if(nearUse.k==='busstop'){busCall(nearUse.st);return}if(nearUse.k==='metro'){metroBoard(nearUse.mo);return}if(nearUse.k==='metroride'){metroRideUse();return}if(nearUse.k==='brts'){brtsRide(nearUse.i);return}if(nearUse.k==='sit'){sitDown(nearUse.s);return}if(nearUse.k==='stand'){standUp();return}if(nearUse.k==='busride'){busRideUse();return}if(nearUse.k==='bus'){boardBus(nearUse.b);return}if(nearUse.k==='food'){buyFood(nearUse);return}if(nearUse.k==='talk'){startMission(nearUse.t);return}if(nearUse.k==='job'){jobStart(nearUse.d);return}if(nearUse.k==='boat'){boardBoat();return}if(nearUse.k==='ashore'){leaveBoat();return}if(nearUse.k==='show'){RF.useShow(nearUse.s);return}if(nearUse.k==='vehicle'){enterParked(nearUse.v);return}if(nearUse.k==='exit'){exitVehicle();return}if(nearUse.k==='scooter'){parkedScooter.visible=false;setMode('scooter',true);P.x=parkedScooter.position.x;P.z=parkedScooter.position.z;P.h=parkedScooter.rotation.y;toast('Activa started. Helmet on.')}
+function useNearby(){if(!nearUse)return;if(nearUse.k==='pstn'){pstnUse(nearUse.act);return}if(nearUse.k==='shop'){shopUse(nearUse.p);return}if(nearUse.k==='story'){storyDo(nearUse);return}if(nearUse.k==='side'){sideUse();return}if(nearUse.k==='estate'){estateOpen(nearUse.e);return}if(nearUse.k==='busstop'){busCall(nearUse.st);return}if(nearUse.k==='metro'){metroBoard(nearUse.mo);return}if(nearUse.k==='metroride'){metroRideUse();return}if(nearUse.k==='brts'){brtsRide(nearUse.i);return}if(nearUse.k==='sit'){sitDown(nearUse.s);return}if(nearUse.k==='stand'){standUp();return}if(nearUse.k==='busride'){busRideUse();return}if(nearUse.k==='bus'){boardBus(nearUse.b);return}if(nearUse.k==='food'){buyFood(nearUse);return}if(nearUse.k==='talk'){startMission(nearUse.t);return}if(nearUse.k==='job'){jobStart(nearUse.d);return}if(nearUse.k==='boat'){boardBoat();return}if(nearUse.k==='ashore'){leaveBoat();return}if(nearUse.k==='show'){RF.useShow(nearUse.s);return}if(nearUse.k==='vehicle'){enterParked(nearUse.v);return}if(nearUse.k==='exit'){exitVehicle();return}if(nearUse.k==='scooter'){parkedScooter.visible=false;setMode('scooter',true);P.x=parkedScooter.position.x;P.z=parkedScooter.position.z;P.h=parkedScooter.rotation.y;toast('Activa started. Helmet on.')}
   else if(nearUse.k==='bell'){ST.bells++;if(AU.ctx){const t=AU.ctx.currentTime;for(let k=0;k<3;k++){bell(1180,t+k*.45,.18);bell(1770,t+k*.45,.08)}}}}
 
 // ---------- minimap ----------
@@ -2852,10 +2902,58 @@ function updateWorld(dt){const t=G.time;updateLandmarks(dt);zooTick();updateCity
   sparks.update(dt);splashP.update(dt)}
 
 // ---------- init ----------
-function buildVillage(){PONDS=MAPV.ponds.map(p=>{const a=[];for(let i=0;i<p.length;i+=2)a.push([p[i],p[i+1]]);if(a.length>2&&a[0][0]===a[a.length-1][0]&&a[0][1]===a[a.length-1][1])a.pop();return a});
+// ================= THE WALK-IN POLICE STATION (a G+2 thana designed in Blender) =================
+// One building, used at Singarva and as the Vatva, Nikol, Naroda and Vastral thanas. The model and its box list come from the
+// Blender design (front on its y=0 facing -y, x 0..36.5, y 0..20), drawn 1.4x wider and deeper (storeys keep their height) so
+// rooms, doors and stairs have room to walk. The boxes are its walls, glass, slabs, stairs and furniture (no chairs, open door
+// leaves or thin rails, which only snag you). Storeys above you hide while you are inside, so the camera can always see you.
+const BIG_K=1.4,BIG_OX=18,BIG_OY=4.5,BIG_CUTS=[4.95,8.85,12.75],BIGS=[],PSG={fl:-1,big:null};let BIG_SRC=null;
+function bigSrc(){return BIG_SRC||(BIG_SRC=Promise.all([fetch('assets/singarva/police_station.json').then(r=>r.json()),new Promise((ok,no)=>new T.GLTFLoader().load('assets/singarva/police_station.glb',ok,undefined,no))]))}
+function bigW(B,bx,by){const lx=(bx-BIG_OX)*BIG_K,lz=(-by+BIG_OY)*BIG_K-B.sh;return [B.x+lx*B.c+lz*B.s,B.z-lx*B.s+lz*B.c]}
+function bigL(B,x,z){const dx=x-B.x,dz=z-B.z,lx=dx*B.c-dz*B.s,lz=dx*B.s+dz*B.c;return [lx/BIG_K+BIG_OX,-((lz+B.sh)/BIG_K-BIG_OY)]}
+function bigInit(o){const B=Object.assign({sh:0,site:true,y:0,root:null,lv:[],fl:-1},o);B.c=Math.cos(B.ry);B.s=Math.sin(B.ry);return B}
+// site:false (a city thana) leaves out the compound wall, fence and forecourt of the design: the city's own street is there
+function bigMake(o){const B=o.lv?o:bigInit(o);BIGS.push(B);const c=B.c,s=B.s,Y=B.y;
+  bigSrc().then(([J,g])=>{const col=(x0,x1,y0,y1,z0,z1)=>{const hw=(x1-x0)/2*BIG_K,hd=(y1-y0)/2*BIG_K,w=bigW(B,(x0+x1)/2,(y0+y1)/2),ex=Math.abs(c)*hw+Math.abs(s)*hd,ez=Math.abs(s)*hw+Math.abs(c)*hd;
+      addCol({x0:w[0]-ex,x1:w[0]+ex,z0:w[1]-ez,z1:w[1]+ez,top:Y+z1,bot:Y+z0,cx:w[0],cz:w[1],c,s,hw,hd})};
+    for(const [x0,x1,y0,y1,z0,z1] of J){if(!B.site&&(y1<-9.6||x1<-.6||x0>37.1||y0>20.6))continue;col(x0,x1,y0,y1,z0,z1)}
+    for(const [x0,x1,y0,y1] of [[-.4,-.1,-.4,20.4],[36.6,36.9,-.4,20.4],[-.4,36.9,-.4,-.1],[-.4,36.9,20.1,20.4]])col(x0,x1,y0,y1,5.3,30);   // upper floors: an edge you cannot walk off (fins, balconies, open bays)
+    const M=g.scene.clone(true),drop=[];M.traverse(o=>{if(/^Si_paving/.test(o.name)||(!B.site&&/^Si_/.test(o.name)&&!/^Si_(car|tyre|police|flag|saffron|navy)/.test(o.name)))drop.push(o)});for(const o of drop)if(o.parent)o.parent.remove(o);
+    M.updateMatrixWorld(true);const bb=new T.Box3();
+    M.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;const m=o.material;
+      if(/Glass/.test(m.name)){m.transparent=true;m.opacity=.3;m.depthWrite=false;o.castShadow=false}else if(m.name==='Stone_Jaali'){m.transparent=true;m.opacity=.85}
+      if(m.emissive&&m.emissiveIntensity>0&&!/Glass/.test(m.name))m.emissiveIntensity=.8;
+      const q=/^L(\d)_/.exec(o.name)||/^L(\d)_/.exec((o.parent&&o.parent.name)||'');let lv;
+      if(q)lv=+q[1];else if(/Trunk|Canopy/.test(o.name))lv=0;else{bb.setFromObject(o);const y=bb.min.y;lv=y<BIG_CUTS[0]-.05?0:y<BIG_CUTS[1]-.05?1:y<BIG_CUTS[2]-.05?2:3}
+      B.lv.push([o,lv])});
+    const inner=new T.Group();inner.position.set(-BIG_OX,0,BIG_OY);inner.add(M);
+    if(B.site){const pv=new T.Mesh(new T.PlaneGeometry(68,40),new T.MeshLambertMaterial({color:0xa79d90}));pv.rotation.x=-Math.PI/2;pv.position.set(18,.02,-4.5);pv.receiveShadow=true;inner.add(pv)}   // forecourt and yard
+    const R=new T.Group(),o0=bigW(B,BIG_OX,BIG_OY);R.position.set(o0[0],Y,o0[1]);R.rotation.y=B.ry;R.scale.set(BIG_K,1,BIG_K);R.add(inner);scene.add(R);B.root=R}).catch(e=>console.warn('police station',e));
+  return B}
+// which storey you are on (0 ground .. 3 roof) in whichever station you are in; -1 outside, where every building shows whole
+function bigUpdate(){PSG.fl=-1;PSG.big=null;for(const B of BIGS){if(!B.root)continue;const [bx,by]=bigL(B,P.x,P.z);let f=-1;
+    if(bx>-.5&&bx<37&&by>-.6&&by<20.5){const y=P.y-B.y;f=y<BIG_CUTS[0]-.3?0:y<BIG_CUTS[1]-.3?1:y<BIG_CUTS[2]-.3?2:3;PSG.fl=f;PSG.big=B}
+    B.root.visible=Math.hypot(P.x-B.x,P.z-B.z)<1300;if(f!==B.fl){B.fl=f;for(const [o,lv] of B.lv)o.visible=f<0||lv<=f}}}
+const psgUpdate=bigUpdate;
+// ---- Singarva: on a lane north of the gam chowk; the village houses and trees on its compound are cleared ----
+const SGV={x:-149.2,z:-398.4,ry:1.009};
+function psgClear(){const B=bigInit(SGV),inC=(x,z,m)=>{const [u,v]=bigL(B,x,z);return u>-16-m&&u<52+m&&v>-15-m&&v<24+m};
+  MAPV.buildings=MAPV.buildings.filter(b=>!inC(b[0],b[1],Math.max(b[2],b[3])/2/BIG_K));MAPV.trees=MAPV.trees.filter(t=>!inC(t[0],t[1],1))}
+function buildPoliceSG(){if(SGV.done)return;SGV.done=true;bigMake(Object.assign({},SGV))}
+// ---- the city thanas: the old single-storey plan's rooms map onto this building's rooms, so the story's places in a thana
+// (duty desk, Inspector's cabin, briefing room and case board, control room, corridor, lock-up, mal khana) land in the same kind
+// of room, on free floor. Old frame: x -13..13 across, z -9 (back) .. +9 (front). New: the design's own x, y (front at small y).
+const NB_ROOMS=[[-5,3,5,9, .8,2.3,13.2,8.6],[-13,3,-5,9, 26.3,10.3,30.7,13.2],[5,3,13,9, 14.9,1.3,20.6,7.7],[-13,0,13,3, 14.8,8.2,31.8,9.8],
+  [-13,-9,-4,-4.6, 14.9,15.3,19.5,19.7],[-13,-4.6,-4,0, 14.8,13.7,31.8,14.8],[-4,-9,5,0, 21.2,1.3,26.6,7.7],[5,-9,13,0, 14.9,10.3,21.3,13.2]];
+const NB_SH=9.7,NB_G=(()=>{const b=atob('AAAAAAAA/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfA+AAAAAAAAAAfA+AAAAAAAAAAfA+AAAAAAAAAAfA+AAAAAAAAAAfA+AAAAAAAAAAfA+AAAAAAAAAAfA+AAAAAAAAAAfA+AAAAAAAAAAfA+AAAAAAAAAAfA+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAABwAAAAAAA4AAABwAAAAAAA4AAABwAAAAAAA4AAABwAAAAAAA4AAABwAAAAA/44AAABwAAAAA/44AAABwAYAYD/44AAABwAYAYDgI4AAABwAQAQBgI4AgABwAQAQBiI/AAAP//3/3/iI/AAAP//3/3/+I/AAAPwAQAQB+I4AAABwAQAQB+I4AAABwAQAQB+I4AAABwAQAQB+I4AAABwAQAQBiI4AAABwAQAQBj44AAABwAQAQBiI4P//BwAQAQHgI4P//BwAQAQHiI4H/+B9/9/9/n84AAAB9/9/9/n84AAABwAAAAAGY4///wAAAAAAGY4AAAB9//f7/mY4AAAB9//f7/gY4AAABwAEDgfmY4AAAB//0DgfmY4AAABwAEDgfmY4AAABwAEDgfmY4AAABwAEDgfmY/fu9z//////mY/fu9z//////n84BEYzwAAAABn88BEYxwBAd/fmY8BOcxwBAd/fmY8BOc/wBAYGBmY8BuchwBAYGBgI8BmchwBAYGBmI4BGchwBAYGBmI4BG9hwBAf+BmY79H7hwBAf+Bm479FahwBAYGBmo79FahwBAYGBmo//////////nn4D9EYgABAYGBmAAAAAAAAAAAAAA'),a=new Uint8Array(b.length*8);for(let i=0;i<b.length;i++){const v=b.charCodeAt(i);for(let k=0;k<8;k++)a[i*8+k]=(v>>(7-k))&1}return a})();   // free ground-floor cells, 0.5 m, x -1.., y -15..
+function nbFree(bx,by){const i=Math.floor((bx+1)/.5),j=Math.floor((by+15)/.5);return i>=0&&i<78&&j>=0&&j<72&&!NB_G[j*78+i]}
+function nbSnap(bx,by){if(nbFree(bx,by))return [bx,by];for(let r=.5;r<=4;r+=.5)for(let a=0;a<16;a++){const x=bx+Math.cos(a*.3927)*r,y=by+Math.sin(a*.3927)*r;if(nbFree(x,y))return [x,y]}return [bx,by]}
+function nbOldToNew(lx,lz){if(Math.abs(lx)>13||Math.abs(lz)>9)return null;for(const r of NB_ROOMS)if(lx>=r[0]&&lx<=r[2]&&lz>=r[1]&&lz<=r[3]){const u=(lx-r[0])/(r[2]-r[0]),v=(lz-r[1])/(r[3]-r[1]);return nbSnap(r[4]+u*(r[6]-r[4]),r[7]-v*(r[7]-r[5]))}return null}
+function nbNewToOld(bx,by){for(const r of NB_ROOMS)if(bx>=r[4]&&bx<=r[6]&&by>=r[5]&&by<=r[7]){const u=(bx-r[4])/(r[6]-r[4]),v=(r[7]-by)/(r[7]-r[5]);return [r[0]+u*(r[2]-r[0]),r[1]+v*(r[3]-r[1])]}return null}
+function buildVillage(){psgClear();PONDS=MAPV.ponds.map(p=>{const a=[];for(let i=0;i<p.length;i+=2)a.push([p[i],p[i+1]]);if(a.length>2&&a[0][0]===a[a.length-1][0]&&a[0][1]===a[a.length-1][1])a.pop();return a});
   if(RFD){lmClearRF(RFD);RF=makeRiverfront(RFD);scene.add(RF.scene)}
   if(MAPR)prepRegion();
-  buildGround();buildRoads();if(MAPR)buildRegionRoads();buildHouse();buildBuildings();
+  buildGround();buildRoads();if(MAPR)buildRegionRoads();buildHouse();buildBuildings();buildPoliceSG();
   for(const p of MAPV.pois){if(p.k==='temple')buildTemple(p,p.n.startsWith('Mahadev')?'#f3efe6':p.n.startsWith('Gaytri')?'#f2d2c0':'#f1c9a0',p.n.startsWith('Mahadev')?'#d9822b':p.n.startsWith('Gaytri')?'#c2473a':'#b0322a',p.n.startsWith('Mahadev')?.85:1);
     else if(p.k==='hospital')buildCHC(p);else if(p.k==='chowk')buildChowk(p);else if(p.k==='cricket')buildCricket(p)}
   buildTeaStall();buildPoles();buildTrees();if(MAPR){buildRegionNature();buildFields()}buildCattle()}
@@ -4218,7 +4316,7 @@ function updatePlayer(dt){
   if(!STEER.swHeld&&DRV.sw){DRV.sw*=Math.exp(-12*dt);if(Math.abs(DRV.sw)<.02)DRV.sw=0}
   if(document.body.classList.contains('drvPed')){const hs=P.mode!=='walk'?DRV.sw+DRV.t:0,v=clamp(hs,-1,1).toFixed(2);if(v!==STEER.hv){STEER.hv=v;const st=$('#stHint');if(st)st.style.setProperty('--s',v)}}
   if(P.mode!=='walk'){ix+=DRV.r-DRV.l+DRV.w+DRV.sw+DRV.t;iy+=Math.max(DRV.g,DRV.u,DRV.n)-DRV.v;if(DRV.pg)iy+=DRV.gear==='D'?1:DRV.gear==='R'?-1:0}if(P.mode==='walk'&&!BOAT.on){CAM.yaw-=DRV.w*2.2*dt;if(DRV.w)CAM.lastMouse=G.time;iy+=(DRV.pg?1:0)-(DRV.pb?1:0)}ix=clamp(ix,-1,1);iy=clamp(iy,-1,1);
-  if(bmOpen||G.garageOpen||G.cardOpen||G.photo){ix=iy=0;jumpPressed=false}
+  if(bmOpen||G.garageOpen||G.cardOpen||G.photo||SPY.on){ix=iy=0;jumpPressed=false}
   if(P.act&&P.mode!=='walk'){P.act=null;clipStop()}
   if(P.act){if(P.act.k==='sit'&&(ix||iy||jumpPressed))standUp();ix=iy=0;jumpPressed=false}
   const rev=P.mode!=='walk'&&TOUCH.jump&&document.body.classList.contains('drvBtns')&&P.fs<1.5;if(rev)iy=-1;   /* buttons layout: brake, and once stopped it reverses */
@@ -4358,7 +4456,8 @@ function updateCamera(dt){if(G.fixCam){const f=G.fixCam;camera.position.set(f[0]
       CAM.pos.set(a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e);CAM.look.set(l[0],l[1],l[2]);const fd=$('#tourFade');if(fd)fd.style.opacity=f<.06||f>.94?1:0}
     else{CAM.orbit+=dt*.045;const a=CAM.orbit;CAM.pos.set(HOUSE.x+Math.sin(a)*75,32+Math.sin(a*.7)*6,HOUSE.z+Math.cos(a)*75);CAM.look.set(HOUSE.x,6,HOUSE.z)}
     camera.position.copy(CAM.pos);camera.lookAt(CAM.look);camera.fov=55;camera.updateProjectionMatrix();return}
-  if(G.scene){sceneCamera();return}
+  if(G.scene){if(SPY.on)spyClose(true);sceneCamera();return}
+  if(SPY.on){spyCam(dt);return}
   if(METRO.ride){metroCamera(dt);return}
   // on the talav: a low chase camera behind the boat, free of the bank walls
   if(BOAT.on){const yaw=CAM.yaw,dist=7.5*CAM.zoom,cx=BOAT.x-Math.sin(yaw)*dist,cz=BOAT.z-Math.cos(yaw)*dist;CAM.pos.lerp(_CV.set(cx,BOAT.water+3.2+CAM.pitch*4,cz),damp(6,dt));
@@ -4372,18 +4471,19 @@ function updateCamera(dt){if(G.fixCam){const f=G.fixCam;camera.position.set(f[0]
   const des=_CD;
   if(P.mode==='heli')pitch+=.12+.3*clamp(P.y/150,0,1);   /* from the air, look down on the city and the river */
   if(CAM.mode===1){d*=1.9;hx*=2.4}
-  if(PSTN.inside){d*=.6;hx*=.7}   /* the thana rooms are small: come in close */
+  if(PSTN.inside||PSG.fl>=0){d*=.6;hx*=.7}   /* the thana rooms are small: come in close */
   if(CAM.mode===2){const fy=CAM.yaw;const eye=P.mode==='car'?Math.max(1.25,(VDIM.car?VDIM.car[2]:1.5)*.9):P.mode==='walk'?1.62:1.7;   /* just under the roof of this car: at 1.25 m an SUV's driver saw only the dashboard and the sky */
     des.set(P.x+Math.sin(P.h)*(P.mode==='car'?.2:.1),P.y+eye,P.z+Math.cos(P.h)*(P.mode==='car'?.2:.1));CAM.pos.copy(des);
     CAM.look.set(des.x+Math.sin(fy)*20,des.y-20*Math.sin(pitch-.15),des.z+Math.cos(fy)*20)}
   else if(CAM.mode===3){CAM.orbit+=dt*.18;des.set(P.x+Math.sin(CAM.orbit)*15,P.y+4.5+Math.sin(CAM.orbit*.6)*2,P.z+Math.cos(CAM.orbit)*15);CAM.pos.lerp(des,damp(3,dt));CAM.look.lerp(tgt,damp(8,dt))}
   else{const cp=Math.cos(pitch);des.set(tgt.x-Math.sin(CAM.yaw)*cp*d,tgt.y+Math.sin(pitch)*d+hx,tgt.z-Math.cos(CAM.yaw)*cp*d);
     // keep the camera out of walls: walk from the player towards the wanted spot and stop before the first solid thing thicker than a pole
-    let pull=false;{const ox=des.x-tgt.x,oy=des.y-tgt.y,oz=des.z-tgt.z,L=Math.hypot(ox,oy,oz)||1,n=Math.ceil(L/.35),need=PSTN.inside?1:2;let hit=0,tOK=1;   /* indoors the thin room walls count at once */
+    let pull=false;{const ox=des.x-tgt.x,oy=des.y-tgt.y,oz=des.z-tgt.z,L=Math.hypot(ox,oy,oz)||1,n=Math.ceil(L/.35),need=PSTN.inside||PSG.fl>=0?1:2;let hit=0,tOK=1;   /* indoors the thin room walls count at once */
       for(let i=1;i<=n;i++){const t=i/n;if(probe(tgt.x+ox*t,tgt.z+oz*t,tgt.y+oy*t-.25,0).blocked){if(++hit>=need){tOK=Math.max(0,(i-need)/n-.3/L);break}}else hit=0}
       // with your back right against a wall there is no room behind you, so the camera rises and looks down instead
       if(tOK<1){des.set(tgt.x+ox*tOK,tgt.y+oy*tOK,tgt.z+oz*tOK);if(tOK*L<1.4)des.y=Math.max(des.y,tgt.y+.4+(1.4-tOK*L)*1.6);pull=true}}
-    if(PSTN.inside){des.y=Math.min(des.y,PSTN.y+3.1);const [lx,lz]=psL(des.x,des.z),cx=clamp(lx,-12.4,12.4),cz=clamp(lz,-8.4,8.4);if(cx!==lx||cz!==lz){const w=psW(cx,cz);des.x=w[0];des.z=w[1]}}   // inside the thana the camera stays under the ceiling and inside the outer walls
+    if(PSG.fl>=0&&PSG.fl<3)des.y=Math.min(des.y,PSG.big.y+[.45,5.75,9.65][PSG.fl]+2.7);   // Singarva thana: under the ceiling of your storey
+    if(PSTN.inside&&!PSTN.nb){des.y=Math.min(des.y,PSTN.y+3.1);const [lx,lz]=psL(des.x,des.z),cx=clamp(lx,-12.4,12.4),cz=clamp(lz,-8.4,8.4);if(cx!==lx||cz!==lz){const w=psW(cx,cz);des.x=w[0];des.z=w[1]}}   // inside the thana the camera stays under the ceiling and inside the outer walls
     CAM.pos.lerp(des,damp(G.swoop>0?2.2:pull?26:11,dt));CAM.look.lerp(_CV.set(tgt.x+Math.sin(CAM.yaw)*2,tgt.y,tgt.z+Math.cos(CAM.yaw)*2),damp(G.swoop>0?3:16,dt))}
   if(G.swoop>0)G.swoop-=dt;
   if(CAM.mode!==2){const ty=terrainY(CAM.pos.x,CAM.pos.z);let minY=(ty===0?.9:ty+.5);if(P.y<minY-1.5)minY=P.y+.9;if(CAM.pos.y<minY)CAM.pos.y=minY}   /* below street level (the riverfront promenade) the camera may go down with Raju */
@@ -4418,8 +4518,10 @@ G.revealCount=0;
 // ================= INPUT =================
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(METRO.ride&&e.code==='Digit3'){if(!e.repeat){METRO.fast=!METRO.fast;metroInfo();toast(METRO.fast?'Train at 3× · press 3 for normal':'Train at normal speed')}return}if(G.scene){e.preventDefault();if(!e.repeat&&SY.phase==='intro'&&canSkip()&&['Space','Enter','NumpadEnter','Escape'].includes(e.code)){userSkip();return}if(!e.repeat&&canSkip()&&['Space','KeyE','Enter','NumpadEnter'].includes(e.code))nextLine();if(e.code==='Escape'&&canSkip())userSkip();return}if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(keys[e.code])return;keys[e.code]=true;
   if(G.phase!=='play'){if(e.code==='Enter'&&!$('#go').disabled)start();return}
+  if(lmKey(e))return;
   if(G.cardOpen){if(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Escape')closeDayCard();return}
   if(G.paused){if(e.code==='Escape')pausePanel(false);return}
+  if(SPY.on){if(e.code==='Escape'||e.code==='KeyQ')spyClose(true);else if((e.code==='Space'||e.code==='KeyE'||e.code==='Enter'||e.code==='NumpadEnter')&&!e.repeat)spyShoot();return}
   if(G.photo){if(e.code==='KeyP'||e.code==='Escape')photoMode(false);else if(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Space')G.snap=true;else if(e.code==='KeyT')nextTime();else if(e.code==='KeyC')cycleCam();return}
   {const modal=bmOpen?'map':G.garageOpen?'garage':'';if(modal&&!(e.code==='Escape'||e.code==='KeyM'||(modal==='map'&&e.code==='Tab')||(modal==='garage'&&e.code==='KeyG'))){if(e.code==='Tab')e.preventDefault();return}}
   if(e.code==='KeyP')photoMode(true);
@@ -4822,7 +4924,7 @@ if(FPS_CAP&&now-last<FT_TARGET*.75)return;const cpu0=performance.now();renderer.
   if(Math.abs(G.hourT-G.hour)>.001){G.hour=lerp(G.hour,G.hourT,damp(1.4,dt));if(Math.abs(G.hourT-G.hour)<.003)G.hour=G.hourT;applyTime(G.hour)}
   if(G.hour>48){G.hour-=24;G.hourT-=24}
   if(G.phase==='play'&&G.paused){}
-  else if(G.phase==='play'){if(G.scene)updateScene(dt);else if(BOAT.on)updateBoat(dt);else if(BUSR.riding)rideBus(dt);else if(METRO.ride)rideMetro(dt);else{const n=Math.max(1,Math.ceil(dt*60-.01));for(let i=0;i<n;i++)updatePlayer(dt/n)}updateHUD(dt);updateNearby();
+  else if(G.phase==='play'){if(G.scene)updateScene(dt);else if(BOAT.on)updateBoat(dt);else if(BUSR.riding)rideBus(dt);else if(METRO.ride)rideMetro(dt);else{const n=Math.max(1,Math.ceil(dt*60-.01));for(let i=0;i<n;i++)updatePlayer(dt/n)}updateHUD(dt);updateNearby();psgUpdate();
     if(!G.checkedFps&&!document.hidden&&now-G.prevNow<250&&now-(G.qStart||(G.qStart=now))>7000){G.fpsN++;G.fpsT+=(now-G.prevNow)/1000;if(G.fpsT>5){G.checkedFps=true;if(G.fpsN/G.fpsT<(FPS_CAP||60)*.8&&quality==='high'&&GFX.q==='auto')setQuality('low',true)}}
     // adaptive resolution: if frames keep running long, render fewer pixels; when there is room again, render more.
     // Only while the tab is really visible and drawing, so a hidden or throttled tab never changes it.
@@ -4838,7 +4940,7 @@ if(FPS_CAP&&now-last<FT_TARGET*.75)return;const cpu0=performance.now();renderer.
   sun.target.position.set(P.x,P.y,P.z);sun.position.copy(sun.target.position).addScaledVector(sunDir,350);
   GU.uTime.value=G.time;
   if(G.photo)CAM.lastMouse=G.time;
-  if(G.phase==='title'&&$('#go').disabled){}else{renderer.shadowMap.needsUpdate=true;rfRender(dt)}   /* while loading, the home screen covers the canvas: drawing the half-built city there only slowed the build */if(G.snap){G.snap=false;savePhoto()}
+  if(G.phase==='title'&&$('#go').disabled){}else{renderer.shadowMap.needsUpdate=true;rfRender(dt)}   /* while loading, the home screen covers the canvas: drawing the half-built city there only slowed the build */if(G.snap){G.snap=false;savePhoto()}if(SPY.snap){SPY.snap=false;spyCapture()}
   // frame-time meter (F): frames per second, total frame time, our own CPU time, and what the GPU was asked to draw
   {const ft=(now-(G.fpsLast||now));G.fpsLast=now;const cpu=performance.now()-cpu0;G.ftA=lerp(G.ftA||16,ft,.05);G.cpuA=lerp(G.cpuA||5,cpu,.05);G.fpsT2=(G.fpsT2||0)-dt;
     if(G.fpsOn&&G.fpsT2<0){G.fpsT2=.25;const f=1000/Math.max(1,G.ftA),ri=renderer.info.render,cl=f>=50?'':f>=30?'mid':'bad';
@@ -5988,11 +6090,12 @@ const PSTNS=[psMake('vatva',-6480.6,5817.8,-.936,'Vatva','વટવા','Vikram'
   psMake('vastral',-3112,2580,3.016,'Vastral','વસ્ત્રાલ','Chauhan',['Constable Jignesh','Constable Mahesh','Constable Kinjal'],'Gate, lobby, Vastral lake road, lock-up. Constable Kinjal has named every stray dog on camera.'),
   Object.assign(psMake('cb',RFX+292.1,RFZ+700,-Math.PI/2,'Crime Branch','ક્રાઇમ બ્રાન્ચ','Vikram',['Constable Popat','Constable Ramesh','Constable Hetal'],'Porch, lobby, Jamalpur road, lock-up. Constable Hetal knows every face on the wanted board.'),
     {hq:1,y0:.5,sz:.87,full:'Crime Branch',sub:'Gaekwad Haveli · Jamalpur'})];   /* the same thana fitted inside Gaekwad Haveli (buildStation leaves its door open): no yard, porch or upper floor, 0.87 deep */
+for(const q of PSTNS)if(!q.hq){q.nb=true;q.big=bigInit({x:q.x,z:q.z,ry:q.ry,sh:NB_SH,site:false,y:0})}   // the four area thanas are the new walk-in building
 let PSTN=PSTNS[0];   // Vatva first: the Season 6 story anchors are worked out against it at load
-const PS_CLEAR=PSTNS.map(q=>({x:q.x,z:q.z,r:30}));   // the map's own footprint on each thana lot is taken out (areaMerge)
-function inThana(x,z){for(const q of PSTNS){if(!q.built)continue;const c=Math.cos(q.ry),s=Math.sin(q.ry),dx=x-q.x,dz=z-q.z;if(Math.abs(dx*c-dz*s)<13.4&&Math.abs((dx*s+dz*c)/(q.sz||1))<9.4)return true}return false}
-function psW(lx,lz){const c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry);lz*=PSTN.sz||1;return [PSTN.x+lx*c+lz*s,PSTN.z-lx*s+lz*c]}
-function psL(x,z){const c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry),dx=x-PSTN.x,dz=z-PSTN.z;return [dx*c-dz*s,(dx*s+dz*c)/(PSTN.sz||1)]}
+const PS_CLEAR=PSTNS.map(q=>q.nb?{x:q.x-(NB_SH+1.75)*Math.sin(q.ry),z:q.z-(NB_SH+1.75)*Math.cos(q.ry),r:40}:{x:q.x,z:q.z,r:30});   // the map's own footprint on each thana lot is taken out (areaMerge)
+function inThana(x,z){for(const q of PSTNS){if(!q.built)continue;if(q.nb){const [bx,by]=bigL(q.big,x,z);if(bx>-1&&bx<37.5&&by>-1&&by<21)return true;continue}const c=Math.cos(q.ry),s=Math.sin(q.ry),dx=x-q.x,dz=z-q.z;if(Math.abs(dx*c-dz*s)<13.4&&Math.abs((dx*s+dz*c)/(q.sz||1))<9.4)return true}return false}
+function psW(lx,lz){if(PSTN.nb){const q=nbOldToNew(lx,lz);if(q)return bigW(PSTN.big,q[0],q[1])}const c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry);lz*=PSTN.sz||1;return [PSTN.x+lx*c+lz*s,PSTN.z-lx*s+lz*c]}
+function psL(x,z){if(PSTN.nb){const [bx,by]=bigL(PSTN.big,x,z);if(bx>-1&&bx<37.5&&by>-1&&by<21)return nbNewToOld(bx,by)||[99,99]}const c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry),dx=x-PSTN.x,dz=z-PSTN.z;return [dx*c-dz*s,(dx*s+dz*c)/(PSTN.sz||1)]}
 function psA(lx,lz,o){const p=psW(lx,lz);return Object.assign({x:p[0],z:p[1]},o||{})}   // a story anchor inside the thana (never moved by freeSpot)
 // a solid block in the local frame, for the walk and camera probes
 function psCol(x0,z0,x1,z1,h){const mx=(x0+x1)/2,mz=(z0+z1)/2,[cx,cz]=psW(mx,mz),c=Math.cos(PSTN.ry),s=Math.sin(PSTN.ry),hw=(x1-x0)/2,hd=(z1-z0)/2*(PSTN.sz||1);
@@ -6037,7 +6140,7 @@ function psBoardDraw(g,w,h){g.fillStyle='#efe9dc';g.fillRect(0,0,w,h);g.strokeSt
   // pinned map strip: the four areas
   g.fillStyle='#c8e6c9';g.fillRect(w-330,h-200,290,150);g.fillStyle='#2e7d32';g.font='700 18px '+PS_FONT;[['Naroda',w-300,h-170],['Nikol',w-200,h-140],['Vastral',w-250,h-100],['Vatva',w-140,h-70]].forEach(a=>g.fillText(a[0],a[1],a[2]))}
 function psBoardKey(){return SY.i+'.'+SY.leg+'.'+SY.phase}
-function pstnBuild(){if(PSTN.built||!CITYD)return;PSTN.built=true;PSTN.y=PSTN.y0||0;const y0=PSTN.y;
+function pstnBuild(){if(PSTN.built||!CITYD)return;if(PSTN.nb){nbBuild();return}PSTN.built=true;PSTN.y=PSTN.y0||0;const y0=PSTN.y;
   const G0=new T.Group();G0.position.set(PSTN.x,y0,PSTN.z);G0.rotation.y=PSTN.ry;G0.scale.z=PSTN.sz||1;scene.add(G0);PSTN.grp=G0;
   const by=new Map(),mats={},M=(k,col,o)=>mats[k]||(mats[k]=new T.MeshLambertMaterial(Object.assign({color:C(col)},o||{}))),
     lit=(k,col,e)=>M(k,col,{emissive:C(col),emissiveIntensity:e===undefined?.32:e});
@@ -6175,6 +6278,16 @@ function pstnBuild(){if(PSTN.built||!CITYD)return;PSTN.built=true;PSTN.y=PSTN.y0
   const cop=(lx,lz,face,name,o)=>{const p=psW(lx,lz);const n=makeNpc(Object.assign({x:p[0],z:p[1],ry:PSTN.ry+face,name},PEOPLE.npc_trafficcop?{g:'man',kit:'npc_trafficcop'}:{g:'man',look:khaki},o||{}));if(n){n.root.position.y=(lz>15?Math.max(PSTN.y,groundAt(p[0],p[1])):PSTN.y)+.07;   /* the gate man stands out on the forecourt paving, drawn pulled toward the camera */copMark(n,{rank:0,seed:31+lx*3|0})}return n};
   PSTN.npc.duty=cop(0,4.75,0,PSTN.cops[0]);if(!PSTN.hq)PSTN.npc.gate=cop(3.5,18.6,0,PSTN.cops[1]);PSTN.npc.wire=cop(-6.8,7.1,Math.PI,PSTN.cops[2],{g:'woman',kit:null,look:Object.assign({},khaki,{hair:'#0d0b09'})});
   PSTN.built=true}
+// a city thana in the new building: the case board in the investigation room, CCTV screens in the control room, the people on duty
+function nbBuild(){PSTN.built=true;PSTN.y=0;const B=PSTN.big;B.y=0;bigMake(B);
+  const G0=new T.Group();scene.add(G0);PSTN.grp=G0;
+  const at=(bx,by,y,w,h,map,back,e)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),e?new T.MeshLambertMaterial({map,emissive:C('#ffffff'),emissiveIntensity:e}):new T.MeshBasicMaterial({map}));const p=bigW(B,bx,by);m.position.set(p[0],y,p[1]);m.rotation.y=PSTN.ry+(back?Math.PI:0);G0.add(m);return m};
+  const bc=mk(1280,640);PSTN.boardC=bc;const bt=new T.CanvasTexture(bc);bt.encoding=T.sRGBEncoding;PSTN.board=bt;psBoardRedraw();at(23.9,7.83,1.95,5.4,2.7,bt,false,.42);
+  const scr=(()=>{const c=mk(512,256);PSTN.scrC=c;const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t})();PSTN.scr=scr;psScreens();for(const bx of [27,28.5,30])at(bx,10.2,1.45,1.3,.68,scr,true);
+  const signA=psTex(1024,256,(g,w,h)=>psSign(g,w,h,PSTN.name.toUpperCase()+' SURAKSHA POST',PSTN.guj+' સુરક્ષા પોસ્ટ','GUJARAT POLICE · ગુજરાત પોલીસ'));at(7,-.75,5.0,6.4,1.6,signA);
+  const khaki={top:'#b59a6a',bottom:'#b59a6a',shoes:'#2b211b',hair:'#120d09',skin:'#a8714d'};
+  const cop=(lx,lz,face,name,o)=>{const p=psW(lx,lz);const n=makeNpc(Object.assign({x:p[0],z:p[1],ry:PSTN.ry+face,name},PEOPLE.npc_trafficcop?{g:'man',kit:'npc_trafficcop'}:{g:'man',look:khaki},o||{}));if(n){n.root.position.y=PSTN.y;copMark(n,{rank:0,seed:31+lx*3|0})}return n};
+  PSTN.npc.duty=cop(0,4.75,0,PSTN.cops[0]);PSTN.npc.gate=cop(3.5,18.6,0,PSTN.cops[1]);PSTN.npc.wire=cop(-6.8,7.1,Math.PI,PSTN.cops[2],{g:'woman',kit:null,look:Object.assign({},khaki,{hair:'#0d0b09'})})}
 function psScreens(){const c=PSTN.scrC;if(!c)return;const g=c.getContext('2d'),w=c.width,h=c.height,t=G.time||0;g.fillStyle='#050807';g.fillRect(0,0,w,h);
   for(let k=0;k<4;k++){const x=(k%2)*w/2,y=Math.floor(k/2)*h/2;g.fillStyle=['#26332c','#2c2a24','#1f2a35','#2b2f26'][k];g.fillRect(x+4,y+4,w/2-8,h/2-8);g.fillStyle='rgba(255,255,255,.12)';
     for(let i=0;i<5;i++)g.fillRect(x+10+((i*53+k*29+(t*20|0))%(w/2-40)),y+20+i*18,30,6);g.fillStyle='#9fe8a0';g.font='14px monospace';g.fillText('CAM '+(k+1)+' · '+['GATE','LOBBY','GIDC RD','LOCK-UP'][k],x+10,y+h/2-14)}
@@ -6185,7 +6298,7 @@ function pstnUpdate(dt){if(!CITYD||G.phase!=='play')return;let near=PSTNS[0],nd=
   PSTN=near;document.body.classList.toggle('indoor',PSTN.inside)}   // prompts, the camera and the case board use the nearest thana
 function pstnUpdate1(dt){const d=Math.hypot(P.x-PSTN.x,P.z-PSTN.z);
   if(!PSTN.built){if(d<520&&PEOPLE&&PEOPLE.man)pstnBuild();return}
-  PSTN.grp.visible=d<1100;const [lx,lz]=psL(P.x,P.z);PSTN.inside=Math.abs(lx)<12.75&&Math.abs(lz)<8.75&&Math.abs(P.y-PSTN.y)<2.5;
+  PSTN.grp.visible=d<1100;if(PSTN.nb)PSTN.inside=PSG.big===PSTN.big&&PSG.fl>=0;else{const [lx,lz]=psL(P.x,P.z);PSTN.inside=Math.abs(lx)<12.75&&Math.abs(lz)<8.75&&Math.abs(P.y-PSTN.y)<2.5}
   if(PSTN.inside&&!PSTN.was&&G.time-PSTN.revT>40){PSTN.revT=G.time;reveal(PSTN.full||PSTN.name+' Suraksha Post',PSTN.sub||'Gujarat Police · Ahmedabad East',PSTN.guj+(PSTN.hq?'':' સુરક્ષા પોસ્ટ'))}PSTN.was=PSTN.inside;
   if(d<90){for(const f of PSTN.fans)f.rotation.y+=dt*9;const fg=PSTN.flag;if(fg){const a=fg.geometry.attributes.position,p0=fg.userData.p0;for(let i=0;i<a.count;i++){const x=p0[i*3];a.array[i*3+2]=Math.sin(G.time*3+x*2.2)*.12*(x+1.05)}a.needsUpdate=true}}
   if(PSTN.inside||d<30){PSTN.tScr-=dt;if(PSTN.tScr<=0){PSTN.tScr=1;psScreens()}if(PSTN.boardKey!==psBoardKey())psBoardRedraw()}}
@@ -7130,7 +7243,7 @@ function showDayCard(){if(G.phase!=='play')return;const mins=Math.max(1,Math.rou
   $('#dTitle').textContent=title;const S2=$('#dStats');S2.innerHTML='';
   for(const [k,v] of [['Time played',mins+' min'],['Top speed',Math.round(ST.top*3.6)+' km/h'],['Walked',fmtM(ST.walk)],['Rode',fmtM(ST.ride)],['Temple bells',ST.bells],['Patang found',patGot+' / '+PAT.length],['Splashes',ST.splash],['Bumps',ST.bumps],['Chai delivered',ST.jobs||0]]){const d=document.createElement('div'),a=document.createElement('small'),b=document.createElement('b');a.textContent=k;b.textContent=v;d.append(a,b);S2.append(d)}
   if(bmOpen)openBigMap(false);toggleGarage(false);if(G.photo)photoMode(false);$('#daycard').hidden=false;G.cardOpen=true;$('#dRoam').focus()}
-function closeDayCard(){closeCase();closeEstate();$('#daycard').hidden=true;G.cardOpen=false;canvas.focus()}
+function closeDayCard(){lmClose();closeCase();closeEstate();$('#daycard').hidden=true;G.cardOpen=false;canvas.focus()}
 function newDay(){if(METRO.ride)metroEnd();if(BUSR.riding)busEnd();closeDayCard();TASKS.forEach(t=>t.done=false);taskIdx=0;saveTasks();resetMissions();renderTasks();Object.assign(ST,{walk:0,ride:0,top:0,bells:0,splash:0,bumps:0,jobs:0,t0:performance.now()});JOB.on=false;JOB.streak=0;
   PAT.forEach(q=>{q.got=false;q.m.visible=q.ring.visible=true});patGot=0;savePatang();renderPatang();myKite.visible=myStr.visible=false;G.fest=0;clearWaypoint();
   setMode('walk',true);const sp=G.spawn;Object.assign(P,{x:sp.x,y:sp.y||0,z:sp.z,h:sp.h,vx:0,vz:0,vy:0,fs:0,state:'ok'});P.safe={x:sp.x,y:sp.y||0,z:sp.z,h:sp.h};CAM.yaw=sp.h;G.swoop=1.2;
@@ -7240,6 +7353,7 @@ function mapLabels(){const L=[];if(ES.ok)for(const e of ES.list)if(ES.found[e.id
   if(TEA)L.push({x:TEA.x,z:TEA.z,t:'Cha ni kitli',g:'ચા',c:'#ffd23f',cat:1});
   for(const st of BUSR.stops)L.push({x:st.x,z:st.z,t:st.name+' bus stop',g:'બસ',c:'#6fb6ff',bus:1,cat:1});
   if(MKT.stalls.length)L.push({x:CHOWK.x,z:CHOWK.z+16,t:'Khau galli',g:'ખાઉ ગલી',c:'#ff9f1c'});
+  if(SIDE.ok)L.push({x:LMA.board.x,z:LMA.board.z,t:'Legal Mamla board',g:'લીગલ મામલા',c:'#2563eb'});
   if(RF){const q=postAt(-9.25,0);L.push({x:q[0],z:q[1],t:'Ahmedabad GPO',g:'મુખ્ય પોસ્ટ ઑફિસ',c:'#ff6b5e',cat:1});L.push({x:RFX+150,z:RFZ-RF.ZL*.3,t:'Sabarmati Riverfront',g:'સાબરમતી રિવરફ્રન્ટ',c:'#6fc3df',place:1});for(const b of RF.BRIDGES)L.push({x:RFX,z:b.z+RFZ,t:b.name,g:b.guj,c:'#9fd3ff'});
     const Z=RF.ZONES.showroom;L.push({x:(Z.x0+Z.x1)/2+RFX,z:(Z.z0+Z.z1)/2+RFZ,t:'Najikk Garage',g:'નજીક ગેરેજ',c:'#ff9f1c',cat:1});
     for(const p of RFD.places||[])L.push({x:p[2]+RFX,z:p[3]+RFZ,t:p[0],g:p[1],c:'#e9e6df'})}   /* the landmarks along the riverfront (map/riverfront.json: name, Gujarati, x, z) */
@@ -8317,14 +8431,15 @@ function buildStory(){
     SA.bazaar.npc='rasik';SA.bazaar.set='stallSet';SA.chowk.npc='pujari';SA.kank.npc='seth';SA.kank.set='murtiSet';
     SA.kank.also=()=>{if(NP.chela){NP.chela.home={x:SA.kank.x+1.7,z:SA.kank.z+.5};stHome(NP.chela)}};
     buildMissionsCB();
+    try{buildLegalMamla()}catch(e){console.warn('side case',e)}
     {const n0=MISS.length;try{buildSeasons()}catch(e){console.warn('seasons',e);MISS.length=n0;for(const k of Object.keys(LV))if(+k>3)delete LV[k];LV[3].fin=0}}
     SY.ok=true;stLoad();cbWanted();
   }catch(e){console.warn('story',e);SY.ok=false}}
 
 // ---------- saving ----------
 // the mission, the leg inside it and the place that leg started from: closing the game in the middle of a long mission loses nothing
-function stSave(){try{const gone=[];for(const k in NP)if(NP[k].gone)gone.push(k);const s=SY.ps,r=v=>Math.round(v*10)/10;
-    localStorage.setItem(SKEY,JSON.stringify({i:SY.i,intro:SY.intro?1:0,fails:SY.fails,leg:SY.leg,ps:s&&SY.leg>0?[r(s.x),r(s.y),r(s.z),Math.round(s.h*100)/100,s.mode]:null,gone}))}catch(e){}}
+function stSave(){try{const gone=[];const S0=SIDE.on?SIDE.bk:SY;for(const k in NP)if(NP[k].gone&&!k.startsWith('lm_'))gone.push(k);const s=S0.ps,r=v=>Math.round(v*10)/10;
+    localStorage.setItem(SKEY,JSON.stringify({i:SY.i,intro:SY.intro?1:0,fails:S0.fails,leg:S0.leg,ps:s&&S0.leg>0?[r(s.x),r(s.y),r(s.z),Math.round(s.h*100)/100,s.mode]:null,gone}))}catch(e){}}
 function stLoad(){try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');if(d){SY.i=clamp(d.i|0,0,MISS.length);SY.intro=!!d.intro;SY.fails=d.fails|0;const m=MISS[SY.i];
     if(m&&d.leg>0&&Array.isArray(d.ps)&&d.ps.length>=5&&isFinite(d.ps[0])&&isFinite(d.ps[2])){SY.leg=clamp(d.leg|0,0,m.legs.length-1);SY.psL=d.ps;for(const k of d.gone||[])if(NP[k])NP[k].gone=true}}}catch(e){}if(SY.i>=MISS.length)SY.phase='done'}
 
@@ -8354,7 +8469,7 @@ function storyCam(S){const o=S.opt,t=clamp(S.t/Math.max(.1,S.dur),0,1),e=t*t*(3-
   camera.position.set(px,py,pz);camera.lookAt(c[3],c[4]-.05,c[5]);camera.fov=c[6];camera.updateProjectionMatrix();return true}
 
 // ---------- the opening ----------
-function storySpawn(){if(!SY.ok)return null;if(SY.intro||SY.i>0){const m=MISS[SY.i];if(m&&m.lvl>=15&&m.lvl<=17&&SY.phase!=='done'){const k=PSTN;PSTN=PSTNS[0];try{const g=psA(0,24),c=psA(0,0);return {x:g.x,y:0,z:g.z,h:Math.atan2(g.x-c.x,g.z-c.z)}}finally{PSTN=k}}   /* Kaali Raat (levels 15 to 17) is run from the Vatva thana: reopening the game mid-season starts there, not at the Crime Branch in Jamalpur */
+function storySpawn(){if(!SY.ok)return null;if(SY.intro||SY.i>0){const m=MISS[SY.i];if(m&&m.lvl>=15&&m.lvl<=18&&SY.phase!=='done'){const k=PSTN;PSTN=PSTNS[0];try{const g=psA(0,24),c=psA(0,0);return {x:g.x,y:0,z:g.z,h:Math.atan2(g.x-c.x,g.z-c.z)}}finally{PSTN=k}}   /* Kaali Raat (levels 15 to 17) is run from the Vatva thana: reopening the game mid-season starts there, not at the Crime Branch in Jamalpur */
   const hs=esHomeSpot();if(hs)return hs}const a=SA.rajuIn;return {x:a.x,y:0,z:a.z,h:Math.PI/2}}
 function storyBegin(){if(!SY.ok){setTimeout(greet,900);return}
   if(!SY.intro&&SY.i===0){storyIntro();return}
@@ -8362,21 +8477,21 @@ function storyBegin(){if(!SY.ok){setTimeout(greet,900);return}
     Object.assign(P,{x:q[0],y:q[1],z:q[2],h:q[3],vx:0,vz:0,vy:0,fs:0});player.position.set(P.x,P.y,P.z);P.safe={x:P.x,y:P.y,z:P.z,h:P.h};CAM.yaw=P.h;cityBuildAround(P.x,P.z);updateLOD(true)}
   cityBuildAround(P.x,P.z);stCast();
   if(SY.phase==='done'){setTimeout(()=>reveal('Crime Branch · ક્રાઇમ બ્રાન્ચ','All cases closed','Free roam · Amdavad is yours'),900);return}
-  const m=MISS[SY.i];setTimeout(()=>reveal(m.lvl>=15&&m.lvl<=17?'Vatva Suraksha Post · વટવા':'Crime Branch · ક્રાઇમ બ્રાન્ચ','Level '+m.lvl+' · '+LV[m.lvl].name,LV[m.lvl].guj),900);legStart()}
+  const m=MISS[SY.i];setTimeout(()=>reveal(m.lvl>=15&&m.lvl<=18?'Vatva Suraksha Post · વટવા':'Crime Branch · ક્રાઇમ બ્રાન્ચ','Level '+m.lvl+' · '+LV[m.lvl].name,LV[m.lvl].guj),900);legStart()}
 function storyIntro(){SY.phase='intro';SY.introT=G.time;SY.skipI=0;$('#subSkip').innerHTML=SKIP_HTML;document.body.classList.add('introLock');const f=$('#fadeOv');f.classList.add('on');
   setTimeout(()=>{if(P.mode!=='walk')setMode('walk',true);const q=RL(238,727);Object.assign(P,{x:q.x,y:0,z:q.z,h:Math.PI/2,vx:0,vz:0,vy:0,fs:0});player.position.set(P.x,P.y,P.z);player.visible=false;
     stCast();const I=NP.insp,Cn=NP.popat;stHome(I);stHome(Cn);I.face=[Cn.root.position.x,Cn.root.position.z];Cn.face=[I.root.position.x,I.root.position.z];
     cityBuildAround(P.x,P.z);updateLOD(true);f.classList.remove('on');
     (SY.briefed||SY.skipI?(a,o,f)=>f():stScene)(INTRO_A,{noRaju:true,pair:[I,Cn]},()=>{   /* already heard on the opening screen */I.face=Cn.face=null;const r=SA.rajuIn;Object.assign(P,{x:r.x,z:r.z,y:0,h:Math.PI/2});player.position.set(P.x,0,P.z);player.rotation.y=P.h;player.visible=true;
       (SY.briefed||SY.skipI?(a,o,f)=>f():stScene)(INTRO_B,{npc:I},()=>{SY.intro=true;document.body.classList.remove('introLock');SY.leg=1;stSave();P.safe={x:P.x,y:P.y,z:P.z,h:P.h};reveal('Level 1 · Bullet Gang','Pehli Khabar','પહેલી ખબર');legStart()})})},430)}
-function storyReset(){if(!SY.ok)return false;runnerStop(true);goonStop();stakeStop();SY.psL=null;SY.ps=null;for(const k in NP)NP[k].gone=false;SY.i=0;SY.leg=0;SY.intro=false;SY.fails=0;SY.phase='idle';SY.duty=false;stSave();cbWanted();
+function storyReset(){if(!SY.ok)return false;sideStop();runnerStop(true);goonStop();stakeStop();SY.psL=null;SY.ps=null;for(const k in NP)NP[k].gone=false;SY.i=0;SY.leg=0;SY.intro=false;SY.fails=0;SY.phase='idle';SY.duty=false;stSave();cbWanted();
   for(const m of MISS)for(const l of m.legs)if(l.list)for(const q of l.list){q.got=false;if(q.mesh)q.mesh.visible=false}
   $('#obj').hidden=true;if(WP.story)clearWaypoint();storyIntro();return true}
 
 // ---------- running a mission ----------
 function stHome(n){if(!n||!n.home)return;n.riding=false;n.root.position.set(n.home.x,groundAt(n.home.x,n.home.z),n.home.z)}
 // who and what is on stage for the current mission
-function stCast(){const m=MISS[SY.i],on=new Set(['insp','popat','chhotu']);
+function stCast(){const m=stM(),on=new Set(['insp','popat','chhotu','lm_riya']);
   if(m&&m.cast)for(const c of m.cast){const [id,rg]=c.split('@'),[from,to]=(rg||'0').split('-');if(SY.leg>=(+from||0)&&(to===undefined||SY.leg<=+to))on.add(id)}   // 'firki@2': from leg 2 · 'bhura@0-3': legs 0 to 3   // 'firki@2': on stage from leg 2
   for(const id in NP){const n=NP[id];if(RUN.on&&RUN.rig===n)continue;const v=on.has(id)&&!n.gone;if(v&&!n.root.visible)stHome(n);n.root.visible=v}
   for(const k of SOPT)if(SA[k])SA[k].visible=!!(m&&m.sets&&m.sets.includes(k));
@@ -8389,8 +8504,8 @@ function stFix(a){if(!a||!a.lazy||a.fixed||Math.hypot(P.x-a.x,P.z-a.z)>240)retur
   if(a.also)a.also();if(WP.story&&SY.wpA===a){setWaypoint(a.x,a.z);WP.story=true}}
 function stGuide(l){if(WP.story)clearWaypoint();SY.wpA=null;if(stByPhone(l))return;const a=l.a||(l.k==='tail'?l.from:null);if(!a||l.k==='chase'||!NAV.nodes)return;
   if(Math.hypot(P.x-a.x,P.z-a.z)>170){setWaypoint(a.x,a.z);WP.story=true;SY.wpA=a}}
-function legNow(){const m=MISS[SY.i];return m?m.legs[SY.leg]:null}
-function legStart(){const m=MISS[SY.i];if(!m){SY.phase='done';return}const l=m.legs[SY.leg];SY.phase='run';SY.callT=1.2;SY.duty=false;
+function legNow(){const m=stM();return m?m.legs[SY.leg]:null}
+function legStart(){const m=stM();if(!m){SY.phase='done';return}const l=m.legs[SY.leg];if(l.pre)l.pre();PL.on=false;PL.p=0;PL.ph='away';PL.t=4;TAP.i=0;SY.phase='run';SY.callT=1.2;SY.duty=false;
   if(SY.leg===0&&m.hour!==undefined)stHour(m.hour);
   // a race against the clock on a cycle or in an auto cannot be won: the stage's own ride replaces a slower one
   if(l.give&&l.k!=='chase'&&(P.mode==='walk'||(l.pace&&MODES[P.mode]&&MODES[l.give]&&MODES[P.mode].max<MODES[l.give].max))&&!METRO.ride&&!BUSR.riding&&!BOAT.on)setMode(l.give,true);
@@ -8409,15 +8524,15 @@ function legStart(){const m=MISS[SY.i];if(!m){SY.phase='done';return}const l=m.l
   if(l.goons){if(l.goons.keep&&GO.on)GO.l=l;else goonStart(l)}else goonStop();
   if(l.duty||(l.k==='go'&&l.time))SY.duty=true;   // against the clock for the Crime Branch: no challan on the way
   stGuide(l);SY.hudT=0;stSave()}
-function legDone(){const m=MISS[SY.i];if(WP.story)clearWaypoint();SY.duty=false;if(AU.ctx)bell(1175,AU.ctx.currentTime,.07);
+function legDone(){const m=stM();if(WP.story)clearWaypoint();SY.duty=false;if(AU.ctx)bell(1175,AU.ctx.currentTime,.07);
   SY.leg++;if(SY.leg>=m.legs.length){missionPassed(m);return}
-  if(SY.leg===1)reveal('Level '+m.lvl+' · Mission '+m.n,m.title,m.guj);
+  if(SY.leg===1)reveal(m.side?'Side case · Legal Mamla':'Level '+m.lvl+' · Mission '+m.n,m.title,m.guj);
   legStart()}
-function missionPassed(m){addMoney(m.pay);SY.i++;SY.leg=0;SY.ps=null;runnerStop(true);goonStop();stakeStop();for(const k in NP)NP[k].gone=false;stSave();
+function missionPassed(m){if(m.side){sidePassed();return}addMoney(m.pay);SY.i++;SY.leg=0;SY.ps=null;runnerStop(true);goonStop();stakeStop();for(const k in NP)NP[k].gone=false;stSave();
   if(AU.ctx){const tt=AU.ctx.currentTime;bell(880,tt,.1);bell(1320,tt+.12,.08);bell(1760,tt+.26,.07)}
   if(m.end){addMoney(LV[m.lvl].reward);cbWanted();SY.phase='card';stCast();$('#obj').hidden=true;setTimeout(()=>showCase(m),900);return}
   reveal('Mission passed','+ ₹'+m.pay.toLocaleString('en-IN'),m.guj);legStart()}
-function storyFail(why){if(SY.phase!=='run')return;SY.phase='fail';SY.fails++;SY.duty=false;stSave();reveal('Mission failed',why,'Trying again…');thud(.5);
+function storyFail(why){if(SY.phase!=='run')return;if(SPY.on)spyClose(true);PL.on=false;SY.phase='fail';SY.fails++;SY.duty=false;stSave();reveal('Mission failed',why,'Trying again…');thud(.5);
   setTimeout(()=>{const f=$('#fadeOv');f.classList.add('on');
     setTimeout(()=>{runnerStop(true);goonStop();stakeStop();const s=SY.ps;if(s){if(METRO.ride)metroEnd();if(BUSR.riding)busEnd();if(P.mode!==s.mode)setMode(s.mode,true);Object.assign(P,{x:s.x,y:s.y,z:s.z,h:s.h,vx:0,vz:0,vy:0,fs:0,state:'ok'});CAM.yaw=P.h;cityBuildAround(P.x,P.z);updateLOD(true)}
       f.classList.remove('on');legStart()},320)},2300)}
@@ -8430,21 +8545,137 @@ function stPhoneTalk(l){if(AU.ctx){const t=AU.ctx.currentTime;bell(1568,t,.05);b
 function stTalk(l){const n=l.who?NP[l.who]:null;if(l.k==='call'&&!n&&AU.ctx){const t=AU.ctx.currentTime;bell(1568,t,.05);bell(1568,t+.18,.05)}
   if(n&&P.mode!=='walk'&&Math.abs(P.fs)>1){P.vx=P.vz=0;P.fs=0}
   SY.phase='scene';stScene(l.lines,{npc:n},()=>{SY.phase='run';legDone()})}
-function stPhoto(q,l){q.got=true;if(q.mesh)q.mesh.visible=false;
+function stPhotoNow(q,l){q.got=true;if(q.mesh)q.mesh.visible=false;
   if(l.noflash){if(AU.ctx){const t=AU.ctx.currentTime;bell(1319,t,.07);bell(1760,t+.1,.05)}}
   else{const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');if(AU.ctx){const t=AU.ctx.currentTime;noiseHit(t,.07,7000,900,.3);bell(2400,t+.02,.03)}}
   const left=l.list.filter(k=>!k.got).length;if(l.list.length>1)toast((l.shot||'Photo')+' '+(l.list.length-left)+' of '+l.list.length+(l.shot?'':' saved'));if(!left)legDone()}
+
+// ---------- spy camera: E on a photo leg raises a long lens; frame the subject, zoom, steady, then shoot ----------
+const SPY={on:false,q:null,l:null,yaw:0,pitch:0,fov:40,focus:0,breath:1,hold:false,t:0,snap:false,drag:null,nv:false,busy:false};
+function spyTarget(q){const n=q.tgt&&NP[q.tgt];if(n&&n.root.visible){const p=n.root.position;return {x:p.x,y:p.y+1.35,z:p.z}}return {x:q.x,y:(q.ty!==undefined?q.ty:groundAt(q.x,q.z)+1.1),z:q.z}}
+function spyEye(){return {x:P.x,y:P.y+1.62,z:P.z}}
+function spyOpen(q,l){if(SPY.on||SPY.busy)return;const e=spyEye(),t=spyTarget(q),d=Math.hypot(t.x-e.x,t.z-e.z);
+  Object.assign(SPY,{on:true,q,l,t:0,focus:0,breath:1,hold:false,drag:null,fov:46,
+    yaw:Math.atan2(t.x-e.x,t.z-e.z)+(Math.random()<.5?-1:1)*(.07+Math.random()*.06),pitch:Math.atan2(t.y-e.y,Math.max(.5,d))+(Math.random()-.5)*.06});
+  P.vx=P.vz=0;P.fs=0;SPY.nv=(((G.hour%24)+24)%24)<5.5||(((G.hour%24)+24)%24)>19.2;
+  document.body.classList.add('spy');document.body.classList.toggle('nv',SPY.nv);$('#spy').hidden=false;$('#spyLens').textContent=SPY.nv?'NIGHT VISION · IR':'ISO 800 · f/2.8 · 1/500';
+  $('#spyHelp').innerHTML=isTouch?'drag to aim · + − zoom · ◎ hold breath':'mouse / arrows aim · wheel or + − zoom · hold Shift to steady · Space shoot · Esc lower';
+  if(AU.ctx){const k=AU.ctx.currentTime;noiseHit(k,.05,3000,600,.15);bell(880,k+.05,.02)}}
+function spyClose(cancel){if(!SPY.on)return;SPY.on=false;document.body.classList.remove('spy','nv');$('#spy').hidden=true;CAM.yaw=SPY.yaw;P.h=SPY.yaw;if(cancel&&SPY.q)toast('Camera down')}
+function spyNeedFov(q){const e=spyEye(),t=spyTarget(q),d=Math.hypot(t.x-e.x,t.y-e.y,t.z-e.z);return clamp(2*Math.atan((q.frame||2.6)/Math.max(1,d))*180/Math.PI,7,44)}
+function spyCam(dt){const S=SPY,q=S.q;if(!q||q.got||SY.phase!=='run'){spyClose(false);return}S.t+=dt;
+  const kL=keys.ArrowLeft||keys.KeyA,kR=keys.ArrowRight||keys.KeyD,kU=keys.ArrowUp||keys.KeyW,kD=keys.ArrowDown||keys.KeyS,rate=dt*S.fov/40*.9;
+  if(kL)S.yaw+=rate;if(kR)S.yaw-=rate;if(kU)S.pitch+=rate*.7;if(kD)S.pitch-=rate*.7;S.pitch=clamp(S.pitch,-.7,.6);
+  if(keys.Equal||keys.NumpadAdd||keys.KeyZ)S.fov=clamp(S.fov*(1-dt*1.4),6,46);if(keys.Minus||keys.NumpadSubtract||keys.KeyX)S.fov=clamp(S.fov*(1+dt*1.4),6,46);
+  const steady=(S.hold||keys.ShiftLeft||keys.ShiftRight)&&S.breath>0;S.breath=clamp(S.breath+(steady?-dt/3.2:dt/4.5),0,1);
+  const amp=(steady?.0012:.0058)*(1+(1-S.breath)*.6),sy=Math.sin(S.t*1.35)*amp+Math.sin(S.t*2.9+1)*amp*.45,sp=Math.sin(S.t*1.1+2)*amp*.7+Math.sin(S.t*3.3)*amp*.3;
+  const yaw=S.yaw+sy,pit=S.pitch+sp,e=spyEye(),cp=Math.cos(pit),f={x:Math.sin(yaw)*cp,y:Math.sin(pit),z:Math.cos(yaw)*cp};
+  camera.position.set(e.x+f.x*.45,e.y+f.y*.45,e.z+f.z*.45);camera.lookAt(e.x+f.x*50,e.y+f.y*50,e.z+f.z*50);camera.fov=S.fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  const t=spyTarget(q),dx=t.x-e.x,dy=t.y-e.y,dz=t.z-e.z,dl=Math.hypot(dx,dy,dz),err=Math.acos(clamp((dx*f.x+dy*f.y+dz*f.z)/dl,-1,1)),fr=S.fov*Math.PI/180;
+  const need=spyNeedFov(q),zoomOk=S.fov<=need*1.15,inF=err<fr*.13,box=$('#spyBox');
+  S.focus=clamp(S.focus+(inF&&zoomOk?dt*(steady?1.25:.7):-dt*1.6),0,1);const lock=S.focus>=1;
+  const v=_CV.set(t.x,t.y,t.z).project(camera),vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;
+  if(vis){const h=clamp((q.frame||2.6)/dl/Math.tan(fr/2)*innerHeight*.5,34,innerHeight*.7),w=h*(q.aspect||1.25);box.style.display='block';box.style.left=((v.x+1)/2*innerWidth-w/2)+'px';box.style.top=((1-v.y)/2*innerHeight-h/2)+'px';box.style.width=w+'px';box.style.height=h+'px'}else box.style.display='none';
+  box.classList.toggle('lock',lock);$('#spyTag').textContent=(lock?'LOCKED · ':'SUBJECT · ')+dl.toFixed(1)+' m';
+  $('#spyFocus').classList.toggle('ok',lock);$('#spyFocus').firstChild.style.width=(S.focus*100)+'%';$('#spyBreath').firstChild.style.width=(S.breath*100)+'%';
+  $('#spyZoom').textContent='×'+(46/S.fov).toFixed(1);$('#spyShot').classList.toggle('ok',lock);
+  $('#spyMsg').textContent=!vis?'◀ subject out of frame ▶':!zoomOk?'zoom in · the subject is too small':!inF?'centre the subject':lock?'● LOCKED · shoot now':steady?'steady… focusing':'focusing… hold steady';
+  const hr=((G.hour%24)+24)%24;$('#spyClock').textContent='REC  '+String(Math.floor(hr)).padStart(2,'0')+':'+String(Math.floor(hr%1*60)).padStart(2,'0')+':'+String(Math.floor(S.t*7)%60).padStart(2,'0')+'  ·  CASE '+(MISS[SY.i]?MISS[SY.i].lvl+'/'+MISS[SY.i].n:'')}
+function spyShoot(){const S=SPY;if(!S.on||S.busy)return;if(S.focus<1){S.focus=0;if(AU.ctx){const k=AU.ctx.currentTime;noiseHit(k,.04,2500,500,.12)}$('#spyMsg').textContent='blurred · steady the shot first';toast('Blurred. Centre the subject, zoom in and wait for LOCKED');return}
+  S.snap=true;S.busy=true}
+function spyCapture(){const S=SPY,q=S.q,l=S.l;let url='';try{const c=document.createElement('canvas');c.width=480;c.height=360;const g=c.getContext('2d'),W=canvas.width,H=canvas.height,cw=Math.min(W,H*4/3)*.72,ch=cw*.75;
+    if(S.nv)g.filter='grayscale(1) sepia(1) hue-rotate(62deg) saturate(3.2) brightness(1.25)';g.drawImage(canvas,(W-cw)/2,(H-ch)/2,cw,ch,0,0,480,360);g.filter='none';
+    g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,330,480,30);g.fillStyle='#ffb43a';g.font='600 15px ui-monospace,Menlo,Consolas,monospace';g.fillText($('#spyClock').textContent.replace('REC  ',''),10,350);url=c.toDataURL('image/jpeg',.82)}catch(e){}
+  const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');if(AU.ctx){const k=AU.ctx.currentTime;noiseHit(k,.06,6500,900,.32);noiseHit(k+.09,.04,4000,700,.18);bell(2400,k+.02,.03)}
+  spyClose(false);S.busy=false;const n=l.list.filter(k=>k.got).length+1;
+  evShow(url,'PHOTO '+String(n).padStart(2,'0')+' / '+String(l.list.length).padStart(2,'0'),q.cap||(l.use||'evidence').replace(/^photograph /,''),q.say||l.txt,'SURVEILLANCE');
+  stPhotoNow(q,Object.assign({},l,{noflash:true}))}
+canvas.addEventListener('wheel',e=>{if(SPY.on)SPY.fov=clamp(SPY.fov*(1+Math.sign(e.deltaY)*.12),6,46)},{passive:true});
+{const sp=$('#spy');sp.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;SPY.drag={x:e.clientX,y:e.clientY};sp.setPointerCapture(e.pointerId)});
+  sp.addEventListener('pointermove',e=>{const d=SPY.drag;if(!d)return;const k=SPY.fov/40*(e.pointerType==='touch'?.0042:.0026);SPY.yaw-=(e.clientX-d.x)*k;SPY.pitch=clamp(SPY.pitch-(e.clientY-d.y)*k,-.7,.6);SPY.drag={x:e.clientX,y:e.clientY}});
+  for(const n of ['pointerup','pointercancel'])sp.addEventListener(n,()=>SPY.drag=null);
+  sp.addEventListener('wheel',e=>{e.preventDefault();SPY.fov=clamp(SPY.fov*(1+Math.sign(e.deltaY)*.12),6,46)},{passive:false});
+  let zt=0;const zoom=k=>{clearInterval(zt);SPY.fov=clamp(SPY.fov*k,6,46);zt=setInterval(()=>{SPY.fov=clamp(SPY.fov*k,6,46)},60)};
+  for(const [id,k] of [['spyIn',.93],['spyOut',1.07]]){const b=$('#'+id);b.addEventListener('pointerdown',e=>{e.stopPropagation();zoom(k)});for(const n of ['pointerup','pointerleave','pointercancel'])b.addEventListener(n,()=>clearInterval(zt))}
+  const hb=$('#spyHold');hb.addEventListener('pointerdown',e=>{e.stopPropagation();SPY.hold=true});for(const n of ['pointerup','pointerleave','pointercancel'])hb.addEventListener(n,()=>SPY.hold=false);
+  $('#spyShot').addEventListener('click',e=>{e.stopPropagation();spyShoot()})}
+function stPhoto(q,l){if(l.instant){stPhotoNow(q,l);return}spyOpen(q,l)}
+
+// the evidence card: a forensic tag for a clue, a print for a photo
+let evTO=0;
+function evShow(img,tag,title,txt,stamp){const c=$('#evCard'),m=MISS[SY.i],hr=((G.hour%24)+24)%24,tm=String(Math.floor(hr)).padStart(2,'0')+':'+String(Math.floor(hr%1*60)).padStart(2,'0');
+  c.innerHTML=(img?'<img alt="">':'')+'<div class="tag"><span>'+tag+'</span><span>CASE '+(m?m.lvl+'/'+m.n:'')+'</span></div><h4></h4><div class="tx"></div><div class="ft">'+(img?'shot':'bagged')+' '+tm+' · '+(PSTN&&PSTN.inside?PSTN.name:'Ahmedabad')+'</div><div class="st">'+stamp+'</div>';
+  if(img)c.querySelector('img').src=img;c.querySelector('h4').textContent=title;c.querySelector('.tx').textContent=txt||'';
+  c.hidden=false;c.style.animation='none';void c.offsetWidth;c.style.animation='';clearTimeout(evTO);evTO=setTimeout(()=>c.hidden=true,img?2600:2100)}
+
+// clues are real things lying where they fell: a slip of paper, a phone, keys, a bundle of notes
+const EVK={paper:'Paper slip',phone:'Mobile phone',sim:'SIM card',keys:'Bunch of keys',book:'Ledger',vial:'Water sample',cash:'Bundle of notes',usb:'Pen drive',ticket:'Boarding pass',cig:'Cigarette stub',bill:'Bill',case:'Briefcase'};
+function evKind(q,l){if(q.kind)return q.kind;const t=((q.say||'')+' '+(l&&l.say||'')).toLowerCase();
+  return /sample|water/.test(t)?'vial':/sim/.test(t)?'sim':/phone|mobile/.test(t)?'phone':/key/.test(t)?'keys':/ledger|diary|register|book/.test(t)?'book':/cash|rupee|wrapper|notes/.test(t)?'cash':/pen ?drive|usb/.test(t)?'usb':/boarding|ticket|pass\b/.test(t)?'ticket':/cig|bidi|lighter/.test(t)?'cig':/bill|receipt/.test(t)?'bill':
+    ['paper','phone','keys','cig','usb','cash'][(Math.abs(Math.round(q.x*7+q.z*3)))%6]}
+function evName(q){const k=q.kind||'paper',t=(q.say||'').split(/[:"(]/)[0].replace(/^(A|An|The)\s+/i,'').trim();return t&&t.length<34&&!/^(sample|clue|found)\s*\d*$/i.test(t)?t:EVK[k]||'Evidence'}
+function evTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=4;return t}
+function evObj(k,q){const g=new T.Group(),S=(c,r,m)=>new T.MeshStandardMaterial({color:C(c),roughness:r===undefined?.6:r,metalness:m||0}),add=(geo,mat,x,y,z,ry)=>{const o=new T.Mesh(geo,mat);o.position.set(x||0,y||0,z||0);if(ry)o.rotation.y=ry;o.castShadow=true;g.add(o);return o};
+  if(k==='paper'||k==='bill'||k==='ticket'){const tx=evTex(128,176,(c,w,h)=>{c.fillStyle=k==='ticket'?'#e9eef5':'#efe8d6';c.fillRect(0,0,w,h);if(k==='ticket'){c.fillStyle='#1d4f91';c.fillRect(0,0,w,26)}
+      c.strokeStyle='rgba(40,40,60,.55)';c.lineWidth=2;for(let y=40;y<h-14;y+=14){c.beginPath();c.moveTo(12,y);for(let x=12;x<w-12;x+=6)c.lineTo(x,y+Math.sin(x*.7+y)*1.6);c.stroke()}
+      if(k!=='ticket'){c.fillStyle='rgba(60,30,10,.35)';c.beginPath();c.arc(w*.75,h*.8,18,0,7);c.fill()}});
+    add(new T.BoxGeometry(.21,.004,.29),new T.MeshStandardMaterial({map:tx,roughness:.9}),0,.002,0,.4).rotation.x=0}
+  else if(k==='phone'){add(new T.BoxGeometry(.078,.011,.16),S('#15171a',.35,.3),0,.006,0,-.5);add(new T.BoxGeometry(.07,.002,.145),new T.MeshStandardMaterial({color:C('#0b1622'),emissive:C('#2d6cdf'),emissiveIntensity:.35,roughness:.15}),0,.0125,0,-.5)}
+  else if(k==='sim'){add(new T.BoxGeometry(.05,.002,.034),S('#f2f2f2',.5),0,.001,0,.3);add(new T.BoxGeometry(.012,.003,.011),S('#d4af37',.3,.9),.012,.002,0,.3)}
+  else if(k==='keys'){const m=S('#c9c2b0',.3,.9);add(new T.TorusGeometry(.028,.004,6,18).rotateX(Math.PI/2),m,0,.004,0);add(new T.BoxGeometry(.016,.003,.07),m,.02,.003,.045,.4);add(new T.BoxGeometry(.016,.003,.06),S('#b08d3c',.3,.9),-.03,.003,.035,-.5);add(new T.BoxGeometry(.03,.012,.045),S('#8a1c14',.6),.0,.006,-.05,.2)}
+  else if(k==='book'){add(new T.BoxGeometry(.18,.035,.25),S('#7a1f1a',.7),0,.018,0,.3);add(new T.BoxGeometry(.172,.03,.24),S('#efe6cf',.9),.006,.018,0,.3)}
+  else if(k==='vial'){const gl=new T.MeshStandardMaterial({color:C('#cfe8e0'),transparent:true,opacity:.45,roughness:.05});const o=add(new T.CylinderGeometry(.03,.03,.14,12),gl,0,.03,0);o.rotation.z=Math.PI/2;
+    const li=add(new T.CylinderGeometry(.026,.026,.09,12),S('#6b7a2a',.3),-.02,.03,0);li.rotation.z=Math.PI/2;const cp=add(new T.CylinderGeometry(.033,.033,.03,12),S('#c62828',.5),.08,.03,0);cp.rotation.z=Math.PI/2;g.rotation.y=.7}
+  else if(k==='cash'){const tx=evTex(64,32,(c,w,h)=>{c.fillStyle='#b5a1c9';c.fillRect(0,0,w,h);c.fillStyle='#8c74a8';c.fillRect(6,6,w-12,h-12);c.fillStyle='#e8dff0';c.beginPath();c.arc(w*.7,h/2,7,0,7);c.fill()});
+    for(let i=0;i<3;i++)add(new T.BoxGeometry(.166,.022,.066),new T.MeshStandardMaterial({map:tx,roughness:.8}),i*.012-.01,.011+i*.022,i*.01,.2+i*.15);add(new T.BoxGeometry(.03,.07,.07),S('#f5f0e6',.8),.0,.035,.01,.35)}
+  else if(k==='usb'){add(new T.BoxGeometry(.022,.01,.06),S('#1e88e5',.4),0,.005,0,.8);add(new T.BoxGeometry(.014,.006,.016),S('#cfd8dc',.25,.9),Math.sin(.8)*.037,.005,Math.cos(.8)*.037,.8)}
+  else if(k==='cig'){const a=add(new T.CylinderGeometry(.005,.005,.05,8),S('#f3f0e8',.8),0,.005,0);a.rotation.z=Math.PI/2;const b=add(new T.CylinderGeometry(.0052,.0052,.02,8),S('#c87a2a',.8),.034,.005,0);b.rotation.z=Math.PI/2;
+    add(new T.BoxGeometry(.055,.02,.085),S('#b71c1c',.6),-.06,.01,.04,.5);add(new T.BoxGeometry(.028,.04,.012),S('#ffd23f',.4),.05,.006,.06,1.2).rotation.x=Math.PI/2}
+  else if(k==='case'){add(new T.BoxGeometry(.46,.34,.11),S('#2b1d14',.45),0,.17,0);add(new T.BoxGeometry(.14,.03,.02),S('#b08d3c',.3,.9),0,.355,0);for(const x of [-.14,.14])add(new T.BoxGeometry(.04,.025,.115),S('#b08d3c',.3,.9),x,.3,0)}
+  g.scale.setScalar(k==='case'?1:1.7);return g}
+function evStyle(q,l){const w=q.mesh,s=w.userData.spin;w.userData.real=true;while(s.children.length)s.remove(s.children[0]);s.rotation.set(0,0,0);
+  if(l.k==='photos'){w.userData.photo=true;const tx=evTex(96,96,(c,W,H)=>{c.strokeStyle='#fff';c.lineWidth=5;for(const [x,y,a,b] of [[8,8,1,1],[88,8,-1,1],[8,88,1,-1],[88,88,-1,-1]]){c.beginPath();c.moveTo(x,y+b*20);c.lineTo(x,y);c.lineTo(x+a*20,y);c.stroke()}c.fillStyle='#fff';c.beginPath();c.arc(48,50,9,0,7);c.fill()});
+    const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false,opacity:.85}));sp.scale.set(.7,.7,.7);sp.renderOrder=9;s.add(sp);s.userData.y=2.4;s.position.y=2.4;w.children[1].visible=false;return}
+  q.kind=evKind(q,l);const o=evObj(q.kind,q);o.rotation.y+=(q.x*3.1+q.z)%6.28;s.add(o);s.userData.y=.05;s.position.y=.05;
+  const gl=new T.Sprite(new T.SpriteMaterial({map:EVGLINT||(EVGLINT=evTex(64,64,(c,W,H)=>{const r=c.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,244,200,.8)');r.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=r;c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.9)';c.fillRect(31,0,2,64);c.fillRect(0,31,64,2)})),transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
+  gl.position.y=.12;gl.scale.set(.32,.32,.32);s.add(gl);s.userData.glint=gl;const r=w.children[1];r.scale.set(.4,1,.4);r.material=r.material.clone();r.material.color.copy(C('#ffffff'));r.material.opacity=.0}
+let EVGLINT=null;
+function evGlint(q,d){const w=q.mesh,s=w.userData.spin;if(w.userData.photo){s.position.y=2.4+Math.sin(G.time*2+q.x)*.06;s.children[0].material.opacity=d<45&&!SPY.on?.85:0;return}
+  const g=s.userData.glint;if(!g)return;const tw=Math.max(0,Math.sin(G.time*2.2+q.x*.7)),k=.18+tw*tw*.5;g.scale.setScalar(k*(d<6?.6:1));g.material.opacity=d<60?.9:0;w.children[1].material.opacity=d<14?.22+.12*Math.sin(G.time*3):0}
+function stGrab(q,l){if(q.got)return;q.got=true;q.mesh.visible=false;P.vx=P.vz=0;if(AU.ctx){const t=AU.ctx.currentTime;noiseHit(t,.05,1800,400,.15);bell(1319,t+.05,.05);bell(1760,t+.14,.04)}
+  const n=l.list.filter(k=>k.got).length;evShow('','EXHIBIT '+String(n).padStart(2,'0')+' / '+String(l.list.length).padStart(2,'0'),evName(q),q.say||'Bagged and tagged.','EVIDENCE');
+  if(n>=l.list.length)setTimeout(()=>{if(legNow()===l&&SY.phase==='run')legDone()},350)}
+
+// plant a bug while the watcher looks away: E starts and stops planting, and he must not catch your hands at it
+const PL={on:false,p:0,ph:'away',t:4};
+function plantToggle(l){if(PL.ph==='look'&&!PL.on){toast('Not now. He is looking right at you');return}PL.on=!PL.on;P.vx=P.vz=0;if(AU.ctx)noiseHit(AU.ctx.currentTime,.04,1200,300,.12);if(!PL.on)toast('Hands off. Wait for him to look away')}
+function plantUpdate(l,dt){const w=l.who&&NP[l.who],ax=l.a.x,az=l.a.z;PL.t-=dt;
+  if(PL.t<=0){if(PL.ph==='away'){PL.ph='turn';PL.t=1.1;if(AU.ctx)bell(520,AU.ctx.currentTime,.05)}else if(PL.ph==='turn'){PL.ph='look';PL.t=2+Math.random()*1.4}else{PL.ph='away';PL.t=3.2+Math.random()*2.6}}
+  if(w&&w.root.visible){const p=w.root.position,face=Math.atan2(P.x-p.x,P.z-p.z),aw=Math.atan2(l.away.x-p.x,l.away.z-p.z);w.root.rotation.y=angLerp(w.root.rotation.y,PL.ph==='away'?aw:face,dt*(PL.ph==='away'?3:7))}
+  if(PL.on&&Math.hypot(P.x-ax,P.z-az)>(l.r||2.4)+.4){PL.on=false;toast('You stepped away. Go back and finish it')}
+  if(PL.on&&PL.ph==='look'){PL.on=false;storyFail(l.seen||'He caught you at it');return}
+  if(PL.on){PL.p+=dt/l.hold;if(Math.random()<dt*3&&AU.ctx)noiseHit(AU.ctx.currentTime,.02,2400,700,.05);if(PL.p>=1){PL.on=false;toast(l.done||'Planted');if(AU.ctx){const t=AU.ctx.currentTime;bell(1568,t,.05);bell(2093,t+.12,.05)}legDone()}}}
+
+// wire-tap: while you keep a bugged car in range, its conversation comes through
+const TAP={i:0};
+function tapUpdate(l){const f=RUN.L?RUN.s/RUN.L:0;const c=l.chatter[TAP.i];if(!c||f<c[0])return;TAP.i++;
+  if(RUN.d>(l.range||l.far*.8)){toast('🎧 …static… (too far from the bug)');return}
+  sayLine(c[1],c[2])}
+function sayLine(who,txt){const t=$('#toast');t.innerHTML='';const b=document.createElement('b');b.textContent='🎧 '+who+': ';t.append(b,txt);t.classList.add('on');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('on'),5200)}
 // E (or a tap on the prompt): what the current leg lets you do here
 function storyUse(){if(!SY.ok||SY.phase!=='run'||G.scene||G.phase!=='play'||METRO.ride||BUSR.riding||BOAT.on)return null;const l=legNow();if(!l||Math.abs(P.fs)>2.5)return null;
   if(l.k==='talk'&&!stByPhone(l)){const n=NP[l.who],x=n.root.position.x,z=n.root.position.z;if(n.root.visible&&Math.hypot(P.x-x,P.z-z)<(P.mode==='walk'?3.4:5.5))return {k:'story',key:'E',txt:'talk to '+SNAME[l.who],l}}
-  else if(l.k==='photos'){for(const q of l.list)if(!q.got&&Math.hypot(P.x-q.x,P.z-q.z)<l.r)return {k:'story',key:'E',txt:l.use,l,q}}
+  else if(l.k==='photos'){for(const q of l.list)if(!q.got&&Math.hypot(P.x-q.x,P.z-q.z)<l.r)return {k:'story',key:'E',txt:'raise the camera · '+l.use,l,q}}
+  else if(l.k==='items'){let b=null,bd=P.mode==='walk'?2.7:3.8;for(const q of l.list){if(q.got)continue;const d=Math.hypot(P.x-q.x,P.z-q.z);if(d<bd){bd=d;b=q}}if(b)return {k:'story',key:'E',txt:'pick up the '+evName(b).toLowerCase(),l,item:b}}
+  else if(l.k==='plant'&&Math.hypot(P.x-l.a.x,P.z-l.a.z)<(l.r||2.4))return {k:'story',key:'E',txt:PL.on?'stop · keep your hands still':(l.use||'plant the bug'),l,plant:true};
+  else if(l.k==='lmform'&&Math.hypot(P.x-l.a.x,P.z-l.a.z)<(P.mode==='walk'?3.6:5.5))return {k:'story',key:'E',txt:'fill the rent agreement with Riya',l,form:true};
   return null}
-function storyDo(u){if(u.q)stPhoto(u.q,u.l);else stTalk(u.l)}
+function storyDo(u){if(u.form)lmForm(u.l);else if(u.plant)plantToggle(u.l);else if(u.item)stGrab(u.item,u.l);else if(u.q)stPhoto(u.q,u.l);else stTalk(u.l)}
 function storyTarget(){if(!SY.ok||SY.phase!=='run'||G.scene)return null;const l=legNow();if(!l||stByPhone(l))return null;if(RUN.on)return {x:RUN.x,z:RUN.z};return l.a?{x:l.a.x,z:l.a.z}:null}
 
-function updateStory(dt){if(!SY.ok||G.phase!=='play')return;
+function updateStory(dt){if(!SY.ok||G.phase!=='play')return;sideTick();
   if(G.scene||SY.phase!=='run'){stHud(dt);return}
-  const m=MISS[SY.i],l=m.legs[SY.leg],near=(a,r)=>Math.hypot(P.x-a.x,P.z-a.z)<r,free=!METRO.ride&&!BUSR.riding&&!BOAT.on&&!G.cardOpen&&!bmOpen;
+  const m=stM(),l=m.legs[SY.leg],near=(a,r)=>Math.hypot(P.x-a.x,P.z-a.z)<r,free=!METRO.ride&&!BUSR.riding&&!BOAT.on&&!G.cardOpen&&!bmOpen;
   stFix(l.a);if(l.list)for(const q of l.list)stFix(q);
   if(GO.on&&GO.l===l){goonUpdate(dt);if(SY.phase!=='run'){stHud(dt);return}}
   if(l.time&&(l.k!=='photos'||l.list.some(q=>q.got)||near(l.a,30))){SY.left-=dt;if(SY.left<=0){storyFail(l.late||'Too slow');return}}
@@ -8453,13 +8684,14 @@ function updateStory(dt){if(!SY.ok||G.phase!=='play')return;
   else if(l.k==='go'){if(near(l.a,l.r))legDone()}
   else if(l.k==='call'){if(free&&(!l.a||near(l.a,l.r||14))){SY.callT-=dt;if(SY.callT<=0&&!P.act&&P.onGround!==false)stTalk(l)}}
   else if(l.k==='items'||l.k==='photos'){let best=null,bd=1e9,left=0;for(const q of l.list){if(q.got)continue;left++;const d=Math.hypot(P.x-q.x,P.z-q.z);if(d<bd){bd=d;best=q}
-      if(q.mesh&&q.mesh.userData.spin){const s=q.mesh.userData.spin;s.rotation.y+=dt*1.6;s.position.y=s.userData.y+Math.sin(G.time*2.4+q.x)*.08}}
+      if(q.mesh&&q.mesh.userData.spin){if(!q.mesh.userData.real)evStyle(q,l);const s=q.mesh.userData.spin;if(q.mesh.userData.real)evGlint(q,d);else{s.rotation.y+=dt*1.6;s.position.y=s.userData.y+Math.sin(G.time*2.4+q.x)*.08}}}
     if(best)l.a=best;
     if(best&&bd>170&&SY.wpA!==best&&NAV.nodes){setWaypoint(best.x,best.z);WP.story=true;SY.wpA=best}   // the next one is across town: point the GPS at it
-    if(l.k==='items'&&best&&bd<(P.mode==='walk'?2.4:3.6)){best.got=true;best.mesh.visible=false;left--;if(AU.ctx){const t=AU.ctx.currentTime;bell(1319,t,.07);bell(1760,t+.1,.05)}toast(best.say||(l.say+' · '+(l.list.length-left)+' of '+l.list.length));
+    if(l.k==='items'&&best&&bd<(P.mode==='walk'?2.4:3.6)&&!(best.mesh&&best.mesh.userData.real)){best.got=true;best.mesh.visible=false;left--;if(AU.ctx){const t=AU.ctx.currentTime;bell(1319,t,.07);bell(1760,t+.1,.05)}toast(best.say||(l.say+' · '+(l.list.length-left)+' of '+l.list.length));
       if(!left){legDone();return}}}
-  else if(l.k==='tail'||l.k==='chase')runnerUpdate(l,dt);
+  else if(l.k==='tail'||l.k==='chase'){runnerUpdate(l,dt);if(l.chatter&&RUN.on&&RUN.state==='go')tapUpdate(l)}
   else if(l.k==='stake')stakeUpdate(l,dt);
+  else if(l.k==='plant')plantUpdate(l,dt);
   else if(l.k==='brawl'){document.body.classList.add('fight');if(P.mode!=='walk')setMode('walk',true);   /* off the bike: fists only */
     if(!GO.on){goonStart(l);if(!GO.on){legDone();return}}
     if(!GO.placed&&l.spawn){GO.placed=true;GO.list.forEach((q,i)=>{const s=l.spawn[i%l.spawn.length];q.x=s.x+(i>=l.spawn.length?1.2:0);q.z=s.z;q.y=goonY(q.x,q.z,P.y);q.ti=GO.trail.length-1})}
@@ -8473,7 +8705,7 @@ function updateStory(dt){if(!SY.ok||G.phase!=='play')return;
   stHud(dt)}
 
 // ---------- the objective strip under the place name ----------
-function stHud(dt){SY.hudT-=dt;if(SY.hudT>0)return;SY.hudT=.2;const e=$('#obj'),m=MISS[SY.i];
+function stHud(dt){SY.hudT-=dt;if(SY.hudT>0)return;SY.hudT=.2;const e=$('#obj'),m=stM();
   if(!m||SY.phase==='done'||SY.phase==='card'||SY.phase==='intro'||SY.phase==='idle'){if(!e.hidden)e.hidden=true;return}
   const l=m.legs[SY.leg];let tx=l.txt||'',bar=-1,hot=false;
   if(l.k==='call'&&!l.a)tx='Incoming call…';
@@ -8483,13 +8715,14 @@ function stHud(dt){SY.hudT-=dt;if(SY.hudT>0)return;SY.hudT=.2;const e=$('#obj'),
     else{bar=clamp(RUN.near/l.hold,0,1);tx+=l.quick&&RUN.armed&&RUN.d<l.rad?(RUN.tire<30?' · ON HIS TAIL, wear him down!':' · ON HIS TAIL, hold it!'):' · '+Math.round(RUN.d)+' m'+(l.quick&&RUN.near>.3?' · stay closer':'')}}
   else if(l.a){const d=Math.hypot(P.x-l.a.x,P.z-l.a.z);if(d>14)tx+=' · '+dirArrow(l.a.x,l.a.z)+' '+(d<950?Math.round(d)+' m':(d/1000).toFixed(1)+' km')}
   if(l.k==='stake'&&SK.on&&SK.ready){bar=clamp(SK.prog/l.hold,0,1);hot=SK.sus>.35;tx=l.txt+(SK.seen?' · HE SEES YOU!':SK.ride?' · too loud, get off your ride!':!SK.inside?' · step inside the ring':' · good, stay out of his sight')}
+  if(l.k==='plant'){bar=clamp(PL.p,0,1);hot=PL.ph!=='away';tx=l.txt+(PL.ph==='look'?' · HE IS LOOKING · hands off!':PL.ph==='turn'?' · he is turning round…':PL.on?' · planting… keep still':' · he is looking away')}
   if(l.k==='lose'&&GO.on){bar=clamp(GO.farT/l.hold,0,1);tx=l.txt+' · nearest '+Math.round(GO.minD||0)+' m'}
   if(l.k==='brawl'&&GO.on){bar=clamp((GO.ko||0)/l.ko,0,1);hot=GO.hits>=GO.max-1;tx=l.txt+' · down '+(GO.ko||0)+' of '+l.ko+' · grabbed '+GO.hits+' of '+GO.max+(isTouch?' · tap Punch':' · J punch · K kick')}
   if(GO.on&&GO.l===l&&GO.hits)tx+=' · hit '+GO.hits+'/'+GO.max;
   if(SY.phase==='fail')tx='Mission failed · trying again…';
   const late=!!l.time&&SY.left<15,tm=l.time&&SY.phase==='run'?' <b>⏱ '+fmtT(SY.left)+'</b>':'';
   const key=tx+tm+bar.toFixed(2)+hot+late;if(key===SY.hudKey&&!e.hidden)return;SY.hudKey=key;
-  $('#objEy').textContent='Level '+m.lvl+' · '+LV[m.lvl].name+(SY.leg>0?' · '+m.title:'');
+  $('#objEy').textContent=m.side?'Side case · '+m.title:'Level '+m.lvl+' · '+LV[m.lvl].name+(SY.leg>0?' · '+m.title:'');
   const t=$('#objTx');t.textContent=tx;if(tm)t.insertAdjacentHTML('beforeend',tm);
   const b=$('#objBar');b.hidden=bar<0;if(bar>=0){b.firstElementChild.style.width=Math.round(bar*100)+'%';b.classList.toggle('hot',hot||l.k==='chase')}
   e.classList.toggle('late',late);e.hidden=false}
@@ -8569,7 +8802,7 @@ function showCase(m){const L=LV[m.lvl],last=!LV[m.lvl+1],fin=last||!!L.fin,sn=lv
   $('#cNext').textContent=last?'Keep roaming':fin?'Next: Season '+(sn+1)+' · '+SEAS[sn+1][0]:'Next case: '+LV[m.lvl+1].name;$('#cAgain').hidden=!last;
   if(fin)G.fest=Math.max(G.fest||0,14);if(last)SY.phase='done';
   c.hidden=false;G.cardOpen=true;$('#cNext').focus()}
-function closeCase(){const c=$('#caseCard');if(c.hidden)return;c.hidden=true;G.cardOpen=false;canvas.focus();
+function closeCase(){const c=$('#caseCard');if(c.hidden)return;c.hidden=true;G.cardOpen=false;canvas.focus();$('#cVisit').hidden=true;if(SIDE.card){SIDE.card=false;sideResume();return}
   if(SY.phase==='card'){const m=MISS[SY.i],sn=lvSn(m.lvl),first=SY.i>0&&lvSn(MISS[SY.i-1].lvl)!==sn;
     if(first)reveal('Season '+sn,SEAS[sn][0],SEAS[sn][1]);else reveal('Level '+m.lvl,LV[m.lvl].name,LV[m.lvl].guj);legStart()}
   else if(SY.phase==='done')reveal('All cases closed','Khabri No. 1','Free roam · Amdavad is yours')}
@@ -8578,6 +8811,110 @@ $('#cAgain').addEventListener('click',()=>{$('#caseCard').hidden=true;G.cardOpen
 $('#subSkip').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(G.scene&&canSkip())userSkip()});
 // on a phone a tap on the words (or anywhere on the picture) is the next line
 for(const el of [$('#sub'),canvas])el.addEventListener('pointerdown',e=>{if(!isTouch||!G.scene||G.scene.t<.25||!canSkip())return;e.preventDefault();nextLine()});
+
+// ================= SIDE CASE · LEGAL MAMLA (in collaboration with legalmamla.in) =================
+// The Legal Mamla billboard stands beside the riverfront garden between Crime Branch and Chhotu's kitli. Riya waits under it with a
+// case of her own: a broker took her deposit and now wants her out, because there is no rent agreement. It runs on the story's
+// own legs (talk, chase, items, go...) but outside the numbered missions, so nobody's saved place in the story moves: the main
+// leg is set aside when it starts and handed back when it ends or is left. What it says about the service (3 steps, 3 papers,
+// free draft, ₹500 e-stamp for an 11-month home agreement in Gujarat, 2 witnesses) is what legalmamla.in says, December 2026.
+// Legal Mamla prepares document drafts; it is not a law firm, and nobody here says it is.
+const SIDEKEY='amdavad.side.v1',LM_URL='https://www.legalmamla.in/?utm_source=amdavad.life&utm_medium=game&utm_campaign=riverfront_board';
+const SIDE={ok:false,on:false,m:null,bk:null,done:false,card:false,mark:null,mat:null,told:false},LMA={};
+const stM=()=>SIDE.on?SIDE.m:MISS[SY.i];
+function lmBoard(p){const g=new T.Group(),steel=std('#2d3239',.55,.5),add=(geo,m,x,y,z)=>{const q=new T.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;q.receiveShadow=true;g.add(q);return q};
+  const W2=14,H=6,Y=8;add(new T.BoxGeometry(W2+.5,H+.5,.5),steel,0,Y,0);
+  for(const x of [-4.2,4.2]){add(new T.CylinderGeometry(.24,.3,Y-H/2,12),steel,x,(Y-H/2)/2,0);add(new T.BoxGeometry(1.3,.4,1.3),std('#8d8f93',.9),x,.2,0)}
+  for(const s of [1,-1]){add(new T.BoxGeometry(W2,.08,.9),steel,0,Y-H/2-.35,s*.75);for(const x of [-5,-1.7,1.7,5])add(new T.BoxGeometry(.4,.16,.3),std('#d9dde2',.4),x,Y-H/2-.2,s*1.15)}
+  const t=new T.TextureLoader().load('assets/ads/legalmamla-board.jpg');t.encoding=T.sRGBEncoding;t.anisotropy=8;
+  SIDE.mat=new T.MeshStandardMaterial({map:t,emissive:C('#ffffff'),emissiveMap:t,emissiveIntensity:.12,roughness:.7});
+  for(const r of [0,Math.PI]){const f=new T.Mesh(new T.PlaneGeometry(W2,H),SIDE.mat);f.position.set(0,Y,r?-.27:.27);f.rotation.y=r;g.add(f)}
+  g.position.set(p.x,groundAt(p.x,p.z),p.z);scene.add(g);for(const x of [-4.2,4.2])addCol({x0:p.x+x-.65,x1:p.x+x+.65,z0:p.z-.65,z1:p.z+.65,top:g.position.y+5});return g}
+function lmPaper(n){const w=stItem('clue',n),s=w.userData.spin;while(s.children.length)s.remove(s.children[0]);const c=mk(128,176),q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,128,176);q.fillStyle='#2563eb';q.fillRect(12,14,70,12);q.fillStyle='#e0700b';q.fillRect(12,30,44,5);
+  q.fillStyle='#c5ccd6';for(let k=0;k<8;k++)q.fillRect(12,50+k*14,k%3===2?66:104,5);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;
+  const m=new T.Mesh(new T.PlaneGeometry(.5,.69),new T.MeshStandardMaterial({map:t,emissive:C('#ffffff'),emissiveMap:t,emissiveIntensity:.35,side:T.DoubleSide,roughness:.8}));m.rotation.x=-.25;s.add(m);s.userData.y=.75;s.position.y=.75;return w}
+function buildLegalMamla(){const A=LMA;
+  Object.assign(A,{board:RL(182,760),riya:RL(181,753),kitli:RL(186,812),kaka2:RL(183.4,752.4),lallu:RL(182,806),tik:RL(179.4,750.6),jayu:{x:-11227,z:-293,lazy:true,npc:'lm_jayu'}});
+  lmBoard(A.board);
+  Object.assign(SNAME,{lm_riya:'Riya',lm_kaka:'Harshad kaka',lm_lallu:'Lallu',lm_jayu:'Jayubhai',lm_tikdam:'Tikdam Bhai'});
+  stNpc('lm_riya',A.riya,{g:'woman',kit:'npc_woman_kurti',look:{top:'#2563eb',bottom:'#f1ede4',hair:'#15100c'}});
+  stNpc('lm_kaka',A.kitli,{g:'man',kit:'npc_elder_kediyu',look:{top:'#f4f1ea',bottom:'#efebe3',hair:'#8f8a83'}});
+  stNpc('lm_lallu',A.lallu,{g:'man',look:{top:'#e0700b',bottom:'#2b2f3a',shoes:'#f4f4f4',hair:'#0d0b09'},sc:.97});
+  stNpc('lm_jayu',A.jayu,{g:'man',kit:'npc_man_office',look:{top:'#dfe7ef',bottom:'#33384a'}});
+  stNpc('lm_tikdam',A.tik,{g:'man',look:{top:'#6d1f3a',bottom:'#1f1f24',shoes:'#111',hair:'#0d0b09'},pal:{12:'#0d0b09',9:'#e0ae2c'},sc:1.04});
+  for(const id of ['lm_riya','lm_kaka','lm_lallu','lm_jayu','lm_tikdam'])if(!NP[id])throw new Error('side case person missing: '+id);
+  // the vendor's desk, with his board
+  const dk=new T.Group(),db=(w,h,d,c,x,y,z)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),std(c,.7));m.position.set(x,y,z);m.castShadow=true;dk.add(m)};db(1.9,.78,.8,'#7a5a36',0,.39,0);db(.5,.3,.4,'#2b2f36',.5,.93,0);db(.34,.05,.46,'#ffffff',-.4,.81,0);for(const x of [-.95,.95])db(.06,2.5,.06,'#5a4630',x,1.25,-.36);
+  cbPlane(cbTextTex('E-STAMP VENDOR','ઈ-સ્ટેમ્પ વેન્ડર','#0a0a0a','#ffffff'),2.1,.54,0,2.3,-.31,0,dk);dk.visible=false;scene.add(dk);A.desk=dk;A.jayu.also=()=>dk.position.set(A.jayu.x,groundAt(A.jayu.x,A.jayu.z),A.jayu.z+1.15);
+  A.papers=[1,2,3].map(n=>({x:A.board.x,z:A.board.z,got:true,mesh:lmPaper(n),say:["Harshad kaka's Aadhaar copy · 1 of 3","Riya's Aadhaar copy · 2 of 3",'The electricity bill · 3 of 3'][n-1]}));
+  const talk=(who,a,txt,lines)=>({k:'talk',who,a,txt,lines,inPerson:true}),R='Riya',J='Raju',K='Harshad kaka',V='Tikdam Bhai';
+  SIDE.m={side:true,lvl:0,n:0,title:'Bhaade ka Mamla',guj:'ભાડાનો મામલો',pay:15000,cast:['lm_kaka@1','lm_lallu@1-2','lm_jayu@6-8','lm_tikdam@9'],legs:[
+    talk('lm_riya',A.riya,'Talk to Riya under the Legal Mamla board',[[R,'Suno, ek minute! Meri madad karoge? Main Riya, nursing college mein padhti hoon.'],[R,'Navrangpura mein kiraye pe flat liya, broker Tikdam Bhai se. Deposit bhi de diya.'],
+      [R,'Ab kehta hai, aaj shaam tak khaali karo. Agreement? Bolta hai, woh toh bana hi nahi!'],[J,'Bina likha-padhi ke kiraya. Yahi toh in logon ka dhanda hai.'],
+      [R,'Is board pe likha hai: rent agreement, sirf 3 step mein. Par makaan maalik ke kaagaz chahiye.'],[J,'Maalik kaun hai?'],[R,'Harshad kaka. Roz Chhotu ki kitli pe chai peete hain. Tikdam mujhe unse milne hi nahi deta.'],[J,'Kaka se baat karna mera kaam. Tum yahin ruko.']]),
+    talk('lm_kaka',A.kitli,"Find Harshad kaka at Chhotu's kitli",[[J,'Harshad kaka? Riya aapki kirayedar hai na, Navrangpura waale flat mein?'],[K,'Riya? Tikdam ne toh kaha woh flat chhod gayi! Aur kaunsa deposit?'],[J,'Chaubees hazaar. Riya ne Tikdam ko diya hai.'],
+      [K,'Mujhe ek rupiya nahi mila! Chalo, likh ke karte hain. Kiraya baarah hazaar, gyarah mahine.'],[K,'Ye lo file. Mera Aadhaar, Riya ka Aadhaar, aur bijli ka bill. Bas yahi teen kaagaz chahiye.'],
+      ['Lallu','Arre kaka, file idhar do! Tikdam Bhai ne mangwayi hai!'],[K,'Chor! Pakdo usse, meri file!']]),
+    {k:'chase',who:'lm_lallu',veh:'foot',from:A.lallu,path:[RL(182,806),RL(176,790),RL(173,768),RL(171,740),RL(168,715),RL(166,690),RL(165,660),RL(165,630),RL(164,600),RL(164,575),RL(164,545),RL(164,500),RL(164,450),RL(164,400)],speed:5.7,far:120,rad:2.4,hold:1,txt:'Run! Catch Lallu and get the file back',lost:'Lallu got away with the file',
+      caught:[['Lallu','Bas, bas! File le lo. Main toh sirf delivery karta hoon!'],[J,'Kiski delivery?'],['Lallu','Tikdam Bhai ki! Das kirayedaron se deposit liya hai. Sabke saath yahi khel!'],[J,'Ye baat Popat ko batani padegi. Arre! Kaagaz udd gaye!']]},
+    {k:'items',list:A.papers,txt:'Collect the three papers blowing along the riverfront',say:'Paper collected',pre:()=>{const h=P.h;A.papers.forEach((q,k)=>{const a=h+[.5,-.7,Math.PI*.9][k],r=[13,17,15][k],sp=freeSpot(P.x+Math.sin(a)*r,P.z+Math.cos(a)*r);q.x=sp[0];q.z=sp[1]})}},
+    {k:'lmform',a:A.riya,txt:'Go back to Riya and fill the rent agreement',pre:()=>{const n=NP.lm_kaka;n.home=A.kaka2;stHome(n)}},
+    talk('lm_riya',A.riya,'Talk to Riya',[[R,'Naam, kiraya, deposit, gyarah mahine: sab sahi. Draft PDF ban gayi, aur woh bhi free!'],[J,'Ab isse e-stamp paper pe print karna hai.'],[R,'Gujarat mein ghar ka gyarah mahine ka agreement: paanch sau ka e-stamp. Purana sau wala nahi.'],
+      ['📞 Constable Popat','Raju! Tikdam nikal chuka hai, riverfront ki taraf. Lal Darwaja mein Jayubhai e-stamp vendor hai. Jaldi!']]),
+    {k:'go',a:A.jayu,r:16,pace:10,give:'bike',late:'Tikdam reached Riya first',txt:'Ride to Jayubhai, the e-stamp vendor at Lal Darwaja'},
+    talk('lm_jayu',A.jayu,'Get the e-stamp from Jayubhai',[['Jayubhai','Bolo! Kitne ka e-stamp?'],[J,'Rent agreement hai. Ghar ka, gyarah mahine.'],['Jayubhai','Toh paanch sau ka. Naam dono ke dekh lo, spelling galat toh kaagaz galat.'],['Jayubhai','Ye lo, stamp paper pe print bhi ho gaya. Ab dono ke sign, aur do gawaah ke sign.']]),
+    {k:'go',a:A.riya,r:13,pace:10,give:'bike',late:'Tikdam reached Riya first',txt:'Take the agreement back to Riya before Tikdam gets there'},
+    {k:'call',a:A.riya,r:24,who:'lm_tikdam',txt:'Stand with Riya',lines:[[V,'Riya! Saamaan bahar rakho. Agreement hai hi nahi, toh flat kaisa?'],[R,'Agreement hai, Tikdam Bhai. Padh lo.'],[K,'Aur makaan maalik main hoon. Riya yahin rahegi.'],
+      [J,'Dono ke sign, e-stamp, aur do gawaah: main, aur Chhotu.'],[V,'Kaagaz?! Main toh kabhi kisi ko kaagaz deta hi nahi...'],['📞 Constable Popat','Isi liye toh pakda gaya! Das kirayedaron ki shikayat aa chuki hai. Wahin ruk, Tikdam, jeep aa rahi hai.'],
+      [K,'Aur sabka deposit wapas, ek ek rupiya.'],[R,'Thank you! Agli baar chaabi baad mein, likha-padhi pehle.']]}]};
+  SIDE.mark=new T.Mesh(new T.ConeGeometry(.34,.75,4).rotateX(Math.PI),new T.MeshBasicMaterial({color:C('#2563eb')}));SIDE.mark.visible=false;scene.add(SIDE.mark);
+  try{SIDE.done=!!(JSON.parse(localStorage.getItem(SIDEKEY)||'{}').lm)}catch(e){}
+  SIDE.ok=true}
+// she can be helped whenever the story is not in the middle of a chase, a stakeout, a fight or a race against the clock
+function sideCan(){if(!SIDE.ok||SIDE.on||!SY.ok||!SY.intro&&SY.i===0||(SY.phase!=='run'&&SY.phase!=='done'))return false;const l=SY.phase==='run'?legNow():null;return !RUN.on&&!GO.on&&!SK.on&&!(l&&(l.time||l.k==='brawl'||l.k==='lose'))}
+function sideOffer(){if(!sideCan()||G.phase!=='play'||G.scene||G.cardOpen||METRO.ride||BUSR.riding||BOAT.on||Math.abs(P.fs)>2.5)return null;const n=NP.lm_riya;if(!n.root.visible||Math.hypot(P.x-n.root.position.x,P.z-n.root.position.z)>(P.mode==='walk'?3.4:5.5))return null;
+  return {k:'side',key:'E',txt:SIDE.done?'talk to Riya':'help Riya · side case'}}
+function sideUse(){if(!SIDE.done){sideStart();return}
+  stScene([['Riya','Raju! Flat ekdum mast hai. Aur agreement? File mein, sambhaal ke.'],['Raju','Chaabi baad mein...'],['Riya','...likha-padhi pehle!']],{npc:NP.lm_riya},()=>{})}
+function sideStart(){SIDE.bk={i:SY.i,leg:SY.leg,phase:SY.phase,ps:SY.ps,fails:SY.fails};if(WP.story)clearWaypoint();SIDE.on=true;NP.lm_kaka.home=LMA.kitli;for(const q of LMA.papers)q.got=true;$('#pSide').hidden=false;
+  // open ground for everyone, now that this stretch of the riverfront stands
+  for(const k of ['riya','kitli','lallu','kaka2','tik']){const a=LMA[k];if(a.ok)continue;const s=freeSpot(a.x,a.z);a.x=s[0];a.z=s[1];a.ok=true}
+  SY.leg=0;SY.hudKey='';legStart();stTalk(SIDE.m.legs[0])}
+// back to the story exactly where it was (its current leg starts again)
+function sideStop(){if(!SIDE.on)return;runnerStop(true);goonStop();stakeStop();if(WP.story)clearWaypoint();lmClose();const b=SIDE.bk;SIDE.on=false;SIDE.bk=null;$('#pSide').hidden=true;for(const q of LMA.papers){q.got=true;q.mesh.visible=false}
+  for(const k in NP)if(k.startsWith('lm_')){NP[k].gone=false}LMA.desk.visible=false;Object.assign(SY,{leg:b.leg,phase:b.phase,ps:b.ps,fails:b.fails,duty:false,hudKey:''})}
+function sideResume(){stCast();if(SY.phase==='run')legStart();else stSave()}
+function sideLeave(){if(!SIDE.on||SY.phase!=='run'||G.scene)return;sideStop();sideResume();toast('You can help Riya later, at the Legal Mamla board')}
+function sidePassed(){const m=SIDE.m;addMoney(m.pay);sideStop();SIDE.done=true;try{localStorage.setItem(SIDEKEY,JSON.stringify({lm:1}))}catch(e){}stCast();
+  if(AU.ctx){const tt=AU.ctx.currentTime;bell(880,tt,.1);bell(1320,tt+.12,.08);bell(1760,tt+.26,.07)}
+  SIDE.card=true;const c=$('#caseCard');c.querySelector('.cEy').textContent='Side case · with Legal Mamla';c.querySelector('.cH').textContent=m.title;c.querySelector('.cG').textContent=m.guj;c.querySelector('.cStamp').textContent='Solved';
+  esRows($('#cRows'),[['Helped','Riya'],['Caught','Tikdam Bhai, fake broker'],['Result','Agreement signed, deposits going back'],['Reward','₹'+m.pay.toLocaleString('en-IN'),'inaam']]);
+  $('#cNext').textContent=SY.phase==='run'?'Back to the story':'Keep roaming';$('#cAgain').hidden=true;$('#cVisit').hidden=false;$('#obj').hidden=true;c.hidden=false;G.cardOpen=true;$('#cNext').focus()}
+function sideTick(){if(!SIDE.ok)return;SIDE.mat.emissiveIntensity=.12+(G.night||0)*.75;const n=NP.lm_riya,can=!SIDE.done&&sideCan(),s=$('#pSide');n.wave=can&&!G.scene;SIDE.mark.visible=can&&n.root.visible&&!G.scene;
+  if(SIDE.mark.visible){const p=n.root.position;SIDE.mark.position.set(p.x,p.y+2.35+Math.sin(G.time*3)*.1,p.z);SIDE.mark.rotation.y=G.time*1.6;
+    if(!SIDE.told&&Math.hypot(P.x-p.x,P.z-p.z)<45){SIDE.told=true;toast('Someone is waving under the Legal Mamla board')}}
+  LMA.desk.visible=SIDE.on&&SY.leg>=6&&SY.leg<=8}
+// ---------- the three steps, on Raju's phone: rent, owner, and a draft with one wrong line to find ----------
+const LMF={open:false,step:0,l:null};
+const LM_STEPS=[{h:'Property & rent',q:'How much is the monthly rent?',o:['₹2,000','₹12,000','₹21,000'],a:1,ok:'Rent ₹12,000. The term is set to 11 months.',no:'Harshad kaka said "baarah hazaar": twelve thousand.'},
+  {h:'Owner & tenant',q:'Riya is the tenant. Who is the owner?',o:['Tikdam Bhai','Harshad kaka','Chhotu'],a:1,ok:'Owner: Harshad kaka. Tenant: Riya.',no:'He is not the owner. Whose Aadhaar and light bill are in the file?'},
+  {h:'Check the free draft',q:'One line is wrong. Tap it.',o:['Owner: Harshad kaka','Tenant: Riya','Rent: ₹12,000 a month','Deposit: ₹2,40,000','Term: 11 months'],a:3,ok:'Fixed. The deposit is ₹24,000.',no:'That line is right. Riya gave "chaubees hazaar" as the deposit.'}];
+function lmForm(l){let el=$('#lmForm');if(!el){el=document.createElement('div');el.id='lmForm';el.setAttribute('role','dialog');el.setAttribute('aria-label','Legal Mamla rent agreement');document.body.appendChild(el)}
+  if(bmOpen)openBigMap(false);P.vx=P.vz=0;P.fs=0;LMF.l=l;LMF.step=0;LMF.open=true;G.cardOpen=true;el.hidden=false;lmDraw()}
+function lmDraw(){const el=$('#lmForm'),s=LM_STEPS[LMF.step],E=(t,c,x)=>{const d=document.createElement(t);if(c)d.className=c;if(x!==undefined)d.textContent=x;return d};el.innerHTML='';
+  const hd=E('div','lmTop'),im=E('img');im.src='assets/ads/legalmamla-logo.svg';im.alt='legalmamla';const x=E('button','lmX','✕');x.setAttribute('aria-label','Close');x.addEventListener('click',lmClose);hd.append(im,x);
+  const st=E('div','lmSteps');LM_STEPS.forEach((q,k)=>st.append(E('i',k<LMF.step?'on':k===LMF.step?'now':'',k<LMF.step?'✓':String(k+1))));
+  const ops=E('div','lmOps'+(LMF.step===2?' doc':'')),say=E('div','lmSay');say.setAttribute('role','status');
+  s.o.forEach((t,k)=>{const b=E('button','',t);b.addEventListener('click',()=>lmPick(k));ops.append(b)});
+  el.append(hd,st,E('div','lmH',s.h),E('div','lmQ',s.q),ops,say,E('div','lmFoot','Legal Mamla prepares document drafts. It is not a law firm and does not give legal advice.'));if(!isTouch)ops.firstChild.focus()}
+function lmPick(k){const el=$('#lmForm'),s=LM_STEPS[LMF.step],b=el.querySelectorAll('.lmOps button'),say=el.querySelector('.lmSay');if(!LMF.open||!b[k]||el.classList.contains('busy'))return;
+  if(k!==s.a){b[k].classList.add('no');say.textContent=s.no;say.className='lmSay bad';return}
+  b[k].classList.remove('no');b[k].classList.add('yes');if(LMF.step===2)b[k].textContent='Deposit: ₹24,000';say.textContent='✓ '+s.ok;say.className='lmSay good';if(AU.ctx)bell(1319,AU.ctx.currentTime,.06);el.classList.add('busy');const l=LMF.l;
+  setTimeout(()=>{el.classList.remove('busy');if(!LMF.open||LMF.l!==l)return;if(++LMF.step<LM_STEPS.length){lmDraw();return}lmClose();if(SIDE.on&&legNow()===l){toast('Rent agreement draft ready');legDone()}},1300)}
+function lmClose(){if(!LMF.open)return;LMF.open=false;$('#lmForm').hidden=true;$('#lmForm').classList.remove('busy');G.cardOpen=false;canvas.focus()}
+function lmKey(e){if(!LMF.open)return false;if(e.code==='Escape'){lmClose();e.preventDefault()}else{const d=/^(?:Digit|Numpad)([1-9])$/.exec(e.code);if(d)lmPick(+d[1]-1)}return true}
+$('#cVisit').addEventListener('click',()=>{if(window.gtag)try{gtag('event','ad_click',{ad_name:'legalmamla',board:'riverfront'})}catch(e){}window.open(LM_URL,'_blank','noopener')});
+$('#pSide').addEventListener('click',()=>{pausePanel(false);sideLeave()});
 
 // ================= CRIME BRANCH · SEASONS 2, 3 AND 4 =================
 // After the first three cases the story carries on with long, hard missions of five to nine legs, a checkpoint at every leg:
@@ -8899,7 +9236,8 @@ function buildSeasons(){
     T0('insp','Report to Inspector Vikram at Crime Branch',[['Inspector Vikram','Manek Chowk ka ek tola sona nahi gaya. Maya Didi andar. Shehar ne patang udayi, aur kisi ko pata bhi nahi chala.'],
       ['ACP Anand','Crime Branch ki taraf se das lakh ka inaam. Aur ye: wardi nahi, par tumhara apna ID card.'],['Constable Popat','Sir, ab toh jalebi?'],['Inspector Vikram','Aaj undhiyu aur jalebi, dono. Meri taraf se.'],['Raju','Kai po che, sahab!'],['Constable Popat','Lapet!']])],{end:true,cast:['acp']});
   buildSeason5(A,Lz,off,T0,CALL,M,marks);
-  buildSeason6(A,Lz,off,T0,CALL,M,marks)}
+  buildSeason6(A,Lz,off,T0,CALL,M,marks);
+  buildSeason7(A,Lz,off,T0,CALL,M,marks)}
 // ===== Season 5 · Teen Dhande (levels 12–14) =====
 // Three rackets, all over the city, none in the old walled city where the first four seasons played:
 //   Level 12 · Mobile Mafia   phones snatched on CG Road, sold in Maninagar, stocked in a house in Narol gam
@@ -9070,6 +9408,56 @@ function buildSeason6(A,Lz,off,T0,CALL,M,marks){
       ['Inspector Vikram','Pachchees lakh ka inaam. Aur ye.'],['Raju','Ye kya hai, sahab?'],['Inspector Vikram','Tumhari kursi ka naam. "Raju · Vatva Suraksha Post". Ab yeh tumhara bhi thana hai.'],
       ['Constable Popat','Aur sir, jalebi?'],['Inspector Vikram','Popat. ...Haan. Aaj jalebi. Sabke liye.'],['Raju','Kai po che!']])],
     {end:true,cast:['bhairav@0-2','insp6','popat6b@3','bhuraC'],hour:20});
+}
+// ===== Season 7 · Parchhaai (level 18) =====
+// Bhairav is in the Vatva lock-up, and still the tankers move. His lawyer, Kala Coat, visits every day. Raju bugs the
+// lawyer's briefcase under his nose, photographs the handover through a long lens, listens in on the car, and finds the
+// dead drop by the ring road. The trail leads to a new name: Rani.
+function buildSeason7(A,Lz,off,T0,CALL,M,marks){
+  SEAS[7]=['Parchhaai','પરછાઈ'];
+  LV[18]={sn:7,fin:1,name:'Parchhaai',guj:'પરછાઈ',who:'Kala Coat',crime:"Carrying Bhairav's orders out of the lock-up",reward:2800000,file:"Kala Coat is caught. The pen drive names Bhairav's partner outside: Rani"};
+  Object.assign(SNAME,{bhairavC:'Bhairav',kala:'Kala Coat',kala2:'Kala Coat',kala3:'Kala Coat',biker7:'The biker'});
+  const TI=(who,txt,lines)=>Object.assign(T0(who,txt,lines),{inPerson:true}),face=f=>PSTN.ry+f;
+  const nP=(id,a,o)=>{stNpc(id,a,o);if(!NP[id])throw new Error('story person missing: '+id)};
+  const VMAIN={x:-4226,z:6133},RAMOL={x:-4600,z:4172};   // the drop: about 3 km by road from the Vatva post, so the tail is a few minutes, not twelve
+  const coat={g:'man',look:{top:'#141414',bottom:'#1b1b1b',shoes:'#0b0b0b',hair:'#5a5a5a',skin:'#b07a55'},pal:{9:'#111',12:'#6b6b6b'},sc:1.0};
+  A.bhC=psA(-8.4,-7.2);A.case7=psA(-4.2,1.6);A.drop=Lz(VMAIN.x+18,VMAIN.z-12,{npc:'kala3'});A.hand=psA(14,31);
+  nP('bhairavC',A.bhC,{g:'man',look:{top:'#e8e2d0',bottom:'#5d5d5d',shoes:'#222',hair:'#111'},sc:1.08,ry:face(0)});
+  nP('kala',psA(-8.4,-4.9),Object.assign({},coat,{ry:face(Math.PI)}));
+  nP('kala2',A.hand,Object.assign({},coat,{ry:face(-Math.PI/2)}));
+  {const b=psA(15.5,31);nP('biker7',b,{g:'man',look:{top:'#8e1b1b',bottom:'#222',shoes:'#111',hair:'#0d0b09'},sc:.97,ry:face(Math.PI/2)})}
+  nP('kala3',A.drop,coat);
+  // the lawyer's briefcase on the corridor bench, a real one, while he talks to Bhairav through the bars
+  const bc=evObj('case');bc.visible=false;scene.add(bc);const caseShow=v=>{bc.visible=v;if(v){bc.position.set(A.case7.x,.47,A.case7.z);bc.rotation.y=PSTN.ry+.3}};
+  A.handPh=[{x:A.hand.x,z:A.hand.z,lazy:true,mesh:stItem('clue',1),tgt:'kala2',frame:2.2,cap:'Kala Coat · the envelope handover',say:'A sealed envelope goes from the lawyer to a biker in a red shirt'}];
+  A.dropPh=[{x:A.drop.x,z:A.drop.z,lazy:true,mesh:stItem('clue',1),tgt:'kala3',frame:2.4,cap:'Kala Coat · the dead drop',say:'He tapes something under the lid of a municipal bin'}];
+  A.dead=marks(A.drop,[[2.2,1.4],[-2.6,2.2],[1.4,-2.8]],['Pen drive taped under the bin lid, marked "R · ROUTES"','SIM card in a court-fee envelope','Boarding pass: Ahmedabad to Dubai, 6:10 AM, the name torn off']);
+  A.dead[0].kind='usb';A.dead[1].kind='sim';A.dead[2].kind='ticket';
+  M(18,1,'Kala Coat','કાળો કોટ',450000,[
+    CALL([['📞 Constable Popat','Raju! Bhairav lock-up mein hai, phir bhi kal raat Nikol se ek aur tanker gayab.'],['Raju','Andar se kaun chala raha hai?'],
+      ['📞 Constable Popat','Roz ek vakil aata hai milne. Kaala coat, kaala chashma. Sab use "Kala Coat" kehte hain. Aur har mulaqat ke baad... kuch hota hai.']]),
+    {k:'go',a:A.psLock,r:2.6,hour:10,txt:'Go to the lock-up at Vatva Suraksha Post'},
+    TI('bhairavC','Look in on Bhairav',[['Bhairav','Raju! Mera khabri dost. Chai laaye?'],['Raju','Tanker phir gayab hua, Bhairav. Tum yahan ho, phir bhi.'],
+      ['Bhairav','Main? Main to qaidi hoon. Kagaz padhta hoon, vakil se milta hoon. Kanoon ka haq hai.'],['Kala Coat','Mere client se baat karni ho to mere saamne. Baahar intezaar kijiye.'],
+      ['Raju','(Iska briefcase bench pe pada hai. Jab tak yeh Bhairav se baat karta hai...)']]),
+    {k:'plant',a:A.case7,who:'kala',away:A.bhC,r:2.4,hold:4.5,use:"slip the bug into Kala Coat's briefcase",txt:"Slip a bug into Kala Coat's briefcase while he talks to Bhairav",
+      seen:'Kala Coat caught your hand in his briefcase',done:'Bug planted. He never saw a thing',pre:()=>caseShow(true)},
+    CALL([['📞 Inspector Vikram','Signal aa raha hai. Saaf. Accha kaam.'],['📞 Inspector Vikram','Woh nikal raha hai. Gate ke bahar ek biker khada hai. Paas mat jaana. Door se, lens se. Mujhe chehra chahiye aur lifafa bhi.']]),
+    {k:'go',a:A.psGate,r:12,txt:'Get outside the gate, quietly',pre:()=>caseShow(false)},
+    {k:'photos',list:A.handPh,r:26,time:60,late:'The biker rode off',use:'photograph the handover',txt:'From a distance, photograph Kala Coat handing the envelope to the biker'},
+    CALL([['📞 Inspector Vikram','Biker ko jaane do, uska number mil gaya. Ab vakil. Uski gaadi ke peeche raho.'],['📞 Inspector Vikram','Bug ki range sau meter hai. Zyada door gaye to sirf khar-khar sunoge. Zyada paas gaye to woh tumhe dekh lega.']]),
+    {k:'tail',city:true,veh:'car',from:psA(40,22),to:VMAIN,speed:13,close:14,far:115,range:95,txt0:"Kala Coat's black sedan is parked down the road",txt:"Tail Kala Coat · keep the bug in range and listen",seen:'Kala Coat spotted you in his mirror',lost:'You lost the car and the signal',
+      tell:'His car is leaving. Get a ride and follow it',goTxt:'He is moving. Stay within bug range',waitTxt:'Get a ride, the lawyer is about to leave',
+      chatter:[[.08,'Kala Coat','Haan, madam. Saheb ka sandesh: kaam rukna nahi chahiye.'],[.27,'Phone voice','Lock-up mein baith ke bhi woh raja hai?'],[.46,'Kala Coat','Raja andar hai, Rani bahar. Aaj raat ke tanker ka rasta badal gaya hai.'],
+        [.66,'Kala Coat','Naye raaste ek pen drive mein. Ring road ke paas, nagar palika ke dabbe ke neeche. Aapka aadmi utha lega.'],[.88,'Kala Coat','Pahunch gaya. Koi peeche nahi hai. ...Shayad.']]},
+    {k:'photos',list:A.dropPh,r:28,time:55,late:'He finished the drop and walked away',use:'photograph the dead drop',txt:'Photograph Kala Coat making the dead drop'},
+    {k:'items',list:A.dead,time:75,late:"Rani's man came for the drop",goons:{n:2,foot:true,speed:5.3,hits:4},say:'Evidence',txt:'Search the dead drop before her man arrives'},
+    {k:'chase',city:true,quick:true,who:'kala3',veh:'car',give:'bike',from:VMAIN,to:RAMOL,speed:25,far:240,rad:10,hold:7,goons:{n:2,speed:24,hits:6,dist:52},txt:'Kala Coat is driving off · stop him',lost:'Kala Coat got away',
+      caught:[['Kala Coat','Haath mat lagao! Main vakil hoon. Mera kaam kagaz laana, kagaz le jaana.'],['Raju','Aur pen drive? Aur Dubai ka ticket?'],
+        ['Kala Coat','...Main sirf parchhaai hoon, Raju. Asli cheez Rani hai. Aur Rani ko koi nahi jaanta. Bhairav bhi nahi jaanta woh kahan rehti hai.']]},
+    CALL([['📞 Inspector Vikram','Pen drive khul gayi. Naye tanker, naye raaste, aur har file pe ek hi naam: Rani.'],['Raju','Sahab, Kala Coat kehta hai Bhairav bhi nahi jaanta woh kahan hai.'],
+      ['📞 Inspector Vikram','Phir hum dhoondhenge. Aaj tumne ek vakil ke briefcase mein bug lagaya, unki aankh ke saamne. Main maan gaya, Raju.'],['Raju','Sahab, desk pe ek camera bhi chahiye. Bada wala. Lens ke saath.']])],
+    {end:true,cast:['bhairavC','kala@1-3','kala2@4-6','biker7@4-6','kala3@9-11','insp6','popat6'],hour:10});
 }
 function buildSeason5(A,Lz,off,T0,CALL,M,marks){
   SEAS[5]=['Teen Dhande','ત્રણ ધંધા'];LV[11].fin=1;
