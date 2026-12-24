@@ -3976,6 +3976,7 @@ function sgLoad(k){SGH.lm[k]=true;new T.GLTFLoader().load('assets/city/sg/'+k+'.
     if(nm.startsWith('SG_glass')){q.metalness=.55;q.roughness=.2}else q.color.setRGB(1.25,1.22,1.18);
     if(nm.startsWith('SG_lit')){q.emissive.set('#ffffff');q.emissiveMap=q.map;(SGH.lit=SGH.lit||[]).push(q)}
     if(k==='palladium_in'){m.receiveShadow=false;m.castShadow=false;if(!nm.startsWith('SG_lit')){q.emissive.set('#ffffff');q.emissiveMap=q.map;q.emissiveIntensity=.62;q.color.setRGB(.55,.54,.52)}}});   /* the mall inside: lit by its own lamps, not by the sun */
+  if(k==='palladium')palOpen(o);
   if(k==='palladium'||k==='palladium_in'){const p=SGA.pal,c=Math.cos(p.ry),s=Math.sin(p.ry);o.position.set(p.x-(46.5*c+70.5*s),0,p.z-(-46.5*s+70.5*c));o.rotation.y=p.ry}   /* its own frame: the north-west corner, fitted on its plot (map/sg.json pal) */
   else{o.position.set(L.origin[0],0,L.origin[1]);o.scale.set(L.sx/1000,1,-L.sz/1000)}scene.add(o);SGH.lm[k]=o;
   if(k!=='flyover'&&k!=='power'){const bb=new T.Box3().setFromObject(o);SGH.ncol=(SGH.ncol||0)+sgMeshCols(o,bb.max.y,k.startsWith('palladium')?palDoor:null)}},undefined,e=>console.warn('sg '+k,e))}
@@ -3990,6 +3991,10 @@ function sgFrame(){if(!SGA)return;const cx=camera.position.x,cz=camera.position.
 // the place under (x, z) for the HUD, if it is on SG Highway
 // on Palladium's plot: 93 x 141 m about its centre, r metres around
 // Palladium's two entrances (north, and west on the highway side), in its model's frame (u east, v south from the north-west corner): no walls there
+// the front entrance (its own frame, metres): the doors and their low glass taken out of the model, so the door you walk through stands open
+function palOpen(o){o.traverse(m=>{const g=m.isMesh&&m.geometry,ix=g&&g.index;if(!ix)return;const p=g.attributes.position,a=ix.array,keep=[];
+  for(let t=0;t<a.length;t+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){const i=a[t+k];x+=p.getX(i);y+=p.getY(i);z+=p.getZ(i)}if(x>175.5&&x<199.5&&z>19.5&&z<25.8&&y<13.8)continue;keep.push(a[t],a[t+1],a[t+2])}
+  if(keep.length<a.length){g.setIndex(keep);g.clearGroups()}})}
 function palDoor(x,z){const p=SGA.pal,c=Math.cos(p.ry),s=Math.sin(p.ry),dx=x-p.x,dz=z-p.z,u=dx*c-dz*s+46.5,v=dx*s+dz*c+70.5;return (u>55&&u<70&&v>2&&v<13)||(u>0&&u<10&&v>97&&v<117)}
 function palPlot(x,z,r=0){const p=SGA&&SGA.pal;if(!p)return false;const c=Math.cos(p.ry),s=Math.sin(p.ry),dx=x-p.x,dz=z-p.z,u=dx*c-dz*s,v=dx*s+dz*c;return Math.abs(u)<46.5+r&&Math.abs(v)<70.5+r}
 function sgLocate(x,z){if(!SGA)return null;if(SGA.pal&&palPlot(x,z,25))return ['Palladium Ahmedabad','Mall · Thaltej · SG Highway','પેલેડિયમ અમદાવાદ','palladium'];const B=SGA.box;if(x<B[0]||x>B[2]||z<B[1]||z>B[3])return null;let bd=1e9;for(const p of SGA.hw.pts){const d=(p[0]-x)**2+(p[1]-z)**2;if(d<bd)bd=d}if(bd>50*50)return null;
