@@ -4989,7 +4989,8 @@ function updateCamera(dt){if(G.fixCam){const f=G.fixCam;camera.position.set(f[0]
     let pull=false;{const ox=des.x-tgt.x,oy=des.y-tgt.y,oz=des.z-tgt.z,L=Math.hypot(ox,oy,oz)||1,n=Math.ceil(L/.35),need=PSTN.inside||PSG.fl>=0?1:2;let hit=0,tOK=1;   /* indoors the thin room walls count at once */
       for(let i=1;i<=n;i++){const t=i/n;if(probe(tgt.x+ox*t,tgt.z+oz*t,tgt.y+oy*t-.25,0).blocked){if(++hit>=need){tOK=Math.max(0,(i-need)/n-.3/L);break}}else hit=0}
       // with your back right against a wall there is no room behind you, so the camera rises and looks down instead
-      if(tOK<1){des.set(tgt.x+ox*tOK,tgt.y+oy*tOK,tgt.z+oz*tOK);if(tOK*L<1.4)des.y=Math.max(des.y,tgt.y+.4+(1.4-tOK*L)*1.6);pull=true}}
+      if(tOK<1){des.set(tgt.x+ox*tOK,tgt.y+oy*tOK,tgt.z+oz*tOK);if((PSTN.inside||PSG.fl>=0)&&tOK*L<1)des.set(P.x+Math.sin(CAM.yaw)*.25,P.y+1.62,P.z+Math.cos(CAM.yaw)*.25);   /* a narrow corridor indoors: Raju's own eyes, not the ceiling straight over his head (only the white wall showed) */
+      else if(tOK*L<1.4)des.y=Math.max(des.y,tgt.y+.4+(1.4-tOK*L)*1.6);pull=true}}
     if(PSG.fl>=0&&PSG.fl<3)des.y=Math.min(des.y,PSG.big.y+[.45,5.75,9.65][PSG.fl]+2.7);   // Singarva thana: under the ceiling of your storey
     if(PSTN.inside&&!PSTN.nb){des.y=Math.min(des.y,PSTN.y+3.1);const [lx,lz]=psL(des.x,des.z),cx=clamp(lx,-12.4,12.4),cz=clamp(lz,-8.4,8.4);if(cx!==lx||cz!==lz){const w=psW(cx,cz);des.x=w[0];des.z=w[1]}}   // inside the thana the camera stays under the ceiling and inside the outer walls
     CAM.pos.lerp(des,damp(G.swoop>0?2.2:pull?26:11,dt));CAM.look.lerp(_CV.set(tgt.x+Math.sin(CAM.yaw)*2,tgt.y,tgt.z+Math.cos(CAM.yaw)*2),damp(G.swoop>0?3:16,dt))}
