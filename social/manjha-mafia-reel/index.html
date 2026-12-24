@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Bricolage Grotesque"; src: url("assets/fonts/BricolageGrotesque.ttf"); font-weight: 200 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #050608; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Bricolage Grotesque", sans-serif; color: #fbf6ee; }
+      .shot { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+      #flash { position: absolute; inset: 0; z-index: 45; background: #ffffff; opacity: 0; }
+      #fade { position: absolute; inset: 0; z-index: 60; background: #000; opacity: 0; }
+      #case { position: absolute; left: 60px; top: 520px; width: 960px; z-index: 50; opacity: 0; transform-origin: 50% 50%; }
+      #case img { display: block; width: 960px; border-radius: 26px; box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 2px rgba(255,159,28,.45); }
+      #end { position: absolute; left: 0; width: 1080px; top: 520px; z-index: 50; text-align: center; opacity: 0;
+              font-size: 128px; font-weight: 800; letter-spacing: -0.035em; line-height: 1;
+              text-shadow: 0 6px 40px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.5); }
+      #end span { color: #ffb754; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="88.6" data-width="1080" data-height="1920">
+      <video id="s-hookA" class="clip shot" src="assets/footage/hookA.mp4" muted playsinline data-start="0.00" data-duration="4.10" data-track-index="0" style="z-index:1"></video>
+      <video id="s-stall" class="clip shot" src="assets/footage/stall.mp4" muted playsinline data-start="4.10" data-duration="5.55" data-track-index="0" style="z-index:2"></video>
+      <video id="s-brief" class="clip shot" src="assets/footage/brief.mp4" muted playsinline data-start="9.65" data-duration="6.30" data-track-index="0" style="z-index:3"></video>
+      <video id="s-rasik" class="clip shot" src="assets/footage/rasik.mp4" muted playsinline data-start="15.95" data-duration="9.00" data-track-index="0" style="z-index:4"></video>
+      <video id="s-spool" class="clip shot" src="assets/footage/spool.mp4" muted playsinline data-start="24.95" data-duration="2.25" data-track-index="0" style="z-index:5"></video>
+      <video id="s-popat" class="clip shot" src="assets/footage/popat.mp4" muted playsinline data-start="27.20" data-duration="8.00" data-track-index="0" style="z-index:6"></video>
+      <video id="s-tail" class="clip shot" src="assets/footage/tail.mp4" muted playsinline data-start="35.20" data-duration="13.65" data-track-index="0" style="z-index:7"></video>
+      <video id="s-godown" class="clip shot" src="assets/footage/godown.mp4" muted playsinline data-start="48.85" data-duration="2.90" data-track-index="0" style="z-index:8"></video>
+      <video id="s-crates" class="clip shot" src="assets/footage/crates.mp4" muted playsinline data-start="51.75" data-duration="2.70" data-track-index="0" style="z-index:9"></video>
+      <video id="s-firki" class="clip shot" src="assets/footage/firki.mp4" muted playsinline data-start="54.45" data-duration="5.90" data-track-index="0" style="z-index:10"></video>
+      <video id="s-chase" class="clip shot" src="assets/footage/chase.mp4" muted playsinline data-start="60.35" data-duration="3.40" data-track-index="0" style="z-index:11"></video>
+      <video id="s-caught" class="clip shot" src="assets/footage/caught.mp4" muted playsinline data-start="63.75" data-duration="6.10" data-track-index="0" style="z-index:12"></video>
+      <video id="s-thana" class="clip shot" src="assets/footage/thana.mp4" muted playsinline data-start="69.85" data-duration="4.05" data-track-index="0" style="z-index:13"></video>
+      <video id="s-popat2" class="clip shot" src="assets/footage/popat2.mp4" muted playsinline data-start="73.90" data-duration="7.30" data-track-index="0" style="z-index:14"></video>
+      <video id="s-finale" class="clip shot" src="assets/footage/finale.mp4" muted playsinline data-start="81.20" data-duration="7.40" data-track-index="0" style="z-index:15"></video>
+      <div id="flash"></div>
+      <div id="case"><img src="assets/img/casecard.png" alt="" /></div>
+      <div id="end">amdavad<span>.life</span></div>
+      <div id="fade"></div>
+      <audio id="mix" src="assets/audio/mix.m4a" data-start="0" data-duration="88.6" data-track-index="1" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.set("#flash", { opacity: 0 }, 0);
+      tl.set("#flash", { opacity: 0.7 }, 52.55); tl.to("#flash", { opacity: 0, duration: 0.22, ease: "power2.out" }, 52.57);
+      tl.set("#flash", { opacity: 0.7 }, 53.25); tl.to("#flash", { opacity: 0, duration: 0.22, ease: "power2.out" }, 53.27);
+      tl.set("#flash", { opacity: 0.7 }, 53.95); tl.to("#flash", { opacity: 0, duration: 0.22, ease: "power2.out" }, 53.970000000000006);
+      tl.set("#flash", { opacity: 0.85 }, 60.33); tl.to("#flash", { opacity: 0, duration: 0.3, ease: "power2.out" }, 60.36);
+      tl.set("#flash", { opacity: 0.9 }, 69.85); tl.to("#flash", { opacity: 0, duration: 0.35, ease: "power2.out" }, 69.88);
+      tl.fromTo("#case", { opacity: 0, scale: 0.86, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 70.0);
+      tl.to("#case", { opacity: 0, duration: 0.2 }, 73.70);
+      tl.fromTo("#end", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 83.40);
+      tl.fromTo("#fade", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "none" }, 88.10);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
