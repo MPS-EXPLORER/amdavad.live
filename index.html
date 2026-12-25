@@ -8328,7 +8328,7 @@ function buildRegionMap(){const XR=MAPR.west,ZR=MAPR.bounds[1];regionC=mk(Math.r
   for(const pass of [0,1])for(let i=0;i<MAPR.roads.length;i++){const r=MAPR.roads[i],k=r[1],big=k==='mot'||k==='tru';if(pass!==(big?1:0))continue;
     g.strokeStyle=k==='mot'?MAPCOL.express:k==='tru'?MAPCOL.trunk:k==='pri'?MAPCOL.main:MAPCOL.minor;g.lineWidth=Math.max(big?2.6:1.4,r[0]*RS);g.beginPath();for(let j=2;j<r.length;j+=2)j===2?g.moveTo(X(r[j],r[j+1]),Y(r[j+1])):rfTrace(g,X,Y,r[j-2],r[j-1],r[j],r[j+1]);g.stroke()}}
 // a landmark's ground-standing parts as small-map rectangles, worked out once its model is in (shortcut: axis-aligned boxes, a rotated landmark looks a bit fatter)
-function lmMapRects(o){let n=0;o.g.traverse(m=>{if(m.isMesh)n++});if(!n)return null;if(o.mapR&&o.mapN===n)return o.mapR;o.mapN=n;o.g.updateMatrixWorld(true);const R=[],bb=new T.Box3();
+function lmMapRects(o){if(o.mapB)return o.mapB;let n=0;o.g.traverse(m=>{if(m.isMesh)n++});if(!n)return null;if(o.mapR&&o.mapN===n)return o.mapR;o.mapN=n;o.g.updateMatrixWorld(true);const R=[],bb=new T.Box3();
   o.g.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.geometry)return;bb.setFromObject(m);if(bb.isEmpty()||bb.min.y>3||bb.max.y-bb.min.y<1.5)return;const w=bb.max.x-bb.min.x,d=bb.max.z-bb.min.z;if(w*d<4||w>o.r*3||d>o.r*3)return;R.push([bb.min.x,bb.min.z,bb.max.x,bb.max.z])});
   return o.mapR=R}
 function c3MapTile(b,t){const B=new Path2D(),R=[];for(let i=t.b0;i<t.b0+t.nb;i++){if(!b.keep[i])continue;const v0=b.vo[i],m=b.bN[i];for(let k=0;k<m;k++){const x=b.bV[(v0+k)*2]/10,z=b.bV[(v0+k)*2+1]/10;if(k)B.lineTo(x,z);else B.moveTo(x,z)}B.closePath()}
@@ -8343,7 +8343,8 @@ function drawRegionNear(g,cx,cz,rad,X,Y,sc){// vector roads + buildings around a
   if(C3)for(const b of C3H.blocks.values()){if(b.st!==3||!b.keep||Math.abs((b.pi+.5)*2000-cx)>1000+rad||Math.abs((b.pj+.5)*2000-cz)>1000+rad)continue;
     for(const t of b.tiles){if(Math.abs(t.cx-cx)>200+rad||Math.abs(t.cz-cz)>200+rad)continue;const m=t.map||(t.map=c3MapTile(b,t));g.save();g.translate(X(t.cx,t.cz),Y(t.cz));g.scale(sc,sc);
       g.fillStyle=MAPCOL.block;g.fill(m.B);g.strokeStyle=MAPCOL.lane;g.lineCap='round';for(const [p,w] of m.R){g.lineWidth=Math.max(1.4/sc,w);g.stroke(p)}g.restore()}}
-  for(const o of LM){if(!o.g||Math.abs(o.x-cx)>rad+80||Math.abs(o.z-cz)>rad+80)continue;const R=lmMapRects(o);if(R)for(const r of R){const xa=X(r[0],r[1]),xb=X(r[2],r[3]);g.fillRect(Math.min(xa,xb),Math.min(Y(r[1]),Y(r[3])),Math.max(1,Math.abs(xb-xa)),Math.max(1,Math.abs(Y(r[3])-Y(r[1]))))}}
+  for(const o of LM){if(!o.g||Math.abs(o.x-cx)>rad+80||Math.abs(o.z-cz)>rad+80)continue;if(o.mapW){g.save();g.strokeStyle='#a8946c';g.lineWidth=Math.max(1.5,.6*sc);g.beginPath();for(const w of o.mapW){g.moveTo(X(w[0],w[1]),Y(w[1]));g.lineTo(X(w[2],w[3]),Y(w[3]))}g.stroke();const q=o.mapG;g.strokeStyle='#c9302a';g.lineWidth=Math.max(2.5,1.3*sc);g.beginPath();g.moveTo(X(q[0],q[1]),Y(q[1]));g.lineTo(X(q[2],q[3]),Y(q[3]));g.stroke();g.restore()}
+    const R=lmMapRects(o);if(R)for(const r of R){const xa=X(r[0],r[1]),xb=X(r[2],r[3]);g.fillRect(Math.min(xa,xb),Math.min(Y(r[1]),Y(r[3])),Math.max(1,Math.abs(xb-xa)),Math.max(1,Math.abs(Y(r[3])-Y(r[1]))))}}
   g.lineCap='round';for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=CSEG.get(i*100003+j);if(!L)continue;for(const s of L){g.strokeStyle=s[3]||MAPCOL.lane;g.lineWidth=Math.max(s[3]?2.5:1.4,s[2]*sc);g.beginPath();rfLine(g,X,Y,s[0][0],s[0][1],s[1][0],s[1][1]);g.stroke()}}
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const L=RSEG.get(i*100003+j);if(!L)continue;
     for(const s of L){g.strokeStyle=s.k==='mot'?MAPCOL.express:s.k==='tru'?MAPCOL.trunk:s.k==='pri'?MAPCOL.main:MAPCOL.minor;g.lineWidth=Math.max(2,s.w*sc);g.beginPath();rfLine(g,X,Y,s.a[0],s.a[1],s.b[0],s.b[1]);g.stroke()}}
@@ -8845,7 +8846,9 @@ function buildStation(){
         for(const [kk,mat] of [['c',VC],['l',LAMPM]]){const m=cb.mesh(kk,mat);if(m)car.add(m)}}catch(e){console.warn('police car',e);plain()}},undefined,plain)}
   // two police bikes stand ready by the wall (the same motorbike the player rides)
   if(models.bike)for(const z of [682.5,684.6]){const b=models.bike.clone(true);b.visible=true;b.position.set(254.5-CX,0,z-CZ);b.rotation.y=Math.PI/2;g.add(b)}
-  lmAdd({key:'cb',name:'Crime Branch',sub:'Gaekwad Haveli · Jamalpur',guj:'ક્રાઇમ બ્રાન્ચ',x:RFX+CX,z:RFZ+CZ,r:38,vis:1300,g})}
+  lmAdd({key:'cb',name:'Crime Branch',sub:'Gaekwad Haveli · Jamalpur',guj:'ક્રાઇમ બ્રાન્ચ',x:RFX+CX,z:RFZ+CZ,r:38,vis:1300,g,   // compound wall (the same lines as wall() above) and the gate, for the small map
+    mapW:[[248,668,304,668],[248,732,304,732],[304,668,304,732],[248,668,248,692],[248,708,248,732]].map(([a,b,c,d])=>[a+RFX,b+RFZ,c+RFX,d+RFZ]),mapG:[248+RFX,692.4+RFZ,248+RFX,707.6+RFZ],
+    mapB:[[284+RFX,676+RFZ,300+RFX,724+RFZ],[277+RFX,691+RFZ,284+RFX,709+RFZ]]})}
 
 // the smaller sets: Chhotu's kitli, the bike gang's yard, Firki Bhai's godown, the patang stall, the murti
 function buildStoryProps(){
