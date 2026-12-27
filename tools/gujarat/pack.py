@@ -6,6 +6,7 @@ A.update(id='ahmedabad', name='Ahmedabad', guj='અમદાવાદ', tag='Her
 READY = [x for x in os.environ.get('CITIES', '').split(',') if x] or list(CITIES)   # CITIES=surat,rajkot packs only those
 for k in READY:
     if os.path.exists(PK+k+'.json') and os.path.exists(os.path.join(HERE, '..', '..', 'map', 'cities', k, 'region.json')): L[k] = json.load(open(PK+k+'.json')); L[k]['ll'] = list(CITIES[k]['c'])
+    if k in L and not any(w[0] == 'AMTS bus' for w in L[k]['words']): n = L[k]['bus_line']['name']; L[k]['words'].insert(0, ['AMTS bus', n if n.endswith('Bus') else n+' bus'])   # never "City Bus bus"
 km = lambda a, b: 111*math.hypot((a[0]-b[0]), (a[1]-b[1])*math.cos(math.radians(22.5)))
 rate = F['rates'].get('gsrtc_express_per_km') or .96; ids = list(L); fares = {}
 for i, a in enumerate(ids):

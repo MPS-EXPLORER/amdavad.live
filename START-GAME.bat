@@ -1,17 +1,18 @@
 @echo off
-title Amdavad - local server
+title Gujarat - local server
 cd /d "%~dp0"
 set PORT=8090
 
 echo.
-echo  Ahmedabad - One Day
+echo  Gujarat - One Day   (Ahmedabad and the other cities)
 echo  ------------------------------------------------------------
 echo  Serving this folder at  http://localhost:%PORT%/
 echo  Keep this window open while you play. Close it to stop.
 echo.
-echo  On the title screen you should see, in amber:
-echo     NEW BUILD - 11 Dec 2026 - Graphical-Improvement--Mehul
-echo  If you do not, you are running an old copy. Press Ctrl+Shift+R.
+echo  On the title screen, pick a city from the row under the name.
+echo  In the game: walk into the ring of light at a railway station or a
+echo  GSRTC bus stand and press E to travel to another city.
+echo  If the row of cities is missing, press Ctrl+Shift+R.
 echo  ------------------------------------------------------------
 echo.
 

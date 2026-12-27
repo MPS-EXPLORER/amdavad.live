@@ -29,6 +29,20 @@ manifest.webmanifest   installable-web-app metadata
 No build step and no server code. three.js r147 ships in `vendor/three/`; only the fonts come from
 Google Fonts, and without a connection the game falls back to system fonts.
 
+## The whole of Gujarat (branch `gujarat-full`)
+
+The same game in more cities: Ahmedabad, Surat, Vadodara, Rajkot, Gandhinagar, Bhavnagar, Jamnagar, Junagadh, Dwarka, Somnath, Bhuj, Anand. Ahmedabad is unchanged, apart from two portals.
+
+- **Play:** double-click `START-GAME.bat`, pick a city from the row under the title. `http://localhost:8090/?city=surat` opens one directly.
+- **Travel in the game:** walk into the ring of light at the city's main railway station or GSRTC bus stand, press **E**, buy a ticket. Short of money? The duty pass is free.
+- **Every city has:** its real streets and building outlines, all 40 missions on its own streets, thanas, garage, properties, city bus, landmarks, GPS and full map.
+- **Travels with you:** money, cars, phone, looks, settings. **Kept per city:** story, side case, properties, kites, day tasks.
+- **Portals** stand on the nearest clear plot to the real station or bus stand, not exactly on it.
+- **Fares:** `docs/FARES.md` (sources, and which ones are estimates). **How it is built:** `docs/GUJARAT-DESIGN.md`.
+- **Add or change a city:** edit `tools/gujarat/config.py`, `areas.py`, `sites.py`, then run `tools/gujarat/index.py` once and `tools/gujarat/make.sh <city> <cache> <index>` (Python with pyarrow, shapely, scipy).
+
+What is real and what is not: streets, water, outlines and place names come from open map data (OpenStreetMap contributors, ODbL; Microsoft and Google outlines). Most building heights are estimates. Along built-up lanes with no mapped house, houses are filled in. Landmarks are simple models made for this game, not surveys. Some story spots carry the name of an area but stand on the nearest suitable road.
+
 ## Run it on your computer
 
 **1. Get the right branch — not `main`.**
