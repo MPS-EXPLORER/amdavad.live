@@ -13,6 +13,8 @@ def by(T, k):   # between two rows of a fare table, to the nearest 5 rupees
     for (a, x), (b, y) in zip(T, T[1:]):
         if a <= k <= b: return int(5*round((x+(y-x)*(k-a)/(b-a))/5))
     return int(5*round(T[-1][1]*k/T[-1][0]/5))
+for k in L:   # a story spot moved in index.html after the packs were made: same part of the city
+    if 'at' in L[k] and '-9655,-6335' not in L[k]['at']: L[k]['at']['-9655,-6335'] = L[k]['at']['-9300,-6000']
 km = lambda a, b: 111*math.hypot((a[0]-b[0]), (a[1]-b[1])*math.cos(math.radians(22.5)))
 import shapely, heapq
 _o = json.load(open(PK+'outline.json')); LAND = shapely.union_all([shapely.make_valid(shapely.Polygon(r)) for r in _o]).buffer(.03)
