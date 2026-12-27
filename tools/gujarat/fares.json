@@ -1,0 +1,1182 @@
+{
+ "asOf": "2026-12-27",
+ "method": "Values were read from web search excerpts of the cited pages, not from the pages themselves (direct page access was blocked). 'published' = the excerpt shows this figure for this pair; aggregator figures are the lowest listed fare and may lag. bus.kind and kind2s/kindSL describe the fare, not km or hours.",
+ "rates": {
+  "gsrtc_express_per_km": 0.963,
+  "gsrtc_kind": "calculated: Rs 0.85/km (2023) x1.10 (29 Mar 2025) x1.03 (1 Jan 2026)",
+  "gsrtc_src": "https://deshgujarat.com/2023/07/31/gsrtc-bus-fare-hike-after-a-gap-of-ten-years/",
+  "gsrtc_src_extra": [
+   "https://deshgujarat.com/2025/03/28/gsrtc-announces-10-passenger-fare-hike/",
+   "https://deshgujarat.com/2025/12/31/gsrtc-announces-3-passenger-fare-hike"
+  ],
+  "gsrtc_note": "An unofficial fare guide says express is about Rs 0.95-1.05/km. Observed redBus lowest fares are usually Rs 0.70-0.93/km, so the rate runs a little high on long trips.",
+  "rail_2s_table": [
+   [
+    36,
+    50
+   ],
+   [
+    63,
+    60
+   ],
+   [
+    99,
+    70
+   ],
+   [
+    129,
+    80
+   ],
+   [
+    164,
+    90
+   ],
+   [
+    247,
+    115
+   ],
+   [
+    310,
+    135
+   ],
+   [
+    323,
+    140
+   ],
+   [
+    347,
+    150
+   ],
+   [
+    427,
+    170
+   ]
+  ],
+  "rail_sl_table": [
+   [
+    1,
+    150
+   ],
+   [
+    184,
+    150
+   ],
+   [
+    223,
+    180
+   ],
+   [
+    247,
+    190
+   ],
+   [
+    285,
+    210
+   ],
+   [
+    310,
+    225
+   ],
+   [
+    323,
+    230
+   ],
+   [
+    354,
+    240
+   ],
+   [
+    362,
+    245
+   ],
+   [
+    407,
+    265
+   ],
+   [
+    432,
+    280
+   ],
+   [
+    445,
+    285
+   ],
+   [
+    470,
+    300
+   ],
+   [
+    525,
+    330
+   ],
+   [
+    552,
+    345
+   ],
+   [
+    578,
+    355
+   ],
+   [
+    698,
+    400
+   ]
+  ],
+  "rail_src": "https://www.ixigo.com/by-train-rail/",
+  "rail_note": "NOT the official slab table, which could not be read. Built from ixigo's published minimum fares for these pairs, by rail km, ordinary express basis; add Rs 15 (2S) or Rs 30 (SL) on superfast trains (https://www.businesstoday.in/india/story/railways-update-18-trains-lose-their-superfast-status-passengers-to-pay-less-fare-from-january-1-details-here-565622-2026-11-04). Interpolated, rounded to Rs 5. A calculated 2S fare does not mean the train has 2S coaches."
+ },
+ "pairs": {
+  "ahmedabad-surat": {
+   "bus": {
+    "rs": 219,
+    "km": 264,
+    "h": 5.5,
+    "kind": "calculated",
+    "src": "https://chitralekha.com/news/gujarat/gsrtc-hit-by-inflation-fare-hiked-by-10-percent/",
+    "note": "Rs 213 published after the Mar 2025 hike, x1.03 for the Jan 2026 hike. Fare site lists 'from Rs 210'."
+   },
+   "train": {
+    "rs2s": 120,
+    "rsSL": 180,
+    "km": 229,
+    "h": 3.5,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "published",
+    "src": "https://www.confirmtkt.com/trains/ahmedabad-to-surat-train-tickets",
+    "note": "2S Rs 120-125 and SL Rs 180-235 by train. Hours is an approximate express time, not read from a page."
+   }
+  },
+  "ahmedabad-vadodara": {
+   "bus": {
+    "rs": 129,
+    "km": 113,
+    "h": 2.4,
+    "kind": "calculated",
+    "src": "https://chitralekha.com/news/gujarat/gsrtc-hit-by-inflation-fare-hiked-by-10-percent/",
+    "note": "Rs 125 published after the Mar 2025 hike, x1.03 for Jan 2026. redBus shows GSRTC Rs 127 from the Bapunagar stop (Nov 2026)."
+   },
+   "train": {
+    "rs2s": 70,
+    "rsSL": 150,
+    "km": 99,
+    "h": 2.0,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "calculated",
+    "src": "https://www.ixigo.com/by-train-rail/ahmedabad-to-vadodara-by-train",
+    "note": "19525 express. SL would be the Rs 150 minimum."
+   }
+  },
+  "ahmedabad-rajkot": {
+   "bus": {
+    "rs": 184,
+    "km": 215,
+    "h": 4.8,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/ahmedabad-to-rajkot",
+    "note": "redBus lowest fare, 2026 page. News fare Rs 188 (Mar 2025) x1.03 would be Rs 194; fare site says express Rs 175."
+   },
+   "train": {
+    "rs2s": 130,
+    "rsSL": 190,
+    "km": 247,
+    "h": 4.2,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/ahmedabad-to-rajkot-by-train",
+    "note": "SL Rs 190 is 19217 Saurashtra Janta; 2S Rs 130 is a superfast."
+   }
+  },
+  "ahmedabad-gandhinagar": {
+   "bus": {
+    "rs": 30,
+    "km": 31,
+    "h": 0.9,
+    "kind": "calculated",
+    "src": "https://gsrtc.shivrajsinh.in/ahmedabad-gandhinagar-bus",
+    "note": "km from src; hours is an estimate. redBus shows Rs 24 from Bapunagar and Rs 71 as the main-page lowest (looks like a floor or a better class).",
+    "rateSrc": "https://deshgujarat.com/2023/07/31/gsrtc-bus-fare-hike-after-a-gap-of-ten-years/"
+   },
+   "train": {
+    "rs2s": 65,
+    "rsSL": null,
+    "km": 29,
+    "h": 0.85,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": null,
+    "src": "https://www.ixigo.com/by-train-rail/ahmedabad-to-gandhinagar-by-train",
+    "note": "20959 superfast; km from erail.in. No sleeper needed on this hop."
+   }
+  },
+  "ahmedabad-bhavnagar": {
+   "bus": {
+    "rs": 150,
+    "km": 178,
+    "h": 4.0,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/ahmedabad-to-bhavnagar",
+    "note": "Premium AC via Dholera Expressway is Rs 337 (May 2026)."
+   },
+   "train": {
+    "rs2s": 130,
+    "rsSL": 220,
+    "km": 248,
+    "h": 4.4,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/ahmedabad-to-bhavnagar-by-train",
+    "note": "20965 intercity. SL Rs 220 comes from ixigo's Gandhinagar-Bhavnagar page, which lists the same trains; those run about 285-298 km."
+   }
+  },
+  "ahmedabad-jamnagar": {
+   "bus": {
+    "rs": 237,
+    "km": 307,
+    "h": 7.2,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/ahmedabad-to-jamnagar",
+    "note": "GSRTC listed on page."
+   },
+   "train": {
+    "rs2s": 155,
+    "rsSL": 230,
+    "km": 323,
+    "h": 5.45,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/ahmedabad-to-jamnagar-by-train",
+    "note": "22959 intercity."
+   }
+  },
+  "ahmedabad-junagadh": {
+   "bus": {
+    "rs": 239,
+    "km": 315,
+    "h": 7.7,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/ahmedabad-to-junagadh",
+    "note": "Page is older than the 2026 pages."
+   },
+   "train": {
+    "rs2s": 150,
+    "rsSL": 240,
+    "km": 355,
+    "h": 6.8,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/ahmedabad-to-junagadh-by-train",
+    "note": "11464. km 349-373 by source."
+   }
+  },
+  "ahmedabad-dwarka": {
+   "bus": {
+    "rs": 312,
+    "km": 449,
+    "h": 10.9,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/ahmedabad-to-dwarka",
+    "note": "GSRTC listed; another snapshot Rs 321."
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 300,
+    "km": 470,
+    "h": 7.95,
+    "kind": "published",
+    "kind2s": null,
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/ahmedabad-to-dwarka-by-train",
+    "note": "19567 (not daily); other trains Rs 330."
+   }
+  },
+  "ahmedabad-somnath": {
+   "bus": {
+    "rs": 296,
+    "km": 405,
+    "h": 9.0,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/ahmedabad-to-somnath",
+    "note": "GSRTC not confirmed at this fare."
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 280,
+    "km": 432,
+    "h": 9.25,
+    "kind": "published",
+    "kind2s": null,
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/ahmedabad-to-veraval-by-train",
+    "note": "11464 to Veraval; superfast 22957 takes 8h."
+   }
+  },
+  "ahmedabad-bhuj": {
+   "bus": {
+    "rs": 260,
+    "km": 350,
+    "h": 8.1,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/ahmedabad-to-bhuj"
+   },
+   "train": {
+    "rs2s": 150,
+    "rsSL": 240,
+    "km": 354,
+    "h": 7.2,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/ahmedabad-to-bhuj-by-train",
+    "note": "14311; other trains Rs 275."
+   }
+  },
+  "ahmedabad-anand": {
+   "bus": {
+    "rs": 89,
+    "km": 78,
+    "h": 1.5,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/ahmedabad-to-anand",
+    "note": "Older GSRTC express page: Rs 71-81."
+   },
+   "train": {
+    "rs2s": 60,
+    "rsSL": 150,
+    "km": 63,
+    "h": 1.65,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/ahmedabad-to-anand-by-train",
+    "note": "km = 99-36 from erail.in (one erail row says 56)."
+   }
+  },
+  "surat-vadodara": {
+   "bus": {
+    "rs": 137,
+    "km": 148,
+    "h": 3.3,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/surat-to-baroda",
+    "note": "Nov 2026 page; another snapshot shows Rs 100."
+   },
+   "train": {
+    "rs2s": 80,
+    "rsSL": 150,
+    "km": 129,
+    "h": 2.0,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/vadodara-to-surat-by-train",
+    "note": "Hours is an approximate express time; the Vande Bharat takes 1h14."
+   }
+  },
+  "surat-rajkot": {
+   "bus": {
+    "rs": 305,
+    "km": 418,
+    "h": 9.5,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/rajkot-to-surat",
+    "note": "Operator of the lowest fare not named. GSRTC timetable site gives 447 km."
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 300,
+    "km": 475,
+    "h": 8.7,
+    "kind": "published",
+    "kind2s": null,
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/surat-to-rajkot-by-train",
+    "note": "19217; superfast SL Rs 330."
+   }
+  },
+  "surat-gandhinagar": {
+   "bus": {
+    "rs": 230,
+    "km": 280,
+    "h": 6.6,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/gandhinagar-to-surat"
+   },
+   "train": {
+    "rs2s": 135,
+    "rsSL": 195,
+    "km": 258,
+    "h": 4.5,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "calculated",
+    "src": "https://www.confirmtkt.com/trains/surat-to-gandhinagar-train-tickets",
+    "note": "20959, the direct train; page shows 2S Rs 125 and Rs 135 without naming which train. km = 229+29 (erail.in says 220). ixigo's cheaper Rs 110/180 are for trains that end at Ahmedabad."
+   }
+  },
+  "surat-bhavnagar": {
+   "bus": {
+    "rs": 267,
+    "km": 343,
+    "h": 8.1,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/bhavnagar-to-surat",
+    "note": "Operator of the lowest fare not named."
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 330,
+    "km": 525,
+    "h": 9.6,
+    "kind": "published",
+    "kind2s": null,
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/surat-to-bhavnagar-by-train",
+    "note": "19259. ConfirmTkt shows Rs 300 on another train."
+   }
+  },
+  "surat-jamnagar": {
+   "bus": {
+    "rs": 389,
+    "km": 508,
+    "h": 11.7,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/jamnagar-to-surat",
+    "note": "DOUBTFUL: GSRTC not confirmed as the operator at this fare."
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 345,
+    "km": 552,
+    "h": 11.15,
+    "kind": "published",
+    "kind2s": null,
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/surat-to-jamnagar-by-train",
+    "note": "19015 Saurashtra Express."
+   }
+  },
+  "surat-junagadh": {
+   "bus": {
+    "rs": 357,
+    "km": 519,
+    "h": 11.9,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/surat-to-junagadh",
+    "note": "GSRTC listed; GSRTC sleeper Rs 360-364."
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 355,
+    "km": 578,
+    "h": 11.0,
+    "kind": "published",
+    "kind2s": null,
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/surat-to-junagadh-by-train",
+    "note": "19217, the only daily direct train listed."
+   }
+  },
+  "surat-dwarka": {
+   "bus": {
+    "rs": 476,
+    "km": 653,
+    "h": 15.7,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/surat-to-dwarka",
+    "note": "GSRTC listed."
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 400,
+    "km": 698,
+    "h": 12.15,
+    "kind": "published",
+    "kind2s": null,
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/surat-to-dwarka-by-train",
+    "note": "19567; superfasts Rs 430."
+   }
+  },
+  "surat-somnath": {
+   "bus": {
+    "rs": 459,
+    "km": 604,
+    "h": 14.4,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/surat-to-somnath",
+    "note": "Older GSRTC sleeper page Rs 393-395. km disputed (467 elsewhere)."
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 385,
+    "km": 659,
+    "h": 13.0,
+    "kind": "calculated",
+    "kind2s": null,
+    "kindSL": "calculated",
+    "src": "https://www.ixigo.com/by-train-rail/surat-to-junagadh-by-train",
+    "note": "19217 continues to Veraval. km = 578+81; hours added from the two legs."
+   }
+  },
+  "surat-bhuj": {
+   "bus": {
+    "rs": 437,
+    "km": 594,
+    "h": 13.7,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/surat-to-bhuj",
+    "note": "GSRTC listed, but its Volvo is over Rs 1100."
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 355,
+    "km": 586,
+    "h": 10.7,
+    "kind": "published",
+    "kind2s": null,
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/surat-to-bhuj-by-train",
+    "note": "11092; other trains Rs 385."
+   }
+  },
+  "surat-anand": {
+   "bus": {
+    "rs": 174,
+    "km": 193,
+    "h": 4.1,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/surat-to-anand"
+   },
+   "train": {
+    "rs2s": 90,
+    "rsSL": 150,
+    "km": 164,
+    "h": 2.4,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/surat-to-anand-by-train"
+   }
+  },
+  "vadodara-rajkot": {
+   "bus": {
+    "rs": 228,
+    "km": 282,
+    "h": 6.35,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/baroda-to-rajkot",
+    "note": "redBus GSRTC page also shows Rs 228."
+   },
+   "train": {
+    "rs2s": 165,
+    "rsSL": 240,
+    "km": 347,
+    "h": 5.9,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/vadodara-to-rajkot-by-train",
+    "note": "22959 intercity."
+   }
+  },
+  "vadodara-gandhinagar": {
+   "bus": {
+    "rs": 114,
+    "km": 132,
+    "h": 3.2,
+    "kind": "published",
+    "src": "https://www.redbus.in/buses/gandhinagar-gujarat-bus-tickets",
+    "note": "Another redBus listing says from Rs 99."
+   },
+   "train": {
+    "rs2s": 95,
+    "rsSL": null,
+    "km": 128,
+    "h": 2.9,
+    "kind": "calculated",
+    "kind2s": "calculated",
+    "kindSL": null,
+    "src": "https://www.ixigo.com/by-train-rail/vadodara-to-gandhinagar-by-train",
+    "note": "20959 superfast. km = 99+29; hours estimated by adding the two legs. ConfirmTkt shows 2S Rs 85."
+   }
+  },
+  "vadodara-bhavnagar": {
+   "bus": {
+    "rs": 184,
+    "km": 207,
+    "h": 4.6,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/bhavnagar-to-baroda",
+    "note": "GSRTC listed. Opposite direction Rs 187."
+   },
+   "train": {
+    "rs2s": 180,
+    "rsSL": 290,
+    "km": 397,
+    "h": 7.2,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/vadodara-to-bhavnagar-by-train",
+    "note": "12971 superfast."
+   }
+  },
+  "vadodara-jamnagar": {
+   "bus": {
+    "rs": 275,
+    "km": 372,
+    "h": 8.7,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/jamnagar-to-baroda",
+    "note": "GSRTC listed."
+   },
+   "train": {
+    "rs2s": 185,
+    "rsSL": 270,
+    "km": 427,
+    "h": 7.2,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/vadodara-to-jamnagar-by-train",
+    "note": "22959 intercity for 2S."
+   }
+  },
+  "vadodara-junagadh": {
+   "bus": {
+    "rs": 278,
+    "km": 361,
+    "h": 8.75,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/baroda-to-junagadh",
+    "note": "GSRTC listed."
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 285,
+    "km": 445,
+    "h": 9.2,
+    "kind": "published",
+    "kind2s": null,
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/vadodara-to-junagadh-by-train",
+    "note": "11466; 19217 takes 8h28."
+   }
+  },
+  "vadodara-dwarka": {
+   "bus": {
+    "rs": 369,
+    "km": 516,
+    "h": 11.8,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/baroda-to-dwarka",
+    "note": "GSRTC not confirmed at this fare."
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 375,
+    "km": 569,
+    "h": 10.2,
+    "kind": "published",
+    "kind2s": null,
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/vadodara-to-dwarka-by-train",
+    "note": "22945 superfast."
+   }
+  },
+  "vadodara-somnath": {
+   "bus": {
+    "rs": 343,
+    "km": 467,
+    "h": 11.6,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/baroda-to-somnath",
+    "note": "GSRTC listed; another redBus page says from Rs 294."
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 330,
+    "km": 526,
+    "h": 11.2,
+    "kind": "calculated",
+    "kind2s": null,
+    "kindSL": "calculated",
+    "src": "https://www.ixigo.com/by-train-rail/vadodara-to-junagadh-by-train",
+    "note": "11466 continues to Veraval. km = 445+81; hours added from the two legs."
+   }
+  },
+  "vadodara-bhuj": {
+   "bus": {
+    "rs": 321,
+    "km": 457,
+    "h": 10.1,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/baroda-to-bhuj"
+   },
+   "train": {
+    "rs2s": null,
+    "rsSL": 320,
+    "km": 456,
+    "h": 9.7,
+    "kind": "published",
+    "kind2s": null,
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/vadodara-to-bhuj-by-train",
+    "note": "22830 superfast."
+   }
+  },
+  "vadodara-anand": {
+   "bus": {
+    "rs": 45,
+    "km": 47,
+    "h": 1.0,
+    "kind": "calculated",
+    "src": "https://www.redbus.in/bus-tickets/baroda-to-anand",
+    "note": "km from src; hours rounded (page says 0.8). Page lowest is Rs 71, which looks like a floor price.",
+    "rateSrc": "https://deshgujarat.com/2023/07/31/gsrtc-bus-fare-hike-after-a-gap-of-ten-years/"
+   },
+   "train": {
+    "rs2s": 50,
+    "rsSL": 150,
+    "km": 36,
+    "h": 0.75,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/vadodara-to-anand-by-train"
+   }
+  },
+  "rajkot-gandhinagar": {
+   "bus": {
+    "rs": 202,
+    "km": 237,
+    "h": 5.5,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/gandhinagar-to-rajkot",
+    "note": "GSRTC listed."
+   },
+   "train": {
+    "rs2s": 135,
+    "rsSL": 225,
+    "km": 258,
+    "h": 4.6,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/ahmedabad-to-rajkot-by-train",
+    "note": "22957/22958 Somnath superfast, the direct Gandhinagar Capital train; km and hours from erail.in."
+   }
+  },
+  "rajkot-bhavnagar": {
+   "bus": {
+    "rs": 167,
+    "km": 173,
+    "h": 3.6,
+    "kind": "calculated",
+    "src": "https://gsrtc.shivrajsinh.in/rajkot-bhavnagar-bus",
+    "note": "km and hours from src. redBus lowest is Rs 114 (Rs 87 the other way), GSRTC not named, so not used.",
+    "rateSrc": "https://deshgujarat.com/2023/07/31/gsrtc-bus-fare-hike-after-a-gap-of-ten-years/"
+   },
+   "train": {
+    "rs2s": 125,
+    "rsSL": 210,
+    "km": 285,
+    "h": 8.6,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/rajkot-to-bhavnagar-by-train",
+    "note": "19210, the only direct train."
+   }
+  },
+  "rajkot-jamnagar": {
+   "bus": {
+    "rs": 75,
+    "km": 91,
+    "h": 2.25,
+    "kind": "published",
+    "src": "https://rtc.shivrajsinh.in/gujarat",
+    "note": "'From' fare on an unofficial GSRTC site; redBus Rs 72. Rate method would give Rs 88."
+   },
+   "train": {
+    "rs2s": 80,
+    "rsSL": 150,
+    "km": 76,
+    "h": 1.4,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/rajkot-to-jamnagar-by-train"
+   }
+  },
+  "rajkot-junagadh": {
+   "bus": {
+    "rs": 85,
+    "km": 103,
+    "h": 2.4,
+    "kind": "published",
+    "src": "https://rtc.shivrajsinh.in/gujarat",
+    "note": "'From' fare on an unofficial GSRTC site; redBus GSRTC Rs 72. Rate method would give Rs 99."
+   },
+   "train": {
+    "rs2s": 70,
+    "rsSL": 150,
+    "km": 103,
+    "h": 2.05,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/rajkot-to-junagadh-by-train",
+    "note": "19252."
+   }
+  },
+  "rajkot-dwarka": {
+   "bus": {
+    "rs": 158,
+    "km": 235,
+    "h": 5.5,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/rajkot-to-dwarka",
+    "note": "GSRTC listed; another snapshot Rs 202."
+   },
+   "train": {
+    "rs2s": 110,
+    "rsSL": 180,
+    "km": 223,
+    "h": 3.85,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/rajkot-to-dwarka-by-train",
+    "note": "19251."
+   }
+  },
+  "rajkot-somnath": {
+   "bus": {
+    "rs": 174,
+    "km": 192,
+    "h": 4.7,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/rajkot-to-somnath"
+   },
+   "train": {
+    "rs2s": 95,
+    "rsSL": 150,
+    "km": 184,
+    "h": 4.2,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/rajkot-to-veraval-by-train",
+    "note": "To Veraval."
+   }
+  },
+  "rajkot-bhuj": {
+   "bus": {
+    "rs": 207,
+    "km": 248,
+    "h": 5.95,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/rajkot-to-bhuj"
+   },
+   "train": null,
+   "trainNote": "ixigo's route page says no direct train. An older listing shows special 09445 (274 km, 6h25, 2S Rs 110), not confirmed as running."
+  },
+  "rajkot-anand": {
+   "bus": null,
+   "train": {
+    "rs2s": 150,
+    "rsSL": 225,
+    "km": 310,
+    "h": 5.5,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/rajkot-to-anand-by-train",
+    "note": "22960 intercity for 2S."
+   }
+  },
+  "gandhinagar-bhavnagar": {
+   "bus": {
+    "rs": 174,
+    "km": 200,
+    "h": 4.7,
+    "kind": "published",
+    "src": "https://www.redbus.in/buses/gandhinagar-gujarat-bus-tickets",
+    "note": "GSRTC listed."
+   },
+   "train": null,
+   "trainNote": "No direct train from Gandhinagar Capital station confirmed. ixigo's city page shows 2S Rs 130 / SL Rs 220, but those are the Ahmedabad-side trains. Change at Ahmedabad."
+  },
+  "gandhinagar-jamnagar": {
+   "bus": {
+    "rs": 260,
+    "km": 327,
+    "h": 8.0,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/jamnagar-to-gandhinagar",
+    "note": "GSRTC listed; older GSRTC-only page says Rs 183."
+   },
+   "train": null,
+   "trainNote": "No direct train from Gandhinagar Capital station confirmed. ixigo shows 2S Rs 155 / SL Rs 230 on trains that use Ahmedabad. Change at Ahmedabad."
+  },
+  "gandhinagar-junagadh": {
+   "bus": {
+    "rs": 278,
+    "km": 338,
+    "h": 8.2,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/gandhinagar-to-junagadh",
+    "note": "GSRTC runs this route."
+   },
+   "train": {
+    "rs2s": 170,
+    "rsSL": 275,
+    "km": 361,
+    "h": 6.2,
+    "kind": "calculated",
+    "kind2s": "calculated",
+    "kindSL": "calculated",
+    "src": "https://erail.in/trains-between-stations/ahmedabad-jn-ADI/junagadh-jn-JND",
+    "note": "22957 Somnath superfast. Fares from the distance tables; km and hours from src. SL from Sabarmati is Rs 240."
+   }
+  },
+  "gandhinagar-somnath": {
+   "bus": {
+    "rs": 309,
+    "km": 428,
+    "h": 10.3,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/gandhinagar-to-somnath",
+    "note": "GSRTC listed; opposite direction Rs 324."
+   },
+   "train": {
+    "rs2s": 170,
+    "rsSL": 315,
+    "km": 442,
+    "h": 8.0,
+    "kind": "published",
+    "kind2s": "published",
+    "kindSL": "calculated",
+    "src": "https://www.ixigo.com/trains/22957",
+    "note": "22957 to Veraval. DOUBTFUL: the 2S fare looks low for the distance. km = 361+81."
+   }
+  },
+  "bhavnagar-jamnagar": {
+   "bus": {
+    "rs": 216,
+    "km": 265,
+    "h": 6.3,
+    "kind": "published",
+    "src": "https://www.abhibus.com/bus-tickets/gsrtc-jamnagar-bhavnagar-bus-booking",
+    "note": "GSRTC fare; page undated. km from redBus (AbhiBus says 230)."
+   },
+   "train": {
+    "rs2s": 155,
+    "rsSL": 245,
+    "km": 362,
+    "h": 7.7,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/bhavnagar-to-jamnagar-by-train",
+    "note": "19209, the only direct train."
+   }
+  },
+  "bhavnagar-junagadh": {
+   "bus": {
+    "rs": 191,
+    "km": 215,
+    "h": 5.6,
+    "kind": "published",
+    "src": "https://www.abhibus.com/bus-tickets/gsrtc-bhavnagar-junagadh-bus-booking",
+    "note": "GSRTC fare; page undated. redBus Nov 2026 shows Rs 176-234. km disputed (178-315)."
+   },
+   "train": null,
+   "trainNote": "No direct mail/express train. Only a slow passenger train, 59558: 206 km, 4h38. ixigo shows Rs 55 on that train, but not for this pair."
+  },
+  "bhavnagar-dwarka": {
+   "bus": null,
+   "train": {
+    "rs2s": null,
+    "rsSL": 320,
+    "km": 509,
+    "h": 10.3,
+    "kind": "calculated",
+    "kind2s": null,
+    "kindSL": "calculated",
+    "src": "https://www.ixigo.com/trains/19209",
+    "note": "19209 continues to Okha via Dwarka. km = 362+147; hours added from the two legs."
+   }
+  },
+  "bhavnagar-somnath": {
+   "bus": {
+    "rs": 230,
+    "km": 267,
+    "h": 6.6,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/bhavnagar-to-somnath",
+    "note": "Older GSRTC express page Rs 156."
+   },
+   "train": null,
+   "trainNote": "Only the slow passenger train 59558 to Veraval; no mail/express."
+  },
+  "jamnagar-junagadh": {
+   "bus": {
+    "rs": 114,
+    "km": 138,
+    "h": 3.6,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/junagadh-to-jamnagar",
+    "note": "GSRTC listed."
+   },
+   "train": {
+    "rs2s": 95,
+    "rsSL": 150,
+    "km": 180,
+    "h": 4.2,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/jamnagar-to-junagadh-by-train",
+    "note": "19252, the only direct train, overnight."
+   }
+  },
+  "jamnagar-dwarka": {
+   "bus": {
+    "rs": 92,
+    "km": 141,
+    "h": 3.4,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/jamnagar-to-dwarka",
+    "note": "GSRTC listed."
+   },
+   "train": {
+    "rs2s": 85,
+    "rsSL": 150,
+    "km": 147,
+    "h": 2.6,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/jamnagar-to-dwarka-by-train",
+    "note": "19251. erail.in says 138 km."
+   }
+  },
+  "jamnagar-somnath": {
+   "bus": {
+    "rs": 214,
+    "km": 226,
+    "h": 6.1,
+    "kind": "published",
+    "src": "https://www.redbus.in/online-bus/jamnagar-to-somnath-operator-gsrtc",
+    "note": "GSRTC starting fare."
+   },
+   "train": {
+    "rs2s": 120,
+    "rsSL": 195,
+    "km": 261,
+    "h": 6.25,
+    "kind": "calculated",
+    "kind2s": "calculated",
+    "kindSL": "calculated",
+    "src": "https://www.ixigo.com/by-train-rail/junagadh-to-veraval-by-train",
+    "note": "19252 to Veraval. km = 180+81; hours from the listed departure and arrival times."
+   }
+  },
+  "jamnagar-bhuj": {
+   "bus": {
+    "rs": 228,
+    "km": 266,
+    "h": 7.3,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/jamnagar-to-bhuj",
+    "note": "GSRTC runs this route."
+   },
+   "train": null
+  },
+  "jamnagar-anand": {
+   "bus": null,
+   "train": {
+    "rs2s": 175,
+    "rsSL": 285,
+    "km": 386,
+    "h": 6.9,
+    "kind": "calculated",
+    "kind2s": "calculated",
+    "kindSL": "calculated",
+    "src": "https://www.ixigo.com/by-train-rail/rajkot-to-anand-by-train",
+    "note": "22960 intercity. km = 76+310; hours added from the two legs."
+   }
+  },
+  "junagadh-dwarka": {
+   "bus": {
+    "rs": 142,
+    "km": 208,
+    "h": 5.5,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/junagadh-to-dwarka",
+    "note": "GSRTC listed."
+   },
+   "train": {
+    "rs2s": 140,
+    "rsSL": 230,
+    "km": 327,
+    "h": 6.7,
+    "kind": "calculated",
+    "kind2s": "calculated",
+    "kindSL": "calculated",
+    "src": "https://www.ixigo.com/by-train-rail/junagadh-to-dwarka-by-train",
+    "note": "19251. km = 180+147; hours from the listed departure and arrival times."
+   }
+  },
+  "junagadh-somnath": {
+   "bus": {
+    "rs": 114,
+    "km": 90,
+    "h": 2.2,
+    "kind": "published",
+    "src": "https://www.redbus.in/online-bus/junagadh-to-somnath-operator-gsrtc",
+    "note": "GSRTC starting fare; route page lowest is Rs 90."
+   },
+   "train": {
+    "rs2s": 65,
+    "rsSL": 150,
+    "km": 81,
+    "h": 2.0,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/junagadh-to-veraval-by-train",
+    "note": "To Veraval."
+   }
+  },
+  "dwarka-somnath": {
+   "bus": {
+    "rs": 165,
+    "km": 230,
+    "h": 5.5,
+    "kind": "published",
+    "src": "https://www.redbus.in/bus-tickets/dwarka-to-somnath",
+    "note": "GSRTC Gurjarnagri page Rs 155; another snapshot Rs 205."
+   },
+   "train": {
+    "rs2s": 165,
+    "rsSL": 265,
+    "km": 407,
+    "h": 8.5,
+    "kind": "published",
+    "kind2s": "calculated",
+    "kindSL": "published",
+    "src": "https://www.ixigo.com/by-train-rail/dwarka-to-veraval-by-train",
+    "note": "19252, the only direct train, overnight."
+   }
+  }
+ }
+}
