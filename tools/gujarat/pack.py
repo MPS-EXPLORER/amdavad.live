@@ -1,9 +1,10 @@
-"""Join the city packs, the fares and the state's outline into map/cities.js.   python pack.py [cache dir]"""
+"""Join the city packs, the fares and the state's outline into map/cities.js.   python pack.py"""
 import json, os, sys, math, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); from config import CITIES
 F = json.load(open(HERE+'/fares.json')); PK = HERE+'/packs/'; A = json.load(open(PK+'ahmedabad.json'))
 A.update(id='ahmedabad', name='Ahmedabad', guj='અમદાવાદ', tag='Heritage City', ll=[23.0268, 72.6010]); L = {'ahmedabad': A}
-for k in CITIES:
+READY = [x for x in os.environ.get('CITIES', '').split(',') if x] or list(CITIES)   # CITIES=surat,rajkot packs only those
+for k in READY:
     if os.path.exists(PK+k+'.json') and os.path.exists(os.path.join(HERE, '..', '..', 'map', 'cities', k, 'region.json')): L[k] = json.load(open(PK+k+'.json')); L[k]['ll'] = list(CITIES[k]['c'])
 km = lambda a, b: 111*math.hypot((a[0]-b[0]), (a[1]-b[1])*math.cos(math.radians(22.5)))
 rate = F['rates'].get('gsrtc_express_per_km') or .96; ids = list(L); fares = {}
