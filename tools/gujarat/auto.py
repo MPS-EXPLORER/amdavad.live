@@ -10,12 +10,15 @@ AH = re.compile('|'.join(re.escape(n) for v in AHM.values() for n in v[0])+'|Ahm
 WANT = {'kankaria': r'talav|talao|lake|garden|baug|park|river', 'laldarwaja': r'bazaa?r|chowk|market', 'manek': r'chowk|bazaa?r|tower|market', 'raipur': r'gate|darwaja|darvaja|naka|cho[wk]+di', 'vatva': r'g\.?i\.?d\.?c|highway|road|nagar', 'narol': r'highway|circle|road', 'naroda': r'g\.?i\.?d\.?c|highway|road', 'kalupur': r'road|area|chowk', 'cgroad': r'road|marg', 'reliefroad': r'road|marg|street', 'bodakdev': r'nagar|society|road|park', 'vastrapur': r'nagar|society|colony|park'}
 def clean(n):
     n = re.sub(r'\s+', ' ', re.sub(r'\(.*?\)|,.*$|[|·].*$| - .*$', '', n)).strip(' .-'); return n[:1].upper()+n[1:]
-def areas(cid, CACHE, W, name, like):
+DIST = {'dang', 'dangs', 'aravalli', 'tapi', 'mahisagar', 'narmada', 'kutch', 'kheda', 'panchmahal', 'gujarat', 'saurashtra'}
+def own(n, town):   # the town's own name in another spelling, or its district's: not an area of it
+    import difflib; a, b = re.sub('[^a-z]', '', n.lower()), re.sub('[^a-z]', '', town.lower()); return a in DIST or difflib.SequenceMatcher(None, a, b).ratio() > .84
+def areas(cid, CACHE, W, name, like, rail=True):
     from config import CITIES
     C = CITIES[cid]; LA, LO = C['village']; KX = 111320*math.cos(math.radians(LA)); P = lambda q: np.array([(q.x-LO)*KX, -(q.y-LA)*110574.0]); c = []; B = W['BOX']
     def add(n, g, p, w):
         n = clean(n or '')
-        if not (4 <= len(n) <= 24) or not re.fullmatch(r"[A-Za-z0-9 .'’&-]+", n) or BAD.search(n) or AH.search(n) or re.sub('[^a-z]', '', n.lower()).replace('mm', 'm') in [re.sub('[^a-z]', '', name.lower()).replace('mm', 'm')+x for x in ('', 'road')] or not (B[0]+150 < p[0] < B[2]-150 and B[1]+150 < p[1] < B[3]-150): return
+        if not (4 <= len(n) <= 24) or not re.fullmatch(r"[A-Za-z0-9 .'’&-]+", n) or BAD.search(n) or AH.search(n) or own(n, name) or re.sub('[^a-z]', '', n.lower()).replace('mm', 'm') in [re.sub('[^a-z]', '', name.lower()).replace('mm', 'm')+x for x in ('', 'road')] or not (B[0]+150 < p[0] < B[2]-150 and B[1]+150 < p[1] < B[3]-150): return
         if w < 3 and not GOOD.search(n): return
         if w <= 1.5 and (not LAST.search(n) or len(n.split()) > 3 or re.search(r'\b[A-Z]{4,}\b', n)): return
         c.append((n, g, p, w))
@@ -41,7 +44,10 @@ def areas(cid, CACHE, W, name, like):
         if best is None or np.hypot(*(best[3]-t)) > 4200: continue
         used.add(core(best[1])); out[k] = (best[1].replace('GIDC', 'G.I.D.C.').title() if best[1].islower() or (best[1].isupper() and '.' not in best[1] and len(best[1]) > 6) else best[1], best[2] or best[1], best[3])
     n0 = [k for k in keys if k not in out]
-    for k in n0: out[k] = (GEN[k][0], GEN[k][1], None)
+    GE = dict(GEN)
+    if not rail: GE['kalupur'] = ('Bus Stand Area', 'બસ સ્ટેન્ડ વિસ્તાર')   # no railway, so no station area
+    if cid in ('ahwa', 'saputara'): GE['vatva'] = ('Forest Depot Road', 'વન ડેપો રોડ')   # no industrial estate up there
+    for k in n0: out[k] = (GE[k][0], GE[k][1], None)
     for k, s in (('sidi', 'laldarwaja'), ('motera', 'sabarmati')): out[k] = (re.sub(r' (Chowk|Circle|Road)$', '', out[s][0])+' Corner', out[s][1], None)
     out['atal'] = ('the overbridge', '', None); out['sardar'] = ('the highway bridge', '', None)
     return out, n0
@@ -57,5 +63,5 @@ def village(cid, CACHE):
                 x = re.match(r'^([A-Z][a-z]{3,11}) (?:Gam|Village|Primary|Prathmik|Gram)', m)
                 if not x or x.group(1) in ('Shree', 'Shri', 'Government', 'Govt'): continue
                 m = x.group(1)
-            if re.fullmatch(r'[A-Z][a-z]{3,12}( [A-Z][a-z]{2,10})?', m) and not re.search(r'Nagar|Society|Park|Villa|Green', m) and q < 9 and m not in CNAMES: r.append((q, m))
+            if re.fullmatch(r'[A-Z][a-z]{3,12}( [A-Z][a-z]{2,10})?', m) and not re.search(r'Nagar|Society|Park|Villa|Green', m) and q < 9 and m not in CNAMES and not own(m, CITIES[cid]['name']): r.append((q, m))
     return min(r)[1] if r else 'Navagam'

@@ -31,7 +31,7 @@ Google Fonts, and without a connection the game falls back to system fonts.
 
 ## The whole of Gujarat (branch `gujarat-full`)
 
-The same game in more cities: Ahmedabad, Surat, Vadodara, Rajkot, Gandhinagar, Bhavnagar, Jamnagar, Junagadh, Dwarka, Somnath, Bhuj, Anand, Bharuch, Navsari, Valsad, Vapi, Nadiad, Mehsana, Palanpur, Morbi, Porbandar, Surendranagar, Godhra, Patan, Amreli, Botad, Himmatnagar, Dahod, Ekta Nagar. Ahmedabad is unchanged, apart from two portals.
+The same game in more cities: Ahmedabad, Surat, Vadodara, Rajkot, Gandhinagar, Bhavnagar, Jamnagar, Junagadh, Dwarka, Somnath, Bhuj, Anand, Bharuch, Navsari, Valsad, Vapi, Nadiad, Mehsana, Palanpur, Morbi, Porbandar, Surendranagar, Godhra, Patan, Amreli, Botad, Himmatnagar, Dahod, Ekta Nagar, Gandhidham, Ankleshwar, Gondal, Jetpur, Kalol, Deesa, Mahuva, Modasa, Chhota Udepur, Ahwa, Saputara, Lunawada, Vyara, Rajpipla, Khambhalia, Tharad. Ahmedabad is unchanged, apart from two portals.
 
 - **Play:** double-click `START-GAME.bat`, pick a city from the row under the title. `http://localhost:8090/?city=surat` opens one directly.
 - **Travel in the game:** walk into the ring of light at the city's main railway station or GSRTC bus stand, press **E**, buy a ticket. Short of money? The duty pass is free.
@@ -44,6 +44,8 @@ The same game in more cities: Ahmedabad, Surat, Vadodara, Rajkot, Gandhinagar, B
 What is real and what is not: streets, water, outlines and place names come from open map data (OpenStreetMap contributors, ODbL; Microsoft and Google outlines). Most building heights are estimates. Along built-up lanes with no mapped house, houses are filled in. Landmarks are simple models made for this game, not surveys. Some story spots carry the name of an area but stand on the nearest suitable road.
 
 The first twelve cities were set up by hand. In the others the area names were picked by a program from the town's own map, so some are small societies or parks, and where the map had no more names the game says plain things like "Station Area" or "Highway Naka". Those towns have no Gujarati names for most areas. Ekta Nagar is tiny: its thanas and bus stand stand several kilometres apart on the nearest main roads.
+
+Ahwa, Saputara, Lunawada and Tharad have only a bus portal. The map shows no railway at the first two and Tharad, and only a piece of track near Lunawada with no passenger trains that we know of. Where the map marks no station or bus stand, the portal's position is approximate (the nearest railway track, or the town centre): for example Deesa, Modasa and Khambhalia stations, and the stands at Kalol, Chhota Udepur, Ahwa, Lunawada, Khambhalia and Tharad. The ground is flat everywhere, so hill towns like Saputara have hills only as scenery at the edge.
 
 ## Run it on your computer
 

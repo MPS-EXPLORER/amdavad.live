@@ -40,7 +40,7 @@ def locate(f):
 def like(p): v = np.array([cx, cz])+(np.array(p, float)-(-11000, 0))*H/9500; return np.clip(v, [BOX[0]+500, BOX[1]+500], [BOX[2]-500, BOX[3]-500])   # no such name on the map: the same corner of the city as in Ahmedabad
 area, guess = {}, []
 if AUTO:   # names from the town's own map, each where the map has it
-    A_, left = auto.areas(cid, CACHE, W, C['name'], like); CITY[cid] = {k: (v[0], v[1], None) for k, v in A_.items()}; S['river'] = (A_['kankaria'][0], A_['kankaria'][1], 'lakeside'); print(cid, 'village', S['village'][0], '| names:', ', '.join(v[0] for v in A_.values())); print('  no name left for', left)
+    A_, left = auto.areas(cid, CACHE, W, C['name'], like, bool(S['rail'])); CITY[cid] = {k: (v[0], v[1], None) for k, v in A_.items()}; S['river'] = (A_['kankaria'][0], A_['kankaria'][1], 'lakeside'); print(cid, 'village', S['village'][0], '| names:', ', '.join(v[0] for v in A_.values())); print('  no name left for', left)
     for k, v in A_.items():
         if AHM[k][2]: area[k] = v[2] if v[2] is not None else like(AHM[k][2])
     for l in S['lms']:
@@ -91,6 +91,7 @@ R1 = lambda *a: [round(float(v), 2) for v in a]
 pack = {'id': cid, 'name': C['name'], 'guj': C['guj'], 'geo0': [LA, LO], 'at': {}, 'thanas': {}, 'hub': {}}
 # ---------- the portals first: they stand where the real ones stand
 for key, half, depth in (('rail', 36, 52), ('bus', 34, 50)):
+    if not S[key]: continue   # a town without a railway
     s = S[key]; p = g2(*s['at']); c, q, u, v, hw, _ = plot(key, p, half, depth, 420); o = q+v*(hw+2+depth/2)
     pack[key] = {'name': s['name'], 'guj': s['guj'], 'x': R1(o[0])[0], 'z': R1(o[1])[0], 'ry': round(math.atan2(-v[0], -v[1]), 4), 'real': [round(float(t), 1) for t in p]}
 # ---------- the Crime Branch: x 248..304 and z 668..732 of the story's own frame, its gate to the west
@@ -167,4 +168,4 @@ pack['words'] = sorted([[a, b] for a, b in seen.items() if a != b], key=lambda e
 pack['tag'] = S['tag']; pack['welcome'] = S.get('welcome', '')
 os.makedirs(HERE+'/packs', exist_ok=True); json.dump(pack, open(f'{HERE}/packs/{cid}.json', 'w'), ensure_ascii=False, indent=0)
 json.dump([[list(map(float, p)) for p in t.exterior.coords] for t in taken], open(f'{CACHE}/{cid}/plots.json', 'w'))
-sp = {CITY[cid][k][0]: v.tolist() for k, v in area.items()}; sp.update({'HQ': [pack['hub']['hq'][0]+276, pack['hub']['hq'][1]+700], 'RAIL': [pack['rail']['x'], pack['rail']['z']], 'BUS': [pack['bus']['x'], pack['bus']['z']]}); sp.update({l['name']: [l['x'], l['z']] for l in pack['lms']}); json.dump(sp, open(f'{CACHE}/{cid}/spots.json', 'w'), ensure_ascii=False)
+sp = {CITY[cid][k][0]: v.tolist() for k, v in area.items()}; sp.update({'HQ': [pack['hub']['hq'][0]+276, pack['hub']['hq'][1]+700], **({'RAIL': [pack['rail']['x'], pack['rail']['z']]} if 'rail' in pack else {}), 'BUS': [pack['bus']['x'], pack['bus']['z']]}); sp.update({l['name']: [l['x'], l['z']] for l in pack['lms']}); json.dump(sp, open(f'{CACHE}/{cid}/spots.json', 'w'), ensure_ascii=False)

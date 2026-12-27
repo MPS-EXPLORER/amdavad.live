@@ -41,6 +41,7 @@ for i, a in enumerate(ids):
         p = F['pairs'].get(a+'-'+b) or F['pairs'].get(b+'-'+a) or {}; bus, tr = p.get('bus') or {}, p.get('train') or {}
         d = bus.get('km') or round(road(a, b)); e = {'b': [round(bus.get('rs') or d*rate), d, bus.get('h') or round(d/45, 1), 0 if bus.get('kind') == 'published' else 1]}
         if tr and (tr.get('rs2s') or tr.get('rsSL')): e['t'] = [tr.get('rs2s'), tr.get('rsSL'), tr.get('km') or d, tr.get('h') or round(d/55, 1), 0 if (tr.get('kind') == 'published') else 1]
+        elif 'rail' not in L[a] or 'rail' not in L[b]: e['n'] = 2   # one of the two has no passenger railway
         elif 'train' in p and p.get('trainNote'): e['n'] = 1   # looked for, none found (no note: nobody looked)
         else:   # nobody looked this train up: the usual fare for that distance, marked as such (the last 2)
             k = round(d*1.02); e['t'] = [by(F['rates']['rail_2s_table'], k), by(F['rates']['rail_sl_table'], k) if k > 140 else None, k, round(k/52, 1), 2]

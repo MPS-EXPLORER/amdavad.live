@@ -9850,7 +9850,7 @@ function stRed(w){const m=w.userData.spin.children[0].material;m.color.copy(C('#
 
 // ---------- the script ----------
 function buildSeasons(){
-  const A=SA,Lz=(x,z,o)=>Object.assign(AT(x,z),{lazy:true},o||{}),off=(a,dx,dz,o)=>Lq(a.x+dx,a.z+dz,o);   /* Lz: an Ahmedabad spot (moved to this city's); Lq: a spot already in this city */
+  const A=SA,Lz=(x,z,o)=>Object.assign(AT(x,z),{lazy:true},o||{}),off=(a,dx,dz,o)=>{if(CTY&&gjRaw(a.x+dx,a.z+dz))for(const [i,j] of [[-dx,dz],[dx,-dz],[-dx,-dz],[dx*.5,dz*.5],[-dx*.5,-dz*.5],[1.5,1.5],[-1.5,-1.5]])if(!gjRaw(a.x+i,a.z+j)){dx=i;dz=j;break}return Lq(a.x+dx,a.z+dz,o)};   /* in another city a clue must not lie in its lake */   /* Lz: an Ahmedabad spot (moved to this city's); Lq: a spot already in this city */
   const T0=(who,txt,lines)=>({k:'talk',who,a:NP[who].home,txt,lines}),CALL=lines=>({k:'call',lines});
   const M=(lvl,n,title,guj,pay,legs,o)=>MISS.push(Object.assign({lvl,n,title,guj,pay,legs},o||{}));
   const marks=(a,offs,say)=>offs.map(([dx,dz],k)=>off(a,dx,dz,{mesh:stItem('clue',k+1),say:say?say[k]:undefined}));
@@ -10574,7 +10574,7 @@ $('#pEstate').addEventListener('click',()=>{pausePanel(false);estateBook()});
 const GJ={ports:[],near:null,open:false,busy:false,rings:[],arr:null,wet:null};
 try{GJ.arr=JSON.parse(sessionStorage.getItem('gj_arrive')||'null');sessionStorage.removeItem('gj_arrive');if(GJ.arr&&(!window.GUJ||GJ.arr.to!==GUJ.id))GJ.arr=null}catch(e){}
 if(CTY){const a=GUJ.list.ahmedabad;a.name='Ahme\u200bdabad';a.guj='અમ\u200bદાવાદ'}   /* the real Ahmedabad keeps its name on tickets and maps: an invisible break hides it from CT */
-Object.assign(FONT5,{P:['11110','10001','10001','11110','10000','10000','10000'],C:['01110','10001','10000','10000','10000','10001','01110'],S:['01111','10000','10000','01110','00001','00001','11110'],U:['10001','10001','10001','10001','10001','10001','01110'],R:['11110','10001','10001','11110','10100','10010','10001'],T:['11111','00100','00100','00100','00100','00100','00100'],
+Object.assign(FONT5,{Y:['10001','10001','01010','00100','00100','00100','00100'],P:['11110','10001','10001','11110','10000','10000','10000'],C:['01110','10001','10000','10000','10000','10001','01110'],S:['01111','10000','10000','01110','00001','00001','11110'],U:['10001','10001','10001','10001','10001','10001','01110'],R:['11110','10001','10001','11110','10100','10010','10001'],T:['11111','00100','00100','00100','00100','00100','00100'],
   B:['11110','10001','10001','11110','10001','10001','11110'],O:['01110','10001','10001','10001','10001','10001','01110'],J:['00111','00010','00010','00010','00010','10010','01100'],K:['10001','10010','10100','11000','10100','10010','10001'],G:['01110','10001','10000','10111','10001','10001','01110'],
   H:['10001','10001','10001','11111','10001','10001','10001'],N:['10001','11001','10101','10011','10001','10001','10001'],W:['10001','10001','10001','10101','10101','11011','10001'],L:['10000','10000','10000','10000','10000','10000','11111'],E:['11111','10000','10000','11110','10000','10000','11111']});
 /* a little kit in a landmark's own frame: u along its front, v towards the road */
@@ -10718,7 +10718,7 @@ function gjOpen(kind){if(GJ.busy)return;if(SY.ok&&SY.phase==='run'){const l=legN
       const go=(rs,cls,km,hr)=>{const q=el('button','','₹'+rs);q.append(el('br'),el('small','',(G.money||0)<rs?cls+' · pass':cls));q.onclick=()=>gjGo(id,kind,rs,cls,km,hr);b.append(q)};
       if(kind==='bus'){n.append(el('small','',c.tag+' · '+f.b[1]+' km · about '+gjH(f.b[2])));go(f.b[0],'Express',f.b[1],f.b[2])}
       else if(f.t){n.append(el('small','',c.tag+' · '+f.t[2]+' km · about '+gjH(f.t[3])+(f.t[4]===2?' · fare by distance, you may change trains':'')));if(f.t[0])go(f.t[0],'2S seat',f.t[2],f.t[3]);if(f.t[1])go(f.t[1],'Sleeper',f.t[2],f.t[3])}
-      else{n.append(el('small','',c.tag+' · '+f.b[1]+' km'));b.append(el('span','',f.n?'No good direct train. Take the GSRTC bus.':'Train not listed at this window. Take the GSRTC bus.'))}
+      else{n.append(el('small','',c.tag+' · '+f.b[1]+' km'));b.append(el('span','',f.n===2?'No train to this town. Take the GSRTC bus.':f.n?'No good direct train. Take the GSRTC bus.':'Train not listed at this window. Take the GSRTC bus.'))}
       r.append(n,b);L.append(r)}
   w.append(L,el('div','f','Short of money? Constable Popat’s duty pass takes you free. Fares and times are close to the real ones of 2026, some worked out from the distance: check IRCTC or GSRTC before a real trip.'));d.append(w);const f1=L.querySelector('button');if(f1)f1.focus()}
 function gjClose(){const d=$('#gjT');if(!d||d.hidden)return;d.hidden=true;GJ.open=false;G.cardOpen=false;canvas.focus()}
