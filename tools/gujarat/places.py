@@ -6,7 +6,10 @@ from shapely.geometry import Polygon, LineString, Point, box
 from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from config import CITIES; from areas import AHM, SPOTS, CITY; from sites import SITES
-cid, CACHE = sys.argv[1:3]; C = CITIES[cid]; W = pickle.load(open(f'{CACHE}/{cid}/work.pkl', 'rb')); S = SITES[cid]
+cid, CACHE = sys.argv[1:3]; C = CITIES[cid]; W = pickle.load(open(f'{CACHE}/{cid}/work.pkl', 'rb')); AUTO = C.get('auto')
+if AUTO:
+    from sites_more import MORE; import auto; S = dict(MORE[cid]); v_ = auto.village(cid, CACHE); S.update(village=(v_, v_), river=('Town Lake', '', 'lakeside'), citybus=('City Bus', 'સિટી બસ', '#00695c'))
+else: S = SITES[cid]
 LA, LO = C['village']; KX = 111320*math.cos(math.radians(LA)); g2 = lambda la, lo: np.array([(lo-LO)*KX, -(la-LA)*110574.0])
 BOX = W['BOX']; cx, cz = W['c']; H = W['H']; inb = lambda p, m=120: BOX[0]+m < p[0] < BOX[2]-m and BOX[1]+m < p[1] < BOX[3]-m
 RW = {'motorway': 26, 'trunk': 22, 'primary': 14, 'secondary': 11, 'tertiary': 9}
@@ -22,7 +25,9 @@ for l, *_ in big:
     p = [tuple(q) for q in np.round(np.array(l.coords), 1)]
     for a, b in zip(p[:-1], p[1:]): par[find(a)] = find(b)
 import collections
-main = collections.Counter(find(tuple(np.round(l.coords[0], 1))) for l, *_ in big).most_common(1)[0][0]
+cn_ = collections.Counter()
+for l, *_ in big: cn_[find(tuple(np.round(l.coords[0], 1)))] += len(l.coords)   # by junctions, as the game counts it
+main = cn_.most_common(1)[0][0]
 OKR = np.array([find(tuple(np.round(l.coords[0], 1))) == main for l, *_ in big])
 # ---------- names -> places
 names = [(m, p) for m, p, c in zip(W['pn'], W['PG'], W['conf']) if m and c > .3]+[(n, np.array(l.interpolate(.5, normalized=True).coords[0])) for L in (big, small) for l, _, n, _ in L if n]+[(n, np.array(g.centroid.coords[0])) for g, n, _ in W['parks'] if n]+[(n, np.array(g.centroid.coords[0])) for n, g, _ in W['water'] if n]
@@ -34,7 +39,15 @@ def locate(f):
     k = [len(x) for x in cKDTree(q).query_ball_point(q, 600)]; i = int(np.argmax(k)); return q[np.hypot(*(q-q[i]).T) < 600].mean(0)
 def like(p): v = np.array([cx, cz])+(np.array(p, float)-(-11000, 0))*H/9500; return np.clip(v, [BOX[0]+500, BOX[1]+500], [BOX[2]-500, BOX[3]-500])   # no such name on the map: the same corner of the city as in Ahmedabad
 area, guess = {}, []
-for k, (nm_, gj, f) in CITY[cid].items():
+if AUTO:   # names from the town's own map, each where the map has it
+    A_, left = auto.areas(cid, CACHE, W, C['name'], like); CITY[cid] = {k: (v[0], v[1], None) for k, v in A_.items()}; S['river'] = (A_['kankaria'][0], A_['kankaria'][1], 'lakeside'); print(cid, 'village', S['village'][0], '| names:', ', '.join(v[0] for v in A_.values())); print('  no name left for', left)
+    for k, v in A_.items():
+        if AHM[k][2]: area[k] = v[2] if v[2] is not None else like(AHM[k][2])
+    for l in S['lms']:
+        q = locate(l.pop('rx')); l['at'] = tuple(l['at']) if q is None or np.hypot(*(q-g2(*l['at']))) > 2500 else (float(LA-q[1]/110574.0), float(LO+q[0]/KX))
+    m_ = area['manek']; sg = area['cgroad']; ll = lambda p: (float(LA-p[1]/110574.0), float(LO+p[0]/KX))
+    S['lms'] = S['lms']+[dict(k='market', name=CITY[cid]['manek'][0]+' Food Market', guj=(CITY[cid]['manek'][1] or '')+' ખાણીપીણી', sub='Old town · snacks and lights', at=ll(m_), r=27), dict(k='sign', name='I ❤ '+C['name'], word=re.sub('[^A-Z]', '', C['name'].upper()), guj='આઈ લવ '+C['guj'], sub=CITY[cid]['cgroad'][0], at=ll(sg), r=9)]
+for k, (nm_, gj, f) in ({} if AUTO else CITY[cid]).items():
     a = locate(S.get('fix', {}).get(k, f))
     if a is None and AHM[k][2]: a = like(AHM[k][2]); guess.append(nm_)
     if a is not None: area[k] = np.array(a)
@@ -115,6 +128,7 @@ for l in S['lms']:
             if cand and d > min(cand)[0]/3+30: break
         if cand: o = np.array(min(cand)[1])
         taken.append(Point(o).buffer(r, 6))
+    elif l['k'] == 'statue': taken.append(Point(o).buffer(r, 6))   # its own mapped outline goes, the model stands there
     e = {k: v for k, v in l.items() if k not in ('at', 'free', 'wet')}; e.update(x=R1(o[0])[0], z=R1(o[1])[0]); rd = RT.nearest(Point(o)); n = np.array(shapely.ops.nearest_points(big[rd][0], Point(o))[0].coords[0]) if hasattr(shapely, 'ops') else o
     e.setdefault('ry', round(math.atan2(n[0]-o[0], n[1]-o[1]), 3) if np.hypot(*(n-o)) > 1 else 0); pack['lms'].append(e)
 # ---------- every other story spot: beside a main road of its area, off the carriageway, out of the buildings
@@ -142,7 +156,7 @@ pack['bus_line'] = {'name': S['citybus'][0], 'guj': S['citybus'][1], 'col': S['c
 # ---------- names
 w = []
 for k, (en, gj, _) in CITY[cid].items():
-    w += [[a, en] for a in AHM[k][0]]+[[a, gj] for a in AHM[k][1]]
+    w += [[a, en] for a in AHM[k][0]]+[[a, gj or en] for a in AHM[k][1]]
 N, G = C['name'], C['guj']; V, VG = S['village']
 w += [['Sabarmati Riverfront', S['river'][0]], ['સાબરમતી રિવરફ્રન્ટ', S['river'][1]], ['Gaekwad Haveli', 'Police Headquarters'], ['Ahmedabad', N], ['AHMEDABAD', N.upper()], ['Amdavadi', S.get('people', N+'i')], ['Amdavad', N], ['AMDAVAD', N.upper()], ['અમદાવાદ', G], ['Singarva', V], ['સિંગરવા', VG], ['Siddhnath Mahadev', 'Mahadev Mandir'], ['AMTS', S['citybus'][0]], ['riverfront', S['river'][2]], ['Riverfront', S['river'][2].title()], ['Zalod–Ahmedabad Highway', N+' Highway'], ['ઝાલોદ–અમદાવાદ હાઇવે', G+' હાઇવે'], ['East Ahmedabad', 'East '+N], ['Khabri No. 1', 'Khabri No. 1']]
 src = {a for a, b in w}; seen = {}; 

@@ -82,6 +82,37 @@ def simp(a, tol):
 for r in big: r[3] = simp(r[3], .8)
 for r in small: r[3] = simp(r[3], .7)
 length = lambda a: float(np.hypot(*np.diff(a, axis=0).T).sum())
+# main roads that only meet through small streets: the shortest real street between the pieces joins the main network (GPS, traffic and chases use it)
+if C.get('auto'):
+    import heapq
+    def nodes_of(L, seg):
+        for r in L:
+            t = [tuple(p) for p in np.round(r[3], 1)]
+            for p, q in zip(t[:-1], t[1:]): seg(p, q)
+    for _ in range(14):
+        par = {}
+        def find(x):
+            while par.setdefault(x, x) != x: par[x] = par[par[x]]; x = par[x]
+            return x
+        nodes_of(big, lambda p, q: par.__setitem__(find(p), find(q)))
+        ln = collections.Counter()
+        for r in big: ln[find(tuple(np.round(r[3][0], 1)))] += length(r[3])
+        top = ln.most_common()
+        if len(top) < 2 or top[1][1] < 500: break
+        main_c = top[0][0]; want = {c for c, v in top[1:] if v >= 500}; adj = collections.defaultdict(list)
+        nodes_of(small, lambda p, q: (adj[p].append((q, math.dist(p, q))), adj[q].append((p, math.dist(p, q)))))
+        nodes_of(big, lambda p, q: (adj[p].append((q, math.dist(p, q)*.01)), adj[q].append((p, math.dist(p, q)*.01))) if find(p) not in want else None)
+        dist = {p: 0. for p in par if find(p) == main_c}; prev = {}; q_ = [(0., p) for p in dist]; heapq.heapify(q_); hit = None
+        while q_:
+            d, u = heapq.heappop(q_)
+            if d > dist.get(u, 1e18) or d > 3500: continue
+            if u in par and find(u) in want: hit = u; break
+            for v, w in adj[u]:
+                if d+w < dist.get(v, 1e18): dist[v] = d+w; prev[v] = u; heapq.heappush(q_, (d+w, v))
+        if hit is None: break
+        path = [hit]
+        while path[-1] in prev: path.append(prev[path[-1]])
+        big.append([True, 'tertiary', '', np.array(path), 0]); log('joined a separate piece of main road,', round(dist[hit]), 'm of street')
 big = [r for r in big if length(r[3]) > 6]; small = [r for r in small if length(r[3]) > 8]
 region_roads, names = [], []
 for _, c, n, a, _w in big:
@@ -96,7 +127,7 @@ for w, k, p in sorted(ex, key=lambda e: -e[0]):
     s = 0 if abs(p[0]) >= abs(p[1]) else 1; sg = np.sign(p[s]); side = (s, sg)
     if side in seen or links >= 4: continue
     m = far & (nodes[:, s]*sg > VB+20); d = np.hypot(*(nodes-p).T); d[~m] = 1e9; j = int(np.argmin(d))
-    if d[j] > 4500: continue
+    if d[j] > (7500 if C.get('auto') else 4500): continue
     q = nodes[j]; out = p.copy(); out[s] = sg*(VB+40); seen.append(side)
     pts = [p, out, (out*2+q)/3+np.array([-(q-out)[1], (q-out)[0]])*.04, q]
     region_roads.append([w if k == 'tru' else 9, k]+[float(round(v, 1)) for v in np.array(pts).ravel()]); names.append('Gam Road'); links += 1

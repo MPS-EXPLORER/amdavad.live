@@ -63,4 +63,8 @@ Bus rate for the starred fares: ₹0.963 a km ([source](https://deshgujarat.com/
 | Junagadh – Somnath | ₹114 | 90 | 2.2 | ₹65 * | ₹150 | 81 | 2.0 | [bus](https://www.redbus.in/online-bus/junagadh-to-somnath-operator-gsrtc) [train](https://www.ixigo.com/by-train-rail/junagadh-to-veraval-by-train) |
 | Dwarka – Somnath | ₹165 | 230 | 5.5 | ₹165 * | ₹265 | 407 | 8.5 | [bus](https://www.redbus.in/bus-tickets/dwarka-to-somnath) [train](https://www.ixigo.com/by-train-rail/dwarka-to-veraval-by-train) |
 
+## Every other pair
+
+Nobody looked these up one by one. The bus fare is the rate above times the road distance; the train fare is read off a table built from the researched trains. Distances are estimates: the researched roads, joined by short hops over land. The window says "fare by distance, you may change trains". A direct train may not exist.
+
 Pairs without a train here have no good direct one; the ticket window says so and points to the bus.
