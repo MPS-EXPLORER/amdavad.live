@@ -113,10 +113,12 @@ for _, c, n, a, wd in small:
 log('city streets', len(city_r), 'km', round(1100-budget/1000), 'more in the tiles', len(extra))
 
 # ---------- water
-W = load('water'); water = []
+W = load('water'); water = []; FOREST = []   # FOREST: sanctuaries somebody mapped as ponds (Girnar)
+import re
 if W:
     for g, c, st, n in zip(geo(W['geometry']), W['class'], W['subtype'], W['names']):
         if g is None or g.geom_type not in ('Polygon', 'MultiPolygon') or c in ('swimming_pool', 'fountain', 'drain', 'ditch', 'fish_pass', 'wastewater'): continue
+        if re.search(r'\bWLS\b|sanctuary|national park|forest', nm(n) or '', re.I) or (c == 'pond' and g.area > 6e6): FOREST.append(shapely.make_valid(g).intersection(WORLD)); continue
         g = shapely.make_valid(g).intersection(WORLD)
         for q in getattr(g, 'geoms', [g]):
             if q.geom_type != 'Polygon' or q.area < 700: continue
@@ -195,6 +197,7 @@ LU = load('land_use'); parks = []
 if LU:
     for g, c, n in zip(geo(LU['geometry']), LU['class'], LU['names']):
         if g is not None and g.geom_type in ('Polygon', 'MultiPolygon') and c in ('park', 'garden', 'recreation_ground', 'nature_reserve', 'zoo', 'golf_course', 'village_green', 'forest', 'grass', 'cemetery', 'playground', 'orchard', 'protected', 'national_park'): parks.append((g, nm(n) or '', c))
+for g in FOREST: parks.append((g, 'Forest', 'forest'))
 TR = []
 for c, w, a in [(0, CL[r[1].replace('_link', '')][1], r[3]) for r in big]+[(1, (r[4] or SUB[r[1].replace('_link', '')][1]), r[3]) for r in small]:
     seg = np.diff(a, axis=0); L = np.hypot(*seg.T); tot = L.sum(); step = 24 if c == 0 else 34
@@ -204,7 +207,9 @@ for c, w, a in [(0, CL[r[1].replace('_link', '')][1], r[3]) for r in big]+[(1, (
     cum = np.r_[0, np.cumsum(L)]; i = np.clip(np.searchsorted(cum, s, 'right')-1, 0, len(L)-1); t = (s-cum[i])/np.maximum(L[i], 1e-6); q = a[i]+seg[i]*t[:, None]; nrm = np.column_stack([-seg[i][:, 1], seg[i][:, 0]])/np.maximum(L[i], 1e-6)[:, None]
     TR.append(q+nrm*((w/2+2+rng.random(len(s))*2.5)*rng.choice([-1, 1], len(s)))[:, None])
 for g, _, c in parks:
-    n = int(min(1800, g.area/260)); x0, z0, x1, z1 = g.bounds
+    g = g.intersection(SBox(*BOX)); n = int(min(14000 if c == 'forest' else 1800, g.area/260))
+    if g.is_empty: continue
+    x0, z0, x1, z1 = g.bounds
     if n < 1 or x0 > BOX[2] or x1 < BOX[0] or z0 > BOX[3] or z1 < BOX[1]: continue
     q = np.column_stack([rng.uniform(x0, x1, n*2), rng.uniform(z0, z1, n*2)]); TR.append(q[shapely.contains_xy(g, q)])
 q = np.column_stack([rng.uniform(BOX[0], BOX[2], 26000), rng.uniform(BOX[1], BOX[3], 26000)]); d, _ = tree.query(q); TR.append(q[d > 22])
