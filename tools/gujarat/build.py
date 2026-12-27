@@ -158,6 +158,37 @@ for k, c in enumerate(cls):
     s = {'retail': 7, 'commercial': 2 if floors[k] > 4 else 7, 'office': 2, 'industrial': 3, 'warehouse': 3, 'school': 5, 'college': 5, 'university': 5, 'hospital': 5, 'public': 5, 'temple': 6, 'mosque': 6, 'church': 6, 'apartments': 1}.get(c)
     if s is not None: st[k] = s
 log('buildings', len(BG), 'known floors', int(kn.sum()), 'mean floors', round(float(floors.mean()), 2))
+# ---------- houses along built-up lanes where no survey has an outline (as tools/city3_export.py's source did for Ahmedabad)
+RD = [(r[3], CL[r[1].replace('_link', '')][1]) for r in big if not r[1].endswith('_link') and not r[1].startswith(('motorway', 'trunk'))]+[(r[3], r[4] or SUB[r[1].replace('_link', '')][1]) for r in small if not r[1].startswith('service')]
+Q, U, HW, WD, DP = [], [], [], [], []
+for a, w in RD:
+    seg = np.diff(a, axis=0); L = np.hypot(*seg.T); tot = L.sum()
+    if tot < 24: continue
+    cum = np.r_[0, np.cumsum(L)]; step = 9.6
+    for sd in (1, -1):
+        s0 = np.arange(9+rng.random()*4, tot-7, step)
+        if not len(s0): continue
+        k = np.clip(np.searchsorted(cum, s0, 'right')-1, 0, len(L)-1); u = seg[k]/np.maximum(L[k], 1e-6)[:, None]; q = a[k]+seg[k]*((s0-cum[k])/np.maximum(L[k], 1e-6))[:, None]; dp = rng.uniform(8, 12.5, len(s0)); nr = np.column_stack([-u[:, 1], u[:, 0]])*sd
+        Q.append(q+nr*(w/2+1.6+dp/2)[:, None]); U.append(u); WD.append(rng.uniform(7.4, 9.3, len(s0))); DP.append(dp)
+Q, U, WD, DP = np.vstack(Q), np.vstack(U), np.concatenate(WD), np.concatenate(DP)
+near60 = np.array([len(x) for x in tree.query_ball_point(Q, 110, workers=-1)]); dO = np.hypot(Q[:, 0]-ox, Q[:, 1]-oz); u2 = rng.random(len(Q))
+m = (Q[:, 0] > BOX[0]+20) & (Q[:, 0] < BOX[2]-20) & (Q[:, 1] > BOX[1]+20) & (Q[:, 1] < BOX[3]-20) & ~((np.abs(Q[:, 0]) < VB+20) & (np.abs(Q[:, 1]) < VB+20)) & (((near60 >= 14) & (u2 < .8)) | ((near60 >= 7) & (u2 < .5)) | ((dO < OR*1.25) & (u2 < .93)))
+Q, U, WD, DP = Q[m], U[m], WD[m], DP[m]; hu, hv = U*(WD/2)[:, None], np.column_stack([-U[:, 1], U[:, 0]])*(DP/2)[:, None]
+LOT = shapely.polygons(np.stack([Q-hu-hv, Q+hu-hv, Q+hu+hv, Q-hu+hv], 1)); bad = np.zeros(len(LOT), bool)
+bad[shapely.STRtree(BG).query(LOT, 'dwithin', distance=.6)[0]] = True
+bad[shapely.STRtree([LineString(r).buffer(w/2+.9, 2) for r, w in [(r[3], CL[r[1].replace('_link', '')][1]) for r in big]+[(r[3], r[4] or SUB[r[1].replace('_link', '')][1]) for r in small]]).query(LOT, 'intersects')[0]] = True
+if WT is not None: bad[WT.query(LOT, 'dwithin', distance=8)[0]] = True
+LU0 = load('land_use'); GP = [g for g, c in zip(geo(LU0['geometry']), LU0['class']) if g is not None and g.geom_type in ('Polygon', 'MultiPolygon') and c in ('park', 'garden', 'recreation_ground', 'cemetery', 'pitch', 'playground', 'stadium', 'golf_course', 'zoo', 'grass', 'farmland', 'orchard', 'school', 'college', 'university', 'hospital', 'military', 'railway', 'industrial', 'quarry', 'aerodrome', 'airport')] if LU0 else []
+if GP: bad[shapely.STRtree(GP).query(LOT, 'intersects')[0]] = True
+LOT, Q = LOT[~bad], Q[~bad]; lt = shapely.STRtree(LOT); a, b = lt.query(LOT, 'intersects'); drop = np.zeros(len(LOT), bool)
+for i, j in zip(a, b):
+    if i < j and not drop[i]: drop[j] = True
+LOT, Q = LOT[~drop], Q[~drop]; n1 = len(LOT)
+if n1:
+    dO = np.hypot(Q[:, 0]-ox, Q[:, 1]-oz); u3 = rng.random(n1); f1 = np.where(dO < OR, 2+(u3*2.4).astype(int), 1+(u3*2.7).astype(int)); _, d1 = main.query_nearest(shapely.points(Q), return_distance=True, all_matches=False); d1 = d1 if len(d1) == n1 else np.full(n1, 60.)
+    s1 = np.where((d1 < 22) & (u3 < .75), 7, np.where((dO < OR) & (u3 < .6), 4, 0)).astype(np.uint8)
+    BG = np.concatenate([BG, LOT]); cen = np.vstack([cen, Q]); ar = np.concatenate([ar, shapely.area(LOT)]); floors = np.concatenate([floors, f1]); ht = np.concatenate([ht, f1*3.2+.6]); st = np.concatenate([st, s1]); tree = cKDTree(cen)
+log('surveyed outlines', len(BG)-n1, 'houses filled in along lanes', n1)
 
 # ---------- trees
 LU = load('land_use'); parks = []
@@ -216,7 +247,7 @@ if WT is not None: m[WT.query(shapely.points(q), 'dwithin', distance=6)[0]] = Fa
 for x, z in q[m][:9000]: RT.append([round(float(x), 1), round(float(z), 1), round(float(rng.uniform(.9, 1.5)), 2), int(rng.integers(0, 3))])
 
 J = lambda f, o: json.dump(o, open(os.path.join(OUT, f), 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
-SRC = 'Overture Maps %s: OpenStreetMap contributors (ODbL), Microsoft and Google building outlines; heights partly estimated' % '2026-12'
+SRC = 'Overture Maps %s: OpenStreetMap contributors (ODbL), Microsoft and Google building outlines; heights partly estimated, gaps along lanes filled with invented houses' % '2026-12'
 J('region.json', {'source': SRC, 'bounds': [XB, ZB], 'inner': 895, 'roads': region_roads, 'names': names, 'fly': [], 'flyNames': [], 'places': places, 'water': [{'n': w[0], 'p': [float(v) for v in np.round(np.array(w[1].exterior.coords)[:-1], 1).ravel()]} for w in water], 'buildings': [], 'trees': RT, 'fields': F})
 J('city.json', {'source': SRC, 'bbox': [round(v, 1) for v in BOX], 'b': cb, 'r': city_r, 'w': city_w, 'm': [], 'st': [], 'skip': []})
 J('btypes.json', {'source': SRC, 'codes': {}, 't': ''.join(ct), 'n': cn})
