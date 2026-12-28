@@ -4970,6 +4970,8 @@ function updatePlayer(dt){
   if(document.body.classList.contains('drvPed')){const hs=P.mode!=='walk'?DRV.sw+DRV.t:0,v=clamp(hs,-1,1).toFixed(2);if(v!==STEER.hv){STEER.hv=v;const st=$('#stHint');if(st)st.style.setProperty('--s',v)}}
   if(P.mode!=='walk'){ix+=DRV.r-DRV.l+DRV.w+DRV.sw+DRV.t;iy+=Math.max(DRV.g,DRV.u,DRV.n)-DRV.v;if(DRV.pg)iy+=DRV.gear==='D'?1:DRV.gear==='R'?-1:0}if(P.mode==='walk'&&!BOAT.on){CAM.yaw-=DRV.w*2.2*dt;if(DRV.w)CAM.lastMouse=G.time;iy+=(DRV.pg?1:0)-(DRV.pb?1:0)}ix=clamp(ix,-1,1);iy=clamp(iy,-1,1);
   if(bmOpen||G.garageOpen||G.cardOpen||G.photo||SPY.on){ix=iy=0;jumpPressed=false}
+  /* boxed in (a gap in a landmark, a slot between houses after a jump or a scene): pushing the stick for 4 s without getting anywhere, with no open way round, moves him to open ground by himself; no restart needed */
+  if(P.mode==='walk'&&!G.scene&&!P.act&&!METRO.ride&&!BUSR.riding&&!BOAT.on&&G.phase==='play'&&Math.abs(ix)+Math.abs(iy)>.4){const t=P.trap||(P.trap={x:P.x,z:P.z,t:0});if(Math.hypot(P.x-t.x,P.z-t.z)>1.2){t.x=P.x;t.z=P.z;t.t=0}else if((t.t+=dt)>4){t.t=0;if(openAt(P.x,P.z,P.y)<2){cityBuildAround(P.x,P.z);const sp=freeSpot(P.x,P.z);P.x=sp[0];P.z=sp[1];P.y=sp[2];P.vx=P.vz=P.vy=0;P.safe={x:P.x,y:P.y,z:P.z,h:P.h};t.x=P.x;t.z=P.z;toast('You were boxed in · moved to open ground')}}}else if(P.trap)P.trap.t=0;
   if(P.act&&P.mode!=='walk'){P.act=null;clipStop()}
   if(P.act){if(P.act.k==='sit'&&(ix||iy||jumpPressed))standUp();ix=iy=0;jumpPressed=false}
   const rev=P.mode!=='walk'&&TOUCH.jump&&document.body.classList.contains('drvBtns')&&P.fs<1.5;if(rev)iy=-1;   /* buttons layout: brake, and once stopped it reverses */
