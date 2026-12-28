@@ -3653,7 +3653,7 @@ function kkOn(x,z,r=0){const K=KKM;if(!K)return false;if(Math.hypot(x-K.c[0],z-K
 // with its facade shader (windows, shop fronts, balconies by building type, lit at night), and solid boxes to walk into; further
 // out each building is a plain box. ?nocity3 turns it off.
 let C3=null;
-const C3H={blocks:new Map(),busy:0,t:0,ready:false,gen:null,genT:null,sg:null,mat:null,far:null,box:null,tankM:null,built:0,dl:0};
+const C3H={blocks:new Map(),busy:0,t:0,ready:false,gen:null,genT:null,sg:null,mat:null,far:null,box:null,tankM:null,built:0,dl:0,nw:/[?&]newwalls\b/.test(location.search)||(!LITE&&!/[?&]oldwalls\b/.test(location.search)),wallOk:false};
 const C3_PAL=[[[.82,.76,.62],[.86,.85,.80],[.85,.76,.52],[.84,.67,.53],[.68,.68,.66],[.68,.75,.63],[.64,.71,.78],[.78,.57,.50],[.75,.69,.59],[.88,.82,.70]],
   [[.84,.79,.66],[.87,.86,.82],[.76,.70,.60],[.64,.52,.42],[.70,.70,.69],[.86,.78,.58],[.78,.62,.50],[.66,.72,.76]],
   [[.56,.59,.61],[.42,.45,.49],[.72,.72,.70],[.34,.40,.46],[.62,.54,.44],[.80,.80,.78]],
@@ -3671,17 +3671,125 @@ const c3Sg=(x,z)=>C3H.sg.has(Math.floor(x/4)*100000+Math.floor(z/4));
 // a spot the game keeps for its own things (landmarks, places, plots, roundabouts, thanas, the village, the riverfront)
 function c3Kept(x,z,r){return (Math.abs(x)<900&&Math.abs(z)<900)||inRF(x,z,r*8)||landmarkAt(x,z)||(PLA&&plAt(x,z,r))||(KKM&&kkOn(x,z,r))||(SGA&&SGA.pal&&palPlot(x,z,r+1))||
   (typeof POSTO!=='undefined'&&POSTO&&postPlot(x,z,r))||c3Sg(x,z)||rabAt(x,z,r)||PS_CLEAR.some(q=>Math.hypot(x-q.x,z-q.z)<q.r)}
-function c3Mats(){if(C3H.mat)return C3H.mat;
+const C3_NOISE=`float c3h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float c3n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(mix(c3h(i),c3h(i+vec3(1,0,0)),f.x),mix(c3h(i+vec3(0,1,0)),c3h(i+vec3(1,1,0)),f.x),f.y),mix(mix(c3h(i+vec3(0,0,1)),c3h(i+vec3(1,0,1)),f.x),mix(c3h(i+vec3(0,1,1)),c3h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 c3hsv(float h,float s,float v){vec3 k=clamp(abs(fract(h+vec3(0.,2./3.,1./3.))*6.-3.)-1.,0.,1.);return v*mix(vec3(1.),k,s);}`;
+// the look of a building: its map style, split further by its height and its own random number. 9 concrete grid with glass set deep,
+// 10 glass wall with dark bands, 11 ribbon windows (upper floors); shop: its ground floor is shop fronts. The wall shader and the 3D
+// details (c3DetGen) both follow this
+function c3Look(st,H,r){const vi=st===2?(r<.28?2:r<.62?9:r<.82?10:11):st===1&&H>17?(r<.46?1:r<.66?9:r<.78?11:1):st===5&&H>14?(r<.5?9:5):st===7&&H>11?(r<.5?11:10):st;
+  return {vi,shop:st===7||st===2||st===4||(st===0&&r>.45)||(st===5&&r>.6)||(st===1&&r>.7)}}
+const C3_STRONG=[[.42,.17,.12],[.30,.19,.13],[.58,.30,.19],[.62,.47,.22],[.27,.33,.40],[.38,.44,.34],[.52,.22,.20],[.21,.22,.25]];   /* some houses wear a strong colour instead of cream */
+// computers at full detail: windows set back in the wall with the room behind them, glass towers, shop boards and shelves (ported from
+// ahmedabad_city/web/js/shaders.js). Phones and Light detail keep c3WallOld, and so does a graphics card that cannot build this one
+// (c3WallCheck). ?oldwalls / ?newwalls choose by hand
+function c3WallNew(){const m=new T.MeshStandardMaterial({roughness:.86,metalness:0,side:T.DoubleSide,flatShading:true});
+  m.userData.u={c3Night:{value:0},c3Sun:{value:sunDir}};
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,m.userData.u);
+    sh.vertexShader='attribute vec2 c3uv;attribute vec4 c3bd;attribute vec4 c3tint;varying vec2 vC3uv;flat varying vec4 vC3bd;flat varying vec3 vC3tint;varying vec3 vC3wp;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvC3uv=c3uv*.1;vC3bd=vec4(c3bd.x*.1,c3bd.y,c3bd.z*.001,c3bd.w);vC3tint=c3tint.rgb;vC3wp=(modelMatrix*vec4(transformed,1.)).xyz;');
+    sh.fragmentShader='varying vec2 vC3uv;flat varying vec4 vC3bd;flat varying vec3 vC3tint;varying vec3 vC3wp;uniform float c3Night;uniform vec3 c3Sun;\n'+C3_NOISE+`
+const float C3BAY[12]=float[12](3.0,3.2,1.6,6.0,2.3,3.4,5.0,3.2,4.0,3.6,1.5,6.0);const float C3HW[12]=float[12](.21,.25,.46,0.,.19,.28,0.,.23,0.,.41,.47,.5);
+const float C3V0[12]=float[12](.32,.30,.20,2.,.28,.30,2.,.32,2.,.20,0.,.34);const float C3V1[12]=float[12](.78,.82,1.01,2.,.80,.82,2.,.78,2.,.88,1.01,.82);
+const float C3D[12]=float[12](.72,.95,1.1,0.,.8,.95,0.,.75,0.,1.1,1.1,1.1);const float C3DP[12]=float[12](.16,.18,.05,0.,.22,.20,0.,.16,0.,.40,.04,.22);
+const vec3 C3SG[8]=vec3[8](vec3(.40,.045,.035),vec3(.035,.075,.28),vec3(.035,.20,.08),vec3(.58,.42,.04),vec3(.60,.58,.52),vec3(.27,.035,.09),vec3(.58,.58,.55),vec3(.05,.19,.24));
+`+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+int code=int(vC3bd.y+.5),si=code&15,vi=(code>>4)&15;float hh=vC3bd.x,rr=vC3bd.z,u=vC3uv.x,v=vC3uv.y;vec3 tint=vC3tint,c3col;
+float c3rough=.86,c3metal=si==3?.55:0.,c3setn=0.;vec3 c3em=vec3(0.),c3nrm=vec3(0.);
+vec3 dVx=dFdx(vViewPosition),dVy=dFdy(vViewPosition);
+vec3 N=normalize((vec4(cross(dVx,dVy),0.)*viewMatrix).xyz),Vw=normalize((vec4(vViewPosition,0.)*viewMatrix).xyz);
+if(vC3bd.w>.5){float blot=c3n(vC3wp*.25)*.6+c3n(vC3wp*1.1)*.4;vec3 conc=rr>.45?vec3(.50,.49,.46):vec3(.30,.29,.27);if(rr>.74)conc=vec3(.74,.73,.69);if(si==4&&rr<.45)conc=vec3(.33,.19,.13);
+  conc*=.62+blot*.7;c3col=si==3?tint*(.7+sin(vC3wp.x*9.)*.12):conc;}
+else{float gf=v<3.2?1.:0.;int li=gf>.5?si:vi;bool plain=si==8;
+  float glassy=li==2||li>=9?1.:0.,gv=vi==2||vi>=9?1.:0.;
+  float bay=C3BAY[li],uu=u/bay,iu=floor(uu),fu=fract(uu),vv=v/3.2,iv=floor(vv),fv=fract(vv),du=abs(fu-.5);
+  float px=max(fwidth(u)/bay,fwidth(v)/3.2),top=(v>hh-1.02&&si!=3&&!plain)?1.:0.;
+  float weather=(.74+c3n(vec3(u*.07,v*.07,rr*10.))*.36)*(.82+smoothstep(.35,.75,c3n(vec3(u*.32,v*.045,rr*5.)))*.22);
+  vec3 plaster=tint*weather;
+  float gk=c3h(vec3(rr*311.,2.,9.));vec3 gcol=gk<.5?vec3(.35,.50,.70):gk<.75?vec3(.34,.50,.55):gk<.9?vec3(.44,.50,.56):vec3(.58,.45,.30);   /* tower glass mirrors the sky in its own tint */
+  float wfrac=clamp(2.*C3HW[vi]*clamp(C3V1[vi]-C3V0[vi],0.,1.)*min(C3D[vi],1.),0.,1.)*(1.-top);
+  float fade=plain?0.:clamp((px-.45)*3.,0.,1.);   /* far off a window is smaller than a pixel: show the wall's average */
+  vec3 wfar=mix(plaster*.93,mix(vec3(.09,.10,.12),gcol,gv),wfrac),wall=plaster;float shiny=0.,met=0.,lit=0.,signl=0.;vec3 wglow=vec3(1.,.74,.49),signg=vec3(0.);
+  if(fade<.999&&!plain){
+    float rc=c3h(vec3(iu,iv,rr*91.7)),rb=c3h(vec3(iu,rr*13.1,7.)),shop=(code&256)!=0?gf:0.;
+    float band=shop*(fv>.74?1.:0.),sgn=band*(du<.47&&fv>.775&&fv<.975?1.:0.),opening=shop*(fv<.74&&du<.45?1.:0.),shut=rc<.38?1.:0.;
+    float logg=(1.-gf)*((li==1&&rb>.5)||(li==0&&rb>.72&&hh>5.5)?1.:0.);   /* a balcony set into the wall, the door at its back */
+    float hw=mix(C3HW[li],.42,logg),v0=mix(C3V0[li],.34,logg),v1=mix(C3V1[li],.86,logg),dep=mix(C3DP[li],1.,logg);
+    float live=(rc<C3D[li]||logg>.5)&&(iv+min(v1,1.))*3.2<hh-1.02&&hw>.01?1.-shop:0.;
+    vec2 q=vec2((fu-.5)*bay,(fv-v0)*3.2),hf=vec2(hw*bay,(v1-v0)*3.2);
+    float inop=(abs(q.x)<hf.x&&q.y>0.&&q.y<hf.y)?live:0.;
+    float frame=((abs(q.x)<hf.x+.035*bay&&q.y>-.14&&q.y<hf.y+.14)?live:0.)*(1.-inop)*(1.-glassy)*(1.-logg);
+    // follow the line of sight into the opening: it lands on the glass or on the side of the opening
+    vec3 Nh=normalize(vec3(N.x,0.,N.z)+vec3(1e-5,0.,0.)),Tg=vec3(-Nh.z,0.,Nh.x);
+    vec3 gu=-(vec4(dVx*dFdx(u)+dVy*dFdy(u),0.)*viewMatrix).xyz;if(dot(gu,Tg)<0.)Tg=-Tg;   /* Tg: the way u grows */
+    float dn=max(dot(Vw,Nh),.07);vec2 sl=vec2(-dot(Vw,Tg),-Vw.y)/dn;
+    float par=clamp(2.2-px*6.,0.,1.),de=dep*par;
+    float tu=hw>.499?1e6:sl.x>1e-4?(hf.x-q.x)/sl.x:sl.x<-1e-4?(-hf.x-q.x)/sl.x:1e6;
+    float tv=sl.y>1e-4?(v1>1.?1e6:(hf.y-q.y)/sl.y):sl.y<-1e-4?(v0<.001?1e6:-q.y/sl.y):1e6;
+    float ts=min(tu,tv),dd=min(ts,de);vec2 g=q+sl*dd;float win=inop*(ts>=de?1.:0.),rev=inop-win;
+    vec3 nrev=tu<tv?Tg*(sl.x>0.?-1.:1.):vec3(0.,sl.y>0.?-1.:1.,0.);
+    // the sun reaches only so far into the opening
+    vec3 lw=vec3(dot(c3Sun,Tg),c3Sun.y,dot(c3Sun,Nh));vec2 e=g+lw.xy/max(lw.z,.03)*dd;
+    float sunin=((hw>.499||abs(e.x)<hf.x)&&(v0<.001||e.y>0.)&&(v1>1.||e.y<hf.y))?1.:0.;
+    float occ=mix(1.,lw.z>.03?mix(.40,1.,sunin):.72,inop*clamp(dd*10.,0.,1.));
+    float detail=clamp(1.6-px*9.,0.,1.),fine=clamp(1.6-px*30.,0.,1.),slab=(fv<.05&&si!=3&&si!=6)?1.-top:0.;
+    wall=plaster*(.9+c3n(vec3(u*1.3,v*.1,rr*7.+3.))*.2)*(1.-slab*.2)*(v<.7?.78:1.)*(1.-top*(v>hh-.14?.3:0.));
+    if(si==3)wall*=1.+sin(u*21.)*.07;
+    wall=mix(wall,si==4?vec3(.20,.10,.05):tint*.55,frame);
+    // the room behind the glass: ceiling, floor, sides and back wall, each at its true angle
+    float cu=fu*bay+sl.x*dd,cz=fv*3.2+sl.y*dd,RD=glassy>.5?7.:4.;
+    float tx=sl.x>1e-4?(bay-cu)/sl.x:sl.x<-1e-4?-cu/sl.x:1e6,tz=sl.y>1e-4?(3.05-cz)/sl.y:sl.y<-1e-4?(.12-cz)/sl.y:1e6;
+    float tr=min(min(max(tx,0.),max(tz,0.)),RD);vec2 rp=vec2((cu+sl.x*tr)/bay,(cz+sl.y*tr)/3.2);
+    float back=tr>RD-.001?1.:0.,cei=(1.-back)*(tz<=tx&&sl.y>0.?1.:0.),flr=(1.-back)*(tz<=tx&&sl.y<=0.?1.:0.);
+    float h1=c3h(vec3(iu,iv,rr*23.+1.)),h2=c3h(vec3(iu,iv,rr*41.+3.));
+    vec3 room=mix(h2>.55?c3hsv(h1,.30,.72):vec3(.80,.74,.62),vec3(.80,.83,.86),glassy)*(.95*back+1.10*cei+.42*flr+.78*(1.-back-cei-flr));
+    room=mix(room,vec3(.30,.19,.11)*(.8+h2*.5),back*(rp.x>.12&&rp.x<.32+h1*.2&&rp.y<.62?1.:0.)*(1.-glassy));
+    room=room/(1.+tr*(glassy>.5?.10:.22))+cei*(glassy>.5?(fract(tr/2.4)<.3&&abs(fract(rp.x*2.)-.5)<.3?1.2:0.):(abs(rp.x-.5)<.10&&abs(tr-RD*.45)<.35?1.2:0.));
+    // the pane: sky at its top, curtains behind some, a bar across; tower glass with thin metal bars, each pane a little different
+    float ax=clamp(abs(g.x)/max(hf.x,.01),0.,1.),pv=clamp(g.y/max(hf.y,.01),0.,1.),cur=c3h(vec3(iu,iv,rr*17.+4.));
+    vec3 curc=cur>.85?c3hsv(c3h(vec3(iu,iv,6.)),.35,.32):vec3(.42,.38,.30),pane=mix(mix(vec3(.07,.075,.08),vec3(.16,.22,.30),pv*pv*.55),room*.22,.30*par);
+    float drawn=(cur>.62&&ax>.25+fract(cur*7.)*.5?1.:0.)*(1.-glassy)*(1.-logg);
+    pane=mix(pane,curc*(.8+fract(abs(g.x)*14.)*.25),drawn*.85*detail)*(1.-(abs(pv-.5)<.02?.5:0.)*(1.-glassy)*fine);
+    float pw=li==9?max(hf.x,.1):1.5,mull=((li==9||li==11)&&(abs(fract((g.x+hf.x)/pw)-.5)>.5-.035/pw||abs(g.y-.8)<.03))?fine:0.,span=li==10&&g.y<.86?1.:0.;
+    vec3 gl=mix(mix(gcol*(.85+c3h(vec3(iu*3.,iv,2.))*.3),gcol*.3+tint*.1,span),vec3(.20,.21,.22),mull);
+    float door=abs(g.x)<hf.x*.5&&g.y<1.15?1.:0.;pane=mix(mix(pane,gl,glassy),plaster*.92,logg*(1.-door));
+    float wr=win*mix(1.,door,logg);
+    wall=mix(mix(wall,pane,win),plaster*.95,rev)*occ;
+    // the shop's board with a row of blocky letters, its shutter, or shelves of goods in the gloom
+    int sx=int(min(c3h(vec3(iu,3.,rr*57.))*8.,7.));vec3 signc=C3SG[sx];bool pale=sx==4||sx==6||sx==3;
+    float th=min(.5,bay*.215);vec2 tc=vec2((fu-.5)*bay/(th*4.)+.5,.5-(fv-.875)*3.2/th),lg=tc*vec2(6.,1.),lc=floor(lg),lf=fract(lg),lp=floor(lf*vec2(4.,5.));
+    float txt=(tc.x>.015&&tc.x<.985&&tc.y>.03&&tc.y<.97&&lf.x<.76&&lf.y>.08&&lf.y<.92&&c3h(vec3(lc.x+iu*7.,lp.x+lp.y*4.,rr*3.+1.))>.42&&c3h(vec3(lc.x,iu,rr*5.))>.12)?sgn*detail:0.;
+    float tr2=c3h(vec3(iu,5.,rr*3.));vec3 txtc=pale?(tr2>.5?vec3(.03,.05,.22):vec3(.42,.03,.03)):(tr2>.6?vec3(.90,.72,.10):vec3(.86,.84,.76));
+    wall=mix(mix(wall,signc,sgn),txtc,txt)*(1.-band*(fv<.765?.45:0.));
+    vec2 gq=floor(vec2(fu*11.,fv*9.));float gr=c3h(vec3(gq,iu+rr*19.));
+    vec3 goods=fv<.2?vec3(.16,.11,.07):c3hsv(gr>.86?gr*5.:.03+gr*.12,.40,.07+c3h(vec3(gq,2.))*.07)*(fract(fv*9.)>.18?1.:.25)*(.5+fv);
+    wall=mix(wall,shut>.5?vec3(.42,.43,.45)*(.75+fract(fv*22.)*.3):mix(vec3(.03,.028,.025),goods,detail),opening);
+    shiny=wr*(1.-mull*.6)*(1.-span*.35);met=shiny*glassy*.85;shiny=max(shiny,rev*.61);   /* below roughness .4 pbrInject adds no relief: it needs the true surface normal, and speckled the window sides */
+    lit=max(wr,opening*(1.-shut))*(c3h(vec3(iu,iv,rr*7.3+5.))>mix(.74,.90,glassy)?1.:0.);
+    wglow=mix(mix(vec3(1.,.62,.30),vec3(1.,.86,.68),c3h(vec3(iu,iv,9.))),vec3(.86,.93,1.),glassy)*mix(vec3(1.),mix(clamp(room*1.6,0.,1.),curc*2.2,drawn),win*par);
+    signl=sgn;signg=mix(signc,txtc*1.6,txt);
+    // no two panes of a glass wall lie quite flat, and the sides of an opening catch the light their own way
+    vec3 gn=normalize(Nh+(Tg*(c3h(vec3(iu,iv,31.))-.5)+vec3(0.,c3h(vec3(iu,iv,47.))-.5,0.))*.05*glassy*par);
+    c3nrm=normalize(mix(mix(N,mix(gn,mix(Nh,nrev,smoothstep(.03,.25,lw.z)),rev),inop),N,fade));   /* a wall turned from the sun: its window sides are too */c3setn=inop;}
+  if(!plain){float far=fade;wall=mix(wall,wfar,far);shiny=mix(shiny,wfrac,far);met=mix(met,wfrac*gv*.85,far);lit=mix(lit,wfrac*mix(.085,.045,gv),far);signl*=1.-far;}
+  c3col=wall;c3rough=.86-shiny*.78;c3metal=max(c3metal,met);
+  c3em=mix(wglow,signg,signl)*max(lit,signl)*1.1*c3Night;}
+diffuseColor.rgb=c3col;`).replace('#include <roughnessmap_fragment>','float roughnessFactor=c3rough;').replace('#include <metalnessmap_fragment>','float metalnessFactor=c3metal;')
+      .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nif(c3setn>.5)normal=normalize((viewMatrix*vec4(c3nrm,0.)).xyz);')
+      .replace('#include <emissivemap_fragment>','totalEmissiveRadiance=c3em;')};
+  m.customProgramCacheKey=()=>'city3new';return pbrChain(m,'c3')}
+// once the new walls have been drawn: if the graphics card could not build them, the near tiles are made again with the old ones
+function c3WallCheck(M){const p=renderer.properties.get(M.m).currentProgram;if(!p)return;C3H.wallOk=true;const gl=renderer.getContext();if(!/[?&]failwalls\b/.test(location.search)&&gl.getProgramParameter(p.program,gl.LINK_STATUS))return;
+  console.warn('new walls not supported here, using the old ones');C3H.nw=false;for(const b of C3H.blocks.values())if(b.tiles)for(const t of b.tiles)c3TileDrop(t);M.m.dispose();M.m=c3WallOld()}
+function c3WallOld(){
   const m=new T.MeshStandardMaterial({roughness:.86,metalness:0,side:T.DoubleSide,flatShading:true});
   m.userData.u={c3Night:{value:0}};
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,m.userData.u);
     sh.vertexShader='attribute vec2 c3uv;attribute vec4 c3bd;attribute vec4 c3tint;varying vec2 vC3uv;varying vec4 vC3bd;varying vec3 vC3tint;varying vec3 vC3wp;\n'+sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nvC3uv=c3uv*.1;vC3bd=vec4(c3bd.x*.1,c3bd.y,c3bd.z*.001,c3bd.w);vC3tint=c3tint.rgb;vC3wp=(modelMatrix*vec4(transformed,1.)).xyz;');
     sh.fragmentShader=`varying vec2 vC3uv;varying vec4 vC3bd;varying vec3 vC3tint;varying vec3 vC3wp;uniform float c3Night;
-float c3h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-float c3n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-  return mix(mix(mix(c3h(i),c3h(i+vec3(1,0,0)),f.x),mix(c3h(i+vec3(0,1,0)),c3h(i+vec3(1,1,0)),f.x),f.y),mix(mix(c3h(i+vec3(0,0,1)),c3h(i+vec3(1,0,1)),f.x),mix(c3h(i+vec3(0,1,1)),c3h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-vec3 c3hsv(float h,float s,float v){vec3 k=clamp(abs(fract(h+vec3(0.,2./3.,1./3.))*6.-3.)-1.,0.,1.);return v*mix(vec3(1.),k,s);}
+${C3_NOISE}
 const float C3BAY[8]=float[8](3.0,3.2,1.6,6.0,2.3,3.4,5.0,3.2);const float C3HW[8]=float[8](.21,.25,.46,0.,.19,.28,0.,.23);
 const float C3V0[8]=float[8](.32,.30,.20,2.,.28,.30,2.,.32);const float C3V1[8]=float[8](.78,.82,1.01,2.,.80,.82,2.,.78);const float C3D[8]=float[8](.72,.95,1.1,0.,.8,.95,0.,.75);
 `+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -3719,7 +3827,9 @@ else{float u=vC3uv.x,v=vC3uv.y;int si=int(min(st,7.));bool plain=st>7.5;
   c3em=(mix(warm,signc*2.,sign)*lit*aa+warm*(1.-aa)*dens*.16*(1.-top))*.9*c3Night;}
 diffuseColor.rgb=c3col;`).replace('#include <roughnessmap_fragment>','float roughnessFactor=c3rough;').replace('#include <metalnessmap_fragment>','float metalnessFactor=c3metal;')
       .replace('#include <emissivemap_fragment>','totalEmissiveRadiance=c3em;')};
-  m.customProgramCacheKey=()=>'city3';pbrChain(m,'c3');
+  m.customProgramCacheKey=()=>'city3';return pbrChain(m,'c3')}
+function c3Mats(){if(C3H.mat)return C3H.mat;
+  const m=C3H.nw?c3WallNew():c3WallOld();
   const far=new T.MeshStandardMaterial({roughness:.9,flatShading:true});
   const tank=new T.MeshStandardMaterial({roughness:.45});
   const box=new T.BoxGeometry(1,1,1).translate(0,.5,0);{const i=box.index.array,keep=[];for(let k=0;k<i.length;k+=6)if(k!==18)for(let j=0;j<6;j++)keep.push(i[k+j]);box.setIndex(keep)}   /* no bottom face: nobody sees it */
@@ -3776,10 +3886,11 @@ function* c3Prep(b){{const t0=performance.now();while(!SY.ok&&performance.now()-
     const q=pts[(bi+1)%m],ry=Math.atan2(-(q[1]-pts[bi][1]),q[0]-pts[bi][0]),cs=Math.cos(ry),sn=Math.sin(ry);let u0=1e9,u1=-1e9,w0=1e9,w1=-1e9;
     for(const p of pts){const dx=p[0]-cx,dz=p[1]-cz,u=dx*cs-dz*sn,w=dx*sn+dz*cs;u0=Math.min(u0,u);u1=Math.max(u1,u);w0=Math.min(w0,w);w1=Math.max(w1,w)}
     const uc=(u0+u1)/2,wc=(w0+w1)/2;b.obb.set([cx+uc*cs+wc*sn,cz-uc*sn+wc*cs,u1-u0,w1-w0,ry],i*5);
-    const sd=b.bR[i],r1=(sd*.6180339887)%1,r2=(sd*.7548776662+.31)%1,st=b.bS[i],pl=C3_PAL[Math.min(7,st)],c=pl[Math.floor(r1*997)%pl.length];
+    const sd=b.bR[i],r1=(sd*.6180339887)%1,r2=(sd*.7548776662+.31)%1,st=b.bS[i],pl=C3_PAL[Math.min(7,st)],H=b.bH[i]/10+(r2-.5)*.3,vi=C3H.nw?c3Look(st,H,r1).vi:st,ck=(r1*419.37)%1,
+      c=C3H.nw&&vi===st&&(st===0||st===1||st===5||st===7)&&ck>(H>14?.52:.7)?C3_STRONG[Math.floor(ck*997)%8]:pl[Math.floor(r1*997)%pl.length];
     const lum=(c[0]+c[1]+c[2])/3,k=st===3?.7:st===4?.42:.30,f=.80+.30*r2;
     ln[0]=(lum*1.04+(c[0]-lum)*k)*f;ln[1]=(lum+(c[1]-lum)*k)*f;ln[2]=(lum*.93+(c[2]-lum)*k)*f;
-    for(let j=0;j<3;j++)b.tint[i*3+j]=Math.max(0,Math.min(255,Math.round(ln[j]*255)));b.ht[i]=b.bH[i]/10+(r2-.5)*.3}}
+    for(let j=0;j<3;j++)b.tint[i*3+j]=Math.max(0,Math.min(255,Math.round(ln[j]*255)));b.ht[i]=H}}
   {const BG=new Map(),GC=24;let k=0;
     for(const t of b.tiles)for(let i=t.b0;i<t.b0+t.nb;i++){if(!b.keep[i])continue;const v0=b.vo[i],m=b.bN[i];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
       for(let j=0;j<m;j++){const x=t.cx+b.bV[(v0+j)*2]/10,z=t.cz+b.bV[(v0+j)*2+1]/10;if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}
@@ -3820,15 +3931,15 @@ function* c3TileGen(t){const b=t.blk,M=c3Mats(),ox=t.cx,oz=t.cz;let nvs=0,nbk=0;
     const o=b.obb.subarray(i*5,i*5+5);
     {const dx=P.x-ox-(o[0]-ox),dz=P.z-o[1],c=Math.cos(o[4]),s=Math.sin(o[4]);if(Math.abs(dx*c-dz*s)<o[2]/2+.6&&Math.abs(dx*s+dz*c)<o[3]/2+.6)continue}   /* never build a house round Raju */
     t.bl.push(i);
-    const v0=b.vo[i],m=b.bN[i],st=b.bS[i],sd=b.bR[i],r1=(sd*.6180339887)%1,r2=(sd*.7548776662+.31)%1,H=b.ht[i],par=st===3?0:Math.min(1,H*.22),zr=H-par;
+    const v0=b.vo[i],m=b.bN[i],st=b.bS[i],sd=b.bR[i],r1=(sd*.6180339887)%1,r2=(sd*.7548776662+.31)%1,H=b.ht[i],par=st===3?0:Math.min(1,H*.22),zr=H-par,lk=C3H.nw?c3Look(st,H,r1):null,cd=lk?st+lk.vi*16+(lk.shop?256:0):st;
     const X=k=>b.bV[(v0+k)*2]/10,Z=k=>b.bV[(v0+k)*2+1]/10;
     let sA=r1*40,A=0,cx=0,cz=0;
     for(let k=0;k<m;k++){const k2=(k+1)%m,ax=X(k),az=Z(k),bx=X(k2),bz=Z(k2),el=Math.hypot(bx-ax,bz-az);A+=ax*bz-bx*az;cx+=ax;cz+=az;if(el<.05)continue;
-      const a=V(ax,0,az,sA,0,H,st,r1,0,i);V(bx,0,bz,sA+el,0,H,st,r1,0,i);V(bx,H,bz,sA+el,H,H,st,r1,0,i);V(ax,H,az,sA,H,H,st,r1,0,i);sA+=el;
+      const a=V(ax,0,az,sA,0,H,cd,r1,0,i);V(bx,0,bz,sA+el,0,H,cd,r1,0,i);V(bx,H,bz,sA+el,H,H,cd,r1,0,i);V(ax,H,az,sA,H,H,cd,r1,0,i);sA+=el;
       IX[ni++]=a;IX[ni++]=a+1;IX[ni++]=a+2;IX[ni++]=a;IX[ni++]=a+2;IX[ni++]=a+3}
     cx/=m;cz/=m;const area=Math.abs(A)/2;
     // roof, inside the parapet
-    const r0=nv;for(let k=0;k<m;k++)V(X(k),zr,Z(k),0,0,H,st,r1,1,i);
+    const r0=nv;for(let k=0;k<m;k++)V(X(k),zr,Z(k),0,0,H,cd,r1,1,i);
     let convex=true,sg=0;for(let k=0;k<m&&convex;k++){const ax=X(k),az=Z(k),bx=X((k+1)%m),bz=Z((k+1)%m),qx=X((k+2)%m),qz=Z((k+2)%m),cr=(bx-ax)*(qz-bz)-(bz-az)*(qx-bx);if(Math.abs(cr)<1e-6)continue;const g=cr>0?1:-1;if(!sg)sg=g;else if(g!==sg)convex=false}
     if(convex)for(let k=1;k<m-1;k++){IX[ni++]=r0;IX[ni++]=r0+k;IX[ni++]=r0+k+1}
     else{let tr=[];try{const ct=[];for(let k=0;k<m;k++)ct.push(new T.Vector2(X(k),Z(k)));tr=T.ShapeUtils.triangulateShape(ct,[])}catch(e){}for(const q of tr){IX[ni++]=r0+q[0];IX[ni++]=r0+q[1];IX[ni++]=r0+q[2]}}
@@ -3838,7 +3949,7 @@ function* c3TileGen(t){const b=t.blk,M=c3Mats(),ox=t.cx,oz=t.cz;let nvs=0,nbk=0;
       if(inside(qx,qz)){const yaw=Math.atan2(Z(1)-Z(0),X(1)-X(0)),c=Math.cos(yaw),s=Math.sin(yaw),hl=1.7,hw=1.3,hh=2.5,cn=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,e])=>[qx+a*hl*c-e*hw*s,qz+a*hl*s+e*hw*c]);let u=0;
         for(let k=0;k<4;k++){const p=cn[k],q=cn[(k+1)%4],el=Math.hypot(q[0]-p[0],q[1]-p[1]),a=V(p[0],zr,p[1],u,0,hh,8,r1,0,i);V(q[0],zr,q[1],u+el,0,hh,8,r1,0,i);V(q[0],zr+hh,q[1],u+el,hh,hh,8,r1,0,i);V(p[0],zr+hh,p[1],u,hh,hh,8,r1,0,i);u+=el;
           IX[ni++]=a;IX[ni++]=a+1;IX[ni++]=a+2;IX[ni++]=a;IX[ni++]=a+2;IX[ni++]=a+3}
-        const a=nv;for(const p of cn)V(p[0],zr+hh,p[1],0,0,hh,st,r1,1,i);IX[ni++]=a;IX[ni++]=a+1;IX[ni++]=a+2;IX[ni++]=a;IX[ni++]=a+2;IX[ni++]=a+3}}
+        const a=nv;for(const p of cn)V(p[0],zr+hh,p[1],0,0,hh,cd,r1,1,i);IX[ni++]=a;IX[ni++]=a+1;IX[ni++]=a+2;IX[ni++]=a;IX[ni++]=a+2;IX[ni++]=a+3}}
     if(area>40&&(st===0||st===1||st===4||st===7)&&r1<.55&&H>4){const k2=Math.min(2,m-1),qx=cx+(X(k2)-cx)*.45,qz=cz+(Z(k2)-cz)*.45;if(inside(qx,qz))tanks.push([ox+qx,zr,oz+qz,r1*6.28,.85+r2*.5,r2])}
     if(area>.86*o[2]*o[3])cols.push(orientedCol(o[0],o[1],o[2]*.96,o[3]*.96,o[4],H));   /* a near-rectangle: its box */
     else for(let k=0;k<m;k++){const ax=ox+X(k),az=oz+Z(k),bx=ox+X((k+1)%m),bz=oz+Z((k+1)%m),el=Math.hypot(bx-ax,bz-az);if(el<.3)continue;   /* any other outline: a wall along each side, so the box never reaches over a lane */
@@ -3897,7 +4008,7 @@ function* c3DetGen(t){const b=t.blk,J=C3J,f=Math.fround,CL=[...Array(16)].map(()
   const GRC=[[.05,.05,.055],[.05,.05,.055],[.07,.16,.10],[.72,.72,.69],[.10,.14,.30]];
   for(const i of t.bl){if((++n&7)===0&&performance.now()>C3H.dl)yield;
     const st=b.bS[i];if(st===3||st===6||st>7)continue;const H=b.ht[i];if(H<2.5)continue;
-    const m=b.bN[i],sd=b.bR[i],r1=(sd*.6180339887)%1,r2=(sd*.7548776662+.31)%1,rr=f(f(Math.round(r1*1000))*f(.001)),hh=f(f(Math.round(H*10))*f(.1)),top=hh-1.02;
+    const m=b.bN[i],sd=b.bR[i],r1=(sd*.6180339887)%1,r2=(sd*.7548776662+.31)%1,rr=f(f(Math.round(r1*1000))*f(.001)),hh=f(f(Math.round(H*10))*f(.1)),top=hh-1.02,lk=C3H.nw?c3Look(st,H,r1):{vi:st,shop:st===7||st===2};
     const bay=J.bay[st],hw=J.hw[st]*bay,V0=J.v0[st]*3.2,V1=J.v1[st]*3.2,dens=J.dens[st],tc=[b.tint[i*3]/255,b.tint[i*3+1]/255,b.tint[i*3+2]/255];
     const zRc=f(rr*f(91.7)),zRb=f(rr*f(13.1)),zA=f(rr*f(3.7))+11,zB=f(rr*f(5.3))+2,zG=f(rr*f(7.9))+4;
     let sA=r1*40,Ar=0,cx=0,cz=0;for(let k=0;k<m;k++){const k2=(k+1)%m;Ar+=X(i,k)*Z(i,k2)-X(i,k2)*Z(i,k);cx+=X(i,k);cz+=Z(i,k)}cx/=m;cz/=m;const sg=Ar>0?1:-1;
@@ -3908,7 +4019,7 @@ function* c3DetGen(t){const b=t.blk,J=C3J,f=Math.fround,CL=[...Array(16)].map(()
       const at=u=>{const q=(u-U0)/(U1-U0);return [ax+(bx-ax)*q,az+(bz-az)*q]};
       for(let iu=Math.floor(U0/bay);iu<=Math.floor(U1/bay);iu++){if((iu&7)===7&&performance.now()>C3H.dl)yield;const uc=(iu+.5)*bay;
         const apt=st===1&&c3hJ(iu,zRb,7)>.5,half=apt?bay*.45:hw;if(uc-half-.2<U0||uc+half+.2>U1)continue;const [wx,wz]=at(uc);
-        for(let iv=0;iv*3.2+1.2<top;iv++){const y0=iv*3.2,gf=iv===0;if(y0+2.6<hN)continue;
+        for(let iv=0;iv*3.2+1.2<top;iv++){const y0=iv*3.2,gf=iv===0;if(y0+2.6<hN)continue;if(!gf&&(lk.vi!==st||(C3H.nw&&st===0&&hh>5.5&&c3hJ(iu,zRb,7)>.72)))continue;   /* tower glass and set-in balconies carry none */
           if(apt&&!gf){   // a flat's balcony: the slab, a railing round it, now and then the AC on its floor
             const w=bay*.9,dep=1.1,px=wx+nx*dep/2,pz=wz+nz*dep/2,grl=c3hJ(iu,7,zG)<.5;
             put(S,px,y0-.06,pz,nx,nz,w,.16,dep,tc,.9);
@@ -3917,7 +4028,7 @@ function* c3DetGen(t){const b=t.blk,J=C3J,f=Math.fround,CL=[...Array(16)].map(()
             else{put(S,wx+nx*(dep-.05),y0+.52,wz+nz*(dep-.05),nx,nz,w,1.0,.1,tc,1.02);for(const sd2 of [-1,1])put(S,px+dx*sd2*(w/2-.05),y0+.52,pz+dz*sd2*(w/2-.05),nx,nz,.1,1.0,dep,tc,1.02)}
             if(c3hJ(iu,iv,zA)<.3){const s2=c3hJ(iv,iu,zA)<.5?-1:1;put(A,wx+dx*s2*(w/2-.55)+nx*.42,y0+.02+.28,wz+dz*s2*(w/2-.55)+nz*.42,nx,nz,.8,.56,.28,[.86,.86,.83])}
             continue}
-          if(gf&&(st===7||st===2))continue;   // shop fronts
+          if(gf&&lk.shop)continue;   // shop fronts
           if(!(c3hJ(iu,iv,zRc)<dens))continue;
           const wb=y0+V0,wt=y0+V1;if(wt>top-.02||wt<hN+.3)continue;
           const hb=!gf&&c3hJ(iu,iv,zB)<J.hb[st];
@@ -3962,7 +4073,7 @@ function c3BlockDrop(b){if(b.tiles)for(const t of b.tiles)c3TileDrop(t);if(C3H.g
 const _c3m=new T.Matrix4(),_c3f=new T.Frustum(),_c3b=new T.Box3();
 function c3Frame(){if(!C3||!C3H.ready)return;const t0=performance.now();c3Frame1();const d=performance.now()-t0;if(d>(C3H.maxMs||0))C3H.maxMs=d;if(d>12)C3H.slow=(C3H.slow||0)+1;if(d>25)C3H.slow2=(C3H.slow2||0)+1}
 function c3Frame1(){const cx=camera.position.x,cz=camera.position.z,R=c3R(),F=c3F(),M=c3Mats();
-  M.m.userData.u.c3Night.value=G.night||0;c3DetShow();
+  if(C3H.nw&&!C3H.wallOk)c3WallCheck(M);M.m.userData.u.c3Night.value=G.night||0;c3DetShow();
   if((C3H.t-=1)<=0){C3H.t=15;let drops=0;   /* drops: a few a pass, so leaving an area never costs one long frame */
     for(const q of C3.blocks){const k=q[0]+','+q[1];let b=C3H.blocks.get(k);const d=Math.hypot(Math.max(0,Math.abs(cx-(q[0]+.5)*2000)-1000),Math.max(0,Math.abs(cz-(q[1]+.5)*2000)-1000));
       if(!b){if(d>F)continue;b={pi:q[0],pj:q[1],st:0};C3H.blocks.set(k,b)}b.d=d;
