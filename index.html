@@ -1281,7 +1281,7 @@ body.homeOn #title{visibility:hidden}
   document.querySelectorAll('#pickMode .chip,#pickWho .chip,#pickTime .chip').forEach(function(c){new MutationObserver(function(){if(!ready||el.mode!=='ready')return;el.slot.querySelectorAll('.hm-sel').forEach(function(s){var c=chips(s.dataset.g)[cur(s.dataset.g)];if(c)s.querySelector('span').textContent=c.textContent});render(true)}).observe(c,{attributes:true,attributeFilter:['class']})});
 })();
 </script>
-<script src="vendor/three/build/three.min.js"></script>
+<script src="vendor/three/build/three.min.js?v=2"></script>
 <script src="vendor/three/examples/js/objects/Sky.js"></script>
 <script src="vendor/three/examples/js/objects/Water.js"></script>
 <script src="vendor/three/examples/js/utils/BufferGeometryUtils.js"></script>
@@ -1419,26 +1419,30 @@ const RF_TOL=.3,RF_MIN=6,RF_CUT=(()=>{const z=i=>-2000+150*i,out=[z(0)];let a=0;
     out.push(z(j));a=j}
   return out})();
 function rfSlice(root){root.updateMatrixWorld(true);const bb=new T.Box3(),v=new T.Vector3();
-  const cutAt=(lo,hi)=>{if(hi-lo<RF_MIN)return null;for(const c of RF_CUT)if(c>lo+.05&&c<hi-.05)return c;return null};
+  const cutAt=(lo,hi)=>{if(hi-lo<RF_MIN)return null;for(let i=0;i<RF_CUT.length;i++){const c=RF_CUT[i];if(c>lo+.05&&c<hi-.05)return c}return null};
   root.traverse(o=>{const g=o.geometry;if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!g||!g.attributes.position||g.userData.sliced||o.userData.rfSliced)return;
     bb.setFromObject(o);if(bb.max.x<-14520||bb.min.x>-9320||bb.min.z>2200||bb.max.z<-2000||bb.max.z-bb.min.z<60)return;o.userData.rfSliced=true;
-    {const P=g.attributes.position,zw=new Float32Array(P.count),ix=g.index,nt=(ix?ix.count:P.count)/3;let need=false;
-      for(let i=0;i<P.count;i++)zw[i]=v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld).z;
-      for(let t=0;t<nt&&!need;t++){const a=zw[ix?ix.getX(3*t):3*t],b=zw[ix?ix.getX(3*t+1):3*t+1],c=zw[ix?ix.getX(3*t+2):3*t+2];need=cutAt(Math.min(a,b,c),Math.max(a,b,c))!==null}
-      if(!need)return}   /* nothing long crosses a turn: the mesh stays as it is (and indexed) */
-    const src=g.index?g.toNonIndexed():g,names=Object.keys(src.attributes),sz=names.map(n=>src.attributes[n].itemSize);let off=0,po=0;
-    names.forEach((n,i)=>{if(n==='position')po=off;off+=sz[i]});
-    const vert=i=>{const a=[];names.forEach(n=>{const t=src.attributes[n];for(let c=0;c<t.itemSize;c++)a.push(c===0?t.getX(i):c===1?t.getY(i):c===2?t.getZ(i):t.getW(i))});return a};
-    const wz=a=>v.set(a[po],a[po+1],a[po+2]).applyMatrix4(o.matrixWorld).z,mix=(a,b,t)=>a.map((q,k)=>q+(b[k]-q)*t),out=[],groups=src.groups.length?src.groups:[{start:0,count:src.attributes.position.count,materialIndex:0}],ng=[];
-    for(const gr of groups){const from=out.length;
-      for(let i=gr.start;i<gr.start+gr.count;i+=3){const stack=[[vert(i),vert(i+1),vert(i+2)]];
-        while(stack.length){const t=stack.pop(),z=t.map(wz),c=cutAt(Math.min(...z),Math.max(...z));if(c===null){out.push(...t);continue}
+    const P=g.attributes.position,zw=new Float64Array(P.count),ix=g.index,n=ix?ix.count:P.count,at=ix?ix.array:null,cutOf=(a,b,c)=>cutAt(Math.min(a,b,c),Math.max(a,b,c));let need=false;
+    const e=o.matrixWorld.elements,flat=t=>t.array instanceof Float32Array&&!t.isInterleavedBufferAttribute;
+    if(flat(P))for(let i=0,p=P.array;i<P.count;i++)zw[i]=e[2]*p[i*3]+e[6]*p[i*3+1]+e[10]*p[i*3+2]+e[14];else for(let i=0;i<P.count;i++)zw[i]=v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld).z;
+    for(let t=0;t<n&&!need;t+=3)need=cutOf(zw[at?at[t]:t],zw[at?at[t+1]:t+1],zw[at?at[t+2]:t+2])!==null;
+    if(!need)return;   /* nothing long crosses a turn: the mesh stays as it is (and indexed) */
+    const names=Object.keys(g.attributes),sz=names.map(k=>g.attributes[k].itemSize),W=sz.reduce((a,b)=>a+b),po=sz.slice(0,names.indexOf('position')).reduce((a,b)=>a+b,0);
+    const V=new Float32Array(P.count*W);let off=0;   /* every vertex's numbers side by side, W to a vertex */
+    names.forEach((k,m)=>{const t=g.attributes[k],G=['getX','getY','getZ','getW'],w=sz[m];if(flat(t))for(let i=0,a=t.array;i<P.count;i++)for(let c=0;c<w;c++)V[i*W+off+c]=a[i*w+c];else for(let c=0;c<sz[m];c++)for(let i=0;i<P.count;i++)V[i*W+off+c]=t[G[c]](i);off+=sz[m]});
+    let out=new Float32Array(Math.ceil(n*1.3)*W),no=0;const room=k=>{if((no+k)*W>out.length){const q=new Float32Array(out.length*2);q.set(out);out=q}};
+    const vert=i=>Array.from(V.subarray(i*W,i*W+W)),wz=a=>v.set(a[po],a[po+1],a[po+2]).applyMatrix4(o.matrixWorld).z,mix=(a,b,t)=>a.map((q,k)=>q+(b[k]-q)*t),groups=g.groups.length?g.groups:[{start:0,count:n,materialIndex:0}],ng=[];
+    for(const gr of groups){const from=no;
+      for(let i=gr.start;i<gr.start+gr.count;i+=3){const T3=at?[at[i],at[i+1],at[i+2]]:[i,i+1,i+2];
+        if(cutOf(zw[T3[0]],zw[T3[1]],zw[T3[2]])===null){room(3);for(const k of T3){const f=k*W,d=no++*W;for(let c=0;c<W;c++)out[d+c]=V[f+c]}continue}   /* most triangles: copied as they are */
+        const stack=[T3.map(vert)];
+        while(stack.length){const t=stack.pop(),z=t.map(wz),c=cutOf(z[0],z[1],z[2]);if(c===null){room(3);for(const a of t)out.set(a,no++*W);continue}
           for(const sd of [-1,1]){const poly=[];   /* the part on one side of the cut (z<=c, then z>=c), as a fan */
             for(let k=0;k<3;k++){const sa=(z[k]-c)*sd,sb=(z[(k+1)%3]-c)*sd;if(sa<=0)poly.push(t[k]);if(sa<0&&sb>0||sa>0&&sb<0)poly.push(mix(t[k],t[(k+1)%3],sa/(sa-sb)))}
             for(let k=1;k+1<poly.length;k++)stack.push([poly[0],poly[k],poly[k+1]])}}}
-      ng.push([from,out.length-from,gr.materialIndex])}
-    const ge=new T.BufferGeometry();off=0;names.forEach((n,i)=>{const A=new Float32Array(out.length*sz[i]);out.forEach((a,j)=>{for(let c=0;c<sz[i];c++)A[j*sz[i]+c]=a[off+c]});off+=sz[i];ge.setAttribute(n,new T.BufferAttribute(A,sz[i]))});
-    if(src.groups.length)for(const q of ng)ge.addGroup(...q);ge.userData.sliced=true;ge.computeBoundingSphere();o.geometry=ge})}
+      ng.push([from,no-from,gr.materialIndex])}
+    const ge=new T.BufferGeometry();off=0;names.forEach((k,m)=>{const w=sz[m],A=new Float32Array(no*w);for(let j=0;j<no;j++)for(let c=0;c<w;c++)A[j*w+c]=out[j*W+off+c];off+=w;ge.setAttribute(k,new T.BufferAttribute(A,w))});
+    if(g.groups.length)for(const q of ng)ge.addGroup(...q);ge.userData.sliced=true;ge.computeBoundingSphere();o.geometry=ge})}
 /* draw one frame with the camera and the sun's shadow box moved onto the curve, then put them back */
 const _rfP=new T.Vector3(),_rfQ=new T.Quaternion(),_rfT=new T.Vector3();
 /* The riverfront is drawn bent (shader), but a light's position is not: a light stands on the straight layout and so lit a spot up to
@@ -1541,7 +1545,11 @@ function pbrChain(m,kind){if(!PBR_ON)return m;const ob=m.onBeforeCompile,ok=m.cu
 // ================= TEXTURES =================
 function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function tex(c,rep,srgb=true){const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(rep)t.repeat.set(rep[0],rep[1]);if(srgb)t.encoding=T.sRGBEncoding;t.anisotropy=ANISO;return t}
-function speck(g,w,h,n,a,sz=2){for(let i=0;i<n;i++){const v=rnd();g.fillStyle=v>.5?`rgba(255,255,255,${a*rnd()})`:`rgba(0,0,0,${a*rnd()})`;const s=.6+rnd()*sz;g.fillRect(rnd()*w,rnd()*h,s,s)}}
+/* n soft dots, blended straight into the pixels (a fillRect each took 13 s of a phone's loading). It must draw the same five rnd() per dot in this order: the village is placed with the numbers that follow */
+function speck(g,w,h,n,a,sz=2){const im=g.getImageData(0,0,w,h),d=im.data;
+  for(let i=0;i<n;i++){const c=rnd()>.5?255:0,k=a*rnd(),s=.6+rnd()*sz,x=rnd()*w,y=rnd()*h,x1=Math.min(w,x+s),y1=Math.min(h,y+s);
+    for(let j=y|0;j<y1;j++){const kj=k*(Math.min(j+1,y1)-Math.max(j,y));for(let u=x|0;u<x1;u++){const q=kj*(Math.min(u+1,x1)-Math.max(u,x)),o=(j*w+u)*4;d[o]+=(c-d[o])*q;d[o+1]+=(c-d[o+1])*q;d[o+2]+=(c-d[o+2])*q}}}
+  g.putImageData(im,0,0)}
 function asphalt(w,h){const c=mk(w,h),g=c.getContext('2d');g.fillStyle='#3d3e41';g.fillRect(0,0,w,h);speck(g,w,h,w*h*.3,.16,1.4);
   for(let i=0;i<6;i++){g.fillStyle=`rgba(0,0,0,${.04+rnd()*.06})`;g.beginPath();g.ellipse(rnd()*w,rnd()*h,8+rnd()*30,6+rnd()*40,rnd()*3,0,7);g.fill()}return [c,g]}
 function roadTexCanvas(){const [c,g]=asphalt(256,512);const px=256/20;
@@ -1802,8 +1810,15 @@ function toggleGarage(force){const gp=$('#garage');const show=force!==undefined?
       for(const h of cc.pal){const b=document.createElement('button');b.style.background=h;b.title=b.ariaLabel='Paint '+h;if(PAINT[cc.id]===h)b.className='on';b.onclick=()=>{paintCar(carIdx,h);toggleGarage(true)};PB.append(b)}}}
   gp.hidden=!show;G.garageOpen=show}
 const glowMats=[];function glowMat(){const m=new T.MeshBasicMaterial({vertexColors:true});glowMats.push(m);return m}
+/* toNonIndexed + applyMatrix4 for a Builder piece (position and normal are all it keeps), without the copies in between */
+const _n3=new T.Matrix3();
+function unfold(geo,m){const I=geo.index.array,n=I.length,P=geo.attributes.position,N=geo.attributes.normal,p=new Float32Array(n*3),q=new Float32Array(n*3),e=(m||_I4).elements,f=_n3.getNormalMatrix(m||_I4).elements;
+  for(let i=0,o=0;i<n;i++,o+=3){const k=I[i],x=P.getX(k),y=P.getY(k),z=P.getZ(k),a=N.getX(k),b=N.getY(k),c=N.getZ(k);p[o]=e[0]*x+e[4]*y+e[8]*z+e[12];p[o+1]=e[1]*x+e[5]*y+e[9]*z+e[13];p[o+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+    const u=f[0]*a+f[3]*b+f[6]*c,v=f[1]*a+f[4]*b+f[7]*c,w=f[2]*a+f[5]*b+f[8]*c,l=Math.sqrt(u*u+v*v+w*w)||1;q[o]=u/l;q[o+1]=v/l;q[o+2]=w/l}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(q,3));return g}
+const _I4=new T.Matrix4();
 class Builder{constructor(){this.p={}}
-  add(b,geo,color,m){let g=geo.index?geo.toNonIndexed():geo;if(m)g.applyMatrix4(m);g.deleteAttribute('uv');g.deleteAttribute('uv2');
+  add(b,geo,color,m){let g=geo.index?unfold(geo,m):geo;if(m&&g===geo)g.applyMatrix4(m);g.deleteAttribute('uv');g.deleteAttribute('uv2');
     const n=g.attributes.position.count,a=new Float32Array(n*3),c=color&&color.isColor?color:C(color);for(let i=0;i<n;i++){a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}
     g.setAttribute('color',new T.BufferAttribute(a,3));(this.p[b]||(this.p[b]=[])).push(g);return this}
   geo(b){const a=this.p[b];if(!a||!a.length)return null;return T.BufferGeometryUtils.mergeBufferGeometries(a,false)}
@@ -2243,8 +2258,18 @@ const BGSTEPS=IS_IOS?[()=>rfSlice(scene),()=>dropCopies()]:[()=>loadHiTraffic(),
   ()=>{if(rfLightsToggle){const on=(G.night||0)>.02;rfLightsToggle(!on);renderer.compile(scene,camera);rfLightsToggle(on)}},
   ()=>bgWarmSide(0),()=>bgWarmSide(1),()=>bgWarmSide(2),()=>bgWarmSide(3),
   ()=>{if(SY.ok&&!SY.intro&&SY.i===0){const q=RL(238,727),p={x:P.x,y:P.y,z:P.z};cityBuildAround(q.x,q.z);Object.assign(P,{x:q.x,y:0,z:q.z});try{for(let k=0;k<4;k++)bgWarmSide(k)}finally{Object.assign(P,p)}}}];   /* the Crime Branch, where the 3D intro opens: build and draw it now, not after Skip */
-function bgNext(){if(BG.i>=BGSTEPS.length){BG.done=true;lockSkip(false);return}
+/* graphics programs still being built: the browser builds them beside the page, but drawing with one before it is ready freezes the page until it is (20 s at most, then draw anyway) */
+const PSC=renderer.getContext().getExtension('KHR_parallel_shader_compile');
+function bgBusy(){if(!PSC)return false;const gl=renderer.getContext(),t=performance.now();BG.t0=BG.t0||t;if(t-BG.t0<20000&&renderer.info.programs.some(p=>!gl.getProgramParameter(p.program,PSC.COMPLETION_STATUS_KHR)))return true;BG.t0=0;return false}
+function bgNext(){if(bgBusy()){setTimeout(bgNext,60);return}
+  if(BG.i>=BGSTEPS.length){BG.done=true;lockSkip(false);return}
   try{BGSTEPS[BG.i++]()}catch(e){console.warn('startup step',BG.i,e)}setTimeout(bgNext,60)}
+/* ask for the graphics programs as soon as nearly everything stands: the browser builds them beside the rest of the loading instead of after it. They depend on
+   the sun's shadows, the sky's reflection and the headlight, so those are first put as they will be when play starts on foot; else nearly every program is built
+   twice (keep in step with applyGfx, applyTime and setMode). Not on iPhones: memory (see BGSTEPS) */
+function warmEarly(){if(IS_IOS)return;const q=GFX.q!=='auto'?GFX.q:IS_PHONE?'low':quality,sh=sun.castShadow,hs=headSpot.visible;
+  if(!scene.environment){envRT=pmrem.fromScene(skyScene,0,.1,100);scene.environment=envRT.texture}
+  sun.castShadow=+GFX.sh>0&&q!=='low';headSpot.visible=false;try{renderer.compile(scene,camera)}catch(e){console.warn('early shaders',e)}sun.castShadow=sh;headSpot.visible=hs}
 function bgWarm(){if(!BG.on){BG.on=true;bgNext()}}
 /* on Start: if the story intro is about to play, the player listens while the queue finishes; otherwise finish it now */
 function bgStart(){if(BG.done)return;if(SY.ok&&!SY.intro&&SY.i===0){lockSkip(true);setTimeout(()=>lockSkip(false),30000);bgWarm()}
@@ -5715,7 +5740,7 @@ if(FPS_CAP&&now-last<FT_TARGET*.75)return;const cpu0=performance.now();renderer.
   sun.target.position.set(P.x,P.y,P.z);sun.position.copy(sun.target.position).addScaledVector(sunDir,350);
   GU.uTime.value=G.time;
   if(G.photo)CAM.lastMouse=G.time;
-  if(G.phase==='title'&&$('#go').disabled){}else{renderer.shadowMap.needsUpdate=true;rfRender(dt)}   /* while loading, the home screen covers the canvas: drawing the half-built city there only slowed the build */if(G.snap){G.snap=false;savePhoto()}if(SPY.snap){SPY.snap=false;spyCapture()}
+  if(G.phase==='title'&&($('#go').disabled||(!IS_IOS&&document.body.classList.contains('homeOn')))){}else{renderer.shadowMap.needsUpdate=true;rfRender(dt)}   /* the home screen covers the canvas: drawing the city behind it slowed the build, and its first picture froze the page just when Start came on. The startup queue (bgWarm) gets the graphics ready instead; iPhones have no such steps in it, so they still draw */if(G.snap){G.snap=false;savePhoto()}if(SPY.snap){SPY.snap=false;spyCapture()}
   // frame-time meter (F): frames per second, total frame time, our own CPU time, and what the GPU was asked to draw
   {const ft=(now-(G.fpsLast||now));G.fpsLast=now;const cpu=performance.now()-cpu0;G.ftA=lerp(G.ftA||16,ft,.05);G.cpuA=lerp(G.cpuA||5,cpu,.05);G.fpsT2=(G.fpsT2||0)-dt;
     if(G.fpsOn&&G.fpsT2<0){G.fpsT2=.25;const f=1000/Math.max(1,G.ftA),ri=renderer.info.render,cl=f>=50?'':f>=30?'mid':'bad';
@@ -6497,7 +6522,7 @@ const oCol=(x,z,hw,hd,ry,top)=>orientedCol(x,z,hw*2,hd*2,ry,top);   // colliders
 // a riverfront building footprint (riverfront.json, metres from the river centre line) that stands where a landmark goes is left out
 const LM_CLEAR=[[671,-272,22]];   // Sidi Saiyyed's mosque
 function lmClearRF(d){if(d&&d.buildings)d.buildings=d.buildings.filter(b=>!LM_CLEAR.some(c=>Math.hypot(b[0]-c[0],b[1]-c[1])<c[2])&&!plAt(b[0]-11920,b[1]-4,5))}   /* and the places (map/places.json) on their plots */
-function landmarkAt(x,z){for(const l of LM)if(Math.hypot(x-l.x,z-l.z)<l.r)return [l.name,l.sub,l.guj,'lm'+l.key];return null}
+function landmarkAt(x,z){for(const l of LM){const dx=x-l.x,dz=z-l.z;if(dx<l.r&&dx>-l.r&&dz<l.r&&dz>-l.r&&Math.hypot(dx,dz)<l.r)return [l.name,l.sub,l.guj,'lm'+l.key]}return null}
 function lmAdd(o){LM.push(o);if(o.g){o.g.visible=false;scene.add(o.g)}return o}
 function lmMesh(bd,g,o={}){const mats={c:o.double?(lmMesh.dbl||(lmMesh.dbl=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide}))):VC,m:VCM,w:o.water,g:o.glow};for(const k in bd.p){const mm=bd.mesh(k,mats[k[0]]||VC,{cast:o.cast!==false&&k[0]!=='w'});if(mm)g.add(mm)}}
 // only the landmarks near the camera are drawn (phones keep their frame budget)
@@ -7251,34 +7276,36 @@ const CITY_RW=[14,10,5.5,3.5];   /* street widths by class; lanes are narrow so 
 // a city building. Its outline is read from the map file's own numbers when asked for: kept as lists of points, the city's 100,000 outlines took ~80 MB
 class CityB{constructor(raw,cx,cz,ty,nm){this.raw=raw;this.h=raw[0]/10;this.s=raw[1];this.cx=cx;this.cz=cz;this.ty=ty;this.nm=nm}
   get pts(){const b=this.raw,P=[];let x=b[2]/10,z=b[3]/10;P.push([x,z]);for(let i=4;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10;P.push([x,z])}return P}}
-function cityPrep(){const tiles=CITY.tiles,T2=CITY.T,key=(x,z)=>Math.floor(x/T2)+','+Math.floor(z/T2),tile=k=>{let t=tiles.get(k);if(!t){t={k,b:[],r:[],built:false,g:null};tiles.set(k,t)}return t};
+function cityPrep(){const tiles=CITY.tiles,T2=CITY.T,key=(x,z)=>Math.floor(x/T2)+','+Math.floor(z/T2),tile=k=>{let t=tiles.get(k);if(!t){const [x0,z0]=k.split(',').map(Number);t={k,b:[],r:[],built:false,g:null,cx:(x0+.5)*T2,cz:(z0+.5)*T2};tiles.set(k,t)}return t};
   const CSKIP=new Set(CITYD.skip||[]);   /* footprints lying across a street's carriageway */
-  if(SGA&&SGA.pal)for(let bi=0;bi<CITYD.b.length;bi++){const b=CITYD.b[bi];let x=b[2]/10,z=b[3]/10,sx=x,sz=z,n=1;for(let i=4;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10;sx+=x;sz+=z;n++}if(palPlot(sx/n,sz/n,4))CSKIP.add(bi)}
-  if(PLA)for(let bi=0;bi<CITYD.b.length;bi++){const b=CITYD.b[bi];let x=b[2]/10,z=b[3]/10,sx=x,sz=z,n=1;for(let i=4;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10;sx+=x;sz+=z;n++}if(plAt(sx/n,sz/n,3))CSKIP.add(bi)}   /* the places' own models stand on their plots */
-  if(KKM)for(let bi=0;bi<CITYD.b.length;bi++){const b=CITYD.b[bi];let x=b[2]/10,z=b[3]/10,sx=x,sz=z,n=1;for(let i=4;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10;sx+=x;sz+=z;n++}if(kkOn(sx/n,sz/n,3))CSKIP.add(bi)}   /* Kankaria's model: the lake front, park and zoo */   /* Palladium's own model stands on its plot (SG module) */
   for(let bi=0;bi<CITYD.b.length;bi++){if(CSKIP.has(bi))continue;const b=CITYD.b[bi];const pts=[];let x=b[2]/10,z=b[3]/10;pts.push([x,z]);for(let i=4;i<b.length;i+=2){x+=b[i]/10;z+=b[i+1]/10;pts.push([x,z])}
-    let cx=0,cz=0;for(const p of pts){cx+=p[0];cz+=p[1]}cx/=pts.length;cz/=pts.length;if(landmarkAt(cx,cz)||metroBlocks(pts)||rabAt(cx,cz,3))continue;
-    const t=tile(key(cx,cz));t.b.push(new CityB(b,cx,cz,BTYPE?BTYPE.t[bi]:'.',BTYPE&&BTYPE.n?BTYPE.n[bi]:null));const [x0,z0]=t.k.split(',').map(Number);t.cx=(x0+.5)*T2;t.cz=(z0+.5)*T2}
+    let cx=0,cz=0;for(const p of pts){cx+=p[0];cz+=p[1]}cx/=pts.length;cz/=pts.length;
+    if(palPlot(cx,cz,4)||plAt(cx,cz,3)||kkOn(cx,cz,3)||landmarkAt(cx,cz)||metroBlocks(pts)||rabAt(cx,cz,3))continue;   /* Palladium, the places (map/places.json) and Kankaria have models of their own on their plots */
+    const t=tile(key(cx,cz)),cb=new CityB(b,cx,cz,BTYPE?BTYPE.t[bi]:'.',BTYPE&&BTYPE.n?BTYPE.n[bi]:null);{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of pts){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<z0)z0=q[1];if(q[1]>z1)z1=q[1]}cb.bb=[x0,x1,z0,z1]}t.b.push(cb)}
   roadLadder();for(const [ci,r] of CITYD.r.entries()){if(RAB.skipC.has(ci))continue;const pts=cityPts(r);   /* a roundabout loop: buildRoundabouts draws it */
     const m=pts[pts.length>>1];if(landmarkAt(m[0],m[1]))continue;if(ZOO&&pts.some(p=>Math.abs(p[0]-ZOO.x)<118&&Math.abs(p[1]-ZOO.z)<86))continue;   /* no street through the zoo's pens */const t=tile(key(m[0],m[1]));t.r.push({c:r[0],pts,lv:CITYD.lv[ci],w:CITYD.w&&CITYD.w[ci]?CITYD.w[ci]/10:0});
     // the minimap's near view and the overview map show the real streets too
     for(let i=1;i<pts.length;i++){const a=pts[i-1],q=pts[i],k=rgk((a[0]+q[0])/2,(a[1]+q[1])/2);if(!CSEG.has(k))CSEG.set(k,[]);CSEG.get(k).push([a,q,[12,9,6,4][r[0]]])}   /* own index: traffic reads RSEG */
-    if(typeof regionC!=='undefined'&&regionC&&MAPR){const g=regionC.getContext('2d'),XR=MAPR.west,ZR=MAPR.bounds[1];g.strokeStyle=r[0]<2?MAPCOL.main:MAPCOL.minor;g.lineWidth=r[0]<2?1.4:.8;g.beginPath();pts.forEach((p,i)=>i?g.lineTo((p[0]+XR)*RS,(p[1]+ZR)*RS):g.moveTo((p[0]+XR)*RS,(p[1]+ZR)*RS));g.stroke()}const [x0,z0]=t.k.split(',').map(Number);t.cx=(x0+.5)*T2;t.cz=(z0+.5)*T2}
+    if(typeof regionC!=='undefined'&&regionC&&MAPR){const g=regionC.getContext('2d'),XR=MAPR.west,ZR=MAPR.bounds[1];g.strokeStyle=r[0]<2?MAPCOL.main:MAPCOL.minor;g.lineWidth=r[0]<2?1.4:.8;g.beginPath();pts.forEach((p,i)=>i?g.lineTo((p[0]+XR)*RS,(p[1]+ZR)*RS):g.moveTo((p[0]+XR)*RS,(p[1]+ZR)*RS));g.stroke()}}
   // The streets and the house outlines come from two surveys that disagree by a few metres, so about eighty of the hundred thousand outlines land across a street's
   // centre line: a house you would hit in the middle of the road, and that the GPS line and a fleeing suspect run straight through. Those are not built.
-  {const GC=24,grid=new Map(),gk=(x,z)=>(Math.floor(x/GC)+40000)*80000+Math.floor(z/GC)+40000;let cut=0;
-   for(const t of tiles.values())for(const b of t.b){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of b.pts){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<z0)z0=q[1];if(q[1]>z1)z1=q[1]}b.bb=[x0,x1,z0,z1];
-     for(let gx=Math.floor(x0/GC);gx<=Math.floor(x1/GC);gx++)for(let gz=Math.floor(z0/GC);gz<=Math.floor(z1/GC);gz++){const k=(gx+40000)*80000+gz+40000,a=grid.get(k);if(a)a.push(b);else grid.set(k,[b])}}
-   const inP=(P,x,z)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],q=P[j];if((a[1]>z)!==(q[1]>z)&&x<(q[0]-a[0])*(z-a[1])/(q[1]-a[1])+a[0])c=!c}return c};
+  {const GC=24,grid=new Map(),gk=(x,z)=>Math.floor(x/GC)*4096+Math.floor(z/GC);let cut=0;   /* a small whole number (the world is under 98 km across): much faster to look up */
+   for(const t of tiles.values())for(const b of t.b){const [x0,x1,z0,z1]=b.bb;
+     for(let gx=Math.floor(x0/GC);gx<=Math.floor(x1/GC);gx++)for(let gz=Math.floor(z0/GC);gz<=Math.floor(z1/GC);gz++){const k=gx*4096+gz,a=grid.get(k);if(a)a.push(b);else grid.set(k,[b])}}
+   const PT=new Map(),inP=(b,x,z)=>{let P=PT.get(b);if(!P)PT.set(b,P=b.pts);   /* only the outlines a road comes near are read, once each */let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],q=P[j];if((a[1]>z)!==(q[1]>z)&&x<(q[0]-a[0])*(z-a[1])/(q[1]-a[1])+a[0])c=!c}return c};
    /* the region and village roads too (same frame, width in r[0]), not the flyovers: the drivable main roads were left out before */const RR=[...[...tiles.values()].flatMap(t=>t.r),...[...MAPV.roads,...(MAPR?MAPR.roads:[])].filter(r=>!(ROADLV&&ROADLV.get(r)>0)).map(r=>{const p=[];for(let k=2;k<r.length-1;k+=2)p.push([r[k],r[k+1]]);return {pts:p,w:r[0]}}),...RPOLYS.filter(p=>p.ri===undefined).map(p=>({pts:p.pts,w:p.w}))];   /* and the riverfront's own roads into the city (RF.navRoads): houses stood across them */
-   for(const r of RR){const P=r.pts;for(let k=1;k<P.length;k++){const a=P[k-1],q=P[k],n=Math.max(1,Math.ceil(Math.hypot(q[0]-a[0],q[1]-a[1])/1.5));
+   /* the houses whose box the strip a-q (e to each side) touches: nearly always none, and then the stretch needs no points at all */
+   const near=[],strip=(a,q,L,e)=>{near.length=0;const nx=-(q[1]-a[1])/L,nz=(q[0]-a[0])/L,x0=Math.min(a[0],q[0])-e-.01,x1=Math.max(a[0],q[0])+e+.01,z0=Math.min(a[1],q[1])-e-.01,z1=Math.max(a[1],q[1])+e+.01;
+     for(let gx=Math.floor(x0/GC);gx<=Math.floor(x1/GC);gx++)for(let gz=Math.floor(z0/GC);gz<=Math.floor(z1/GC);gz++){const ar=grid.get(gx*4096+gz);if(ar)for(const b of ar){const bb=b.bb;if(b.onRoad||bb[0]>x1||bb[1]<x0||bb[2]>z1||bb[3]<z0)continue;
+       if(Math.abs(((bb[0]+bb[1])/2-a[0])*nx+((bb[2]+bb[3])/2-a[1])*nz)<=e+.01+(Math.abs(nx)*(bb[1]-bb[0])+Math.abs(nz)*(bb[3]-bb[2]))/2)near.push(b)}}return near.length};
+   for(const r of RR){const P=r.pts,e=Math.max(0,(r.w||CITY_RW[r.c])/2-.8),E=[-e,0,e];for(let k=1;k<P.length;k++){const a=P[k-1],q=P[k],L=Math.hypot(q[0]-a[0],q[1]-a[1])||1,n=Math.max(1,Math.ceil(L/1.5));if(!strip(a,q,L,e))continue;
      for(let j=0;j<=n;j++){/* centre line and both edges of the carriageway (less 0.8 m: the two surveys disagree a little) */
-       const L=Math.hypot(q[0]-a[0],q[1]-a[1])||1,e=Math.max(0,(r.w||CITY_RW[r.c])/2-.8);for(const o of [-e,0,e]){const x=a[0]+(q[0]-a[0])*j/n-(q[1]-a[1])/L*o,z=a[1]+(q[1]-a[1])*j/n+(q[0]-a[0])/L*o,ar=grid.get(gk(x,z));if(ar)for(const b of ar){const bb=b.bb;if(!b.onRoad&&x>bb[0]&&x<bb[1]&&z>bb[2]&&z<bb[3]&&inP(b.pts,x,z)){b.onRoad=true;cut++}}}}}}
+       for(const o of E){const x=a[0]+(q[0]-a[0])*j/n-(q[1]-a[1])/L*o,z=a[1]+(q[1]-a[1])*j/n+(q[0]-a[0])/L*o;for(const b of near){const bb=b.bb;if(!b.onRoad&&x>bb[0]&&x<bb[1]&&z>bb[2]&&z<bb[3]&&inP(b,x,z)){b.onRoad=true;cut++}}}}}}
    /* the main roads as traffic and the GPS drive them (their own layer numbers are draw order, not height): the centre and the middle of each lane, every 2 m */
-   for(const pl of [...RPOLYS,...CITYD.r.map((r,ci)=>RAB.skipC.has(ci)?{rab:1}:{pts:cityPts(r),w:CITYD.w&&CITYD.w[ci]?CITYD.w[ci]/10:CITY_RW[r[0]]})]){if(pl.rab||pl.w<3||pl.w>24)continue;if(pl.ri!==undefined&&.021+(ROADLV.get(MAPR.roads[pl.ri])||0)*ROADST>2)continue;const P=pl.pts;   /* and the city's own streets, lanes too */for(let k=1;k<P.length;k++){const a=P[k-1],q=P[k],L=Math.hypot(q[0]-a[0],q[1]-a[1])||1,n=Math.ceil(L/2);
-     for(let j=0;j<=n;j++)for(const o of [-pl.w/4,0,pl.w/4]){const x=a[0]+(q[0]-a[0])*j/n-(q[1]-a[1])/L*o,z=a[1]+(q[1]-a[1])*j/n+(q[0]-a[0])/L*o;for(const b of grid.get(gk(x,z))||[]){const bb=b.bb;if(!b.onRoad&&x>bb[0]&&x<bb[1]&&z>bb[2]&&z<bb[3]&&inP(b.pts,x,z)){b.onRoad=true;cut++}}}}}
+   for(const pl of [...RPOLYS,...CITYD.r.map((r,ci)=>RAB.skipC.has(ci)?{rab:1}:{pts:cityPts(r),w:CITYD.w&&CITYD.w[ci]?CITYD.w[ci]/10:CITY_RW[r[0]]})]){if(pl.rab||pl.w<3||pl.w>24)continue;if(pl.ri!==undefined&&.021+(ROADLV.get(MAPR.roads[pl.ri])||0)*ROADST>2)continue;const P=pl.pts;   /* and the city's own streets, lanes too */for(let k=1;k<P.length;k++){const a=P[k-1],q=P[k],L=Math.hypot(q[0]-a[0],q[1]-a[1])||1,n=Math.ceil(L/2);if(!strip(a,q,L,pl.w/4))continue;
+     for(let j=0;j<=n;j++)for(const o of [-pl.w/4,0,pl.w/4]){const x=a[0]+(q[0]-a[0])*j/n-(q[1]-a[1])/L*o,z=a[1]+(q[1]-a[1])*j/n+(q[0]-a[0])/L*o;for(const b of near){const bb=b.bb;if(!b.onRoad&&x>bb[0]&&x<bb[1]&&z>bb[2]&&z<bb[3]&&inP(b,x,z)){b.onRoad=true;cut++}}}}}
    /* two outlines of one house (the surveys overlap): where a centre lies inside another, the smaller goes */
-   for(const t of tiles.values())for(const b of t.b){if(b.onRoad)continue;for(const c of grid.get(gk(b.cx,b.cz))||[]){if(c===b||c.onRoad||!inP(c.pts,b.cx,b.cz))continue;const A=o=>(o.bb[1]-o.bb[0])*(o.bb[3]-o.bb[2]);(A(b)<=A(c)?b:c).onRoad=true;cut++;if(b.onRoad)break}}
+   for(const t of tiles.values())for(const b of t.b){if(b.onRoad)continue;for(const c of grid.get(gk(b.cx,b.cz))||[]){if(c===b||c.onRoad||!inP(c,b.cx,b.cz))continue;const A=o=>(o.bb[1]-o.bb[0])*(o.bb[3]-o.bb[2]);(A(b)<=A(c)?b:c).onRoad=true;cut++;if(b.onRoad)break}}
    if(cut)for(const t of tiles.values())t.b=t.b.filter(b=>!b.onRoad);CITY.cut=cut;
    for(const t of tiles.values())for(const b of t.b)if(Math.hypot(b.cx-CORNER.x,b.cz-CORNER.z)>300)b.bb=null}}   /* only cornerHit still asks for the box */
 // a building's box, turned along its longest wall; rect: the outline nearly fills it, so the box is the walls
@@ -7473,8 +7500,9 @@ function metroUgStation(st,L2){const Y=st.y,hb=new Builder(),kb=new Builder(),ha
   hall.add(new T.Mesh(T.BufferGeometryUtils.mergeBufferGeometries(hs,false),sm));g.add(new T.Mesh(T.BufferGeometryUtils.mergeBufferGeometries(sgs,false),sm));
   {const m=kb.mesh('c',VC,{cast:!LITE});g.add(m)}g.traverse(o=>o.layers.set(1));hall.traverse(o=>o.layers.set(1));hall.visible=false;scene.add(g,hall);METRO.chunks.push({g,ug:hall,x:st.x,z:st.z})}
 function buildMetro(){if(!METRO.lines.length)return;const CON='#c9c4ba',CON2='#b1aca2',PLN='#4a4c4f',RAIL='#9aa0a6',A=[0,0],B=[0,0];
-  const near=(ln,x,z,r)=>METRO.lines.some(o=>o!==ln&&metroProj(o,x,z).d<r);
-  const trk=(b,k,Q)=>{for(const sd of [-1,1]){b.add(k,new T.BoxGeometry(2.5,.2,Q.L),PLN,Q(sd*METRO.TRACK,.1));for(const g of [-.72,.72])b.add(k,new T.BoxGeometry(.08,.15,Q.L),RAIL,Q(sd*METRO.TRACK+g,.27))}};
+  const near=(ln,x,z,r)=>METRO.lines.some(o=>o!==ln&&o.xs.some((v,i)=>Math.abs(v-x)<r+25&&Math.abs(o.zs[i]-z)<r+25)&&metroProj(o,x,z).d<r);
+  const BOX=new T.BoxGeometry(1,1,1),SZ=new T.Vector3(),box=(b,k,w,h,d,col,m)=>b.add(k,BOX,col,m.scale(SZ.set(w,h,d)));   /* one shared box, stretched into each piece: making a new one for all 40,000 took seconds on a phone */
+  const trk=(b,k,Q)=>{for(const sd of [-1,1]){box(b,k,2.5,.2,Q.L,PLN,Q(sd*METRO.TRACK,.1));for(const g of [-.72,.72])box(b,k,.08,.15,Q.L,RAIL,Q(sd*METRO.TRACK+g,.27))}};
   const ugSt=(ln,s)=>ln.st.some(st=>st.under&&Math.abs(st.s-s)<74);
   for(const ln of METRO.lines)for(let c0=0;c0<ln.L-1;c0+=480){const c1=Math.min(ln.L,c0+480),bd=new Builder(),tb=new Builder();
     // deck: a U-girder with parapets, two concrete track beds and their rails, 16 m at a time
@@ -7482,21 +7510,21 @@ function buildMetro(){if(!METRO.lines.length)return;const CON='#c9c4ba',CON2='#b
       const ry=Math.atan2(B[0]-A[0],B[1]-A[1]),mx=(A[0]+B[0])/2,mz=(A[1]+B[1])/2,y0=metroDeckY(ln,s),y1=metroDeckY(ln,e),y=(y0+y1)/2,rx=-Math.atan2(y1-y0,L),Lb=L+.35;
       const Q=(u,yy)=>{const q=LW(mx,mz,ry,u,0);return MR(q[0],y+yy,q[1],ry,rx)};Q.L=Lb;
       if(Math.max(y0,y1)<-4.5){   // in the tunnel: walls, roof and lights, drawn only while you ride through it
-        if(!ugSt(ln,(s+e)/2)){tb.add('t',new T.BoxGeometry(10.8,.4,Lb),'#2f3134',Q(0,-.5));tb.add('t',new T.BoxGeometry(10.8,.4,Lb),'#3c3f44',Q(0,6.6));
-          for(const sd of [-1,1]){tb.add('t',new T.BoxGeometry(.4,7.2,Lb),'#4b4e53',Q(sd*5.4,3.0));tb.add('t',new T.BoxGeometry(.08,.1,Lb),'#fff0c8',Q(sd*5.15,4.6));tb.add('t',new T.BoxGeometry(.3,.25,Lb),'#26282b',Q(sd*5.05,1.4))}}
+        if(!ugSt(ln,(s+e)/2)){box(tb,'t',10.8,.4,Lb,'#2f3134',Q(0,-.5));box(tb,'t',10.8,.4,Lb,'#3c3f44',Q(0,6.6));
+          for(const sd of [-1,1]){box(tb,'t',.4,7.2,Lb,'#4b4e53',Q(sd*5.4,3.0));box(tb,'t',.08,.1,Lb,'#fff0c8',Q(sd*5.15,4.6));box(tb,'t',.3,.25,Lb,'#26282b',Q(sd*5.05,1.4))}}
         trk(tb,'t',Q);continue}
-      if((y0+4.2)*(y1+4.2)<=0)bd.add('c',new T.BoxGeometry(11.6,1.6,1.2),CON2,Q(0,.55-y));   // the tunnel portal's head wall, at street level
+      if((y0+4.2)*(y1+4.2)<=0)box(bd,'c',11.6,1.6,1.2,CON2,Q(0,.55-y));   // the tunnel portal's head wall, at street level
       if(Math.max(y0,y1)<6){   // the ramp near the ground: an embankment or an open cut between retaining walls
-        const base=Math.min(y,0)-.5,top=Math.max(1.1,y+1.05),h=top-base;bd.add('c',new T.BoxGeometry(10.2,.45,Lb),CON,Q(0,-.225));
-        if(y>1)bd.add('c',new T.BoxGeometry(9.6,y-.45,Lb),CON2,Q(0,-(y-.45)/2-.45));
-        for(const sd of [-1,1])bd.add('c',new T.BoxGeometry(.4,h,Lb),CON2,Q(sd*5.1,base+h/2-y));trk(bd,'c',Q);orientedCol(mx,mz,10.6,L,ry,top);continue}
-      bd.add('c',new T.BoxGeometry(10.2,.45,Lb),CON,Q(0,-.225));bd.add('c',new T.BoxGeometry(5.4,1.5,Lb),CON2,Q(0,-1.2));
-      for(const sd of [-1,1]){bd.add('c',new T.BoxGeometry(.25,1.05,Lb),CON,Q(sd*4.97,.52));bd.add('c',new T.BoxGeometry(2.5,.2,Lb),PLN,Q(sd*METRO.TRACK,.1));
-        for(const g of [-.72,.72])bd.add('c',new T.BoxGeometry(.08,.15,Lb),RAIL,Q(sd*METRO.TRACK+g,.27))}}
+        const base=Math.min(y,0)-.5,top=Math.max(1.1,y+1.05),h=top-base;box(bd,'c',10.2,.45,Lb,CON,Q(0,-.225));
+        if(y>1)box(bd,'c',9.6,y-.45,Lb,CON2,Q(0,-(y-.45)/2-.45));
+        for(const sd of [-1,1])box(bd,'c',.4,h,Lb,CON2,Q(sd*5.1,base+h/2-y));trk(bd,'c',Q);orientedCol(mx,mz,10.6,L,ry,top);continue}
+      box(bd,'c',10.2,.45,Lb,CON,Q(0,-.225));box(bd,'c',5.4,1.5,Lb,CON2,Q(0,-1.2));
+      for(const sd of [-1,1]){box(bd,'c',.25,1.05,Lb,CON,Q(sd*4.97,.52));box(bd,'c',2.5,.2,Lb,PLN,Q(sd*METRO.TRACK,.1));
+        for(const g of [-.72,.72])box(bd,'c',.08,.15,Lb,RAIL,Q(sd*METRO.TRACK+g,.27))}}
     // oval piers with a hammerhead cap every 30 m (none right under or over the other line)
     for(let s=Math.ceil(c0/30)*30;s<c1;s+=30){const q=metroAt(ln,s,A),px=q[0],pz=q[1];if(near(ln,px,pz,14))continue;
       const ry=metroHead(ln,s),y=metroDeckY(ln,s),gy=metroGround(px,pz),h=y-2.6-gy;if(h<3.5)continue;
-      bd.add('c',new T.CylinderGeometry(1.05,1.25,h,12),CON2,M4(px,gy+h/2,pz,0,ry,0,1,1,.8));bd.add('c',new T.BoxGeometry(6.4,1.1,2.4),CON,MR(px,y-2.5,pz,ry));orientedCol(px,pz,2.4,2.4,ry,y-2.6)}
+      bd.add('c',new T.CylinderGeometry(1.05,1.25,h,12),CON2,M4(px,gy+h/2,pz,0,ry,0,1,1,.8));box(bd,'c',6.4,1.1,2.4,CON,MR(px,y-2.5,pz,ry));orientedCol(px,pz,2.4,2.4,ry,y-2.6)}
     const g=new T.Group();for(const k in bd.p){const m=bd.mesh(k,k==='m'?VCM:VC,{cast:!LITE});if(m){m.layers.set(1);g.add(m)}}
     let ug=null;if(tb.p.t){ug=new T.Group();const m=tb.mesh('t',metroUgMat(),{cast:false,receive:false});m.layers.set(1);ug.add(m);ug.visible=false;scene.add(ug)}
     const mid=metroAt(ln,(c0+c1)/2,[0,0]);scene.add(g);METRO.chunks.push({g,ug,x:mid[0],z:mid[1]})}
@@ -7505,14 +7533,14 @@ function buildMetro(){if(!METRO.lines.length)return;const CON='#c9c4ba',CON2='#b
       L2=(u,y,v,rz=0)=>{const q=LW(st.x,st.z,st.ry,u,v);return new T.Matrix4().compose(new T.Vector3(q[0],y,q[1]),new T.Quaternion().setFromEuler(new T.Euler(0,st.ry,rz,'YXZ')),new T.Vector3(1,1,1))};
     if(st.under){metroUgStation(st,L2);continue}
     for(const sd of [-1,1]){
-      bd.add('c',new T.BoxGeometry(7.75,1.75,92),'#d9d4c8',L2(sd*7.625,Y+.575,0));
-      bd.add('c',new T.BoxGeometry(.32,.02,92),'#e8c21a',L2(sd*3.95,Y+1.46,0));
-      bd.add('c',new T.BoxGeometry(13.6,.32,100),'#f2f0ea',L2(sd*6.6,Y+8.6,0,-sd*.11));
-      bd.add('c',new T.BoxGeometry(.12,1.1,92),'#9aa0a6',L2(sd*11.45,Y+2.0,0));
-      for(let k=-3;k<=3;k++){bd.add('c',new T.CylinderGeometry(.28,.28,6.5,10),'#8b9096',L2(sd*11,Y+1.45+3.25,k*13));if(k%2===0)bd.add('c',new T.BoxGeometry(.5,.45,2.2),'#7d8288',L2(sd*9.7,Y+1.67,k*13+6))}
-      if(up){const h=Y-2-gy;bd.add('c',new T.BoxGeometry(6,h,10),'#ddd6c8',L2(sd*16,gy+h/2,30));const q=LW(st.x,st.z,st.ry,sd*16,30);orientedCol(q[0],q[1],6,10,st.ry,Y-2);
-        for(const v of [-30,30]){const h2=Y-7.2-gy;bd.add('c',new T.BoxGeometry(1.8,h2,1.8),'#bdb8ae',L2(sd*8.5,gy+h2/2,v));const p=LW(st.x,st.z,st.ry,sd*8.5,v);orientedCol(p[0],p[1],1.8,1.8,st.ry,Y-7.2)}}}
-    if(up){bd.add('c',new T.BoxGeometry(26,5.2,84),'#e9e4d8',L2(0,Y-4.6,0));bd.add('c',new T.BoxGeometry(26.1,1.2,84.1),'#41505b',L2(0,Y-5.6,0))}
+      box(bd,'c',7.75,1.75,92,'#d9d4c8',L2(sd*7.625,Y+.575,0));
+      box(bd,'c',.32,.02,92,'#e8c21a',L2(sd*3.95,Y+1.46,0));
+      box(bd,'c',13.6,.32,100,'#f2f0ea',L2(sd*6.6,Y+8.6,0,-sd*.11));
+      box(bd,'c',.12,1.1,92,'#9aa0a6',L2(sd*11.45,Y+2.0,0));
+      for(let k=-3;k<=3;k++){bd.add('c',new T.CylinderGeometry(.28,.28,6.5,10),'#8b9096',L2(sd*11,Y+1.45+3.25,k*13));if(k%2===0)box(bd,'c',.5,.45,2.2,'#7d8288',L2(sd*9.7,Y+1.67,k*13+6))}
+      if(up){const h=Y-2-gy;box(bd,'c',6,h,10,'#ddd6c8',L2(sd*16,gy+h/2,30));const q=LW(st.x,st.z,st.ry,sd*16,30);orientedCol(q[0],q[1],6,10,st.ry,Y-2);
+        for(const v of [-30,30]){const h2=Y-7.2-gy;box(bd,'c',1.8,h2,1.8,'#bdb8ae',L2(sd*8.5,gy+h2/2,v));const p=LW(st.x,st.z,st.ry,sd*8.5,v);orientedCol(p[0],p[1],1.8,1.8,st.ry,Y-7.2)}}}
+    if(up){box(bd,'c',26,5.2,84,'#e9e4d8',L2(0,Y-4.6,0));box(bd,'c',26.1,1.2,84.1,'#41505b',L2(0,Y-5.6,0))}
     const sm=new T.MeshBasicMaterial({map:boardTex(st.name,METRO_NAME[st.c]+' · મેટ્રો',METRO_COL[st.c],320,96),side:T.DoubleSide});
     const sgs=[],sq=new T.Quaternion().setFromEuler(new T.Euler(0,st.ry+Math.PI/2,0)),one=new T.Vector3(1,1,1),sign=(w,h,u,v,y)=>{const q=LW(st.x,st.z,st.ry,u,v);sgs.push(new T.PlaneGeometry(w,h).applyMatrix4(new T.Matrix4().compose(new T.Vector3(q[0],y,q[1]),sq,one)))};
     for(const sd of [-1,1])for(const v of [-24,24])sign(4.2,1.26,sd*9.2,v,Y+4.5);if(up)for(const sd of [-1,1])sign(9,2.7,sd*13.06,0,Y-3.5);
@@ -8370,7 +8398,7 @@ function initBigMap(){const c=$('#bm'),zoom=f=>bmFly(BMV.cx,BMV.cz,clamp(BMV.s*f
 // on each arm. The loop stays in the traffic network (vehicles still drive round it); nothing else stands on the ring, and the
 // island is solid. No signals at roundabouts.
 const RAB={list:[],skipR:new Set(),skipC:new Set()};
-function rabAt(x,z,m=0){for(const o of RAB.list)if(Math.hypot(x-o.x,z-o.z)<o.ro+m)return o;return null}
+function rabAt(x,z,m=0){for(const o of RAB.list){const r=o.ro+m,dx=x-o.x,dz=z-o.z;if(dx<r&&dx>-r&&dz<r&&dz>-r&&Math.hypot(dx,dz)<r)return o}return null}
 function rabFind(){
   const add=(p,w,src)=>{if(p.length<6)return null;const a=p[0],b=p[p.length-1];if(Math.hypot(a[0]-b[0],a[1]-b[1])>3)return null;const q=p.slice(0,-1);
     let cx=0,cz=0;for(const v of q){cx+=v[0];cz+=v[1]}cx/=q.length;cz/=q.length;const rs=q.map(v=>Math.hypot(v[0]-cx,v[1]-cz)),R=rs.reduce((s,v)=>s+v,0)/rs.length,sd=Math.sqrt(rs.reduce((s,v)=>s+(v-R)**2,0)/rs.length);
@@ -10662,7 +10690,7 @@ async function init(){
     buildPlayer();buildPeds();buildTraffic();buildSignals();buildSkyLife();kitSkyInit();if(!KIT.sky)for(const q of ['#bSky','#pSky'])$(q).hidden=true;await step(.9);
     try{const li=+localStorage.getItem('rajuLook')||0;if(li>0&&li<LOOKS.length){lookI=li;const n=rajuLook(li);if(n)$('#pLook').textContent='Shirt · '+n}}catch(e){}   /* the shirt you chose last time */
     sparks=particles(4000,2.6);splashP=particles(1500,.6);FX.P=fxPool(LITE?350:900);
-    buildTasks();buildPatang();buildMap();if(MAPR)buildRegionMap();await step(.92,'Drawing the map…');buildNavGraph();initBigMap();steerSensInit();await step(.94,'Raising the landmarks…');buildLandmarks();await step(.96);if(CITYD){cityPrep();buildMetro()}C3H.ready=true;await step(.97);buildStory();buildEstate();buildPlaces();buildMarket();buildBusRoute();
+    buildTasks();buildPatang();buildMap();if(MAPR)buildRegionMap();await step(.92,'Drawing the map…');buildNavGraph();initBigMap();steerSensInit();await step(.94,'Raising the landmarks…');buildLandmarks();warmEarly();await step(.96);if(CITYD){cityPrep();buildMetro()}C3H.ready=true;await step(.97);buildStory();buildEstate();buildPlaces();buildMarket();buildBusRoute();
     // the day starts on the Sabarmati Riverfront promenade, looking out over the river (home is a ride east, in Singarva)
     let [sx,sz]=LW(HOUSE.x,HOUSE.z,HOUSE.ry,.8,15.5),sy=0,sh=HOUSE.ry+Math.PI;
     if(LM_SIGN){sx=LM_SIGN.x+8;sz=LM_SIGN.z+4;sy=LM_SIGN.y;sh=Math.atan2(LM_SIGN.x-sx,LM_SIGN.z-sz)}   /* on the lower promenade by the water, looking at the I ❤ Amdavad sign */
