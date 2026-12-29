@@ -56,6 +56,8 @@ const C=[ // [component, file, [text that must exist]]
  ['Chunk grid in the kit loader','assets/env/env.js',['ENV.chunks = function','set.grid.each(']],
  ['Only 10 tree models, sized per tree','index.html',['const TREE_VARY=']],
  ['River without mirror reflection on every device','index.html',['function phoneWater(w){if(!w)return;']],
+ ['Three landmarks from the Blender city: Jagannath Temple, Swaminarayan Temple Kalupur, Law Garden (kerbs do not block, the lawn does not flicker)','map/places.json',['"k":"jagannath"','"k":"kalupur_swaminarayan"','"k":"law_garden"']],
+ ['Low edges of those landmarks do not wall you in; a garden lies over the ground without flicker','index.html',['sgMeshCols(o,bb.max.y,null,p.lo)','if(p.y)o.traverse(']],
  ['Site files for agents','robots.txt',['Sitemap:']],
 ];
 let bad=0;for(const [name,file,need] of C){let t='';try{t=R(file)}catch(e){}

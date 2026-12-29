@@ -3589,7 +3589,8 @@ function plIn(p,x,z,r=0){const c=Math.cos(p.ry),s=Math.sin(p.ry),dx=x-p.x,dz=z-p
 function plAt(x,z,r=0){if(!PLA)return null;for(const p of PLA)if(Math.abs(x-p.x)<p.rad+r&&Math.abs(z-p.z)<p.rad+r&&plIn(p,x,z,r))return p;return null}
 function plLoad(p){PLH.busy[p.k]=true;new T.GLTFLoader().load('assets/places/'+p.k+'.glb',gl=>{PLH.busy[p.k]=false;const o=gl.scene;o.position.set(p.x,p.y||0,p.z);o.rotation.y=p.ry;
   plMats(o);scene.add(o);PLH.o[p.k]=o;o.updateMatrixWorld(true);
-  if(!PLH.col[p.k]){const bb=new T.Box3().setFromObject(o);PLH.col[p.k]=sgMeshCols(o,bb.max.y)||1}
+  if(p.y)o.traverse(m=>{if(m.isMesh){m.material.polygonOffset=true;m.material.polygonOffsetFactor=-2;m.material.polygonOffsetUnits=-8}});   /* a garden: its lawn lies a few cm above the city's ground */
+  if(!PLH.col[p.k]){const bb=new T.Box3().setFromObject(o);PLH.col[p.k]=sgMeshCols(o,bb.max.y,null,p.lo)||1}
   if(p.rep){const l=LM.find(q=>q.key===p.rep);if(l&&l.g){l.g.visible=false;l.vis=-1}}},undefined,e=>{console.warn('place '+p.k,e)})}
 function plDrop(p){plHiDrop(p);const o=PLH.o[p.k];if(!o)return;scene.remove(o);plFree(o);PLH.o[p.k]=null}
 function plFrame(){if(!PLA)return;const cx=camera.position.x,cz=camera.position.z,n=G.night||0;
