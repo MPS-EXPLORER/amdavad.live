@@ -1192,6 +1192,11 @@ body.homeOn #title{visibility:hidden}
 #home.hm-p .hm-pct b{font-size:14px}#home.hm-p .hm-pct{min-width:80px}
 @media (orientation:landscape) and (max-height:500px){#home.hm-p .hm-dock p:not(.hm-gu){display:none}#home.hm-sun.hm-p h1{font-size:min(9vw,52px)}#home.hm-p .hm-hero{padding-top:10px}}
 @media (orientation:portrait){#home.hm-p .hm-hero{padding-top:max(8vh,env(safe-area-inset-top,0px))}#home.hm-p .hm-dock p{font-size:14px}#home.hm-sun.hm-p .hm-info{left:auto;right:16px;top:auto;bottom:auto;display:none}#home.hm-p .hm-pct{grid-area:1/2}}
+/* small phones: the loading row was wider than the screen. Upright, the MB count moves down beside the "City note" heading; sideways, the city note goes when there is no room and the title moves left, clear of the buttons */
+#home.hm-p .hm-step{align-items:center}
+@media (orientation:portrait){#home.hm-p .hm-line{font-size:min(17px,4.2vw)}#home.hm-p .hm-row:not(.rd){grid-template-columns:minmax(0,1fr) auto}#home.hm-p .hm-what{font-size:min(15px,4vw)}#home.hm-p .hm-pct{position:relative;min-width:0}#home.hm-p .hm-pct small{position:absolute;right:0;top:calc(50% + 37px)}}
+@media (orientation:landscape) and (max-width:860px){#home.hm-p .hm-hero{text-align:left;padding-left:calc(20px + env(safe-area-inset-left,0px))}}
+@media (orientation:landscape) and (max-width:740px){#home.hm-p .hm-note,#home.hm-p .hm-row:not(.rd) .hm-sep{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#home .hm-line,#home.hm-sun h1,#home .hm-dock,#home.hm-sun .hm-cta{animation:none}}
 @media (prefers-reduced-motion:reduce){#home .hm-kb,#home .hm-mv,#home .hm-cta,#home .hm-ring{animation:none}}
 </style>
