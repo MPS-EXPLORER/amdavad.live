@@ -5,6 +5,7 @@ Run with Blender's Python (it has numpy):  python.exe tools/city3_export.py [pat
 The Blender city and the game share one frame (ahmedabad_city/tools/geo.py): game x = city x - GX, game z = GY - city y.
 Out: map/city3/<pi>_<pj>.bin, one per 2 km block (5 x 5 of the game's 400 m tiles), and map/city3/index.json
 (which also carries map/city3/sg_cells.json, the SG Highway landmarks' footprints from tools/city3_sg_cells.py).
+Then run  node tools/city3_edges.js  (houses on a neighbouring block's street) and raise index.json's ?v= in index.html.
 
 A block, little-endian, every section padded to 4 bytes:
   Int32 header [magic 0x33435931, version, tiles, buildings, vertices, trees, roads, road points]

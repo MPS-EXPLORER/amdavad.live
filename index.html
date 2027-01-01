@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">
-<link rel="preload" href="map/singarva.json" as="fetch" crossorigin><link rel="preload" href="map/region.json" as="fetch" crossorigin><link rel="preload" href="map/riverfront.json" as="fetch" crossorigin><link rel="preload" href="map/city.json" as="fetch" crossorigin><link rel="preload" href="map/narol.json" as="fetch" crossorigin><link rel="preload" href="map/sabarmati.json" as="fetch" crossorigin><link rel="preload" href="map/bapunagar.json" as="fetch" crossorigin><link rel="preload" href="map/nikol.json" as="fetch" crossorigin><link rel="preload" href="map/naroda.json" as="fetch" crossorigin><link rel="preload" href="map/vastral.json" as="fetch" crossorigin><link rel="preload" href="map/vatva.json" as="fetch" crossorigin><link rel="preload" href="map/btypes.json" as="fetch" crossorigin>
+<link rel="preload" href="map/singarva.json?v=2" as="fetch" crossorigin><link rel="preload" href="map/region.json" as="fetch" crossorigin><link rel="preload" href="map/riverfront.json" as="fetch" crossorigin><link rel="preload" href="map/city.json" as="fetch" crossorigin><link rel="preload" href="map/narol.json" as="fetch" crossorigin><link rel="preload" href="map/sabarmati.json" as="fetch" crossorigin><link rel="preload" href="map/bapunagar.json" as="fetch" crossorigin><link rel="preload" href="map/nikol.json" as="fetch" crossorigin><link rel="preload" href="map/naroda.json" as="fetch" crossorigin><link rel="preload" href="map/vastral.json" as="fetch" crossorigin><link rel="preload" href="map/vatva.json" as="fetch" crossorigin><link rel="preload" href="map/btypes.json" as="fetch" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Ahmedabad: one day as an 18-year-old, from the Sabarmati Riverfront to a village on the city's eastern edge. A free 3D game that runs in your browser, on computers, Android phones and iPhones.">
 <meta name="theme-color" content="#07080a">
@@ -3660,7 +3660,7 @@ function kkLoad(k){KKH.busy[k]=true;new T.GLTFLoader().load('assets/places/'+k+'
   o.traverse(m=>{if(!m.isMesh)return;const q=m.material,nm=q.name||'';m.layers.set(1);m.receiveShadow=true;m.castShadow=!IS_PHONE;if(q.map){q.map.anisotropy=8;if(LITE)texHalf(q.map,2048)}
     if(/^SG_(vc)?glass/.test(nm)){q.metalness=.5;q.roughness=.22}else q.color.setRGB(1.2,1.18,1.14);
     if(/^SG_(vc)?lit/.test(nm)){q.emissive.set('#ffffff');q.userData.lit=true;if(q.map)q.emissiveMap=q.map;else kkVcGlow(q)}});
-  scene.add(o);KKH.o[k]=o;o.updateMatrixWorld(true);if(!KKH.col[k]){const bb=new T.Box3().setFromObject(o);KKH.col[k]=sgMeshCols(o,bb.max.y,(x,z)=>(kkHole(x,z)&&!kkLand(x,z))||(Math.abs(x-KKM.bridge[0])<3.2&&z>KKM.o[1]+KKM.bridge[3]-2&&z<KKM.o[1]+KKM.bridge[4]+12),.9,2.2)||1}},undefined,e=>{KKH.busy[k]=false;KKH.bad[k]=true;console.warn('kankaria '+k,e)})}
+  scene.add(o);KKH.o[k]=o;o.updateMatrixWorld(true);if(!KKH.col[k]){const bb=new T.Box3().setFromObject(o);KKH.col[k]=sgMeshCols(o,bb.max.y,(x,z)=>(kkHole(x,z)&&!kkLand(x,z))||!roadClear(x,z,1)||(Math.abs(x-KKM.bridge[0])<3.2&&z>KKM.o[1]+KKM.bridge[3]-2&&z<KKM.o[1]+KKM.bridge[4]+12),.9,2.2)||1}},undefined,e=>{KKH.busy[k]=false;KKH.bad[k]=true;console.warn('kankaria '+k,e)})}
 function kkFrame(){if(!KKM)return;if((KKH.t-=1)>0)return;KKH.t=30;const cx=camera.position.x,cz=camera.position.z,d=Math.hypot(cx-KKM.c[0],cz-KKM.c[1]),R=(IS_PHONE?1100:1800)*GFX.view,n=G.night||0;
   for(const k of KK_PARTS){const o=KKH.o[k];if(!o&&!KKH.busy[k]&&!KKH.bad[k]&&d<R)kkLoad(k);else if(o&&d>R*1.4+300){scene.remove(o);o.traverse(m=>{if(m.isMesh){m.geometry.dispose();if(m.material.map)m.material.map.dispose();m.material.dispose()}});KKH.o[k]=null}
     if(KKH.o[k])KKH.o[k].traverse(m=>{if(m.isMesh&&m.material.userData.lit)m.material.emissiveIntensity=.08+1.2*n})}}
@@ -3902,14 +3902,16 @@ function c3StoryHit(pts,cx,cz){if(/[?&]nostoryclear\b/.test(location.search)||!M
       for(let k=0,m=pts.length,l=m-1;k<m;l=k++){const A=pts[l],B=pts[k];if((A[1]>z)!==(B[1]>z)&&x<(B[0]-A[0])*(z-A[1])/(B[1]-A[1])+A[0])inside=!inside;
         const dx=B[0]-A[0],dz=B[1]-A[1],L2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-A[0])*dx+(z-A[1])*dz)/L2));dm=Math.min(dm,Math.hypot(A[0]+dx*t-x,A[1]+dz*t-z))}
       if(inside||dm<r)return true}}return false}
+// a street of the tiles that is not drawn: on a spot the game keeps, through a landmark, an SG Highway tower or Narol's own houses, or where the game has a road
+function c3NoStreet(b,X,Z,n){const m=n>>1;if(c3Kept(X(m),Z(m),0)||(b.R&&b.R.on(X(m),Z(m),-2)))return true;for(let k=0;k<n;k++)for(const f of k?[0,.5]:[0]){const x=X(k)+(X(k-(f?1:0))-X(k))*f,z=Z(k)+(Z(k-(f?1:0))-Z(k))*f;if(landmarkAt(x,z)||c3Sg(x,z)||(Math.abs(x)<890&&Math.abs(z)<890))return true}return false}
 function* c3Prep(b){{const t0=performance.now();while(!SY.ok&&performance.now()-t0<30000)yield}   /* the cases' places first */
   const x0=b.pi*2000,z0=b.pj*2000,R=yield* c3Segs(x0,z0,x0+2000,z0+2000),nb=b.nb;b.R=R;yield;
   b.keep=new Uint8Array(nb);b.obb=new Float32Array(nb*5);b.tint=new Uint8Array(nb*3);b.ht=new Float32Array(nb);
-  const ln=new Float32Array(3);let n=0;
-  for(const t of b.tiles){for(let i=t.b0;i<t.b0+t.nb;i++){if((++n&15)===0&&performance.now()>C3H.dl)yield;
+  const ln=new Float32Array(3),edge=new Set((C3.edge||{})[b.pi+'_'+b.pj]);let n=0;   /* edge: on a neighbouring block's street (tools/city3_edges.js) */
+  for(const t of b.tiles){for(let i=t.b0;i<t.b0+t.nb;i++){if((++n&15)===0&&performance.now()>C3H.dl)yield;if(edge.has(i))continue;
     const v0=b.vo[i],m=b.bN[i];let cx=0,cz=0;const pts=[];for(let k=0;k<m;k++){const x=t.cx+b.bV[(v0+k)*2]/10,z=t.cz+b.bV[(v0+k)*2+1]/10;pts.push([x,z]);cx+=x;cz+=z}cx/=m;cz/=m;
     if(c3Kept(cx,cz,3)||pts.some(p=>lm2Plot(p[0],p[1]))||metroBlocks(pts)||cornerHit({cx,cz,pts})||c3StoryHit(pts,cx,cz))continue;   /* a big block reaching onto a newer place's plot goes too, not only one centred on it */
-    let bad=R.on(cx,cz,.8);for(let k=0;k<m&&!bad;k++){const q=pts[k];if(R.on(cx+(q[0]-cx)*.7,cz+(q[1]-cz)*.7,.8)||c3Sg(q[0],q[1]))bad=true}
+    let bad=R.on(cx,cz,.15);for(let k=0;k<m&&!bad;k++){const q=pts[k];if(R.on(q[0],q[1],.15)||R.on(cx+(q[0]-cx)*.7,cz+(q[1]-cz)*.7,.15)||c3Sg(q[0],q[1]))bad=true}
     if(bad)continue;b.keep[i]=1;
     // the footprint's box, turned along its longest wall (the game's own rule: it is the building's solid box)
     let bi=0,bl=0;for(let k=0;k<m;k++){const q=pts[(k+1)%m],l=Math.hypot(q[0]-pts[k][0],q[1]-pts[k][1]);if(l>bl){bl=l;bi=k}}
@@ -3927,9 +3929,10 @@ function* c3Prep(b){{const t0=performance.now();while(!SY.ok&&performance.now()-
       const e=[i,t,x0,x1,z0,z1];for(let gi=Math.floor(x0/GC);gi<=Math.floor(x1/GC);gi++)for(let gj=Math.floor(z0/GC);gj<=Math.floor(z1/GC);gj++){const q=gi*100003+gj;(BG.get(q)||BG.set(q,[]).get(q)).push(e)}}
     const inB=(e,x,z)=>{if(x<e[2]||x>e[3]||z<e[4]||z>e[5])return false;const i=e[0],t=e[1],v0=b.vo[i],m=b.bN[i];let c=false;
       for(let a=0,j=m-1;a<m;j=a++){const ax=t.cx+b.bV[(v0+a)*2]/10,az=t.cz+b.bV[(v0+a)*2+1]/10,bx=t.cx+b.bV[(v0+j)*2]/10,bz=t.cz+b.bV[(v0+j)*2+1]/10;if((az>z)!==(bz>z)&&x<(bx-ax)*(z-az)/(bz-az)+ax)c=!c}return c};
-    for(const sg of R.list){if(performance.now()>C3H.dl)yield;const dx=sg[2]-sg[0],dz=sg[3]-sg[1],L=Math.hypot(dx,dz)||1,e=Math.max(0,sg[4]-.8),nx=-dz/L,nz=dx/L,N=Math.max(1,Math.ceil(L/1.5));
+    const own=[];for(const t of b.tiles){let pp=t.p0;for(let r=t.r0;r<t.r0+t.nr;r++){const np=b.rN[r],X=k=>t.cx+b.rP[(pp+k)*2]/10,Z=k=>t.cz+b.rP[(pp+k)*2+1]/10;if(!c3NoStreet(b,X,Z,np))for(let k=1;k<np;k++)own.push([X(k-1),Z(k-1),X(k),Z(k),b.rW[r]/8]);pp+=np}}   /* the streets this block draws itself (c3TileGen) */
+    for(const sg of [...R.list,...own]){if(performance.now()>C3H.dl)yield;const dx=sg[2]-sg[0],dz=sg[3]-sg[1],L=Math.hypot(dx,dz)||1,e=Math.max(0,sg[4]-.15),M=Math.max(2,Math.ceil(e/.75)),O=Array.from({length:M+1},(_,i)=>-e+2*e*i/M),nx=-dz/L,nz=dx/L,N=Math.max(1,Math.ceil(L));
       if(Math.max(sg[0],sg[2])<x0-30||Math.min(sg[0],sg[2])>x0+2030||Math.max(sg[1],sg[3])<z0-30||Math.min(sg[1],sg[3])>z0+2030)continue;
-      for(let j=0;j<=N;j++){if((j&127)===127&&performance.now()>C3H.dl)yield;for(const o of [-e,0,e]){const x=sg[0]+dx*j/N+nx*o,z=sg[1]+dz*j/N+nz*o,l=BG.get(Math.floor(x/GC)*100003+Math.floor(z/GC));if(l)for(const q of l)if(b.keep[q[0]]&&inB(q,x,z))b.keep[q[0]]=0}}}}
+      for(let j=0;j<=N;j++){if((j&127)===127&&performance.now()>C3H.dl)yield;for(const o of O){const x=sg[0]+dx*j/N+nx*o,z=sg[1]+dz*j/N+nz*o,l=BG.get(Math.floor(x/GC)*100003+Math.floor(z/GC));if(l)for(const q of l)if(b.keep[q[0]]&&inB(q,x,z))b.keep[q[0]]=0}}}}
   // trees: the kit's models, off the game's roads and plots
   if(KIT.on&&typeof ENV!=='undefined'){const items=[];
     for(const t of b.tiles)for(let i=t.t0;i<t.t0+t.nt;i++){if((++n&31)===0&&performance.now()>C3H.dl)yield;
@@ -3981,7 +3984,7 @@ function* c3TileGen(t){const b=t.blk,M=c3Mats(),ox=t.cx,oz=t.cz;let nvs=0,nbk=0;
           IX[ni++]=a;IX[ni++]=a+1;IX[ni++]=a+2;IX[ni++]=a;IX[ni++]=a+2;IX[ni++]=a+3}
         const a=nv;for(const p of cn)V(p[0],zr+hh,p[1],0,0,hh,cd,r1,1,i);IX[ni++]=a;IX[ni++]=a+1;IX[ni++]=a+2;IX[ni++]=a;IX[ni++]=a+2;IX[ni++]=a+3}}
     if(area>40&&(st===0||st===1||st===4||st===7)&&r1<.55&&H>4){const k2=Math.min(2,m-1),qx=cx+(X(k2)-cx)*.45,qz=cz+(Z(k2)-cz)*.45;if(inside(qx,qz))tanks.push([ox+qx,zr,oz+qz,r1*6.28,.85+r2*.5,r2])}
-    if(area>.86*o[2]*o[3])cols.push(orientedCol(o[0],o[1],o[2]*.96,o[3]*.96,o[4],H));   /* a near-rectangle: its box */
+    if(area>.86*o[2]*o[3]&&o[2]*o[3]-area<15)cols.push(orientedCol(o[0],o[1],o[2]*.96,o[3]*.96,o[4],H));   /* a near-rectangle: its box (a big one's box would reach metres onto the road) */
     else for(let k=0;k<m;k++){const ax=ox+X(k),az=oz+Z(k),bx=ox+X((k+1)%m),bz=oz+Z((k+1)%m),el=Math.hypot(bx-ax,bz-az);if(el<.3)continue;   /* any other outline: a wall along each side, so the box never reaches over a lane */
       cols.push(orientedCol((ax+bx)/2,(az+bz)/2,el+.3,.6,Math.atan2(-(bz-az),bx-ax),H))}}
   const g=new T.Group();g.position.set(ox,0,oz);
@@ -3996,7 +3999,7 @@ function* c3TileGen(t){const b=t.blk,M=c3Mats(),ox=t.cx,oz=t.cz;let nvs=0,nbk=0;
   // the Blender city's streets that the game has no road for: ribbons like the city's own
   if(t.nr){const MC=cityMats(),road=[{p:[],n:[],u:[]},{p:[],n:[],u:[]}];let pp=t.p0;
     for(let r=t.r0;r<t.r0+t.nr;r++){const np=b.rN[r],c=b.rC[r],w=b.rW[r]/8,d=road[c<=1?0:1],pts=[];for(let k=0;k<np;k++)pts.push([b.rP[(pp+k)*2]/10,b.rP[(pp+k)*2+1]/10]);pp+=np;
-      const mid=pts[pts.length>>1];if(c3Kept(ox+mid[0],oz+mid[1],0)||(b.R&&b.R.on(ox+mid[0],oz+mid[1],-2)))continue;   /* nor one the game now has a road on (the west side's main roads, map/west.json) */let acc=0;const y=.016;
+      if(c3NoStreet(b,k=>ox+pts[k][0],k=>oz+pts[k][1],np))continue;   /* nor one the game now has a road on (the west side's main roads, map/west.json) */let acc=0;const y=.016;
       const side=k=>{const a=pts[Math.max(0,k-1)],q=pts[Math.min(pts.length-1,k+1)];const dx=q[0]-a[0],dz=q[1]-a[1],L=Math.hypot(dx,dz)||1;return [-dz/L*w,dx/L*w]};
       for(let k=0;k<pts.length-1;k++){const a=pts[k],q=pts[k+1],sa=side(k),sb=side(k+1),L=Math.hypot(q[0]-a[0],q[1]-a[1]),v0=acc/(2*w),v1=(acc+L)/(2*w);acc+=L;
         const A=[a[0]+sa[0],y,a[1]+sa[1]],B=[a[0]-sa[0],y,a[1]-sa[1]],Cq=[q[0]+sb[0],y,q[1]+sb[1]],D=[q[0]-sb[0],y,q[1]-sb[1]];
@@ -4205,7 +4208,7 @@ function sgLoad(k){SGH.lm[k]=true;new T.GLTFLoader().load('assets/city/sg/'+k+'.
     if(k==='palladium_in'){m.receiveShadow=false;m.castShadow=false;if(!nm.startsWith('SG_lit')){q.emissive.set('#ffffff');q.emissiveMap=q.map;q.emissiveIntensity=.62;q.color.setRGB(.55,.54,.52)}}});   /* the mall inside: lit by its own lamps, not by the sun */
   if(k==='palladium')palOpen(o);
   if(k==='palladium'||k==='palladium_in'){const p=SGA.pal,c=Math.cos(p.ry),s=Math.sin(p.ry);o.position.set(p.x-(46.5*c+70.5*s),0,p.z-(-46.5*s+70.5*c));o.rotation.y=p.ry}   /* its own frame: the north-west corner, fitted on its plot (map/sg.json pal) */
-  else{o.position.set(L.origin[0],0,L.origin[1]);o.scale.set(L.sx/1000,1,-L.sz/1000)}scene.add(o);SGH.lm[k]=o;
+  else{const m=k==='crowne'?[13.5,0]:[0,0];   /* its shops stood on the service road */o.position.set(L.origin[0]+m[0],0,L.origin[1]+m[1]);o.scale.set(L.sx/1000,1,-L.sz/1000)}scene.add(o);SGH.lm[k]=o;
   if(k!=='flyover'&&k!=='power'){const bb=new T.Box3().setFromObject(o);SGH.ncol=(SGH.ncol||0)+sgMeshCols(o,bb.max.y,k.startsWith('palladium')?palDoor:null)}},undefined,e=>console.warn('sg '+k,e))}
 function sgFrame(){if(!SGA)return;const cx=camera.position.x,cz=camera.position.z,B=SGA.box;
   if(SGA.pal&&!SGH.lm.palladium&&Math.hypot(SGA.pal.x-cx,SGA.pal.z-cz)<(IS_PHONE?900:1500))sgLoad('palladium');   /* Palladium stands in Thaltej, north of this area */
@@ -6524,7 +6527,7 @@ const GEO0={lat:23.0245,lon:72.6908},geoXZ=(lat,lon)=>[(lon-GEO0.lon)*111320*Mat
 const LM=[];let LM_T=0,LM_SIGN=null,KANK=null,ZOO=null;
 const oCol=(x,z,hw,hd,ry,top)=>orientedCol(x,z,hw*2,hd*2,ry,top);   // colliders here are given by half sizes
 // a riverfront building footprint (riverfront.json, metres from the river centre line) that stands where a landmark goes is left out
-const LM_CLEAR=[[671,-272,22]];   // Sidi Saiyyed's mosque
+const LM_CLEAR=[[701,-272,22]];   // Sidi Saiyyed's mosque
 function lmClearRF(d){if(d&&d.buildings)d.buildings=d.buildings.filter(b=>!LM_CLEAR.some(c=>Math.hypot(b[0]-c[0],b[1]-c[1])<c[2])&&!plAt(b[0]-11920,b[1]-4,5)&&!lm2Plot(b[0]-11920,b[1]-4,Math.hypot(b[2],b[3])/2))}   /* and the places (map/places.json) on their plots */
 /* a landmark with a footprint (box: u0,u1,v0,v1 in its own turned frame) keeps only that rectangle and 6 m round it, not its whole circle */
 function lmInBox(l,x,z){const b=l.box,c=Math.cos(l.ry),s=Math.sin(l.ry),dx=x-l.x,dz=z-l.z,u=dx*c-dz*s,v=dx*s+dz*c;return u>b[0]-6&&u<b[1]+6&&v>b[2]-6&&v<b[3]+6}
@@ -6777,7 +6780,7 @@ function buildLandmarks(){try{
     const seats=SEATS.filter(q=>Math.hypot(q.x-x,q.z-z)<30);let n=0;const cap=LITE?8:16;
     for(const q of seats){if(n>=cap||rnd()<.45)continue;const kind=rnd()<.5?'man':'woman';if(!PEOPLE[kind])continue;const H=crowdRig(kind);
       const cx=q.x-Math.sin(q.ry)*.41,cz=q.z-Math.cos(q.ry)*.41;H.root.position.set(cx,0,cz);H.root.rotation.y=q.ry;poseRide(H,.5,.05,.1);H.root.updateMatrixWorld(true);m.g.add(H.root);q.taken=true;n++}}
-  {const [x,z]=geoXZ(23.0270,72.5810);buildSidiSaiyyed(x,z,0)}
+  {const [x,z]=geoXZ(23.0270,72.5810);buildSidiSaiyyed(x+30,z,0)}   /* +30: beside the road, not on it (so map/places.json and LM_CLEAR) */
   if(KKM)kkSetup();else{const [x,z]=geoXZ(23.0066,72.6015);buildKankaria(x,z);buildZoo(x+444,z+464)}   /* Kamla Nehru Zoo: south-east of the lake, outside the toy train's ring and clear of the diagonal main road to its north-west */
   {const [x,z]=geoXZ(23.0917,72.5975);buildStadium(x,z)}
   {const [x,z]=geoXZ(23.1667,72.5805);buildAdalaj(x,Math.max(z,-15300),Math.PI/2)}   /* 420 m south of the real spot: the world's ground ends 15.6 km north */
@@ -7090,9 +7093,9 @@ function buildKalupurTower(x,z,ry){const g=new T.Group(),bd=new Builder(),K=buil
   K.box('c',3.4,.35,3.4,TR,0,20.15,0);K.cyl('c',1.4,1.5,.5,MS,0,20.5,0,12);K.dome('c',1.5,MS,0,21,0,12,1.1);K.cyl('m',.04,.1,1.1,'#c9a24a',0,22.6,0,6);
   K.sign(g,'Kalupur Tower','કાલુપુર ટાવર','#7a2e22',2.2,.55,0,1.85,2.85);
   // a ring of low bazaar shops round the circle, with the four roads open
-  const SC=['#e9d8b4','#d9c3a0','#efe2c8','#cdb48e','#e3cfa8'],BC=['#d6336c','#1c7ed6','#2f9e44','#f08c00','#7048e8'];let i=0;
+  const open=(u,v,m)=>{const q=K.W(u,v);return roadClear(q[0],q[1],m)},SC=['#e9d8b4','#d9c3a0','#efe2c8','#cdb48e','#e3cfa8'],BC=['#d6336c','#1c7ed6','#2f9e44','#f08c00','#7048e8'];let i=0;
   for(let q=0;q<4;q++){const a0=q*Math.PI/2+.34,a1=(q+1)*Math.PI/2-.34,n=4;
-    for(let j=0;j<n;j++){const a=a0+(a1-a0)*(j+.5)/n,R=24,u=Math.cos(a)*R,v=Math.sin(a)*R,r=-a-Math.PI/2,h=(i%3===1)?7.2:4.3,w=2*R*Math.sin((a1-a0)/n/2)-.3;
+    for(let j=0;j<n;j++){const a=a0+(a1-a0)*(j+.5)/n,R=24,u=Math.cos(a)*R,v=Math.sin(a)*R,r=-a-Math.PI/2,h=(i%3===1)?7.2:4.3,w=2*R*Math.sin((a1-a0)/n/2)-.3;if(!open(u,v,4.6)){i++;continue}   /* no shop on a road */
       K.solid('c',w,h,6,SC[i%5],u,0,v,r);const P=(a2,b)=>K.at(u,v,r,a2,b);let p=P(0,3.03);
       K.box('m',w-1,2.7,.08,'#8d949a',p[0],0,p[1],r);p=P(0,3.06);K.box('g',w-.8,.6,.1,BC[i%5],p[0],3,p[1],r);
       p=P(0,3.6);K.box('c',w-.4,.06,1.2,BC[(i+2)%5],p[0],2.75,p[1],r,.12);
@@ -7101,8 +7104,8 @@ function buildKalupurTower(x,z,ry){const g=new T.Group(),bd=new Builder(),K=buil
         if(!LITE){p=P(0,3.95);K.box('c',w-.6,.5,.05,'#5a4632',p[0],4.45,p[1],r)}}
       else if(i%3===2){p=P(0,1);K.box('c',w-.4,1.6,.12,BC[(i+1)%5],p[0],h,p[1],r);K.box('m',.1,1.6,.1,'#444',p[0],h-.2,p[1],r)}
       i++}}
-  if(!LITE)for(const [u,v] of [[13,6],[-12,-7],[7,-13]]){K.box('c',1.6,.7,1,'#8a6a48',u,.5,v);for(const d of [-.6,.6]){const wg=new T.CylinderGeometry(.35,.35,.1,8);wg.rotateX(Math.PI/2);K.geo('c',wg,'#333',u+d,.35,v+.55)}K.box('c',1.4,.25,.8,'#f08c00',u,1.2,v);K.col(u,v,.8,.5,1.3)}
-  for(const [a,R] of [[.78,18.5],[3.92,18.5]]){const u=Math.cos(a)*R,v=Math.sin(a)*R;K.cyl('c',.12,.16,9,'#8a8a86',u,0,v,6);K.box('c',2,.12,.12,'#5a5a56',u,8.3,v,-a);K.col(u,v,.15,.15,9)}
+  if(!LITE)for(const [u,v] of [[13,6],[-12,-7],[7,-13]]){if(!open(u,v,1.2))continue;K.box('c',1.6,.7,1,'#8a6a48',u,.5,v);for(const d of [-.6,.6]){const wg=new T.CylinderGeometry(.35,.35,.1,8);wg.rotateX(Math.PI/2);K.geo('c',wg,'#333',u+d,.35,v+.55)}K.box('c',1.4,.25,.8,'#f08c00',u,1.2,v);K.col(u,v,.8,.5,1.3)}
+  for(const [a,R] of [[.78,18.5],[3.92,18.5]]){const u=Math.cos(a)*R,v=Math.sin(a)*R;if(!open(u,v,.5))continue;K.cyl('c',.12,.16,9,'#8a8a86',u,0,v,6);K.box('c',2,.12,.12,'#5a5a56',u,8.3,v,-a);K.col(u,v,.15,.15,9)}
   lmMesh(bd,g,{glow});
   return lmAdd({key:'kalupurtower',name:'Kalupur Tower',sub:'Kalupur · clock tower in the bazaar, 1925',guj:'કાલુપુર ટાવર',x,z,r:28,vis:1500,g,night:n=>{glow.emissiveIntensity=.05+1.2*n}})}
 
@@ -8212,7 +8215,7 @@ function buildKalupur(x,z,ry){const g=new T.Group(),K=lmKitD(x,z,ry,g),{bd}=K,PI
   for(let v=-115;v<=115;v+=10)K.flat('c','#efefef',-64,v,.25,4,.045);
   const auto=(u,v)=>{const F=K.frame(u,v,PI/2);F.box('c','#222',0,0,1.2,2.4,0,.32);F.box('c','#2f8a3c',0,0,1.3,2.5,.3,.75);F.box('c','#f0c419',0,-.25,1.34,1.9,1.05,.9);F.box('c','#1b1b1b',0,-.25,1.36,1.5,1.15,.55);F.col(0,0,.65,1.25,1.95)};
   for(const au of LITE?[-82]:[-80,-87,-94])for(let i=0;i<8;i++)auto(au,26+i*2.2);
-  for(let v=-110;v<=110;v+=20){K.tree(-99,v,.95);if(Math.abs(v)>15)K.lamp(-57.5,v,7)}
+  for(let v=-110;v<=110;v+=20){const q=K.W(-99,v);if(roadClear(q[0],q[1],1))K.tree(-99,v,.95);if(Math.abs(v)>15)K.lamp(-57.5,v,7)}
   lmMesh(bd,g,{glow});lmMesh(K.bd2,g,{double:true,cast:false});
   return lmAdd({key:'kalupur',name:'Ahmedabad Junction',sub:'Kalupur · the main railway station',guj:'અમદાવાદ જંકશન (કાલુપુર)',x,z,r:260,vis:3500,g,night:n=>{glow.emissiveIntensity=.05+1.2*n}})}
 
@@ -8784,15 +8787,15 @@ NEWLM.push({key:'one20',lat:23.02354,lon:72.47053,ry:0,fn:buildOne20});
 NEWLM.push({key:'cruise',lat:23.0350,lon:72.5770,ry:0,noLift:true,fn:(x,z,ry)=>buildCruise(x,z,ry,-9)});
 return NEWLM})());
 /* Swaminarayan Kalupur is not listed: map/places.json has it as a Blender model */
-const LM2_AT={"bhadra":[-11248,55,4.272,58,44,[-37,37,-38,38],
+const LM2_AT={"bhadra":[-11271,110.4,4.272,58,44,[-37,37,-38,38],
   ["Bhadra Fort","Bhadra · 1411 fort and Bhadrakali temple","ભદ્રનો કિલ્લો",2600]],
-  "jagannath":[-11271,1466,7.674,55,43,[-34,34,-35,37],
+  "jagannath":[-11324.5,1473,7.674,55,43,[-34,34,-35,37],
   ["Jagannath Temple","Jamalpur · temple of the Rath Yatra","જગન્નાથ મંદિર",2200]],
   "ranihajiro":[-10419,83,3.097,30,24,[-18,18,-18,18],
   ["Rani no Hajiro","Manek Chowk · tombs of the queens and the bazaar","રાણીનો હજીરો",1200]],
   "jamalpur":[-11162,1385,4.565,42,24,[-32,33,-18,18],
   ["Jamalpur Darwaja","Jamalpur · city gate and the flower market","જમાલપુર દરવાજો",1500]],
-  "kalupurtower":[-9940,-405,-0.22,40,31,[-25,25,-25,25],
+  "kalupurtower":[-9931.5,-393.9,-0.22,40,31,[-25,25,-25,25],
   ["Kalupur Tower","Kalupur · clock tower in the bazaar, 1925","કાલુપુર ટાવર",1500]],
   "dadaharir":[-8742,-1801,6.636,45,41,[-15,15,-38,35],
   ["Dada Harir Stepwell","Asarwa · five-storey stepwell, 1499","દાદા હરિરની વાવ",1500]],
@@ -8810,7 +8813,7 @@ const LM2_AT={"bhadra":[-11248,55,4.272,58,44,[-37,37,-38,38],
   ["Riverfront Biodiversity Park","Vasna · native woods by the Sabarmati","રિવરફ્રન્ટ બાયોડાયવર્સિટી પાર્ક",2000]],
   "ashram":[-11286,-3944,5.495,84,54,[-64,64,-48,48],
   ["Sabarmati Ashram","Ashram Road · Gandhi Ashram, Hriday Kunj","સાબરમતી આશ્રમ",1800]],
-  "ratanpol":[-10797,-97,4.656,42,41,[-13,14,-35,35],
+  "ratanpol":[-10794.2,-86.4,4.656,42,41,[-13,14,-35,35],
   ["Ratanpol","Old city · saree and bridal bazaar","રતનપોળ",1000]],
   "gandhiroad":[-10780,13,1.587,43,41,[-16,17,-35,35],
   ["Gandhi Road","Old city · electronics, lights and books","ગાંધી રોડ",1100]],
@@ -8830,7 +8833,7 @@ const LM2_AT={"bhadra":[-11248,55,4.272,58,44,[-37,37,-38,38],
   ["Calico Museum of Textiles","Shahibaug · Sarabhai Foundation museum","કેલિકો મ્યુઝિયમ",1200]],
   "mica":[-24446,1755,2.868,104,66,[-79,79,-59,60],
   ["MICA","Shela · communications institute campus","માઈકા",1500]],
-  "spstadium":[-12977,-1962,5.129,135,90,[-100,100,-84,84],
+  "spstadium":[-12931.7,-2007.3,5.129,135,90,[-100,100,-84,84],
   ["Sardar Patel Stadium","Navrangpura · Correa's folded-roof stadium","સરદાર પટેલ સ્ટેડિયમ",3500]],
   "eka":[-9370,1540,5.35,96,60,[-74,74,-54,54],
   ["EKA Arena","Kankaria · pillar-less indoor arena and club","એકા અરેના",2500]],
@@ -9600,11 +9603,12 @@ function metroUgStation(st,L2){const Y=st.y,hb=new Builder(),kb=new Builder(),ha
   for(const v of [-Lh/2,Lh/2])hb.add('h',new T.BoxGeometry(10.6,1,.4),'#cfcac0',L2(0,Y+6.9,v));
   {const m=hb.mesh('h',metroUgMat(),{cast:false,receive:false});hall.add(m)}
   // street level: a kiosk each side with its stairs down, glass under a white canopy, and the station's name
-  for(const sd of [-1,1]){kb.add('c',new T.BoxGeometry(3.6,2.8,6.5),'#33424d',L2(sd*14,1.4,30));kb.add('c',new T.BoxGeometry(4.6,.3,7.6),'#f2f0ea',L2(sd*14,2.95,30));
-    kb.add('c',new T.BoxGeometry(3.7,.5,6.6),METRO_COL[st.c],L2(sd*14,2.55,30));const q=LW(st.x,st.z,st.ry,sd*14,30);orientedCol(q[0],q[1],3.6,6.5,st.ry,3)}
+  const kv=[-1,1].map(sd=>[30,-30,42,-42,54,-54].find(v=>[-2.3,0,2.3].every(a=>[-3.8,0,3.8].every(c=>{const q=LW(st.x,st.z,st.ry,sd*14+a,v+c);return roadClear(q[0],q[1],.2)}))));   /* off the roads; no free spot on a side: no kiosk there */
+  for(const sd of [-1,1]){const v=kv[(sd+1)/2];if(v===undefined)continue;kb.add('c',new T.BoxGeometry(3.6,2.8,6.5),'#33424d',L2(sd*14,1.4,v));kb.add('c',new T.BoxGeometry(4.6,.3,7.6),'#f2f0ea',L2(sd*14,2.95,v));
+    kb.add('c',new T.BoxGeometry(3.7,.5,6.6),METRO_COL[st.c],L2(sd*14,2.55,v));const q=LW(st.x,st.z,st.ry,sd*14,v);orientedCol(q[0],q[1],3.6,6.5,st.ry,3)}
   const sm=new T.MeshBasicMaterial({map:boardTex(st.name,METRO_NAME[st.c]+' · મેટ્રો',METRO_COL[st.c],320,96),side:T.DoubleSide});
   const sgs=[],sq=new T.Quaternion().setFromEuler(new T.Euler(0,st.ry+Math.PI/2,0)),one=new T.Vector3(1,1,1),sign=(w,h,u,v,y,arr)=>{const q=LW(st.x,st.z,st.ry,u,v);arr.push(new T.PlaneGeometry(w,h).applyMatrix4(new T.Matrix4().compose(new T.Vector3(q[0],y,q[1]),sq,one)))};
-  const hs=[];for(const sd of [-1,1])for(const v of [-30,0,30])sign(4.2,1.26,sd*12.5,v,Y+4.6,hs);for(const sd of [-1,1])sign(3.4,1.0,sd*15.85,30,3.6,sgs);
+  const hs=[];for(const sd of [-1,1])for(const v of [-30,0,30])sign(4.2,1.26,sd*12.5,v,Y+4.6,hs);for(const sd of [-1,1])if(kv[(sd+1)/2]!==undefined)sign(3.4,1.0,sd*15.85,kv[(sd+1)/2],3.6,sgs);
   hall.add(new T.Mesh(T.BufferGeometryUtils.mergeBufferGeometries(hs,false),sm));g.add(new T.Mesh(T.BufferGeometryUtils.mergeBufferGeometries(sgs,false),sm));
   {const m=kb.mesh('c',VC,{cast:!LITE});g.add(m)}g.traverse(o=>o.layers.set(1));hall.traverse(o=>o.layers.set(1));hall.visible=false;scene.add(g,hall);METRO.chunks.push({g,ug:hall,x:st.x,z:st.z})}
 function buildMetro(){if(!METRO.lines.length)return;const CON='#c9c4ba',CON2='#b1aca2',PLN='#4a4c4f',RAIL='#9aa0a6',A=[0,0],B=[0,0];
@@ -12815,7 +12819,7 @@ async function init(){
     applyGfx(false);   /* the saved Graphics settings */
     lpBar(1);   /* the heavy graphics work now runs in the background (bgWarm), so Start is ready at once */
     $('#status').textContent=isTouch?'Ready. Left stick to move, buttons on the right.':'Ready. Press Enter or click below.';$('#go').disabled=false;{const b=$('#loadBar');if(b)b.classList.add('done')}setTimeout(()=>{try{initAudio()}catch(e){}},1500);setTimeout(bgWarm,800);setTimeout(loadVillageLate,400);   /* built while the home screen waits; Start only resumes it */
-    if(/[?&]debug/.test(location.search))window.SG={T,NAROL,PSTNS,RAB,endScene,get C3(){return C3},C3H,c3Built,c3Run,c3Tick:()=>c3Frame(),c3Why:(x,z)=>({v:Math.abs(x)<900&&Math.abs(z)<900,rf:!!inRF(x,z,24),lm:landmarkAt(x,z),pl:!!(PLA&&plAt(x,z,3)),kk:!!(KKM&&kkOn(x,z,3)),pal:!!(SGA&&SGA.pal&&palPlot(x,z,4)),po:typeof POSTO!=="undefined"&&POSTO?postPlot(x,z,3):null,sg:c3Sg(x,z),rab:!!rabAt(x,z,3),ps:PS_CLEAR.some(q=>Math.hypot(x-q.x,z-q.z)<q.r)}),FD,fdRefill,RDR,ADV,TREECUT,rdRefill,roadClear,roadTop,CORNER,POSTO,postAt,postPlot,get SGA(){return SGA},FX,fxCrash,fxHit,fxWreck,get G(){return G},get camera(){return camera},applyTime,GU,TR,get sunDir(){return sunDir},CAM,hemi,sun,bloom,renderer,get CITY(){return CITY},get LM(){return LM},get RFXZ(){return [RFX,RFZ]},c3StorySpots,SPY,PL,stM,spyNeedFov,spyTarget,spyShoot,get SIDE(){return SIDE},goonHit,storyUse,get nearUse(){return nearUse},cityRoute,cityStreetAt,planRoute,setWaypoint,get NAVR(){return NAV.route},inPond,busAt,MISS,SA,NP,SY,stFix,freeSpot,probe,runnerPath,kkFrame,KK_PARTS,cityBuildAround,plFrame,scene,get NAV(){return NAV},RUN,runnerDiv,rdCut,divBlock,legStart,get RDR(){return RDR},get PLA(){return PLA},get KKM(){return KKM},KKH,kkHole,kkOn,colAt:(x,z)=>(grid.get(gk(Math.floor(x/GRID),Math.floor(z/GRID)))||[]).filter(b=>!b.off&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1).map(b=>[b.x0,b.x1,b.z0,b.z1,b.top,b.c===undefined?0:1,b.hw,b.hd]),PLH,plAt,LM,SGH,sgAt,get P(){return P},get POLYS(){return POLYS},get MAPV(){return MAPV},METRO,MCROWD,updateMetro,LW,get JN(){return JN},bmStatic,GRIPS,RIDE_MP,heroMp,get playerObj(){return player},get inScene(){return G.scene},get MAPR(){return MAPR},get RPOLYS(){return RPOLYS},cityPts,CITY_RW,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
+    if(/[?&]debug/.test(location.search))window.SG={T,NAROL,PSTNS,RAB,endScene,get C3(){return C3},C3H,c3Built,c3Run,c3Tick:()=>c3Frame(),c3Why:(x,z)=>({v:Math.abs(x)<900&&Math.abs(z)<900,rf:!!inRF(x,z,24),lm:landmarkAt(x,z),pl:!!(PLA&&plAt(x,z,3)),kk:!!(KKM&&kkOn(x,z,3)),pal:!!(SGA&&SGA.pal&&palPlot(x,z,4)),po:typeof POSTO!=="undefined"&&POSTO?postPlot(x,z,3):null,sg:c3Sg(x,z),rab:!!rabAt(x,z,3),ps:PS_CLEAR.some(q=>Math.hypot(x-q.x,z-q.z)<q.r)}),FD,fdRefill,RDR,ADV,TREECUT,rdRefill,roadClear,roadTop,CORNER,POSTO,postAt,postPlot,get SGA(){return SGA},FX,fxCrash,fxHit,fxWreck,get G(){return G},get camera(){return camera},applyTime,GU,TR,get sunDir(){return sunDir},CAM,hemi,sun,bloom,renderer,get CITY(){return CITY},get LM(){return LM},get RFXZ(){return [RFX,RFZ]},c3StorySpots,SPY,PL,stM,spyNeedFov,spyTarget,spyShoot,get SIDE(){return SIDE},goonHit,storyUse,get nearUse(){return nearUse},cityRoute,cityStreetAt,planRoute,setWaypoint,get NAVR(){return NAV.route},inPond,busAt,MISS,SA,NP,SY,stFix,freeSpot,probe,runnerPath,kkFrame,KK_PARTS,cityBuildAround,plFrame,scene,get NAV(){return NAV},RUN,runnerDiv,rdCut,divBlock,legStart,get RDR(){return RDR},get PLA(){return PLA},get KKM(){return KKM},KKH,kkHole,kkOn,colAt:(x,z)=>(grid.get(gk(Math.floor(x/GRID),Math.floor(z/GRID)))||[]).filter(b=>!b.off&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1).map(b=>[b.x0,b.x1,b.z0,b.z1,b.top,b.c===undefined?0:1,b.hw,b.hd,b.c,b.s]),PLH,plAt,LM,SGH,sgAt,get P(){return P},get POLYS(){return POLYS},get MAPV(){return MAPV},METRO,MCROWD,updateMetro,LW,get JN(){return JN},bmStatic,GRIPS,RIDE_MP,heroMp,get playerObj(){return player},get inScene(){return G.scene},get MAPR(){return MAPR},get RPOLYS(){return RPOLYS},cityPts,CITY_RW,get CITYD(){return CITYD},STEER,DRV,tiltRead,SUS,updateLOD,SY,MISS,NP,SA,RUN,CB,CBV,cbKey,ES,esDay,estateOpen,estateBook,esAct,closeEstate,esSpot,GO,SK,LV,legNow,storyBegin,closeCase,navNearest,navPath,freeSpot,groundAt,legDone,legStart,storyFail,showCase,stSave,stCast,
       /* testing aid: run n frames now, without waiting for the browser (a background tab gets almost none) */
       pump(n){const raf=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{for(let k=0;k<n;k++){const t=performance.now();last=t-33.4;frame(t)}}finally{window.requestAnimationFrame=raf}},
       rfBend,reveal,AU,get camera(){return camera},headSpot,headBeam,applyTime,SIG,BUSR,busCall,stopNear,get BOAT(){return BOAT},get CAM(){return CAM},get BMV(){return BMV},get trM(){return trM},get TR(){return TR},along,laneOff,LODS,ASSETS,cityBuildTile,METRO,metroBoard,metroNear,metroAlight,metroRideUse,metroStep,metroTrain,get CITY(){return CITY},get LM(){return LM},get PLACES(){return PLACES},travelTo,LM,get RF(){return RF},probeG:(x,z,y)=>probe(x,z,y||40,60).ground,ACT,SEATS,sitDown,standUp,fightMove,knockDown,heroRide,models,get P(){return P},PED,PEOPLE_ANIM,get HERO_PROPS(){return HERO_PROPS},PAT,ST,takePatang,showDayCard,newDay,photoMode,get patGot(){return patGot},frame,setWaypoint,clearWaypoint,exitVehicle,HOUSE,renderer,scene,camera,composer,updateWorld,updatePlayer,updateHUD,updateNearby,updateCamera,drawMap,P,G,CAM,TASKS,PARKED,PED,TR,WP,NAV,MODES,get taskIdx(){return taskIdx},probe,inPond,locate,MKT,BUSR,useNearby,get nearUse(){return nearUse},CHOWK,
@@ -12903,7 +12907,7 @@ function brief(){if(!/[?&]story/.test(location.search))return;   /* the story lo
 brief();
 if(window.THREE)T.DefaultLoadingManager.onProgress=(u,i,n)=>{if(G.phase==='title'&&$('#go').disabled){lpBar(.5+.25*i/Math.max(1,n))}};
 if(!window.THREE||!T.Sky||!T.Water||!T.EffectComposer){$('#status').textContent='Could not load the 3D engine. Check your connection and reload.'}
-else Promise.all([Promise.all([fetchJSON('map/singarva.json',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json'),fetchJSON('map/narol.json'),fetchJSON('map/sabarmati.json'),fetchJSON('map/bapunagar.json'),fetchJSON('map/sg.json'),fetchJSON('map/places.json?v=2'),fetchJSON('map/kankaria.json'),fetchJSON('map/west.json'),fetchJSON('map/city3/index.json'),...EAST_AREAS.map(n=>fetchJSON('map/'+n+'.json'))]),new Promise(r=>loadAssets(r)),new Promise(r=>loadPeople(r))]).then(([[sv,rd,rfd,cd,bt,nr,sb,bp,sg,pl,kk,wr,c3,...ea]])=>{WESTR=wr&&wr.roads&&wr.names?wr:null;MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;NAROL=areaMerge(nr);SABAR=areaMerge(sb);BAPU=areaMerge(bp);SGA=areaMerge(sg);PLA=pl&&pl.places&&pl.places.length?pl.places:null;KKM=kk&&kk.hole?kk:null;if(c3&&c3.blocks&&!/[?&]nocity3/.test(location.search))c3Init(c3);if(SGA){const b=CITYD.bbox,B=SGA.box;CITYD.bbox=[Math.min(b[0],B[0]),Math.min(b[1],B[1]),Math.max(b[2],B[2]),Math.max(b[3],B[3])];   /* the world's west edge moves out to SG Highway */
+else Promise.all([Promise.all([fetchJSON('map/singarva.json?v=2',true),fetchJSON('map/region.json'),fetchJSON('map/riverfront.json'),fetchJSON('map/city.json'),fetchJSON('map/btypes.json'),fetchJSON('map/narol.json'),fetchJSON('map/sabarmati.json'),fetchJSON('map/bapunagar.json'),fetchJSON('map/sg.json'),fetchJSON('map/places.json?v=3'),fetchJSON('map/kankaria.json'),fetchJSON('map/west.json'),fetchJSON('map/city3/index.json?v=2'),...EAST_AREAS.map(n=>fetchJSON('map/'+n+'.json'))]),new Promise(r=>loadAssets(r)),new Promise(r=>loadPeople(r))]).then(([[sv,rd,rfd,cd,bt,nr,sb,bp,sg,pl,kk,wr,c3,...ea]])=>{WESTR=wr&&wr.roads&&wr.names?wr:null;MAPV=sv;MAPR=rd;RFD=rfd&&rfd.buildings?rfd:null;CITYD=cd&&cd.b?cd:null;BTYPE=bt&&bt.t&&CITYD&&bt.t.length===CITYD.b.length?bt:null;NAROL=areaMerge(nr);SABAR=areaMerge(sb);BAPU=areaMerge(bp);SGA=areaMerge(sg);PLA=pl&&pl.places&&pl.places.length?pl.places:null;KKM=kk&&kk.hole?kk:null;if(c3&&c3.blocks&&!/[?&]nocity3/.test(location.search))c3Init(c3);if(SGA){const b=CITYD.bbox,B=SGA.box;CITYD.bbox=[Math.min(b[0],B[0]),Math.min(b[1],B[1]),Math.max(b[2],B[2]),Math.max(b[3],B[3])];   /* the world's west edge moves out to SG Highway */
   if(MAPR&&MAPR.places){MAPR.places.push({n:'SG Highway',g:'એસ.જી. હાઇવે',x:SGA.places.centre[0],z:SGA.places.centre[1],t:'suburb'});for(const p of SGA.pl)MAPR.places.push({n:p.n,g:p.g,x:p.x,z:p.z,t:'suburb'})}}if(MAPR&&MAPR.places){const e=Math.min(CITYD.bbox[0],C3?C3.ext[0]:0)+400,have=new Set(MAPR.places.map(p=>p.n.toLowerCase()));for(const [n,g,x,z,t] of WEST_PLACES)if(x>e&&!have.has(n.toLowerCase()))MAPR.places.push({n,g,x,z,t})}   /* the west side's names, as far as the world reaches */
   if(BAPU&&MAPR&&MAPR.places)MAPR.places.push({n:'Bapunagar',g:'બાપુનગર',x:BAPU.centre[0],z:BAPU.centre[1],t:'suburb'});EAST_AREAS.forEach((n,i)=>{const a=areaMerge(ea[i]);if(a)EAST[n]=a});$('#status').textContent='Getting things ready…';lpBar(.8);setTimeout(init,40)}).catch(e=>{$('#status').textContent='Could not load the village map: '+e.message});
 })();
